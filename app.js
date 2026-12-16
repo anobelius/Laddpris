@@ -11,27 +11,70 @@
   var DEFAULT_KWH_PER_MIL = 1.8; // för "Annan bil"
 
   // Användbar batterikapacitet (kWh) och ungefärlig blandad förbrukning (kWh/mil),
-  // avrundade värden. Förbrukningen är högre vintertid.
+  // avrundade värden. Förbrukningen är högre vintertid. Sorterad per märke;
+  // id:t sparas i webbläsaren och ska inte ändras.
   var CARS = [
-    { name: "Tesla Model Y Long Range", kwh: 75, mil: 1.6 },
-    { name: "Tesla Model Y RWD", kwh: 60, mil: 1.5 },
-    { name: "Tesla Model 3 Long Range", kwh: 75, mil: 1.45 },
-    { name: "Volvo EX30 Extended Range", kwh: 64, mil: 1.7 },
-    { name: "Volvo EX40 / XC40 Recharge", kwh: 79, mil: 2.0 },
-    { name: "Polestar 2 Long Range", kwh: 79, mil: 1.8 },
-    { name: "Volkswagen ID.3 Pro", kwh: 58, mil: 1.6 },
-    { name: "Volkswagen ID.4 Pro", kwh: 77, mil: 1.8 },
-    { name: "Škoda Enyaq 85", kwh: 77, mil: 1.8 },
-    { name: "Kia EV6 Long Range", kwh: 77, mil: 1.8 },
-    { name: "Kia Niro EV", kwh: 64, mil: 1.6 },
-    { name: "Hyundai Ioniq 5 Long Range", kwh: 84, mil: 1.9 },
-    { name: "Hyundai Kona Electric", kwh: 65, mil: 1.5 },
-    { name: "MG4 Long Range", kwh: 64, mil: 1.7 },
-    { name: "Audi Q4 e-tron 45", kwh: 77, mil: 1.9 },
-    { name: "BMW iX1 xDrive30", kwh: 65, mil: 1.8 },
-    { name: "Nissan Leaf", kwh: 39, mil: 1.7 },
-    { name: "Renault Zoe", kwh: 52, mil: 1.6 }
+    { id: "audi-q4-e-tron-45", brand: "Audi", model: "Q4 e-tron 45", kwh: 77, mil: 1.9 },
+    { id: "audi-q6-e-tron", brand: "Audi", model: "Q6 e-tron", kwh: 95, mil: 1.9 },
+    { id: "audi-q8-e-tron-55", brand: "Audi", model: "Q8 e-tron 55", kwh: 106, mil: 2.3 },
+    { id: "bmw-i4-edrive40", brand: "BMW", model: "i4 eDrive40", kwh: 81, mil: 1.7 },
+    { id: "bmw-i5-edrive40", brand: "BMW", model: "i5 eDrive40", kwh: 81, mil: 1.8 },
+    { id: "bmw-ix-xdrive50", brand: "BMW", model: "iX xDrive50", kwh: 105, mil: 2.2 },
+    { id: "bmw-ix1-xdrive30", brand: "BMW", model: "iX1 xDrive30", kwh: 65, mil: 1.8 },
+    { id: "bmw-ix3", brand: "BMW", model: "iX3", kwh: 74, mil: 1.9 },
+    { id: "byd-atto-3", brand: "BYD", model: "Atto 3", kwh: 60, mil: 1.8 },
+    { id: "byd-dolphin", brand: "BYD", model: "Dolphin", kwh: 60, mil: 1.6 },
+    { id: "byd-seal", brand: "BYD", model: "Seal", kwh: 82, mil: 1.7 },
+    { id: "byd-sealion-7", brand: "BYD", model: "Sealion 7", kwh: 82, mil: 1.9 },
+    { id: "citroen-e-c4", brand: "Citroën", model: "ë-C4", kwh: 50, mil: 1.6 },
+    { id: "cupra-born", brand: "Cupra", model: "Born", kwh: 58, mil: 1.6 },
+    { id: "fiat-500e", brand: "Fiat", model: "500e", kwh: 37, mil: 1.4 },
+    { id: "ford-explorer-extended-range", brand: "Ford", model: "Explorer Extended Range", kwh: 77, mil: 1.8 },
+    { id: "ford-mustang-mach-e-extended-range", brand: "Ford", model: "Mustang Mach-E Extended Range", kwh: 91, mil: 2.0 },
+    { id: "hyundai-inster", brand: "Hyundai", model: "Inster", kwh: 49, mil: 1.5 },
+    { id: "hyundai-ioniq-5-long-range", brand: "Hyundai", model: "Ioniq 5 Long Range", kwh: 84, mil: 1.9 },
+    { id: "hyundai-ioniq-6-long-range", brand: "Hyundai", model: "Ioniq 6 Long Range", kwh: 77, mil: 1.5 },
+    { id: "hyundai-kona-electric", brand: "Hyundai", model: "Kona Electric", kwh: 65, mil: 1.5 },
+    { id: "kia-ev3-long-range", brand: "Kia", model: "EV3 Long Range", kwh: 81, mil: 1.6 },
+    { id: "kia-ev6-long-range", brand: "Kia", model: "EV6 Long Range", kwh: 77, mil: 1.8 },
+    { id: "kia-ev9", brand: "Kia", model: "EV9", kwh: 96, mil: 2.3 },
+    { id: "kia-niro-ev", brand: "Kia", model: "Niro EV", kwh: 64, mil: 1.6 },
+    { id: "mercedes-benz-eqa-250", brand: "Mercedes-Benz", model: "EQA 250+", kwh: 70, mil: 1.7 },
+    { id: "mercedes-benz-eqe-300", brand: "Mercedes-Benz", model: "EQE 300", kwh: 89, mil: 1.8 },
+    { id: "mg-mg4-long-range", brand: "MG", model: "MG4 Long Range", kwh: 64, mil: 1.7 },
+    { id: "nissan-ariya-87-kwh", brand: "Nissan", model: "Ariya 87 kWh", kwh: 87, mil: 1.9 },
+    { id: "nissan-leaf", brand: "Nissan", model: "Leaf", kwh: 39, mil: 1.7 },
+    { id: "peugeot-e-208", brand: "Peugeot", model: "e-208", kwh: 48, mil: 1.5 },
+    { id: "peugeot-e-2008", brand: "Peugeot", model: "e-2008", kwh: 48, mil: 1.6 },
+    { id: "polestar-2-long-range", brand: "Polestar", model: "2 Long Range", kwh: 79, mil: 1.8 },
+    { id: "polestar-3-long-range", brand: "Polestar", model: "3 Long Range", kwh: 107, mil: 2.3 },
+    { id: "polestar-4-long-range", brand: "Polestar", model: "4 Long Range", kwh: 94, mil: 2.0 },
+    { id: "renault-5-e-tech", brand: "Renault", model: "5 E-Tech", kwh: 52, mil: 1.5 },
+    { id: "renault-megane-e-tech", brand: "Renault", model: "Megane E-Tech", kwh: 60, mil: 1.6 },
+    { id: "renault-zoe", brand: "Renault", model: "Zoe", kwh: 52, mil: 1.6 },
+    { id: "skoda-elroq-85", brand: "Škoda", model: "Elroq 85", kwh: 77, mil: 1.7 },
+    { id: "skoda-enyaq-85", brand: "Škoda", model: "Enyaq 85", kwh: 77, mil: 1.8 },
+    { id: "tesla-model-3-long-range", brand: "Tesla", model: "Model 3 Long Range", kwh: 75, mil: 1.45 },
+    { id: "tesla-model-3-rwd", brand: "Tesla", model: "Model 3 RWD", kwh: 57, mil: 1.4 },
+    { id: "tesla-model-y-long-range", brand: "Tesla", model: "Model Y Long Range", kwh: 75, mil: 1.6 },
+    { id: "tesla-model-y-rwd", brand: "Tesla", model: "Model Y RWD", kwh: 60, mil: 1.5 },
+    { id: "toyota-bz4x", brand: "Toyota", model: "bZ4X", kwh: 64, mil: 1.8 },
+    { id: "volkswagen-id-3-pro", brand: "Volkswagen", model: "ID.3 Pro", kwh: 58, mil: 1.6 },
+    { id: "volkswagen-id-4-pro", brand: "Volkswagen", model: "ID.4 Pro", kwh: 77, mil: 1.8 },
+    { id: "volkswagen-id-7-pro", brand: "Volkswagen", model: "ID.7 Pro", kwh: 77, mil: 1.6 },
+    { id: "volkswagen-id-buzz", brand: "Volkswagen", model: "ID. Buzz", kwh: 79, mil: 2.2 },
+    { id: "volvo-ec40", brand: "Volvo", model: "EC40", kwh: 79, mil: 1.9 },
+    { id: "volvo-ex30-extended-range", brand: "Volvo", model: "EX30 Extended Range", kwh: 64, mil: 1.7 },
+    { id: "volvo-ex30-single-motor", brand: "Volvo", model: "EX30 Single Motor", kwh: 49, mil: 1.7 },
+    { id: "volvo-ex40-xc40-recharge", brand: "Volvo", model: "EX40 / XC40 Recharge", kwh: 79, mil: 2.0 },
+    { id: "volvo-ex90", brand: "Volvo", model: "EX90", kwh: 107, mil: 2.4 }
   ];
+  var DEFAULT_CAR = "tesla-model-y-long-range";
+
+  function findCar(id) {
+    for (var i = 0; i < CARS.length; i++) if (CARS[i].id === id) return CARS[i];
+    return null;
+  }
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $("settings");
@@ -151,12 +194,19 @@
 
   function populateCars() {
     var sel = $("car");
-    CARS.forEach(function (c, i) {
+    var groups = {};
+    CARS.forEach(function (c) {
+      if (!groups[c.brand]) {
+        groups[c.brand] = document.createElement("optgroup");
+        groups[c.brand].label = c.brand;
+        sel.appendChild(groups[c.brand]);
+      }
       var o = document.createElement("option");
-      o.value = String(i);
-      o.textContent = c.name + " – " + c.kwh + " kWh";
-      sel.appendChild(o);
+      o.value = c.id;
+      o.textContent = c.brand + " " + c.model + " – " + c.kwh + " kWh";
+      groups[c.brand].appendChild(o);
     });
+    sel.value = DEFAULT_CAR;
     var o = document.createElement("option");
     o.value = "custom";
     o.textContent = "Annan bil – ange batteristorlek";
@@ -167,7 +217,7 @@
     var carVal = $("car").value;
     var battery = carVal === "custom"
       ? Math.max(0, parseFloat(String($("battery").value).replace(",", ".")) || 0)
-      : CARS[Number(carVal)].kwh;
+      : findCar(carVal).kwh;
     return {
       area: form.querySelector('input[name="area"]:checked').value,
       car: carVal,
@@ -181,7 +231,7 @@
       losses: $("losses").checked,
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
       kwhPerMil: parseFloat(String($("cmp-kwh").value).replace(",", ".")) ||
-        (carVal === "custom" ? DEFAULT_KWH_PER_MIL : CARS[Number(carVal)].mil),
+        (carVal === "custom" ? DEFAULT_KWH_PER_MIL : findCar(carVal).mil),
       kwhPerMilRaw: $("cmp-kwh").value,
       fixed: parseFloat(String($("cmp-fixed").value).replace(",", ".")) || 0,
       fixedRaw: $("cmp-fixed").value,
@@ -204,7 +254,7 @@
     if (!s) return;
     var radio = form.querySelector('input[name="area"][value="' + s.area + '"]');
     if (radio) radio.checked = true;
-    if (s.car === "custom" || CARS[Number(s.car)]) $("car").value = s.car;
+    if (s.car === "custom" || findCar(s.car)) $("car").value = s.car;
     if (s.customBattery) $("battery").value = s.customBattery;
     if (s.from != null) $("from").value = s.from;
     if (s.to != null) $("to").value = s.to;
@@ -471,7 +521,7 @@
   // Jämför månadskostnaden för laddning med olika elavtal. Alla priser
   // inkl. moms men exkl. nätavgift och energiskatt, som är samma oavsett avtal.
   function renderCompare(slots, s, best, energy, data) {
-    $("cmp-kwh").placeholder = num(s.car === "custom" ? DEFAULT_KWH_PER_MIL : CARS[Number(s.car)].mil, 2);
+    $("cmp-kwh").placeholder = num(s.car === "custom" ? DEFAULT_KWH_PER_MIL : findCar(s.car).mil, 2);
     var withVat = { power: s.power, vat: true, fees: 0 };
 
     var today = slots.filter(function (sl) { return sl.key.slice(0, 10) === data.today; });
