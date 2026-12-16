@@ -4,17 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Voltladd – när är det billigast att ladda elbilen?</title>
-  <meta name="description" content="Voltladd visar dagens elpriser och räknar ut vad det kostar att ladda din elbil nu – och när det är billigast idag och i natt.">
+  <meta name="description" content="Se dagens elpriser och räkna ut vad det kostar att ladda din elbil nu – och när det är billigast att ladda idag och i natt. Gratis för SE1–SE4.">
+  <link rel="canonical" href="https://voltladd.se/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Voltladd">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="Voltladd – när är det billigast att ladda elbilen?">
+  <meta property="og:description" content="Se dagens elpriser och räkna ut vad det kostar att ladda din elbil nu – och när det är billigast att ladda idag och i natt. Gratis för SE1–SE4.">
+  <meta property="og:url" content="https://voltladd.se/">
+  <meta property="og:image" content="https://voltladd.se/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0f766e">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="logo" href="index.html"><span class="logo-mark">⚡</span>Voltladd</a>
+      <a class="logo" href="index.html"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>Voltladd</a>
       <nav>
-        <a href="index.html" aria-current="page">Start</a>
+        <a href="index.html" aria-current="page">Kalkylator</a>
+        <a href="guide.html">Guide</a>
         <a href="om.html">Om sajten</a>
       </nav>
     </div>
@@ -104,6 +118,15 @@
       <p class="summary" id="summary"></p>
 
       <article class="card">
+        <h2 id="stats-title">Dagens elpris</h2>
+        <div class="stats3">
+          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
+          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
+          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
+        </div>
+      </article>
+
+      <article class="card">
         <div class="card-head">
           <h2>Elpris per timme</h2>
           <div class="legend">
@@ -131,18 +154,47 @@
           <p>Med rätt elavtal kan laddningen bli ännu billigare.</p>
         </div>
         <!-- Platshållare: byt href mot affiliatelänken -->
-        <a class="btn" href="#" rel="sponsored nofollow noopener" target="_blank" id="compare-btn">Jämför elavtal</a>
+        <a class="btn compare-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför elavtal</a>
       </aside>
+    </section>
+
+    <section class="more">
+      <h2>Elpris idag per elområde</h2>
+      <p>Sverige är indelat i fyra elområden med olika elpriser. Välj ditt område för att se dagens priser och när det är billigast att ladda.</p>
+      <div class="area-grid">
+        <a class="area-card" href="elpris-se1.html"><strong>SE1</strong><span>Luleå</span><small>Elpris idag →</small></a>
+        <a class="area-card" href="elpris-se2.html"><strong>SE2</strong><span>Sundsvall</span><small>Elpris idag →</small></a>
+        <a class="area-card" href="elpris-se3.html"><strong>SE3</strong><span>Stockholm</span><small>Elpris idag →</small></a>
+        <a class="area-card" href="elpris-se4.html"><strong>SE4</strong><span>Malmö</span><small>Elpris idag →</small></a>
+      </div>
+    </section>
+
+    <section class="more">
+      <h2>Så laddar du billigare</h2>
+      <ol class="steps">
+        <li><strong>Ladda när elen är billig.</strong> Elpriset ändras varje kvart. Ofta är det billigast på natten, men inte alltid – Voltladd visar när.</li>
+        <li><strong>Ha ett elavtal som följer timpriset.</strong> Med ett tim- eller kvartsprisavtal betalar du det faktiska priset när du laddar.</li>
+        <li><strong>Schemalägg laddningen.</strong> Ställ in starttiden i bilens app eller i laddboxen så sköts det automatiskt.</li>
+      </ol>
+      <p><a href="guide.html">Läs hela guiden: så laddar du elbilen billigast →</a></p>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
+      <nav class="footer-nav" aria-label="Sidfot">
+        <a href="elpris-se1.html">Elpris SE1</a>
+        <a href="elpris-se2.html">Elpris SE2</a>
+        <a href="elpris-se3.html">Elpris SE3</a>
+        <a href="elpris-se4.html">Elpris SE4</a>
+        <a href="guide.html">Ladda billigt – guide</a>
+        <a href="om.html">Om sajten</a>
+      </nav>
       <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Spotpriserna visas utan nätavgift och skatt om du inte lägger till ett påslag. Beräkningarna är uppskattningar.</p>
-      <p>Sajten kan innehålla annonslänkar. <a href="om.html">Läs mer om sajten</a>.</p>
+      <p>Sajten innehåller annonslänkar och kan få provision. <a href="om.html#annonslankar">Läs mer</a>.</p>
     </div>
   </footer>
-
   <script src="app.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Voltladd","url":"https://voltladd.se/","inLanguage":"sv-SE"}</script>
 </body>
 </html>

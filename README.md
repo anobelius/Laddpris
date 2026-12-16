@@ -1,12 +1,26 @@
 # Voltladd
 
-Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut vad det kostar att ladda elbilen – och när det är billigast idag och i natt.
+Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut vad det kostar att ladda elbilen – och när det är billigast idag och i natt. Publiceras med GitHub Pages på https://voltladd.se.
 
-- `index.html` – kalkylatorn
-- `om.html` – om sajten och annonslänkar
-- `app.js` – hämtning av priser från elprisetjustnu.se och beräkningar
+## Filer
+
+- `app.js` – hämtning av priser från elprisetjustnu.se och alla beräkningar
 - `style.css` – design
+- `index.html`, `elpris-se1–4.html`, `guide.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
+- `robots.txt`, `site.webmanifest`, `favicon.svg`, `CNAME`, `.nojekyll` – statiska filer
+- `og.png`, `apple-touch-icon.png`, `icon-*.png` – genereras av `scripts/bilder.js`
 
-Inget byggsteg och ingen server behövs: öppna `index.html` eller publicera mappen på valfri statisk hosting (t.ex. GitHub Pages).
+## Ändra innehåll
 
-Affiliatelänken läggs in i `href` på knappen `#compare-btn` i `index.html`.
+Redigera texterna i `scripts/bygg.js` (inte HTML-filerna direkt) och kör:
+
+```sh
+node scripts/bygg.js     # skriver om HTML-sidorna och sitemap.xml
+node scripts/bilder.js   # bara om ikoner/delningsbild ändrats (kräver Playwright)
+```
+
+Inget byggsteg behövs på servern – de genererade filerna committas.
+
+## Affiliatelänk
+
+Knapparna "Jämför elavtal" har klassen `compare-btn` och `href="#"` som platshållare. Byt `href` i funktionen `ad()` i `scripts/bygg.js` och kör byggskriptet.

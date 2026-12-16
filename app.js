@@ -337,6 +337,7 @@
         "Morgondagens priser kommer vanligtvis runt kl. 13. " + info + ".";
     }
 
+    renderStats(slots, s, data);
     renderChart(slots, s, now, best, data);
     renderCheapest(slots, s, now, data);
   }
@@ -401,6 +402,26 @@
       ore(min) + " till " + ore(max) + " per kWh");
   }
 
+  function renderStats(slots, s, data) {
+    var today = slots.filter(function (sl) { return sl.key.slice(0, 10) === data.today; });
+    if (!today.length) return;
+    var min = today[0], max = today[0], sum = 0, weight = 0;
+    today.forEach(function (sl) {
+      var p = effectivePrice(sl.spot, s);
+      if (p < effectivePrice(min.spot, s)) min = sl;
+      if (p > effectivePrice(max.spot, s)) max = sl;
+      var w = (sl.end - sl.start) / 3.6e6;
+      sum += p * w;
+      weight += w;
+    });
+    $("stats-title").textContent = "Dagens elpris i " + s.area + (s.vat ? " (inkl. moms)" : " (exkl. moms)");
+    $("today-min").textContent = ore(effectivePrice(min.spot, s));
+    $("today-min-t").textContent = "kl. " + hm(min.start) + "–" + hm(min.end);
+    $("today-avg").textContent = ore(sum / weight);
+    $("today-max").textContent = ore(effectivePrice(max.spot, s));
+    $("today-max-t").textContent = "kl. " + hm(max.start) + "–" + hm(max.end);
+  }
+
   function renderCheapest(slots, s, now, data) {
     var hours = hourly(slots, s).filter(function (h) { return h.end.getTime() > now; });
     var list = $("cheap-list");
@@ -456,6 +477,12 @@
 
   populateCars();
   restoreSettings();
+  // Elområdessidor (t.ex. elpris-se3.html) startar alltid i sitt eget område.
+  var pageArea = document.querySelector("[data-area]");
+  if (pageArea) {
+    var r = form.querySelector('input[name="area"][value="' + pageArea.getAttribute("data-area") + '"]');
+    if (r) r.checked = true;
+  }
 
   form.addEventListener("input", function (e) {
     if (e.target.name === "area") refresh(false);

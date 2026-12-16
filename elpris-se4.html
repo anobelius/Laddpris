@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elpris idag SE4 Malmö – billigast att ladda elbilen | Voltladd</title>
+  <meta name="description" content="Dagens elpris i elområde SE4 (Malmö) timme för timme. Se vad det kostar att ladda elbilen nu och när det är billigast idag och i natt.">
+  <link rel="canonical" href="https://voltladd.se/elpris-se4.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Voltladd">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="Elpris idag SE4 Malmö – billigast att ladda elbilen | Voltladd">
+  <meta property="og:description" content="Dagens elpris i elområde SE4 (Malmö) timme för timme. Se vad det kostar att ladda elbilen nu och när det är billigast idag och i natt.">
+  <meta property="og:url" content="https://voltladd.se/elpris-se4.html">
+  <meta property="og:image" content="https://voltladd.se/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="index.html"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>Voltladd</a>
+      <nav>
+        <a href="index.html">Kalkylator</a>
+        <a href="guide.html">Guide</a>
+        <a href="om.html">Om sajten</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" data-area="SE4">
+    <section class="intro">
+      <p class="eyebrow">Elområde SE4 · Malmö</p>
+      <h1>Elpris idag i SE4 – när är det billigast att ladda?</h1>
+      <p>Dagens elpriser för elområde SE4, som bland annat omfattar Malmö, Helsingborg, Lund och Kristianstad. Välj bil och laddnivå så räknar Voltladd ut vad laddningen kostar och när det är billigast.</p>
+    </section>
+
+    <section class="card" aria-labelledby="settings-title">
+      <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
+      <form id="settings" class="settings" autocomplete="off">
+        <div class="field">
+          <span class="label" id="area-label">Elområde</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="area-label">
+            <label><input type="radio" name="area" value="SE1"><span>SE1<small>Luleå</small></span></label>
+            <label><input type="radio" name="area" value="SE2"><span>SE2<small>Sundsvall</small></span></label>
+            <label><input type="radio" name="area" value="SE3"><span>SE3<small>Stockholm</small></span></label>
+            <label><input type="radio" name="area" value="SE4" checked><span>SE4<small>Malmö</small></span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="car">Bilmodell</label>
+          <select id="car" name="car"></select>
+        </div>
+
+        <div class="field" id="custom-battery-field" hidden>
+          <label class="label" for="battery">Batteristorlek (kWh)</label>
+          <input id="battery" name="battery" type="number" min="5" max="250" step="0.1" value="60" inputmode="decimal">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="label" for="from">Från <output id="from-out" for="from">20 %</output></label>
+            <input id="from" name="from" type="range" min="0" max="100" step="5" value="20">
+          </div>
+          <div class="field">
+            <label class="label" for="to">Till <output id="to-out" for="to">80 %</output></label>
+            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80">
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary>Fler inställningar</summary>
+          <div class="field-row">
+            <div class="field">
+              <label class="label" for="power">Laddeffekt</label>
+              <select id="power" name="power">
+                <option value="2.3">2,3 kW (vanligt uttag)</option>
+                <option value="3.7">3,7 kW (laddbox 1-fas)</option>
+                <option value="7.4">7,4 kW (laddbox 1-fas 32 A)</option>
+                <option value="11" selected>11 kW (laddbox 3-fas)</option>
+                <option value="22">22 kW (laddbox 3-fas 32 A)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="fees">Påslag (öre/kWh)</label>
+              <input id="fees" name="fees" type="number" min="0" max="500" step="1" value="0" inputmode="decimal">
+              <small class="hint">Inkl. moms, t.ex. nätavgift, energiskatt och elhandlarens påslag.</small>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="vat" name="vat" checked> Räkna med moms (25 %)</label>
+          <label class="check"><input type="checkbox" id="losses" name="losses" checked> Räkna med laddförluster (ca 10 %)</label>
+        </details>
+      </form>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <section id="results" class="results" hidden>
+      <div class="result-grid">
+        <article class="card stat">
+          <h2>Ladda nu</h2>
+          <p class="big" id="cost-now">–</p>
+          <p class="sub" id="cost-now-sub"></p>
+        </article>
+        <article class="card stat stat-best">
+          <h2>Billigast idag/i natt</h2>
+          <p class="big" id="cost-best">–</p>
+          <p class="sub" id="cost-best-sub"></p>
+        </article>
+      </div>
+
+      <p class="summary" id="summary"></p>
+
+      <article class="card">
+        <h2 id="stats-title">Dagens elpris</h2>
+        <div class="stats3">
+          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
+          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
+          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Elpris per timme</h2>
+          <div class="legend">
+            <span><i class="sw sw-low"></i>Billigt</span>
+            <span><i class="sw sw-mid"></i>Medel</span>
+            <span><i class="sw sw-high"></i>Dyrt</span>
+            <span><i class="sw sw-sel"></i>Bästa laddfönster</span>
+          </div>
+        </div>
+        <div class="chart-scroll">
+          <div class="chart" id="chart" role="img" aria-label="Stapeldiagram med elpris per timme"></div>
+        </div>
+        <p class="hint" id="chart-note"></p>
+      </article>
+
+      <article class="card">
+        <h2>Billigaste timmarna</h2>
+        <ol class="cheap-list" id="cheap-list"></ol>
+      </article>
+
+      <aside class="card ad">
+        <div>
+          <span class="ad-label">Annonslänk</span>
+          <h2>Betalar du för mycket för elen?</h2>
+          <p>Med rätt elavtal kan laddningen bli ännu billigare.</p>
+        </div>
+        <!-- Platshållare: byt href mot affiliatelänken -->
+        <a class="btn compare-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför elavtal</a>
+      </aside>
+    </section>
+
+    <section class="more prose">
+      <h2>Om elområde SE4</h2>
+      <p>Elområde 4 i södra Sverige har ofta de högsta elpriserna, eftersom området har mindre egen elproduktion och är tätt sammankopplat med elmarknaden i Danmark och Tyskland. Här kan det göra stor skillnad att ladda under dygnets billigaste timmar.</p>
+      <p>Priserna ovan är spotpriser från elbörsen. Morgondagens priser publiceras vanligtvis runt kl. 13, och då visar Voltladd även de billigaste timmarna i natt och i morgon.</p>
+      <p><a href="guide.html">Tips: så laddar du elbilen billigast →</a></p>
+    </section>
+
+    <section class="more">
+      <h2>Andra elområden</h2>
+      <div class="area-grid">
+        <a class="area-card" href="elpris-se1.html"><strong>SE1</strong><span>Luleå</span><small>Elpris idag →</small></a>
+        <a class="area-card" href="elpris-se2.html"><strong>SE2</strong><span>Sundsvall</span><small>Elpris idag →</small></a>
+        <a class="area-card" href="elpris-se3.html"><strong>SE3</strong><span>Stockholm</span><small>Elpris idag →</small></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav class="footer-nav" aria-label="Sidfot">
+        <a href="elpris-se1.html">Elpris SE1</a>
+        <a href="elpris-se2.html">Elpris SE2</a>
+        <a href="elpris-se3.html">Elpris SE3</a>
+        <a href="elpris-se4.html">Elpris SE4</a>
+        <a href="guide.html">Ladda billigt – guide</a>
+        <a href="om.html">Om sajten</a>
+      </nav>
+      <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Spotpriserna visas utan nätavgift och skatt om du inte lägger till ett påslag. Beräkningarna är uppskattningar.</p>
+      <p>Sajten innehåller annonslänkar och kan få provision. <a href="om.html#annonslankar">Läs mer</a>.</p>
+    </div>
+  </footer>
+  <script src="app.js"></script>
+</body>
+</html>

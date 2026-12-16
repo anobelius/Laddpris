@@ -1,0 +1,475 @@
+#!/usr/bin/env node
+/* Genererar sajtens HTML-sidor och sitemap.xml från gemensamma delar.
+ * Kör från repots rot:  node scripts/bygg.js
+ * Inga beroenden – resultatet är vanliga statiska filer. */
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const SITE = "https://voltladd.se";
+const NAME = "Voltladd";
+const UPDATED = new Date().toISOString().slice(0, 10);
+
+const AREAS = {
+  SE1: {
+    city: "Luleå",
+    cities: "Luleå, Kiruna och Gällivare",
+    text: "Elområde 1 är Sveriges nordligaste elområde. Här finns mycket vattenkraft och förhållandevis liten förbrukning, så elpriset är ofta bland de lägsta i landet. Skillnaden mellan dyra och billiga timmar kan ändå bli stor, särskilt under kalla vinterdagar."
+  },
+  SE2: {
+    city: "Sundsvall",
+    cities: "Sundsvall, Umeå och Östersund",
+    text: "Elområde 2 omfattar stora delar av Norrland och har gott om vattenkraft och vindkraft. Priserna ligger ofta nära dem i SE1, men när det blåser mycket eller lite kan priset svänga kraftigt mellan timmarna."
+  },
+  SE3: {
+    city: "Stockholm",
+    cities: "Stockholm, Göteborg, Uppsala, Västerås och Örebro",
+    text: "Elområde 3 är det största elområdet sett till antal invånare och elförbrukning. Priset påverkas både av vattenkraften i norr och av elpriserna i grannländerna, och skillnaden mellan dag och natt kan vara stor. Därför lönar det sig ofta att välja rätt laddtimmar."
+  },
+  SE4: {
+    city: "Malmö",
+    cities: "Malmö, Helsingborg, Lund och Kristianstad",
+    text: "Elområde 4 i södra Sverige har ofta de högsta elpriserna, eftersom området har mindre egen elproduktion och är tätt sammankopplat med elmarknaden i Danmark och Tyskland. Här kan det göra stor skillnad att ladda under dygnets billigaste timmar."
+  }
+};
+
+// ---------- Gemensamma delar ----------
+
+const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>`;
+
+function head({ title, description, file, abs }) {
+  const p = abs ? "/" : "";
+  const url = SITE + "/" + (file === "index.html" ? "" : file);
+  return `<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${title}</title>
+  <meta name="description" content="${description}">
+  ${file === "404.html" ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="${NAME}">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="${title}">
+  <meta property="og:description" content="${description}">
+  <meta property="og:url" content="${url}">
+  <meta property="og:image" content="${SITE}/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="${p}favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
+  <link rel="manifest" href="${p}site.webmanifest">
+  <link rel="stylesheet" href="${p}style.css">
+</head>`;
+}
+
+function header(active, abs) {
+  const p = abs ? "/" : "";
+  const link = (href, label, key) =>
+    `<a href="${p}${href}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`;
+  return `<header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="${p}index.html">${LOGO}${NAME}</a>
+      <nav>
+        ${link("index.html", "Kalkylator", "start")}
+        ${link("guide.html", "Guide", "guide")}
+        ${link("om.html", "Om sajten", "om")}
+      </nav>
+    </div>
+  </header>`;
+}
+
+function footer(abs) {
+  const p = abs ? "/" : "";
+  const areaLinks = Object.keys(AREAS)
+    .map((a) => `<a href="${p}elpris-${a.toLowerCase()}.html">Elpris ${a}</a>`)
+    .join("\n        ");
+  return `<footer class="site-footer">
+    <div class="wrap">
+      <nav class="footer-nav" aria-label="Sidfot">
+        ${areaLinks}
+        <a href="${p}guide.html">Ladda billigt – guide</a>
+        <a href="${p}om.html">Om sajten</a>
+      </nav>
+      <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Spotpriserna visas utan nätavgift och skatt om du inte lägger till ett påslag. Beräkningarna är uppskattningar.</p>
+      <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
+    </div>
+  </footer>`;
+}
+
+function page({ file, title, description, active, body, scripts = "", abs = false, jsonld = null }) {
+  const ld = jsonld
+    ? `\n  <script type="application/ld+json">${JSON.stringify(jsonld)}</script>`
+    : "";
+  const html = `${head({ title, description, file, abs })}
+<body>
+  ${header(active, abs)}
+
+${body}
+
+  ${footer(abs)}${scripts}${ld}
+</body>
+</html>
+`;
+  fs.writeFileSync(path.join(ROOT, file), html);
+  return file;
+}
+
+const ad = (title, text) => `<aside class="card ad">
+        <div>
+          <span class="ad-label">Annonslänk</span>
+          <h2>${title}</h2>
+          <p>${text}</p>
+        </div>
+        <!-- Platshållare: byt href mot affiliatelänken -->
+        <a class="btn compare-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför elavtal</a>
+      </aside>`;
+
+function calculator(area) {
+  const radios = Object.keys(AREAS)
+    .map((a) => `<label><input type="radio" name="area" value="${a}"${a === area ? " checked" : ""}><span>${a}<small>${AREAS[a].city}</small></span></label>`)
+    .join("\n            ");
+  return `<section class="card" aria-labelledby="settings-title">
+      <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
+      <form id="settings" class="settings" autocomplete="off">
+        <div class="field">
+          <span class="label" id="area-label">Elområde</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="area-label">
+            ${radios}
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="car">Bilmodell</label>
+          <select id="car" name="car"></select>
+        </div>
+
+        <div class="field" id="custom-battery-field" hidden>
+          <label class="label" for="battery">Batteristorlek (kWh)</label>
+          <input id="battery" name="battery" type="number" min="5" max="250" step="0.1" value="60" inputmode="decimal">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="label" for="from">Från <output id="from-out" for="from">20 %</output></label>
+            <input id="from" name="from" type="range" min="0" max="100" step="5" value="20">
+          </div>
+          <div class="field">
+            <label class="label" for="to">Till <output id="to-out" for="to">80 %</output></label>
+            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80">
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary>Fler inställningar</summary>
+          <div class="field-row">
+            <div class="field">
+              <label class="label" for="power">Laddeffekt</label>
+              <select id="power" name="power">
+                <option value="2.3">2,3 kW (vanligt uttag)</option>
+                <option value="3.7">3,7 kW (laddbox 1-fas)</option>
+                <option value="7.4">7,4 kW (laddbox 1-fas 32 A)</option>
+                <option value="11" selected>11 kW (laddbox 3-fas)</option>
+                <option value="22">22 kW (laddbox 3-fas 32 A)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="fees">Påslag (öre/kWh)</label>
+              <input id="fees" name="fees" type="number" min="0" max="500" step="1" value="0" inputmode="decimal">
+              <small class="hint">Inkl. moms, t.ex. nätavgift, energiskatt och elhandlarens påslag.</small>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="vat" name="vat" checked> Räkna med moms (25 %)</label>
+          <label class="check"><input type="checkbox" id="losses" name="losses" checked> Räkna med laddförluster (ca 10 %)</label>
+        </details>
+      </form>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <section id="results" class="results" hidden>
+      <div class="result-grid">
+        <article class="card stat">
+          <h2>Ladda nu</h2>
+          <p class="big" id="cost-now">–</p>
+          <p class="sub" id="cost-now-sub"></p>
+        </article>
+        <article class="card stat stat-best">
+          <h2>Billigast idag/i natt</h2>
+          <p class="big" id="cost-best">–</p>
+          <p class="sub" id="cost-best-sub"></p>
+        </article>
+      </div>
+
+      <p class="summary" id="summary"></p>
+
+      <article class="card">
+        <h2 id="stats-title">Dagens elpris</h2>
+        <div class="stats3">
+          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
+          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
+          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Elpris per timme</h2>
+          <div class="legend">
+            <span><i class="sw sw-low"></i>Billigt</span>
+            <span><i class="sw sw-mid"></i>Medel</span>
+            <span><i class="sw sw-high"></i>Dyrt</span>
+            <span><i class="sw sw-sel"></i>Bästa laddfönster</span>
+          </div>
+        </div>
+        <div class="chart-scroll">
+          <div class="chart" id="chart" role="img" aria-label="Stapeldiagram med elpris per timme"></div>
+        </div>
+        <p class="hint" id="chart-note"></p>
+      </article>
+
+      <article class="card">
+        <h2>Billigaste timmarna</h2>
+        <ol class="cheap-list" id="cheap-list"></ol>
+      </article>
+
+      ${ad("Betalar du för mycket för elen?", "Med rätt elavtal kan laddningen bli ännu billigare.")}
+    </section>`;
+}
+
+function areaCards(except) {
+  return `<div class="area-grid">
+        ${Object.keys(AREAS)
+          .filter((a) => a !== except)
+          .map((a) => `<a class="area-card" href="elpris-${a.toLowerCase()}.html"><strong>${a}</strong><span>${AREAS[a].city}</span><small>Elpris idag →</small></a>`)
+          .join("\n        ")}
+      </div>`;
+}
+
+const SCRIPT = `\n  <script src="app.js"></script>`;
+const written = [];
+
+// ---------- Startsidan ----------
+
+written.push(page({
+  file: "index.html",
+  title: `${NAME} – när är det billigast att ladda elbilen?`,
+  description: "Se dagens elpriser och räkna ut vad det kostar att ladda din elbil nu – och när det är billigast att ladda idag och i natt. Gratis för SE1–SE4.",
+  active: "start",
+  scripts: SCRIPT,
+  jsonld: {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: NAME,
+    url: SITE + "/",
+    inLanguage: "sv-SE"
+  },
+  body: `  <main class="wrap">
+    <section class="intro">
+      <h1>Vad kostar det att ladda bilen?</h1>
+      <p>Välj elområde, bil och laddnivå – ${NAME} räknar ut vad laddningen kostar just nu och när det är billigast idag och i natt.</p>
+    </section>
+
+    ${calculator("SE3")}
+
+    <section class="more">
+      <h2>Elpris idag per elområde</h2>
+      <p>Sverige är indelat i fyra elområden med olika elpriser. Välj ditt område för att se dagens priser och när det är billigast att ladda.</p>
+      ${areaCards()}
+    </section>
+
+    <section class="more">
+      <h2>Så laddar du billigare</h2>
+      <ol class="steps">
+        <li><strong>Ladda när elen är billig.</strong> Elpriset ändras varje kvart. Ofta är det billigast på natten, men inte alltid – ${NAME} visar när.</li>
+        <li><strong>Ha ett elavtal som följer timpriset.</strong> Med ett tim- eller kvartsprisavtal betalar du det faktiska priset när du laddar.</li>
+        <li><strong>Schemalägg laddningen.</strong> Ställ in starttiden i bilens app eller i laddboxen så sköts det automatiskt.</li>
+      </ol>
+      <p><a href="guide.html">Läs hela guiden: så laddar du elbilen billigast →</a></p>
+    </section>
+  </main>`
+}));
+
+// ---------- Elområdessidor ----------
+
+for (const [area, info] of Object.entries(AREAS)) {
+  const file = `elpris-${area.toLowerCase()}.html`;
+  written.push(page({
+    file,
+    title: `Elpris idag ${area} ${info.city} – billigast att ladda elbilen | ${NAME}`,
+    description: `Dagens elpris i elområde ${area} (${info.city}) timme för timme. Se vad det kostar att ladda elbilen nu och när det är billigast idag och i natt.`,
+    active: "",
+    scripts: SCRIPT,
+    body: `  <main class="wrap" data-area="${area}">
+    <section class="intro">
+      <p class="eyebrow">Elområde ${area} · ${info.city}</p>
+      <h1>Elpris idag i ${area} – när är det billigast att ladda?</h1>
+      <p>Dagens elpriser för elområde ${area}, som bland annat omfattar ${info.cities}. Välj bil och laddnivå så räknar ${NAME} ut vad laddningen kostar och när det är billigast.</p>
+    </section>
+
+    ${calculator(area)}
+
+    <section class="more prose">
+      <h2>Om elområde ${area}</h2>
+      <p>${info.text}</p>
+      <p>Priserna ovan är spotpriser från elbörsen. Morgondagens priser publiceras vanligtvis runt kl. 13, och då visar ${NAME} även de billigaste timmarna i natt och i morgon.</p>
+      <p><a href="guide.html">Tips: så laddar du elbilen billigast →</a></p>
+    </section>
+
+    <section class="more">
+      <h2>Andra elområden</h2>
+      ${areaCards(area)}
+    </section>
+  </main>`
+  }));
+}
+
+// ---------- Guide ----------
+
+const FAQ = [
+  ["Vad kostar det att ladda en elbil hemma?",
+    "Det beror på hur mycket du laddar och vad elen kostar. Ett exempel: laddar du 45 kWh (ungefär från 20 till 80 procent i en bil med 75 kWh batteri) och betalar totalt 1,50 kr per kWh inklusive nätavgift, skatt och moms blir det cirka 68 kronor. Med kalkylatorn på startsidan kan du räkna med dagens priser."],
+  ["Hur lång tid tar det att ladda en elbil?",
+    "Dela energin du behöver med laddeffekten. 45 kWh tar ungefär 4 timmar med en laddbox på 11 kW, drygt 6 timmar med 7,4 kW och nästan ett dygn från ett vanligt uttag på 2,3 kW."],
+  ["Är det alltid billigast att ladda på natten?",
+    "Ofta, men inte alltid. Blåsiga dagar eller soliga mitt på dagen kan priset vara lägre än på natten. Därför är det bra att titta på dagens faktiska priser innan du bestämmer när du ska ladda."],
+  ["När kommer morgondagens elpriser?",
+    "Spotpriserna för nästa dygn publiceras vanligtvis strax efter kl. 13. Efter det kan du se och planera för nattens och morgondagens billigaste timmar."],
+  ["Hur mycket försvinner i laddförluster?",
+    "En del av energin blir värme i laddaren och batteriet. Räkna med ungefär 5–15 procent, och mer vid låg laddeffekt från ett vanligt uttag eller i kyla."]
+];
+
+written.push(page({
+  file: "guide.html",
+  title: `Så laddar du elbilen billigast – guide | ${NAME}`,
+  description: "Guide: så laddar du elbilen så billigt som möjligt. Rätt elavtal, rätt timmar, laddbox eller uttag, laddförluster och effektavgift.",
+  active: "guide",
+  jsonld: {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map(([q, a]) => ({
+      "@type": "Question",
+      name: q,
+      acceptedAnswer: { "@type": "Answer", text: a }
+    }))
+  },
+  body: `  <main class="wrap prose">
+    <h1>Så laddar du elbilen billigast</h1>
+    <p class="lead">Samma laddning kan kosta flera gånger mer vid fel tidpunkt. Med några enkla vanor kan du sänka kostnaden rejält – utan att köra mindre.</p>
+
+    <nav class="toc" aria-label="Innehåll">
+      <a href="#ratt-tid">Ladda vid rätt tid</a>
+      <a href="#elavtal">Välj rätt elavtal</a>
+      <a href="#schemalagg">Schemalägg laddningen</a>
+      <a href="#laddbox">Laddbox eller uttag</a>
+      <a href="#laddniva">Rätt laddnivå</a>
+      <a href="#effektavgift">Effektavgift</a>
+      <a href="#fragor">Vanliga frågor</a>
+    </nav>
+
+    <h2 id="ratt-tid">1. Ladda när elen är billig</h2>
+    <p>Elpriset på elbörsen sätts för varje kvart och kan skilja mycket under ett dygn. Ofta är elen billigast på natten när förbrukningen är låg, och dyrast på morgonen och tidig kväll. Blåsiga eller soliga dagar kan det också vara billigt mitt på dagen.</p>
+    <p>En elbil står oftast parkerad många timmar i sträck, så du kan nästan alltid välja de billigaste timmarna. <a href="index.html">Kalkylatorn</a> visar vilket laddfönster som är billigast idag och i natt.</p>
+
+    <h2 id="elavtal">2. Välj ett elavtal som följer priset</h2>
+    <p>För att tjäna på billiga timmar behöver du ett elavtal där du betalar det faktiska priset när du använder elen – ett så kallat tim- eller kvartsprisavtal. Med ett vanligt rörligt avtal betalar du i stället ett snittpris för hela månaden, och med fast pris samma pris hela tiden. Då spelar det ingen roll för din kostnad när du laddar.</p>
+    <p>Kör du mycket och kan ladda på natten är ett timprisavtal ofta det billigaste alternativet. Jämför avtalens påslag och månadsavgifter innan du byter.</p>
+
+    ${ad("Hitta ett billigare elavtal", "Jämför elavtal med timpris och se vad du kan spara.")}
+
+    <h2 id="schemalagg">3. Schemalägg laddningen</h2>
+    <p>Du behöver inte gå ut och koppla in bilen mitt i natten. De flesta elbilar och laddboxar låter dig ställa in när laddningen ska starta eller vara klar. Vissa elbolag och laddboxar erbjuder också smart laddning som automatiskt väljer de billigaste timmarna.</p>
+
+    <h2 id="laddbox">4. Laddbox eller vanligt uttag?</h2>
+    <p>Ett vanligt eluttag ger runt 2,3 kW, vilket betyder lång laddtid och ofta högre laddförluster. Vanliga uttag är inte heller gjorda för hög belastning under många timmar. En fast installerad laddbox är säkrare, laddar snabbare och gör det lättare att hinna ladda under de billigaste timmarna.</p>
+    <p>Installation av laddbox kan ge skattereduktion för grön teknik. Kontrollera aktuella regler och belopp hos Skatteverket innan du beställer.</p>
+
+    <h2 id="laddniva">5. Ladda till rätt nivå</h2>
+    <p>Till vardags räcker det oftast att ladda till ungefär 80 procent, vilket är skonsamt för många batterier. Ladda till 100 procent inför längre resor. Vissa bilar med LFP-batteri ska enligt tillverkaren laddas fullt regelbundet – följ instruktionerna för din bil.</p>
+    <p>Kom också ihåg laddförlusterna: räkna med att 5–15 procent mer el går åt än det som hamnar i batteriet.</p>
+
+    <h2 id="effektavgift">6. Håll koll på effektavgiften</h2>
+    <p>Vissa nätbolag tar betalt efter dina högsta effekttoppar, så kallad effektavgift. Laddar du med hög effekt samtidigt som spisen, tvättmaskinen och värmen är igång kan nätavgiften bli dyrare. Ladda hellre på natten, eller sänk laddeffekten om du har effektavgift.</p>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${FAQ.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+
+    <p class="cta-row"><a class="btn" href="index.html">Räkna ut din laddkostnad</a></p>
+  </main>`
+}));
+
+// ---------- Om sajten ----------
+
+written.push(page({
+  file: "om.html",
+  title: `Om sajten – ${NAME}`,
+  description: `Om ${NAME}: hur beräkningarna går till, var elpriserna kommer ifrån och hur sajten finansieras.`,
+  active: "om",
+  body: `  <main class="wrap prose">
+    <h1>Om ${NAME}</h1>
+    <p class="lead">${NAME} är ett gratis verktyg som hjälper dig att ladda elbilen när elen är som billigast.</p>
+
+    <h2>Så fungerar det</h2>
+    <p>Varje dag hämtar sajten dagens spotpriser för ditt elområde (SE1–SE4) och, när de har publicerats runt kl. 13, även morgondagens priser. Utifrån bilens batteristorlek, laddnivåerna du väljer och laddeffekten räknar ${NAME} ut hur mycket energi som behövs, vad det kostar att börja ladda direkt och vilket sammanhängande laddfönster som blir billigast idag och i natt.</p>
+    <p>Elpriserna sätts numera per kvart. ${NAME} använder kvartspriserna i beräkningen när de finns, och timpriser annars.</p>
+
+    <h2>Var kommer elpriserna ifrån?</h2>
+    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Under &rdquo;Fler inställningar&rdquo; kan du lägga till moms och ett eget påslag för att komma närmare det du faktiskt betalar.</p>
+
+    <h2>Hur exakt är det?</h2>
+    <p>Beräkningarna är uppskattningar. Batteristorlekarna är ungefärliga, laddförlusterna varierar och bilen laddar ofta långsammare när batteriet närmar sig fullt. Se resultatet som en vägledning, inte som en exakt kostnad.</p>
+
+    <h2 id="annonslankar">Annonslänkar och provision</h2>
+    <p>${NAME} är gratis att använda. För att täcka kostnaderna innehåller sajten annonslänkar, till exempel till tjänster där du kan jämföra elavtal. Om du klickar på en sådan länk och tecknar ett avtal kan ${NAME} få provision från företaget. Det kostar inget extra för dig.</p>
+    <p>Annonslänkar är alltid märkta med <strong>&rdquo;Annonslänk&rdquo;</strong>. Provisionen påverkar inte hur elpriserna eller laddkostnaderna räknas ut.</p>
+
+    <h2>Integritet</h2>
+    <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (elområde, bil och laddnivåer) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
+
+    <p class="cta-row"><a class="btn" href="index.html">Till laddkalkylatorn</a></p>
+  </main>`
+}));
+
+// ---------- 404 ----------
+
+page({
+  file: "404.html",
+  abs: true,
+  title: `Sidan hittades inte – ${NAME}`,
+  description: "Sidan du letar efter finns inte.",
+  active: "",
+  body: `  <main class="wrap prose notfound">
+    <p class="big404" aria-hidden="true">404</p>
+    <h1>Sidan hittades inte</h1>
+    <p class="lead">Sidan kan ha flyttats eller tagits bort. Men elpriset för idag hittar du här:</p>
+    <p class="cta-row"><a class="btn" href="/">Till laddkalkylatorn</a></p>
+    <p><a href="/elpris-se1.html">SE1</a> · <a href="/elpris-se2.html">SE2</a> · <a href="/elpris-se3.html">SE3</a> · <a href="/elpris-se4.html">SE4</a> · <a href="/guide.html">Guide</a></p>
+  </main>`
+});
+
+// ---------- sitemap.xml ----------
+
+const urls = written.map((f) => {
+  const loc = SITE + "/" + (f === "index.html" ? "" : f);
+  const daily = f === "index.html" || f.startsWith("elpris-");
+  return `  <url>
+    <loc>${loc}</loc>
+    <lastmod>${UPDATED}</lastmod>
+    <changefreq>${daily ? "daily" : "monthly"}</changefreq>
+  </url>`;
+});
+fs.writeFileSync(
+  path.join(ROOT, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join("\n")}
+</urlset>
+`
+);
+
+console.log("Skrev", written.concat("404.html", "sitemap.xml").join(", "));

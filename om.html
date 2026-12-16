@@ -5,16 +5,30 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Om sajten – Voltladd</title>
   <meta name="description" content="Om Voltladd: hur beräkningarna går till, var elpriserna kommer ifrån och hur sajten finansieras.">
+  <link rel="canonical" href="https://voltladd.se/om.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Voltladd">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="Om sajten – Voltladd">
+  <meta property="og:description" content="Om Voltladd: hur beräkningarna går till, var elpriserna kommer ifrån och hur sajten finansieras.">
+  <meta property="og:url" content="https://voltladd.se/om.html">
+  <meta property="og:image" content="https://voltladd.se/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0f766e">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="logo" href="index.html"><span class="logo-mark">⚡</span>Voltladd</a>
+      <a class="logo" href="index.html"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>Voltladd</a>
       <nav>
-        <a href="index.html">Start</a>
+        <a href="index.html">Kalkylator</a>
+        <a href="guide.html">Guide</a>
         <a href="om.html" aria-current="page">Om sajten</a>
       </nav>
     </div>
@@ -34,19 +48,28 @@
     <h2>Hur exakt är det?</h2>
     <p>Beräkningarna är uppskattningar. Batteristorlekarna är ungefärliga, laddförlusterna varierar och bilen laddar ofta långsammare när batteriet närmar sig fullt. Se resultatet som en vägledning, inte som en exakt kostnad.</p>
 
-    <h2>Annonslänkar och provision</h2>
-    <p>Voltladd är gratis att använda. För att täcka kostnaderna kan sajten innehålla annonslänkar, till exempel till tjänster där du kan jämföra elavtal. Om du klickar på en sådan länk och tecknar ett avtal kan Voltladd få provision från företaget. Det kostar inget extra för dig.</p>
+    <h2 id="annonslankar">Annonslänkar och provision</h2>
+    <p>Voltladd är gratis att använda. För att täcka kostnaderna innehåller sajten annonslänkar, till exempel till tjänster där du kan jämföra elavtal. Om du klickar på en sådan länk och tecknar ett avtal kan Voltladd få provision från företaget. Det kostar inget extra för dig.</p>
     <p>Annonslänkar är alltid märkta med <strong>&rdquo;Annonslänk&rdquo;</strong>. Provisionen påverkar inte hur elpriserna eller laddkostnaderna räknas ut.</p>
 
     <h2>Integritet</h2>
     <p>Voltladd har inga konton och använder inga spårningscookies. Dina val (elområde, bil och laddnivåer) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
 
-    <p><a class="btn" href="index.html">Till laddkalkylatorn</a></p>
+    <p class="cta-row"><a class="btn" href="index.html">Till laddkalkylatorn</a></p>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Beräkningarna är uppskattningar.</p>
+      <nav class="footer-nav" aria-label="Sidfot">
+        <a href="elpris-se1.html">Elpris SE1</a>
+        <a href="elpris-se2.html">Elpris SE2</a>
+        <a href="elpris-se3.html">Elpris SE3</a>
+        <a href="elpris-se4.html">Elpris SE4</a>
+        <a href="guide.html">Ladda billigt – guide</a>
+        <a href="om.html">Om sajten</a>
+      </nav>
+      <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Spotpriserna visas utan nätavgift och skatt om du inte lägger till ett påslag. Beräkningarna är uppskattningar.</p>
+      <p>Sajten innehåller annonslänkar och kan få provision. <a href="om.html#annonslankar">Läs mer</a>.</p>
     </div>
   </footer>
 </body>
