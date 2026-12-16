@@ -1,4 +1,4 @@
-# Laddarna
+# Laddpris
 
 Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut vad det kostar att ladda elbilen – och när det är billigast idag och i natt.
 
