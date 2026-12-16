@@ -5,8 +5,9 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 ## Filer
 
 - `app.js` – hämtning av priser från elprisetjustnu.se och alla beräkningar
+- `cars.js` – billistan (batteri, förbrukning). `popular: true` ger en egen bilsida
 - `style.css` – design
-- `index.html`, `elpris-se1–4.html`, `guide.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
+- `index.html`, `elpris-se1–4.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
 - `robots.txt`, `site.webmanifest`, `favicon.svg`, `CNAME`, `.nojekyll` – statiska filer
 - `og.png`, `apple-touch-icon.png`, `icon-*.png` – genereras av `scripts/bilder.js`
 

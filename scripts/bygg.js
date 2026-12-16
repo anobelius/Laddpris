@@ -7,6 +7,8 @@
 const fs = require("fs");
 const path = require("path");
 
+const vm = require("vm");
+
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://voltladd.se";
 const NAME = "Voltladd";
@@ -34,6 +36,17 @@ const AREAS = {
     text: "Elområde 4 i södra Sverige har ofta de högsta elpriserna, eftersom området har mindre egen elproduktion och är tätt sammankopplat med elmarknaden i Danmark och Tyskland. Här kan det göra stor skillnad att ladda under dygnets billigaste timmar."
   }
 };
+
+// Bildata delas med kalkylatorn (cars.js).
+const carSandbox = { window: {} };
+vm.runInNewContext(fs.readFileSync(path.join(ROOT, "cars.js"), "utf8"), carSandbox);
+const CARS = carSandbox.window.VOLTLADD_CARS;
+const POPULAR = CARS.filter((c) => c.popular);
+const carName = (c) => `${c.brand} ${c.model}`;
+const carFile = (c) => `ladda-${c.id}.html`;
+
+// Svensk talformattering
+const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // ---------- Gemensamma delar ----------
 
@@ -93,6 +106,7 @@ function footer(abs) {
     <div class="wrap">
       <nav class="footer-nav" aria-label="Sidfot">
         ${areaLinks}
+        <a href="${p}bilar.html">Laddkostnad per bil</a>
         <a href="${p}guide.html">Ladda billigt – guide</a>
         <a href="${p}om.html">Om sajten</a>
       </nav>
@@ -297,7 +311,13 @@ function areaCards(except) {
       </div>`;
 }
 
-const SCRIPT = `\n  <script src="app.js"></script>`;
+function carCards(list) {
+  return `<div class="area-grid">
+        ${list.map((c) => `<a class="area-card" href="${carFile(c)}"><span>${c.brand}</span><strong class="car-model">${c.model}</strong><small>${c.kwh} kWh · laddkostnad →</small></a>`).join("\n        ")}
+      </div>`;
+}
+
+const SCRIPT = `\n  <script src="cars.js"></script>\n  <script src="app.js"></script>`;
 const written = [];
 
 // ---------- Startsidan ----------
@@ -327,6 +347,13 @@ written.push(page({
       <h2>Elpris idag per elområde</h2>
       <p>Sverige är indelat i fyra elområden med olika elpriser. Välj ditt område för att se dagens priser och när det är billigast att ladda.</p>
       ${areaCards()}
+    </section>
+
+    <section class="more">
+      <h2>Vad kostar det att ladda din bil?</h2>
+      <p>Laddkostnad, laddtid och kostnad per mil för populära elbilar.</p>
+      ${carCards(POPULAR.slice(0, 8))}
+      <p><a href="bilar.html">Se alla bilar →</a></p>
     </section>
 
     <section class="more">
@@ -374,6 +401,116 @@ for (const [area, info] of Object.entries(AREAS)) {
   </main>`
   }));
 }
+
+// ---------- Bilsidor ----------
+
+const LOSS = 0.9;
+const PRICES = [1, 1.5, 2, 2.5]; // kr/kWh totalt
+const POWERS = [[2.3, "Vanligt uttag (2,3 kW)"], [3.7, "Laddbox 1-fas (3,7 kW)"], [11, "Laddbox 3-fas (11 kW)"]];
+
+for (const c of POPULAR) {
+  const name = carName(c);
+  const e2080 = (c.kwh * 0.6) / LOSS;
+  const eFull = c.kwh / LOSS;
+  const range = c.kwh / c.mil;
+  const perMil = (p) => (c.mil / LOSS) * p;
+  const faq = [
+    [`Vad kostar det att ladda en ${name}?`,
+      `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 1,50 kr per kWh kostar det cirka ${fmt(e2080 * 1.5)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * 1.5)} kronor vid samma pris.`],
+    [`Hur lång tid tar det att ladda en ${name} hemma?`,
+      `Från 20 till 80 procent tar det ungefär ${fmt(e2080 / 11, 1)} timmar med en laddbox på 11 kW, om bilen klarar den effekten, och cirka ${fmt(e2080 / 2.3)} timmar från ett vanligt uttag.`],
+    [`Vad kostar det att köra en mil med en ${name}?`,
+      `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(1.5), 2)} kronor per mil vid ett totalt elpris på 1,50 kr per kWh, inklusive laddförluster.`]
+  ];
+  const others = POPULAR.filter((o) => o !== c).slice(0, 6);
+  written.push(page({
+    file: carFile(c),
+    title: `Vad kostar det att ladda en ${name}? Laddkostnad idag | ${NAME}`,
+    description: `Se vad det kostar att ladda en ${name} (${c.kwh} kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.`,
+    active: "",
+    scripts: SCRIPT,
+    jsonld: {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+    },
+    body: `  <main class="wrap" data-car="${c.id}">
+    <section class="intro">
+      <p class="eyebrow">${c.brand} · ${c.kwh} kWh</p>
+      <h1>Vad kostar det att ladda en ${name}?</h1>
+      <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. Välj elområde och laddnivå nedan så räknar ${NAME} ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
+    </section>
+
+    <div class="fact-grid">
+      <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} kWh</strong><small>användbar kapacitet</small></div>
+      <div class="card fact"><span>Förbrukning</span><strong>ca ${fmt(c.mil, 2)} kWh/mil</strong><small>blandad körning</small></div>
+      <div class="card fact"><span>Räckvidd</span><strong>ca ${fmt(range)} mil</strong><small>kortare vintertid</small></div>
+    </div>
+
+    ${calculator("SE3")}
+
+    <section class="more prose">
+      <h2>Laddkostnad för ${name} vid olika elpriser</h2>
+      <p>Totalpris per kWh inklusive nätavgift, energiskatt och moms. Beräknat med cirka 10 procent laddförluster.</p>
+      <div class="table-scroll">
+        <table class="price-table">
+          <thead><tr><th>Elpris</th><th>20–80 %</th><th>0–100 %</th><th>Per mil</th></tr></thead>
+          <tbody>
+            ${PRICES.map((p) => `<tr><td>${fmt(p, 2)} kr/kWh</td><td>${fmt(e2080 * p)} kr</td><td>${fmt(eFull * p)} kr</td><td>${fmt(perMil(p), 2)} kr</td></tr>`).join("\n            ")}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Hur lång tid tar det att ladda?</h2>
+      <p>Ungefärlig laddtid från 20 till 80 procent (${fmt(e2080)} kWh från elnätet). Bilens inbyggda laddare kan begränsa effekten – kontrollera vad din bil klarar.</p>
+      <div class="table-scroll">
+        <table class="price-table">
+          <thead><tr><th>Laddning</th><th>20–80 %</th></tr></thead>
+          <tbody>
+            ${POWERS.map(([kw, label]) => `<tr><td>${label}</td><td>ca ${fmt(e2080 / kw, 1)} h</td></tr>`).join("\n            ")}
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Vanliga frågor</h2>
+      ${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n      ")}
+      <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller, versioner, körsätt och väder.</p>
+    </section>
+
+    <section class="more">
+      <h2>Andra populära elbilar</h2>
+      ${carCards(others)}
+      <p><a href="bilar.html">Se alla bilar →</a></p>
+    </section>
+  </main>`
+  }));
+}
+
+written.push(page({
+  file: "bilar.html",
+  title: `Vad kostar det att ladda elbilen? Alla bilar | ${NAME}`,
+  description: "Laddkostnad, batteristorlek och kostnad per mil för populära elbilar i Sverige. Jämför vad det kostar att ladda olika elbilar.",
+  active: "",
+  body: `  <main class="wrap">
+    <section class="intro">
+      <h1>Vad kostar det att ladda olika elbilar?</h1>
+      <p>Ungefärlig laddkostnad från 20 till 80 procent och kostnad per mil vid ett totalt elpris på 1,50 kr per kWh, inklusive laddförluster. Välj en bil för att räkna med dagens elpris.</p>
+    </section>
+
+    <div class="table-scroll card">
+      <table class="price-table car-table">
+        <thead><tr><th>Bil</th><th>Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
+        <tbody>
+          ${CARS.map((c) => {
+            const label = c.popular ? `<a href="${carFile(c)}">${carName(c)}</a>` : carName(c);
+            return `<tr><td>${label}</td><td>${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * 1.5)} kr</td><td>${fmt((c.mil / LOSS) * 1.5, 2)} kr</td></tr>`;
+          }).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="index.html">kalkylatorn</a>.</p>
+  </main>`
+}));
 
 // ---------- Guide ----------
 
