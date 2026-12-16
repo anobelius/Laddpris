@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elpris imorgon – timpris för SE1, SE2, SE3 och SE4 | Voltladd</title>
+  <meta name="description" content="Se morgondagens elpris timme för timme i ditt elområde. Billigaste och dyraste timmen, snittpris och jämförelse med idag för SE1–SE4.">
+  <link rel="canonical" href="https://voltladd.se/elpris-imorgon.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Voltladd">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="Elpris imorgon – timpris för SE1, SE2, SE3 och SE4 | Voltladd">
+  <meta property="og:description" content="Se morgondagens elpris timme för timme i ditt elområde. Billigaste och dyraste timmen, snittpris och jämförelse med idag för SE1–SE4.">
+  <meta property="og:url" content="https://voltladd.se/elpris-imorgon.html">
+  <meta property="og:image" content="https://voltladd.se/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="index.html"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>Voltladd</a>
+      <nav>
+        <a href="index.html">Kalkylator</a>
+        <a href="guide.html">Guide</a>
+        <a href="om.html">Om sajten</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Elpris imorgon</h1>
+      <p>Morgondagens elpris timme för timme i ditt elområde. Priserna publiceras vanligtvis strax efter kl. 13.</p>
+    </section>
+
+    <section class="card">
+      <form id="prices-form" class="settings" autocomplete="off">
+        <div class="field">
+          <span class="label" id="area-label">Elområde</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="area-label">
+            <label><input type="radio" name="area" value="SE1"><span>SE1<small>Luleå</small></span></label>
+            <label><input type="radio" name="area" value="SE2"><span>SE2<small>Sundsvall</small></span></label>
+            <label><input type="radio" name="area" value="SE3" checked><span>SE3<small>Stockholm</small></span></label>
+            <label><input type="radio" name="area" value="SE4"><span>SE4<small>Malmö</small></span></label>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
+      </form>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <p class="status" id="pending" hidden>Morgondagens priser är inte publicerade än – de kommer vanligtvis runt kl. 13. Så länge visas dagens priser.</p>
+
+    <article class="card">
+      <h2 id="day-title">Elpris imorgon</h2>
+      <div class="stats3">
+        <div><span>Lägst</span><strong id="s-min">–</strong><small id="s-min-t"></small></div>
+        <div><span>Snitt</span><strong id="s-avg">–</strong><small>per kWh</small></div>
+        <div><span>Högst</span><strong id="s-max">–</strong><small id="s-max-t"></small></div>
+      </div>
+      <p class="summary" id="compare-today"></p>
+      <div class="chart-scroll">
+        <div class="chart chart-day" id="chart" role="img" aria-label="Stapeldiagram med elpris per timme"></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Timme för timme</h2>
+      <div class="table-scroll">
+        <table class="price-table hour-table">
+          <thead><tr><th>Timme</th><th>Pris/kWh</th><th><span class="visually-hidden">Stapel</span></th></tr></thead>
+          <tbody id="hour-rows"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="table-note"></p>
+    </article>
+
+    <section class="more">
+      <h2>Snittpris per elområde</h2>
+      <div class="area-grid" id="area-avg"></div>
+    </section>
+
+    <aside class="card ad">
+      <div>
+        <span class="ad-label">Annonslänk</span>
+        <h2>Vill du betala timpris?</h2>
+        <p>Med ett timprisavtal betalar du det faktiska priset – och kan flytta förbrukningen till billiga timmar.</p>
+      </div>
+      <!-- Platshållare: byt href mot affiliatelänken -->
+      <a class="btn compare-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför elavtal</a>
+    </aside>
+
+    <section class="more">
+      <h2>Ladda elbilen när det är billigast</h2>
+      <p>Kalkylatorn räknar ut vilket sammanhängande laddfönster som blir billigast i natt och imorgon – och vad laddningen kostar.</p>
+      <p><a class="btn" href="index.html">Räkna ut din laddkostnad</a></p>
+    </section>
+
+    <section class="more prose">
+      <h2>Vanliga frågor om morgondagens elpris</h2>
+      <details class="faq"><summary>När kommer morgondagens elpris?</summary><p>Elpriserna för nästa dygn bestäms på elbörsen Nord Pool och publiceras vanligtvis strax efter kl. 13 varje dag. Sidan uppdateras automatiskt när priserna har kommit.</p></details>
+      <details class="faq"><summary>Varför är elpriset olika i SE1, SE2, SE3 och SE4?</summary><p>Sverige är indelat i fyra elområden eftersom elnätet inte kan föra över obegränsat med el från norr till söder. I norr finns mycket vattenkraft och lägre förbrukning, så priset är ofta lägre i SE1 och SE2 än i SE3 och SE4.</p></details>
+      <details class="faq"><summary>Är elpriset inklusive moms?</summary><p>Priserna visas som standard inklusive 25 procent moms, men utan nätavgift, energiskatt och elhandlarens påslag. Du kan välja att visa priserna utan moms.</p></details>
+      <details class="faq"><summary>Vilken timme är billigast imorgon?</summary><p>Det varierar från dag till dag. Ofta är elen billigast på natten och dyrast på morgonen och tidig kväll. De billigaste timmarna är markerade i grönt i tabellen.</p></details>
+      <p class="hint">Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav class="footer-nav" aria-label="Sidfot">
+        <a href="elpris-imorgon.html">Elpris imorgon</a>
+        <a href="elpris-se1.html">Elpris SE1</a>
+        <a href="elpris-se2.html">Elpris SE2</a>
+        <a href="elpris-se3.html">Elpris SE3</a>
+        <a href="elpris-se4.html">Elpris SE4</a>
+        <a href="bilar.html">Laddkostnad per bil</a>
+        <a href="guide.html">Ladda billigt – guide</a>
+        <a href="om.html">Om sajten</a>
+      </nav>
+      <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Spotpriserna visas utan nätavgift och skatt om du inte lägger till ett påslag. Beräkningarna är uppskattningar.</p>
+      <p>Sajten innehåller annonslänkar och kan få provision. <a href="om.html#annonslankar">Läs mer</a>.</p>
+    </div>
+  </footer>
+  <script src="imorgon.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Elpriserna för nästa dygn bestäms på elbörsen Nord Pool och publiceras vanligtvis strax efter kl. 13 varje dag. Sidan uppdateras automatiskt när priserna har kommit."}},{"@type":"Question","name":"Varför är elpriset olika i SE1, SE2, SE3 och SE4?","acceptedAnswer":{"@type":"Answer","text":"Sverige är indelat i fyra elområden eftersom elnätet inte kan föra över obegränsat med el från norr till söder. I norr finns mycket vattenkraft och lägre förbrukning, så priset är ofta lägre i SE1 och SE2 än i SE3 och SE4."}},{"@type":"Question","name":"Är elpriset inklusive moms?","acceptedAnswer":{"@type":"Answer","text":"Priserna visas som standard inklusive 25 procent moms, men utan nätavgift, energiskatt och elhandlarens påslag. Du kan välja att visa priserna utan moms."}},{"@type":"Question","name":"Vilken timme är billigast imorgon?","acceptedAnswer":{"@type":"Answer","text":"Det varierar från dag till dag. Ofta är elen billigast på natten och dyrast på morgonen och tidig kväll. De billigaste timmarna är markerade i grönt i tabellen."}}]}</script>
+</body>
+</html>

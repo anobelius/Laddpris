@@ -105,6 +105,7 @@ function footer(abs) {
   return `<footer class="site-footer">
     <div class="wrap">
       <nav class="footer-nav" aria-label="Sidfot">
+        <a href="${p}elpris-imorgon.html">Elpris imorgon</a>
         ${areaLinks}
         <a href="${p}bilar.html">Laddkostnad per bil</a>
         <a href="${p}guide.html">Ladda billigt – guide</a>
@@ -347,6 +348,7 @@ written.push(page({
       <h2>Elpris idag per elområde</h2>
       <p>Sverige är indelat i fyra elområden med olika elpriser. Välj ditt område för att se dagens priser och när det är billigast att ladda.</p>
       ${areaCards()}
+      <p><a href="elpris-imorgon.html">Se elpriset imorgon, timme för timme →</a></p>
     </section>
 
     <section class="more">
@@ -391,6 +393,7 @@ for (const [area, info] of Object.entries(AREAS)) {
       <h2>Om elområde ${area}</h2>
       <p>${info.text}</p>
       <p>Priserna ovan är spotpriser från elbörsen. Morgondagens priser publiceras vanligtvis runt kl. 13, och då visar ${NAME} även de billigaste timmarna i natt och i morgon.</p>
+      <p><a href="elpris-imorgon.html">Se elpriset imorgon för ${area}, timme för timme →</a></p>
       <p><a href="guide.html">Tips: så laddar du elbilen billigast →</a></p>
     </section>
 
@@ -509,6 +512,105 @@ written.push(page({
       </table>
     </div>
     <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="index.html">kalkylatorn</a>.</p>
+  </main>`
+}));
+
+// ---------- Elpris imorgon ----------
+
+const FAQ_TOMORROW = [
+  ["När kommer morgondagens elpris?",
+    "Elpriserna för nästa dygn bestäms på elbörsen Nord Pool och publiceras vanligtvis strax efter kl. 13 varje dag. Sidan uppdateras automatiskt när priserna har kommit."],
+  ["Varför är elpriset olika i SE1, SE2, SE3 och SE4?",
+    "Sverige är indelat i fyra elområden eftersom elnätet inte kan föra över obegränsat med el från norr till söder. I norr finns mycket vattenkraft och lägre förbrukning, så priset är ofta lägre i SE1 och SE2 än i SE3 och SE4."],
+  ["Är elpriset inklusive moms?",
+    "Priserna visas som standard inklusive 25 procent moms, men utan nätavgift, energiskatt och elhandlarens påslag. Du kan välja att visa priserna utan moms."],
+  ["Vilken timme är billigast imorgon?",
+    "Det varierar från dag till dag. Ofta är elen billigast på natten och dyrast på morgonen och tidig kväll. De billigaste timmarna är markerade i grönt i tabellen."]
+];
+
+written.push(page({
+  file: "elpris-imorgon.html",
+  title: `Elpris imorgon – timpris för SE1, SE2, SE3 och SE4 | ${NAME}`,
+  description: "Se morgondagens elpris timme för timme i ditt elområde. Billigaste och dyraste timmen, snittpris och jämförelse med idag för SE1–SE4.",
+  active: "",
+  scripts: `\n  <script src="imorgon.js"></script>`,
+  jsonld: {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ_TOMORROW.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+  },
+  body: `  <main class="wrap">
+    <section class="intro">
+      <h1>Elpris imorgon</h1>
+      <p>Morgondagens elpris timme för timme i ditt elområde. Priserna publiceras vanligtvis strax efter kl. 13.</p>
+    </section>
+
+    <section class="card">
+      <form id="prices-form" class="settings" autocomplete="off">
+        <div class="field">
+          <span class="label" id="area-label">Elområde</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="area-label">
+            ${Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}</small></span></label>`).join("\n            ")}
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
+      </form>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <p class="status" id="pending" hidden>Morgondagens priser är inte publicerade än – de kommer vanligtvis runt kl. 13. Så länge visas dagens priser.</p>
+
+    <article class="card">
+      <h2 id="day-title">Elpris imorgon</h2>
+      <div class="stats3">
+        <div><span>Lägst</span><strong id="s-min">–</strong><small id="s-min-t"></small></div>
+        <div><span>Snitt</span><strong id="s-avg">–</strong><small>per kWh</small></div>
+        <div><span>Högst</span><strong id="s-max">–</strong><small id="s-max-t"></small></div>
+      </div>
+      <p class="summary" id="compare-today"></p>
+      <div class="chart-scroll">
+        <div class="chart chart-day" id="chart" role="img" aria-label="Stapeldiagram med elpris per timme"></div>
+      </div>
+    </article>
+
+    <article class="card">
+      <h2>Timme för timme</h2>
+      <div class="table-scroll">
+        <table class="price-table hour-table">
+          <thead><tr><th>Timme</th><th>Pris/kWh</th><th><span class="visually-hidden">Stapel</span></th></tr></thead>
+          <tbody id="hour-rows"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="table-note"></p>
+    </article>
+
+    <section class="more">
+      <h2>Snittpris per elområde</h2>
+      <div class="area-grid" id="area-avg"></div>
+    </section>
+
+    <aside class="card ad">
+      <div>
+        <span class="ad-label">Annonslänk</span>
+        <h2>Vill du betala timpris?</h2>
+        <p>Med ett timprisavtal betalar du det faktiska priset – och kan flytta förbrukningen till billiga timmar.</p>
+      </div>
+      <!-- Platshållare: byt href mot affiliatelänken -->
+      <a class="btn compare-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför elavtal</a>
+    </aside>
+
+    <section class="more">
+      <h2>Ladda elbilen när det är billigast</h2>
+      <p>Kalkylatorn räknar ut vilket sammanhängande laddfönster som blir billigast i natt och imorgon – och vad laddningen kostar.</p>
+      <p><a class="btn" href="index.html">Räkna ut din laddkostnad</a></p>
+    </section>
+
+    <section class="more prose">
+      <h2>Vanliga frågor om morgondagens elpris</h2>
+      ${FAQ_TOMORROW.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n      ")}
+      <p class="hint">Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>.</p>
+    </section>
   </main>`
 }));
 

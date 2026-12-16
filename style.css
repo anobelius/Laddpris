@@ -396,6 +396,20 @@ input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px;
 .price-table tr:last-child td { border-bottom: 0; }
 .car-table td:first-child { white-space: normal; }
 
+/* Elpris imorgon */
+.chart-day { gap: 2px; }
+.chart-day .bar { flex: 1 1 0; min-width: 0; }
+.chart-day .bar .col { border-radius: 3px 3px 1px 1px; }
+.hour-table td:nth-child(2) { font-weight: 600; }
+.hour-table .bar-cell { width: 45%; }
+.hour-table .bar-cell i { display: block; height: 8px; border-radius: 4px; background: var(--mid); margin-left: auto; }
+.hour-table .row-low td:first-child, .hour-table .row-low td:nth-child(2) { color: var(--low); }
+.hour-table .row-low .bar-cell i { background: var(--low); }
+.hour-table .row-high td:first-child, .hour-table .row-high td:nth-child(2) { color: var(--high); }
+.hour-table .row-high .bar-cell i { background: var(--high); }
+.hour-table td { padding: 6px 8px; }
+.area-card.current { border-color: var(--brand); background: var(--brand-soft); }
+
 /* Statistik */
 .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stats3 > div {
