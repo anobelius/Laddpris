@@ -261,6 +261,29 @@ function calculator(area) {
         <p class="hint" id="compare-note"></p>
       </article>
 
+      <article class="card" id="permil-card">
+        <h2>Vad kostar en mil?</h2>
+        <p class="hint">Elbilen jämfört med en bensinbil, räknat på dagens elpriser.</p>
+        <form id="permil-form" class="cmp-form" autocomplete="off">
+          <div class="field">
+            <label class="label" for="pm-grid">Nät + skatt</label>
+            <input id="pm-grid" name="pm-grid" type="number" min="0" max="500" step="1" value="80" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="label" for="pm-petrol">Bensin kr/l</label>
+            <input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="17" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="label" for="pm-lpm">Liter/mil</label>
+            <input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.6" inputmode="decimal">
+          </div>
+        </form>
+        <p class="hint">Nätavgift och energiskatt i öre/kWh inkl. moms – se din elräkning. Ändra bensinpriset till dagens pris vid din mack.</p>
+        <ul class="cmp-rows" id="permil-rows"></ul>
+        <p class="summary" id="permil-summary"></p>
+        <p class="hint" id="permil-note"></p>
+      </article>
+
       ${ad("Hitta ett elavtal med timpris", "Jämför elavtal och se vad du kan spara på laddningen.")}
     </section>`;
 }
@@ -363,6 +386,8 @@ const FAQ = [
     "Ofta, men inte alltid. Blåsiga dagar eller soliga mitt på dagen kan priset vara lägre än på natten. Därför är det bra att titta på dagens faktiska priser innan du bestämmer när du ska ladda."],
   ["När kommer morgondagens elpriser?",
     "Spotpriserna för nästa dygn publiceras vanligtvis strax efter kl. 13. Efter det kan du se och planera för nattens och morgondagens billigaste timmar."],
+  ["Vad kostar det att köra en mil med elbil?",
+    "Multiplicera bilens förbrukning med vad elen kostar totalt. En elbil som drar 1,8 kWh per mil kostar ungefär 3,60 kr per mil om elen kostar 2 kr per kWh inklusive nätavgift, skatt och moms. En bensinbil som drar 0,6 liter per mil kostar cirka 10 kr per mil med ett literpris på 17 kronor. I kalkylatorn kan du räkna med dagens elpriser."],
   ["Hur mycket försvinner i laddförluster?",
     "En del av energin blir värme i laddaren och batteriet. Räkna med ungefär 5–15 procent, och mer vid låg laddeffekt från ett vanligt uttag eller i kyla."]
 ];

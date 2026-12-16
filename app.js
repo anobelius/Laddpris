@@ -184,7 +184,13 @@
         (carVal === "custom" ? DEFAULT_KWH_PER_MIL : CARS[Number(carVal)].mil),
       kwhPerMilRaw: $("cmp-kwh").value,
       fixed: parseFloat(String($("cmp-fixed").value).replace(",", ".")) || 0,
-      fixedRaw: $("cmp-fixed").value
+      fixedRaw: $("cmp-fixed").value,
+      grid: Math.max(0, parseFloat(String($("pm-grid").value).replace(",", ".")) || 0),
+      gridRaw: $("pm-grid").value,
+      petrol: Math.max(0, parseFloat(String($("pm-petrol").value).replace(",", ".")) || 0),
+      petrolRaw: $("pm-petrol").value,
+      lpm: Math.max(0, parseFloat(String($("pm-lpm").value).replace(",", ".")) || 0),
+      lpmRaw: $("pm-lpm").value
     };
   }
 
@@ -209,6 +215,9 @@
     if (s.milPerMonth != null) $("cmp-mil").value = s.milPerMonth;
     if (s.kwhPerMilRaw) $("cmp-kwh").value = s.kwhPerMilRaw;
     if (s.fixedRaw) $("cmp-fixed").value = s.fixedRaw;
+    if (s.gridRaw) $("pm-grid").value = s.gridRaw;
+    if (s.petrolRaw) $("pm-petrol").value = s.petrolRaw;
+    if (s.lpmRaw) $("pm-lpm").value = s.lpmRaw;
   }
 
   // ---------- Beräkning ----------
@@ -480,6 +489,8 @@
       if (r) smart = r.cost / energy;
     }
 
+    renderPerMil(slots, s, smart);
+
     var monthKwh = s.milPerMonth * s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1);
     var rows = [
       { name: "Timpris + smart laddning", desc: "laddar under de billigaste timmarna", price: smart },
@@ -544,6 +555,83 @@
       "som skiljer sig mellan elbolag.";
   }
 
+  function kr2(v) {
+    return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr";
+  }
+
+  // Kostnad per mil: elbil (smart laddning och ladda nu) mot bensinbil.
+  function renderPerMil(slots, s, smartSpot) {
+    var now = Date.now();
+    var withVat = { power: s.power, vat: true, fees: 0 };
+    var current = slots.filter(function (sl) {
+      return sl.start.getTime() <= now && sl.end.getTime() > now;
+    })[0];
+    var kwhPerMil = s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1);
+    var grid = s.grid / 100;
+    var rows = [
+      { name: "Elbil, smart laddning", spot: smartSpot },
+      { name: "Elbil, laddar nu", spot: current ? effectivePrice(current.spot, withVat) : null },
+      { name: "Bensinbil", petrol: true }
+    ];
+    rows.forEach(function (r) {
+      if (r.petrol) {
+        r.perMil = s.petrol && s.lpm ? s.petrol * s.lpm : null;
+        r.desc = num(s.lpm, 2) + " l/mil · " + kr2(s.petrol) + "/l";
+      } else {
+        r.perMil = r.spot == null ? null : (r.spot + grid) * kwhPerMil;
+        r.desc = num(kwhPerMil, 2) + " kWh/mil · " + (r.spot == null ? "–" : ore(r.spot + grid) + "/kWh totalt");
+      }
+    });
+    var valid = rows.filter(function (r) { return r.perMil != null; });
+    var max = Math.max.apply(null, valid.map(function (r) { return Math.max(r.perMil, 0); }).concat([0.01]));
+    var cheapest = valid.slice().sort(function (a, b) { return a.perMil - b.perMil; })[0];
+
+    var list = $("permil-rows");
+    list.innerHTML = "";
+    rows.forEach(function (r) {
+      var li = document.createElement("li");
+      if (r === cheapest && valid.length > 1) li.className = "best";
+      var top = document.createElement("div");
+      top.className = "cmp-top";
+      var name = document.createElement("span");
+      name.className = "cmp-name";
+      name.textContent = r.name;
+      var cost = document.createElement("strong");
+      cost.textContent = r.perMil == null ? "–" : kr2(r.perMil) + "/mil";
+      top.append(name, cost);
+      var sub = document.createElement("small");
+      sub.textContent = r.desc;
+      var bar = document.createElement("div");
+      bar.className = "cmp-bar";
+      var fill = document.createElement("i");
+      fill.style.width = r.perMil == null ? "0" : Math.max(2, Math.max(r.perMil, 0) / max * 100) + "%";
+      bar.appendChild(fill);
+      li.append(top, sub, bar);
+      list.appendChild(li);
+    });
+
+    var out = $("permil-summary");
+    out.textContent = "";
+    var ev = rows[0].perMil != null ? rows[0] : rows[1];
+    var petrol = rows[2];
+    if (ev.perMil != null && petrol.perMil != null) {
+      var diff = petrol.perMil - ev.perMil;
+      var year = diff * s.milPerMonth * 12;
+      var b = document.createElement("strong");
+      if (diff > 0) {
+        b.textContent = kr2(diff) + " billigare per mil";
+        out.append("Elbilen är ", b, " än bensinbilen" +
+          (s.milPerMonth ? " – ungefär " + krHel(year) + " per år med " + num(s.milPerMonth * 12, 0) + " mil om året." : "."));
+      } else {
+        b.textContent = kr2(-diff) + " dyrare per mil";
+        out.append("Med dagens priser är elbilen ", b, " än bensinbilen.");
+      }
+    }
+    $("permil-note").textContent = "Endast drivmedel – inte skatt, försäkring eller service. " +
+      "Elpriset är inkl. moms" + (s.losses ? " och laddförluster" : "") +
+      ". Körsträckan per år hämtas från Mil/månad i jämförelsen ovan.";
+  }
+
   // ---------- Uppstart ----------
 
   function refresh(force) {
@@ -595,6 +683,8 @@
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   $("compare-form").addEventListener("input", function () { render(); });
   $("compare-form").addEventListener("submit", function (e) { e.preventDefault(); });
+  $("permil-form").addEventListener("input", function () { render(); });
+  $("permil-form").addEventListener("submit", function (e) { e.preventDefault(); });
 
   // Uppdatera beräkningen varje minut, och hämta nya priser när morgondagen
   // publiceras eller dygnet byts.
