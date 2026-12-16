@@ -155,6 +155,24 @@
     sel.appendChild(o);
   }
 
+  // Visa foto på vald bil (inte på bilsidor, där fotot redan syns överst).
+  var IMAGES = window.VOLTLADD_IMAGES || {};
+  function renderPhoto() {
+    var fig = $("car-photo");
+    if (!fig) return;
+    var id = $("car").value, img = IMAGES[id];
+    if (!img || document.querySelector("[data-car]")) { fig.hidden = true; return; }
+    $("car-photo-img").src = "bilar/" + id + "-s.jpg";
+    var cap = $("car-photo-credit");
+    cap.textContent = "Foto: ";
+    var a = document.createElement("a");
+    a.href = img.p; a.rel = "noopener"; a.target = "_blank"; a.textContent = img.a || "okänd";
+    var l = document.createElement("a");
+    l.href = img.u || img.p; l.rel = "noopener license"; l.target = "_blank"; l.textContent = img.l;
+    cap.append(a, ", ", l);
+    fig.hidden = false;
+  }
+
   function readSettings() {
     var carVal = $("car").value;
     var battery = carVal === "custom"
@@ -268,6 +286,7 @@
   }
 
   function render() {
+    renderPhoto();
     var s = readSettings();
     $("from-out").textContent = s.from + " %";
     $("to-out").textContent = s.to + " %";

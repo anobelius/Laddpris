@@ -518,3 +518,15 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
   .stats3 > div { padding: 8px; }
   .stats3 strong { font-size: 1rem; }
 }
+
+/* Bilfoton */
+.car-photo { margin: 4px 0 18px; }
+.car-photo img { display: block; width: 100%; height: auto; border-radius: 14px; background: var(--line); }
+.car-photo figcaption, .calc-photo figcaption { margin-top: 6px; font-size: .75rem; color: var(--muted); }
+.car-photo figcaption a, .calc-photo figcaption a { color: inherit; }
+.calc-photo { margin: 10px 0 0; }
+.calc-photo img { display: block; width: 100%; max-width: 320px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 12px; background: var(--line); }
+.car-card .card-photo { display: block; width: calc(100% + 28px); max-width: none; height: auto; aspect-ratio: 3 / 2; object-fit: cover; margin: -14px -14px 10px; border-radius: 12px 12px 0 0; }
+.car-cell { display: flex; align-items: center; gap: 10px; }
+.car-thumb { width: 60px; height: 40px; object-fit: cover; border-radius: 6px; flex: none; background: var(--line); }
+.car-card { overflow: hidden; }

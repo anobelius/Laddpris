@@ -46,6 +46,17 @@ const carName = (c) => `${c.brand} ${c.model}`;
 const carFile = (c) => `ladda-${c.id}.html`;
 
 // Svensk talformattering
+// Bilfoton från Wikimedia Commons (fria licenser), se scripts/bilder.json.
+const IMG_FILE = path.join(__dirname, "bilder.json");
+const IMG = fs.existsSync(IMG_FILE) ? JSON.parse(fs.readFileSync(IMG_FILE, "utf8")) : {};
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const hasImg = (c) => !!IMG[c.id] && fs.existsSync(path.join(ROOT, "bilar", c.id + ".jpg"));
+const credit = (c) => {
+  const i = IMG[c.id];
+  return `Foto: <a href="${esc(i.page)}" rel="noopener" target="_blank">${esc(i.artist || "okänd")}</a>, <a href="${esc(i.licenseUrl || i.page)}" rel="noopener license" target="_blank">${esc(i.license)}</a>, via Wikimedia Commons`;
+};
+const thumb = (c, cls = "car-thumb") => hasImg(c) ? `<img class="${cls}" src="bilar/${c.id}-s.jpg" alt="" width="320" height="213" loading="lazy">` : "";
+
 const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // ---------- Gemensamma delar ----------
@@ -115,6 +126,7 @@ function footer(abs) {
         <a href="${p}ladda-bostadsratt.html">Ladda i bostadsrätt</a>
         <a href="${p}om.html">Om sajten</a>
         <a href="${p}om.html#kontakt">Kontakt</a>
+        <a href="${p}bildkallor.html">Bildkällor</a>
       </nav>
       <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Spotpriserna visas utan nätavgift och skatt om du inte lägger till ett påslag. Beräkningarna är uppskattningar.</p>
       <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
@@ -167,6 +179,10 @@ function calculator(area) {
         <div class="field">
           <label class="label" for="car">Bilmodell</label>
           <select id="car" name="car"></select>
+          <figure class="calc-photo" id="car-photo" hidden>
+            <img id="car-photo-img" alt="" width="320" height="213">
+            <figcaption id="car-photo-credit"></figcaption>
+          </figure>
         </div>
 
         <div class="field" id="custom-battery-field" hidden>
@@ -319,11 +335,14 @@ function areaCards(except) {
 
 function carCards(list) {
   return `<div class="area-grid">
-        ${list.map((c) => `<a class="area-card" href="${carFile(c)}"><span>${c.brand}</span><strong class="car-model">${c.model}</strong><small>${c.kwh} kWh · laddkostnad →</small></a>`).join("\n        ")}
+        ${list.map((c) => `<a class="area-card car-card" href="${carFile(c)}">${thumb(c, "card-photo")}<span>${c.brand}</span><strong class="car-model">${c.model}</strong><small>${c.kwh} kWh · laddkostnad →</small></a>`).join("\n        ")}
       </div>`;
 }
 
-const SCRIPT = `\n  <script src="cars.js"></script>\n  <script src="app.js"></script>`;
+const IMG_JS = {};
+for (const c of CARS) if (hasImg(c)) IMG_JS[c.id] = { a: IMG[c.id].artist, l: IMG[c.id].license, p: IMG[c.id].page, u: IMG[c.id].licenseUrl };
+fs.writeFileSync(path.join(ROOT, "bilder.js"), "/* Genereras av scripts/bygg.js – redigera inte. */\nwindow.VOLTLADD_IMAGES = " + JSON.stringify(IMG_JS) + ";\n");
+const SCRIPT = `\n  <script src="cars.js"></script>\n  <script src="bilder.js"></script>\n  <script src="app.js"></script>`;
 const written = [];
 
 // ---------- Startsidan ----------
@@ -448,6 +467,10 @@ for (const c of POPULAR) {
       <h1>Vad kostar det att ladda en ${name}?</h1>
       <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. Välj elområde och laddnivå nedan så räknar ${NAME} ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
     </section>
+    ${hasImg(c) ? `<figure class="car-photo">
+      <img src="bilar/${c.id}.jpg" alt="${esc(name)}" width="800" height="533">
+      <figcaption>${credit(c)}</figcaption>
+    </figure>` : ""}
 
     <div class="fact-grid">
       <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} kWh</strong><small>användbar kapacitet</small></div>
@@ -511,7 +534,7 @@ written.push(page({
         <tbody>
           ${CARS.map((c) => {
             const label = c.popular ? `<a href="${carFile(c)}">${carName(c)}</a>` : carName(c);
-            return `<tr><td>${label}</td><td>${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * 1.5)} kr</td><td>${fmt((c.mil / LOSS) * 1.5, 2)} kr</td></tr>`;
+            return `<tr><td><span class="car-cell">${thumb(c)}<span>${label}</span></span></td><td>${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * 1.5)} kr</td><td>${fmt((c.mil / LOSS) * 1.5, 2)} kr</td></tr>`;
           }).join("\n          ")}
         </tbody>
       </table>
@@ -1097,6 +1120,27 @@ page({
     <p><a href="/elpris-se1.html">SE1</a> · <a href="/elpris-se2.html">SE2</a> · <a href="/elpris-se3.html">SE3</a> · <a href="/elpris-se4.html">SE4</a> · <a href="/guide.html">Guide</a></p>
   </main>`
 });
+
+// ---------- Bildkällor ----------
+
+written.push(page({
+  file: "bildkallor.html",
+  title: `Bildkällor – ${NAME}`,
+  description: `Fotograf och licens för bilfotona på ${NAME}.`,
+  active: "",
+  body: `  <main class="wrap prose">
+    <h1>Bildkällor</h1>
+    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har beskurits och förminskats. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges.</p>
+    <div class="table-scroll">
+      <table class="price-table lb-table">
+        <thead><tr><th>Bil</th><th>Fotograf och licens</th></tr></thead>
+        <tbody>
+          ${CARS.filter(hasImg).map((c) => `<tr><td>${esc(carName(c))}</td><td>${credit(c)}</td></tr>`).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+  </main>`
+}));
 
 // ---------- sitemap.xml ----------
 

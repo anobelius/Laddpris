@@ -58,6 +58,10 @@
         <div class="field">
           <label class="label" for="car">Bilmodell</label>
           <select id="car" name="car"></select>
+          <figure class="calc-photo" id="car-photo" hidden>
+            <img id="car-photo-img" alt="" width="320" height="213">
+            <figcaption id="car-photo-credit"></figcaption>
+          </figure>
         </div>
 
         <div class="field" id="custom-battery-field" hidden>
@@ -239,12 +243,14 @@
         <a href="ladda-bostadsratt.html">Ladda i bostadsrätt</a>
         <a href="om.html">Om sajten</a>
         <a href="om.html#kontakt">Kontakt</a>
+        <a href="bildkallor.html">Bildkällor</a>
       </nav>
       <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Spotpriserna visas utan nätavgift och skatt om du inte lägger till ett påslag. Beräkningarna är uppskattningar.</p>
       <p>Sajten innehåller annonslänkar och kan få provision. <a href="om.html#annonslankar">Läs mer</a>.</p>
     </div>
   </footer>
   <script src="cars.js"></script>
+  <script src="bilder.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
