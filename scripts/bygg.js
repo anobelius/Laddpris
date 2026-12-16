@@ -78,6 +78,7 @@ function head({ title, description, file, abs }) {
   <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
   <link rel="manifest" href="${p}site.webmanifest">
   <link rel="stylesheet" href="${p}style.css">
+  <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>`;
 }
 
@@ -846,6 +847,7 @@ written.push(page({
 
     <h2>Integritet</h2>
     <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (elområde, bil och laddnivåer) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
+    <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
 
     <p class="cta-row"><a class="btn" href="index.html">Till laddkalkylatorn</a></p>
   </main>`
