@@ -1,4 +1,4 @@
-/* Laddkoll – räknar ut vad det kostar att ladda elbilen och när det är billigast.
+/* Laddarna – räknar ut vad det kostar att ladda elbilen och när det är billigast.
  * Elpriser: https://www.elprisetjustnu.se (öppet API, priser i SEK/kWh exkl. moms).
  * Hanterar både timpriser (24 per dygn) och kvartspriser (96 per dygn). */
 (function () {
@@ -6,7 +6,7 @@
 
   var TZ = "Europe/Stockholm";
   var API = "https://www.elprisetjustnu.se/api/v1/prices/";
-  var STORAGE_KEY = "laddkoll-settings-v1";
+  var STORAGE_KEY = "laddarna-settings-v1";
   var LOSS_FACTOR = 0.9; // ca 10 % laddförluster
 
   // Användbar batterikapacitet (kWh), avrundade och ungefärliga värden.
