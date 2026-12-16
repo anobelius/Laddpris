@@ -1,0 +1,487 @@
+/* Laddkoll – räknar ut vad det kostar att ladda elbilen och när det är billigast.
+ * Elpriser: https://www.elprisetjustnu.se (öppet API, priser i SEK/kWh exkl. moms).
+ * Hanterar både timpriser (24 per dygn) och kvartspriser (96 per dygn). */
+(function () {
+  "use strict";
+
+  var TZ = "Europe/Stockholm";
+  var API = "https://www.elprisetjustnu.se/api/v1/prices/";
+  var STORAGE_KEY = "laddkoll-settings-v1";
+  var LOSS_FACTOR = 0.9; // ca 10 % laddförluster
+
+  // Användbar batterikapacitet (kWh), avrundade och ungefärliga värden.
+  var CARS = [
+    { name: "Tesla Model Y Long Range", kwh: 75 },
+    { name: "Tesla Model Y RWD", kwh: 60 },
+    { name: "Tesla Model 3 Long Range", kwh: 75 },
+    { name: "Volvo EX30 Extended Range", kwh: 64 },
+    { name: "Volvo EX40 / XC40 Recharge", kwh: 79 },
+    { name: "Polestar 2 Long Range", kwh: 79 },
+    { name: "Volkswagen ID.3 Pro", kwh: 58 },
+    { name: "Volkswagen ID.4 Pro", kwh: 77 },
+    { name: "Škoda Enyaq 85", kwh: 77 },
+    { name: "Kia EV6 Long Range", kwh: 77 },
+    { name: "Kia Niro EV", kwh: 64 },
+    { name: "Hyundai Ioniq 5 Long Range", kwh: 84 },
+    { name: "Hyundai Kona Electric", kwh: 65 },
+    { name: "MG4 Long Range", kwh: 64 },
+    { name: "Audi Q4 e-tron 45", kwh: 77 },
+    { name: "BMW iX1 xDrive30", kwh: 65 },
+    { name: "Nissan Leaf", kwh: 39 },
+    { name: "Renault Zoe", kwh: 52 }
+  ];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $("settings");
+  var cache = {}; // url -> Promise<slots|null>
+  var currentArea = null;
+  var currentSlots = null;
+  var loadedForDate = null;
+
+  // ---------- Datum & formattering ----------
+
+  function stockholmDate(d) {
+    // "2026-12-16" i svensk tid
+    return new Intl.DateTimeFormat("sv-SE", {
+      timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit"
+    }).format(d);
+  }
+
+  function addDays(isoDate, n) {
+    var p = isoDate.split("-").map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n));
+    return d.toISOString().slice(0, 10);
+  }
+
+  function hm(d) {
+    return new Intl.DateTimeFormat("sv-SE", {
+      timeZone: TZ, hour: "2-digit", minute: "2-digit"
+    }).format(d);
+  }
+
+  function hourOf(d) {
+    return Number(new Intl.DateTimeFormat("sv-SE", {
+      timeZone: TZ, hour: "2-digit", hourCycle: "h23"
+    }).format(d));
+  }
+
+  function dayWord(d, today) {
+    var date = stockholmDate(d);
+    var h = hourOf(d);
+    if (date === today) return h >= 18 ? "i kväll" : "idag";
+    if (date === addDays(today, 1)) return h < 7 ? "i natt" : "i morgon";
+    return date;
+  }
+
+  function kr(v) {
+    var abs = Math.abs(v);
+    return v.toLocaleString("sv-SE", {
+      style: "currency", currency: "SEK",
+      minimumFractionDigits: abs < 100 ? 2 : 0,
+      maximumFractionDigits: abs < 100 ? 2 : 0
+    });
+  }
+
+  function ore(sekPerKwh) {
+    return Math.round(sekPerKwh * 100).toLocaleString("sv-SE") + " öre";
+  }
+
+  function duration(hours) {
+    var mins = Math.round(hours * 60);
+    var h = Math.floor(mins / 60), m = mins % 60;
+    if (h === 0) return m + " min";
+    if (m === 0) return h + " h";
+    return h + " h " + m + " min";
+  }
+
+  function num(v, d) {
+    return v.toLocaleString("sv-SE", { maximumFractionDigits: d == null ? 1 : d });
+  }
+
+  // ---------- Hämtning av priser ----------
+
+  function fetchDay(area, isoDate) {
+    var url = API + isoDate.slice(0, 4) + "/" + isoDate.slice(5) + "_" + area + ".json";
+    if (!cache[url]) {
+      cache[url] = fetch(url, { cache: "no-cache" })
+        .then(function (res) {
+          if (res.status === 404) return null; // t.ex. morgondagen ej publicerad
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        })
+        .then(function (rows) {
+          if (!rows) return null;
+          return rows.map(function (r) {
+            return {
+              key: r.time_start,
+              start: new Date(r.time_start),
+              end: new Date(r.time_end),
+              spot: Number(r.SEK_per_kWh)
+            };
+          });
+        })
+        .catch(function (err) {
+          delete cache[url]; // försök igen nästa gång
+          throw err;
+        });
+    }
+    return cache[url];
+  }
+
+  function loadPrices(area) {
+    var today = stockholmDate(new Date());
+    return Promise.all([
+      fetchDay(area, today),
+      fetchDay(area, addDays(today, 1)).catch(function () { return null; })
+    ]).then(function (days) {
+      if (!days[0]) throw new Error("Inga priser för idag");
+      var slots = days[0].concat(days[1] || []);
+      slots.sort(function (a, b) { return a.start - b.start; });
+      return { slots: slots, hasTomorrow: !!days[1], today: today };
+    });
+  }
+
+  // ---------- Inställningar ----------
+
+  function populateCars() {
+    var sel = $("car");
+    CARS.forEach(function (c, i) {
+      var o = document.createElement("option");
+      o.value = String(i);
+      o.textContent = c.name + " – " + c.kwh + " kWh";
+      sel.appendChild(o);
+    });
+    var o = document.createElement("option");
+    o.value = "custom";
+    o.textContent = "Annan bil – ange batteristorlek";
+    sel.appendChild(o);
+  }
+
+  function readSettings() {
+    var carVal = $("car").value;
+    var battery = carVal === "custom"
+      ? Math.max(0, parseFloat(String($("battery").value).replace(",", ".")) || 0)
+      : CARS[Number(carVal)].kwh;
+    return {
+      area: form.querySelector('input[name="area"]:checked').value,
+      car: carVal,
+      battery: battery,
+      customBattery: $("battery").value,
+      from: Number($("from").value),
+      to: Number($("to").value),
+      power: Number($("power").value),
+      fees: Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
+      vat: $("vat").checked,
+      losses: $("losses").checked
+    };
+  }
+
+  function saveSettings(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) { /* privat läge */ }
+  }
+
+  function restoreSettings() {
+    var s;
+    try { s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { s = null; }
+    if (!s) return;
+    var radio = form.querySelector('input[name="area"][value="' + s.area + '"]');
+    if (radio) radio.checked = true;
+    if (s.car === "custom" || CARS[Number(s.car)]) $("car").value = s.car;
+    if (s.customBattery) $("battery").value = s.customBattery;
+    if (s.from != null) $("from").value = s.from;
+    if (s.to != null) $("to").value = s.to;
+    if ($("power").querySelector('option[value="' + s.power + '"]')) $("power").value = String(s.power);
+    if (s.fees != null) $("fees").value = s.fees;
+    if (typeof s.vat === "boolean") $("vat").checked = s.vat;
+    if (typeof s.losses === "boolean") $("losses").checked = s.losses;
+  }
+
+  // ---------- Beräkning ----------
+
+  function effectivePrice(spot, s) {
+    return spot * (s.vat ? 1.25 : 1) + s.fees / 100;
+  }
+
+  // Simulerar en laddning som startar vid startMs. Returnerar null om
+  // prisdata saknas för att slutföra laddningen.
+  function simulate(slots, startMs, energy, s) {
+    var remaining = energy;
+    var t = startMs;
+    var cost = 0;
+    for (var i = 0; i < slots.length; i++) {
+      var sl = slots[i];
+      if (sl.end.getTime() <= t) continue;
+      var from = Math.max(t, sl.start.getTime());
+      if (from > t + 1000) return null; // lucka i datan
+      var hours = (sl.end.getTime() - from) / 3.6e6;
+      var e = Math.min(remaining, hours * s.power);
+      cost += e * effectivePrice(sl.spot, s);
+      remaining -= e;
+      if (remaining <= 1e-9) {
+        return { cost: cost, start: new Date(startMs), end: new Date(from + (e / s.power) * 3.6e6) };
+      }
+      t = sl.end.getTime();
+    }
+    return null;
+  }
+
+  function hourly(slots, s) {
+    var map = {}, order = [];
+    slots.forEach(function (sl) {
+      var k = sl.key.slice(0, 13); // "2026-12-16T13" i lokal tid enligt API:t
+      if (!map[k]) {
+        map[k] = { key: k, start: sl.start, end: sl.end, sum: 0, n: 0 };
+        order.push(k);
+      }
+      map[k].sum += effectivePrice(sl.spot, s);
+      map[k].n += 1;
+      if (sl.end > map[k].end) map[k].end = sl.end;
+    });
+    return order.map(function (k) {
+      var h = map[k];
+      return { key: k, start: h.start, end: h.end, price: h.sum / h.n };
+    });
+  }
+
+  // ---------- Rendering ----------
+
+  function setStatus(msg, isError) {
+    var el = $("status");
+    el.textContent = msg || "";
+    el.classList.toggle("error", !!isError);
+  }
+
+  function render() {
+    var s = readSettings();
+    $("from-out").textContent = s.from + " %";
+    $("to-out").textContent = s.to + " %";
+    $("custom-battery-field").hidden = s.car !== "custom";
+    saveSettings(s);
+
+    if (!currentSlots) return;
+    var data = currentSlots;
+    var now = Date.now();
+    var slots = data.slots;
+
+    if (s.to <= s.from) {
+      $("results").hidden = true;
+      setStatus("Välj en högre till-nivå än från-nivå för att räkna ut laddningen.");
+      return;
+    }
+    if (!s.battery) {
+      $("results").hidden = true;
+      setStatus("Ange batteriets storlek i kWh.");
+      return;
+    }
+    setStatus("");
+    $("results").hidden = false;
+
+    var batteryEnergy = s.battery * (s.to - s.from) / 100;
+    var energy = s.losses ? batteryEnergy / LOSS_FACTOR : batteryEnergy;
+    var chargeHours = energy / s.power;
+
+    var current = slots.filter(function (sl) {
+      return sl.start.getTime() <= now && sl.end.getTime() > now;
+    })[0];
+
+    // Kandidater: starta nu, eller vid början av varje kommande prisperiod.
+    var nowRun = simulate(slots, now, energy, s);
+    var best = nowRun;
+    slots.forEach(function (sl) {
+      var st = sl.start.getTime();
+      if (st <= now) return;
+      var r = simulate(slots, st, energy, s);
+      if (r && (!best || r.cost < best.cost - 1e-9)) best = r;
+    });
+
+    var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + " kW";
+
+    if (nowRun) {
+      $("cost-now").textContent = kr(nowRun.cost);
+      $("cost-now-sub").textContent = "Klar kl. " + hm(nowRun.end) +
+        (current ? " · nu " + ore(effectivePrice(current.spot, s)) + "/kWh" : "");
+    } else if (current) {
+      $("cost-now").textContent = "ca " + kr(energy * effectivePrice(current.spot, s));
+      $("cost-now-sub").textContent = "Uppskattat med nuvarande pris " +
+        ore(effectivePrice(current.spot, s)) + "/kWh";
+    } else {
+      $("cost-now").textContent = "–";
+      $("cost-now-sub").textContent = "Inget pris för just nu";
+    }
+
+    var summary = $("summary");
+    if (best) {
+      var startTxt = best.start.getTime() <= now + 1000 ? "nu" : hm(best.start);
+      $("cost-best").textContent = kr(best.cost);
+      $("cost-best-sub").textContent = "Starta " + (startTxt === "nu" ? "nu" : dayWord(best.start, data.today) + " kl. " + startTxt) +
+        " · klar " + hm(best.end);
+
+      if (nowRun && nowRun.cost - best.cost > 0.005 && best.start.getTime() > now + 1000) {
+        var save = nowRun.cost - best.cost;
+        var pct = nowRun.cost > 0 ? Math.round(save / nowRun.cost * 100) : null;
+        summary.innerHTML = "";
+        summary.append("Vänta och ladda ");
+        var b = document.createElement("strong");
+        b.textContent = dayWord(best.start, data.today) + " kl. " + hm(best.start) + "–" + hm(best.end);
+        summary.append(b, " så sparar du ");
+        var b2 = document.createElement("strong");
+        b2.textContent = kr(save) + (pct !== null && pct > 0 && pct <= 100 ? " (" + pct + " %)" : "");
+        summary.append(b2, ". " + info + ".");
+      } else {
+        summary.textContent = "Just nu är det billigaste tillfället – ladda direkt! " + info + ".";
+      }
+    } else {
+      $("cost-best").textContent = "–";
+      $("cost-best-sub").textContent = "Morgondagens priser saknas ännu";
+      summary.textContent = "Laddningen sträcker sig längre än de priser som är publicerade. " +
+        "Morgondagens priser kommer vanligtvis runt kl. 13. " + info + ".";
+    }
+
+    renderChart(slots, s, now, best, data);
+    renderCheapest(slots, s, now, data);
+  }
+
+  function renderChart(slots, s, now, best, data) {
+    var hours = hourly(slots, s).filter(function (h) { return h.end.getTime() > now; });
+    var chart = $("chart");
+    chart.innerHTML = "";
+    if (!hours.length) return;
+
+    var prices = hours.map(function (h) { return h.price; });
+    var max = Math.max.apply(null, prices);
+    var min = Math.min.apply(null, prices);
+    var lowCut = min + (max - min) / 3;
+    var highCut = min + (max - min) * 2 / 3;
+    var floor = Math.min(0, min);
+    var span = (max - floor) || 1;
+    var minIdx = prices.indexOf(min), maxIdx = prices.indexOf(max);
+    var lastDate = null;
+
+    hours.forEach(function (h, i) {
+      var bar = document.createElement("div");
+      var cls = h.price <= lowCut ? "low" : h.price >= highCut ? "high" : "mid";
+      if (max - min < 0.005) cls = "low";
+      bar.className = "bar " + cls;
+      if (h.start.getTime() <= now) bar.classList.add("now");
+      if (best && h.start < best.end && h.end > best.start) bar.classList.add("sel");
+      if (i === minIdx || i === maxIdx) bar.classList.add("minmax");
+
+      var date = h.key.slice(0, 10);
+      if (date !== lastDate) {
+        bar.classList.add("day-start");
+        bar.setAttribute("data-day", date === data.today ? "Idag" : "I morgon");
+        lastDate = date;
+      }
+
+      var hour = h.key.slice(11, 13);
+      bar.tabIndex = 0;
+      bar.title = hour + ":00–" + hm(h.end) + " · " + ore(h.price) + "/kWh";
+
+      var v = document.createElement("span");
+      v.className = "v";
+      v.textContent = Math.round(h.price * 100);
+      var col = document.createElement("div");
+      col.className = "col";
+      col.style.height = Math.max(2, ((h.price - floor) / span) * 100) + "%";
+      var lbl = document.createElement("span");
+      lbl.className = "h";
+      lbl.textContent = i === 0 ? "Nu" : hour;
+      bar.append(v, col, lbl);
+      chart.appendChild(bar);
+    });
+
+    var quarter = slots.length > 1 && (slots[1].start - slots[0].start) <= 15 * 60 * 1000;
+    var notes = [];
+    notes.push("Pris i öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") +
+      (s.fees ? " och påslag" : "") + ". Tryck på en stapel för att se priset.");
+    if (quarter) notes.push("Priserna sätts per kvart – staplarna visar timmens medelpris, men beräkningen använder kvartspriserna.");
+    if (!data.hasTomorrow) notes.push("Morgondagens priser publiceras vanligtvis runt kl. 13.");
+    $("chart-note").textContent = notes.join(" ");
+    $("chart").setAttribute("aria-label", "Stapeldiagram med elpris per timme, från " +
+      ore(min) + " till " + ore(max) + " per kWh");
+  }
+
+  function renderCheapest(slots, s, now, data) {
+    var hours = hourly(slots, s).filter(function (h) { return h.end.getTime() > now; });
+    var list = $("cheap-list");
+    list.innerHTML = "";
+    hours.slice().sort(function (a, b) { return a.price - b.price; }).slice(0, 6)
+      .forEach(function (h) {
+        var li = document.createElement("li");
+        var t = document.createElement("span");
+        t.className = "t";
+        t.textContent = h.key.slice(11, 13) + "–" + hm(h.end);
+        var small = document.createElement("small");
+        small.textContent = h.start.getTime() <= now ? "pågår nu" : dayWord(h.start, data.today);
+        t.appendChild(small);
+        var p = document.createElement("span");
+        p.className = "p";
+        p.textContent = ore(h.price);
+        li.append(t, p);
+        list.appendChild(li);
+      });
+  }
+
+  // ---------- Uppstart ----------
+
+  function refresh(force) {
+    var s = readSettings();
+    var today = stockholmDate(new Date());
+    if (!force && s.area === currentArea && today === loadedForDate && currentSlots && currentSlots.hasTomorrow) {
+      render();
+      return;
+    }
+    if (s.area !== currentArea) {
+      currentSlots = null;
+      $("results").hidden = true;
+      setStatus("Hämtar elpriser för " + s.area + "…");
+    }
+    var area = s.area;
+    if (force) cache = {};
+    loadPrices(area).then(function (data) {
+      if (readSettings().area !== area) return; // användaren hann byta område
+      currentArea = area;
+      currentSlots = data;
+      loadedForDate = data.today;
+      setStatus("");
+      render();
+    }).catch(function (err) {
+      if (readSettings().area !== area) return;
+      currentArea = null;
+      currentSlots = null;
+      $("results").hidden = true;
+      setStatus("Kunde inte hämta elpriserna just nu (" + err.message + "). Försök igen om en stund.", true);
+    });
+  }
+
+  populateCars();
+  restoreSettings();
+
+  form.addEventListener("input", function (e) {
+    if (e.target.name === "area") refresh(false);
+    else render();
+  });
+  form.addEventListener("change", function (e) {
+    if (e.target.name === "area") refresh(false);
+  });
+  form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  // Uppdatera beräkningen varje minut, och hämta nya priser när morgondagen
+  // publiceras eller dygnet byts.
+  var lastFetch = Date.now();
+  setInterval(function () {
+    var stale = currentSlots && !currentSlots.hasTomorrow && Date.now() - lastFetch > 15 * 60 * 1000;
+    if (stale || stockholmDate(new Date()) !== loadedForDate) {
+      lastFetch = Date.now();
+      refresh(true);
+    } else {
+      render();
+    }
+  }, 60 * 1000);
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) render();
+  });
+
+  render();
+  refresh(true);
+})();
