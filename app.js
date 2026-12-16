@@ -8,27 +8,29 @@
   var API = "https://www.elprisetjustnu.se/api/v1/prices/";
   var STORAGE_KEY = "voltladd-settings-v1";
   var LOSS_FACTOR = 0.9; // ca 10 % laddförluster
+  var DEFAULT_KWH_PER_MIL = 1.8; // för "Annan bil"
 
-  // Användbar batterikapacitet (kWh), avrundade och ungefärliga värden.
+  // Användbar batterikapacitet (kWh) och ungefärlig blandad förbrukning (kWh/mil),
+  // avrundade värden. Förbrukningen är högre vintertid.
   var CARS = [
-    { name: "Tesla Model Y Long Range", kwh: 75 },
-    { name: "Tesla Model Y RWD", kwh: 60 },
-    { name: "Tesla Model 3 Long Range", kwh: 75 },
-    { name: "Volvo EX30 Extended Range", kwh: 64 },
-    { name: "Volvo EX40 / XC40 Recharge", kwh: 79 },
-    { name: "Polestar 2 Long Range", kwh: 79 },
-    { name: "Volkswagen ID.3 Pro", kwh: 58 },
-    { name: "Volkswagen ID.4 Pro", kwh: 77 },
-    { name: "Škoda Enyaq 85", kwh: 77 },
-    { name: "Kia EV6 Long Range", kwh: 77 },
-    { name: "Kia Niro EV", kwh: 64 },
-    { name: "Hyundai Ioniq 5 Long Range", kwh: 84 },
-    { name: "Hyundai Kona Electric", kwh: 65 },
-    { name: "MG4 Long Range", kwh: 64 },
-    { name: "Audi Q4 e-tron 45", kwh: 77 },
-    { name: "BMW iX1 xDrive30", kwh: 65 },
-    { name: "Nissan Leaf", kwh: 39 },
-    { name: "Renault Zoe", kwh: 52 }
+    { name: "Tesla Model Y Long Range", kwh: 75, mil: 1.6 },
+    { name: "Tesla Model Y RWD", kwh: 60, mil: 1.5 },
+    { name: "Tesla Model 3 Long Range", kwh: 75, mil: 1.45 },
+    { name: "Volvo EX30 Extended Range", kwh: 64, mil: 1.7 },
+    { name: "Volvo EX40 / XC40 Recharge", kwh: 79, mil: 2.0 },
+    { name: "Polestar 2 Long Range", kwh: 79, mil: 1.8 },
+    { name: "Volkswagen ID.3 Pro", kwh: 58, mil: 1.6 },
+    { name: "Volkswagen ID.4 Pro", kwh: 77, mil: 1.8 },
+    { name: "Škoda Enyaq 85", kwh: 77, mil: 1.8 },
+    { name: "Kia EV6 Long Range", kwh: 77, mil: 1.8 },
+    { name: "Kia Niro EV", kwh: 64, mil: 1.6 },
+    { name: "Hyundai Ioniq 5 Long Range", kwh: 84, mil: 1.9 },
+    { name: "Hyundai Kona Electric", kwh: 65, mil: 1.5 },
+    { name: "MG4 Long Range", kwh: 64, mil: 1.7 },
+    { name: "Audi Q4 e-tron 45", kwh: 77, mil: 1.9 },
+    { name: "BMW iX1 xDrive30", kwh: 65, mil: 1.8 },
+    { name: "Nissan Leaf", kwh: 39, mil: 1.7 },
+    { name: "Renault Zoe", kwh: 52, mil: 1.6 }
   ];
 
   var $ = function (id) { return document.getElementById(id); };
@@ -80,6 +82,10 @@
       minimumFractionDigits: abs < 100 ? 2 : 0,
       maximumFractionDigits: abs < 100 ? 2 : 0
     });
+  }
+
+  function krHel(v) {
+    return Math.round(v).toLocaleString("sv-SE") + " kr";
   }
 
   function ore(sekPerKwh) {
@@ -172,7 +178,13 @@
       power: Number($("power").value),
       fees: Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
       vat: $("vat").checked,
-      losses: $("losses").checked
+      losses: $("losses").checked,
+      milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
+      kwhPerMil: parseFloat(String($("cmp-kwh").value).replace(",", ".")) ||
+        (carVal === "custom" ? DEFAULT_KWH_PER_MIL : CARS[Number(carVal)].mil),
+      kwhPerMilRaw: $("cmp-kwh").value,
+      fixed: parseFloat(String($("cmp-fixed").value).replace(",", ".")) || 0,
+      fixedRaw: $("cmp-fixed").value
     };
   }
 
@@ -194,6 +206,9 @@
     if (s.fees != null) $("fees").value = s.fees;
     if (typeof s.vat === "boolean") $("vat").checked = s.vat;
     if (typeof s.losses === "boolean") $("losses").checked = s.losses;
+    if (s.milPerMonth != null) $("cmp-mil").value = s.milPerMonth;
+    if (s.kwhPerMilRaw) $("cmp-kwh").value = s.kwhPerMilRaw;
+    if (s.fixedRaw) $("cmp-fixed").value = s.fixedRaw;
   }
 
   // ---------- Beräkning ----------
@@ -340,6 +355,7 @@
     renderStats(slots, s, data);
     renderChart(slots, s, now, best, data);
     renderCheapest(slots, s, now, data);
+    renderCompare(slots, s, best, energy, data);
   }
 
   function renderChart(slots, s, now, best, data) {
@@ -443,6 +459,91 @@
       });
   }
 
+  // Jämför månadskostnaden för laddning med olika elavtal. Alla priser
+  // inkl. moms men exkl. nätavgift och energiskatt, som är samma oavsett avtal.
+  function renderCompare(slots, s, best, energy, data) {
+    $("cmp-kwh").placeholder = num(s.car === "custom" ? DEFAULT_KWH_PER_MIL : CARS[Number(s.car)].mil, 2);
+    var withVat = { power: s.power, vat: true, fees: 0 };
+
+    var today = slots.filter(function (sl) { return sl.key.slice(0, 10) === data.today; });
+    var sum = 0, w = 0;
+    today.forEach(function (sl) {
+      var h = (sl.end - sl.start) / 3.6e6;
+      sum += effectivePrice(sl.spot, withVat) * h;
+      w += h;
+    });
+    var avg = w ? sum / w : null;
+
+    var smart = null;
+    if (best) {
+      var r = simulate(slots, best.start.getTime(), energy, withVat);
+      if (r) smart = r.cost / energy;
+    }
+
+    var monthKwh = s.milPerMonth * s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1);
+    var rows = [
+      { name: "Timpris + smart laddning", desc: "laddar under de billigaste timmarna", price: smart },
+      { name: "Rörligt månadspris", desc: "ungefär dygnets snittpris", price: avg },
+      { name: "Fast pris", desc: s.fixed ? "ditt pris" : "fyll i ditt pris ovan", price: s.fixed ? s.fixed / 100 : null }
+    ];
+    rows.forEach(function (r) { r.month = r.price == null ? null : r.price * monthKwh; });
+    var valid = rows.filter(function (r) { return r.month != null; });
+    var maxMonth = Math.max.apply(null, valid.map(function (r) { return Math.max(r.month, 0); }).concat([1]));
+    var cheapest = valid.slice().sort(function (a, b) { return a.month - b.month; })[0];
+
+    var list = $("compare-rows");
+    list.innerHTML = "";
+    rows.forEach(function (r) {
+      var li = document.createElement("li");
+      if (r === cheapest && valid.length > 1) li.className = "best";
+      var top = document.createElement("div");
+      top.className = "cmp-top";
+      var name = document.createElement("span");
+      name.className = "cmp-name";
+      name.textContent = r.name;
+      var cost = document.createElement("strong");
+      cost.textContent = r.month == null ? "–" : krHel(r.month) + "/mån";
+      top.append(name, cost);
+      var sub = document.createElement("small");
+      sub.textContent = r.desc + (r.price != null ? " · " + ore(r.price) + "/kWh" : "");
+      var bar = document.createElement("div");
+      bar.className = "cmp-bar";
+      var fill = document.createElement("i");
+      fill.style.width = r.month == null ? "0" : Math.max(2, Math.max(r.month, 0) / maxMonth * 100) + "%";
+      bar.appendChild(fill);
+      li.append(top, sub, bar);
+      list.appendChild(li);
+    });
+
+    var out = $("compare-summary");
+    out.textContent = "";
+    if (!monthKwh) {
+      out.textContent = "Fyll i hur långt du kör per månad.";
+    } else if (smart == null) {
+      out.textContent = "Morgondagens priser behövs för att räkna på smart laddning i natt. De publiceras runt kl. 13.";
+    } else {
+      // Jämför med ditt fasta pris om det är ifyllt, annars med rörligt månadspris.
+      var worst = s.fixed ? rows[2] : rows[1];
+      var b1 = document.createElement("strong");
+      if (worst.month != null && rows[0].month <= worst.month) {
+        var diff = worst.month - rows[0].month;
+        b1.textContent = krHel(diff) + " i månaden";
+        out.append("Med dagens priser sparar du ungefär ", b1,
+          " (" + krHel(diff * 12) + " per år) med timpris och smart laddning jämfört med " +
+          (s.fixed ? "ditt fasta pris" : "rörligt månadspris") + ".");
+      } else if (cheapest) {
+        var d2 = rows[0].month - cheapest.month;
+        b1.textContent = cheapest.name.toLowerCase();
+        out.append("Med dagens priser är ", b1, " billigast, ungefär " + krHel(d2) +
+          " i månaden billigare än timpris. Priserna varierar mycket, så jämför gärna en annan dag också.");
+      }
+    }
+    $("compare-note").textContent = "Uppskattning för " + num(monthKwh, 0) + " kWh i månaden" +
+      (s.losses ? " inkl. laddförluster" : "") + ", som om varje dag hade samma priser som idag. " +
+      "Priserna är inkl. moms men utan nätavgift, energiskatt och elhandlarens påslag och månadsavgift, " +
+      "som skiljer sig mellan elbolag.";
+  }
+
   // ---------- Uppstart ----------
 
   function refresh(force) {
@@ -492,6 +593,8 @@
     if (e.target.name === "area") refresh(false);
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); });
+  $("compare-form").addEventListener("input", function () { render(); });
+  $("compare-form").addEventListener("submit", function (e) { e.preventDefault(); });
 
   // Uppdatera beräkningen varje minut, och hämta nya priser när morgondagen
   // publiceras eller dygnet byts.

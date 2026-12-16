@@ -361,6 +361,25 @@ input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px;
 .prose p, .prose li { color: var(--text); }
 .prose .lead { color: var(--muted); font-size: 1.05rem; }
 
+/* Jämför elavtal */
+.cmp-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 6px; }
+.cmp-rows { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.cmp-rows li {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+}
+.cmp-rows li.best { border-color: var(--brand); background: var(--brand-soft); }
+.cmp-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.cmp-name { font-weight: 700; }
+.cmp-top strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmp-rows small { color: var(--muted); font-size: .8rem; }
+.cmp-bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 6px; overflow: hidden; }
+.cmp-bar i { display: block; height: 100%; background: var(--muted); border-radius: 3px; }
+.cmp-rows li.best .cmp-bar i { background: var(--brand); }
+#compare-summary { margin: 12px 0 6px; padding: 0; }
+
 /* Statistik */
 .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stats3 > div {

@@ -238,7 +238,30 @@ function calculator(area) {
         <ol class="cheap-list" id="cheap-list"></ol>
       </article>
 
-      ${ad("Betalar du för mycket för elen?", "Med rätt elavtal kan laddningen bli ännu billigare.")}
+      <article class="card" id="compare-card">
+        <h2>Lönar sig timpris för dig?</h2>
+        <p class="hint">Jämför vad laddningen kostar per månad med olika elavtal, räknat på dagens priser.</p>
+        <form id="compare-form" class="cmp-form" autocomplete="off">
+          <div class="field">
+            <label class="label" for="cmp-mil">Mil/månad</label>
+            <input id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="label" for="cmp-kwh">kWh/mil</label>
+            <input id="cmp-kwh" name="cmp-kwh" type="number" min="0.5" max="5" step="0.05" placeholder="1,6" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="label" for="cmp-fixed">Fast pris</label>
+            <input id="cmp-fixed" name="cmp-fixed" type="number" min="0" max="1000" step="1" placeholder="öre/kWh" inputmode="decimal">
+          </div>
+        </form>
+        <p class="hint">Fast pris i öre/kWh inkl. moms, som det står i avtalet. Förbrukningen fylls i efter vald bil om du lämnar fältet tomt.</p>
+        <ul class="cmp-rows" id="compare-rows"></ul>
+        <p class="summary" id="compare-summary"></p>
+        <p class="hint" id="compare-note"></p>
+      </article>
+
+      ${ad("Hitta ett elavtal med timpris", "Jämför elavtal och se vad du kan spara på laddningen.")}
     </section>`;
 }
 
@@ -378,7 +401,7 @@ written.push(page({
 
     <h2 id="elavtal">2. Välj ett elavtal som följer priset</h2>
     <p>För att tjäna på billiga timmar behöver du ett elavtal där du betalar det faktiska priset när du använder elen – ett så kallat tim- eller kvartsprisavtal. Med ett vanligt rörligt avtal betalar du i stället ett snittpris för hela månaden, och med fast pris samma pris hela tiden. Då spelar det ingen roll för din kostnad när du laddar.</p>
-    <p>Kör du mycket och kan ladda på natten är ett timprisavtal ofta det billigaste alternativet. Jämför avtalens påslag och månadsavgifter innan du byter.</p>
+    <p>Kör du mycket och kan ladda på natten är ett timprisavtal ofta det billigaste alternativet. Jämför avtalens påslag och månadsavgifter innan du byter. I <a href="index.html#compare-card">kalkylatorn</a> kan du räkna på om timpris lönar sig för dig jämfört med ditt nuvarande pris.</p>
 
     ${ad("Hitta ett billigare elavtal", "Jämför elavtal med timpris och se vad du kan spara.")}
 
