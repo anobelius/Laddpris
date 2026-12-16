@@ -412,6 +412,7 @@ input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px;
 
 /* Laddbox */
 .prose ul { padding-left: 1.2em; }
+.prose .cmp-rows { padding-left: 0; }
 .prose li { margin: 4px 0; }
 .lb-calc { margin: 12px 0; }
 .lb-calc select { margin: 6px 0 4px; }

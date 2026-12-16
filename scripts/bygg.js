@@ -111,6 +111,7 @@ function footer(abs) {
         <a href="${p}bilar.html">Laddkostnad per bil</a>
         <a href="${p}guide.html">Ladda billigt – guide</a>
         <a href="${p}laddbox.html">Laddbox – guide</a>
+        <a href="${p}effektavgift.html">Effektavgift</a>
         <a href="${p}om.html">Om sajten</a>
       </nav>
       <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Spotpriserna visas utan nätavgift och skatt om du inte lägger till ett påslag. Beräkningarna är uppskattningar.</p>
@@ -616,6 +617,98 @@ written.push(page({
   </main>`
 }));
 
+// ---------- Effektavgift ----------
+
+const FAQ_EFF = [
+  ["Vad är effektavgift?",
+    "En effektavgift är en del av elnätsavgiften som beror på hur mycket el du använder samtidigt, mätt i kilowatt (kW), i stället för bara hur mycket el du använder totalt (kWh). Ofta räknas den på medelvärdet av dina högsta timmar under månaden."],
+  ["Har alla nätbolag effektavgift?",
+    "Nej. Regeringen stoppade i mars 2026 kravet på att alla elnätsbolag skulle införa effektavgift till 2027. Nu bestämmer varje nätbolag själv. Vissa har effektavgift, andra har tagit bort den eller aldrig infört den. Kontrollera ditt nätbolags prislista."],
+  ["Kan jag byta nätbolag för att slippa effektavgift?",
+    "Nej. Elnätet är ett monopol – nätbolaget bestäms av var du bor. Du kan däremot byta elhandelsbolag fritt, men det påverkar inte nätavgiften."],
+  ["Hur mycket dyrare blir det att ladda elbilen med effektavgift?",
+    "Det beror på när du laddar. Laddar du med 11 kW samtidigt som husets övriga förbrukning är som högst kan avgiften öka med flera hundra kronor i månaden. Laddar du på natten, eller med lägre effekt, blir ökningen ofta liten eller ingen."],
+  ["Hjälper lastbalansering mot effektavgiften?",
+    "Ja, delvis. Lastbalansering sänker laddeffekten när huset drar mycket ström. Det skyddar huvudsäkringen och håller topparna nere. Ännu bättre är att schemalägga laddningen till natten."]
+];
+
+written.push(page({
+  file: "effektavgift.html",
+  title: `Effektavgift och elbil – så påverkas din nätavgift | ${NAME}`,
+  description: "Vad är effektavgift och hur påverkar den laddningen av elbilen? Räkna ut vad laddningen kostar i effektavgift och se hur du håller nere dina effekttoppar.",
+  active: "guide",
+  scripts: `\n  <script src="effekt.js"></script>`,
+  jsonld: {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ_EFF.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+  },
+  body: `  <main class="wrap prose">
+    <h1>Effektavgift och elbil</h1>
+    <p class="lead">Har ditt elnätsbolag effektavgift kan det spela stor roll <em>när</em> och med vilken effekt du laddar elbilen. Här är hur det fungerar och hur du undviker onödiga kostnader.</p>
+
+    <nav class="toc" aria-label="Innehåll">
+      <a href="#vad">Vad är effektavgift?</a>
+      <a href="#lage">Läget 2026</a>
+      <a href="#rakna">Räkna på din laddning</a>
+      <a href="#tips">Så håller du nere topparna</a>
+      <a href="#fragor">Vanliga frågor</a>
+    </nav>
+
+    <h2 id="vad">Vad är effektavgift?</h2>
+    <p>Elnätsavgiften betalar du till nätbolaget där du bor. Traditionellt består den av en fast avgift och en avgift per kWh. Med <strong>effektavgift</strong> betalar du också för hur hög din förbrukning är <em>samtidigt</em>, mätt i kilowatt (kW).</p>
+    <p>Ett vanligt upplägg är att nätbolaget tar medelvärdet av dina tre högsta timmar under månaden, ofta från tre olika dygn, och tar betalt per kW. Hos vissa nätbolag räknas bara dagtid, eller så räknas nattimmar till halva effekten. Detaljerna skiljer sig mellan nätbolagen.</p>
+    <p>En elbil som laddar med 11 kW är ofta det som drar mest i hela huset. Om laddningen sker samtidigt som spisen, tvättmaskinen och värmen är igång kan toppen – och avgiften – bli betydligt högre.</p>
+
+    <h2 id="lage">Läget 2026: alla har inte effektavgift</h2>
+    <p>Tidigare skulle alla elnätsbolag vara tvungna att införa effektavgift senast 2027. I mars 2026 stoppade regeringen det kravet, och Energimarknadsinspektionen har fått i uppdrag att ta fram ett nytt förslag. Nu bestämmer varje nätbolag själv. Ellevio, ett av de största nätbolagen, tog till exempel bort sin effektavgift för villakunder den 1 juni 2026, medan andra nätbolag har kvar sin.</p>
+    <p><strong>Så tar du reda på vad som gäller för dig:</strong> titta på din elnätsfaktura eller på ditt nätbolags prislista. Står det &rdquo;effektavgift&rdquo;, &rdquo;effekttariff&rdquo; eller ett pris i kr/kW har du effektavgift.</p>
+
+    <h2 id="rakna">Räkna på din laddning</h2>
+    <div class="card">
+      <form id="ef-form" class="cmp-form" autocomplete="off">
+        <div class="field">
+          <label class="label" for="ef-price">kr/kW/mån</label>
+          <input id="ef-price" type="number" min="0" max="500" step="1" value="50" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="ef-top">Husets topp</label>
+          <input id="ef-top" type="number" min="0" max="50" step="0.5" value="5" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="ef-power">Laddeffekt</label>
+          <select id="ef-power">
+            <option value="2.3">2,3 kW</option>
+            <option value="3.7">3,7 kW</option>
+            <option value="7.4">7,4 kW</option>
+            <option value="11" selected>11 kW</option>
+            <option value="22">22 kW</option>
+          </select>
+        </div>
+        <label class="check" style="grid-column: 1 / -1"><input type="checkbox" id="ef-night" checked> Nattimmar räknas till halva effekten</label>
+      </form>
+      <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista.</p>
+      <ul class="cmp-rows" id="ef-rows"></ul>
+      <p class="hint">Förenklad uppskattning: utgår från att toppen sätts av den högsta timmen och att huset drar ungefär 1 kW på natten. Verklig avgift beror på ditt nätbolags modell.</p>
+    </div>
+
+    <h2 id="tips">Så håller du nere effekttopparna</h2>
+    <ul>
+      <li><strong>Ladda på natten.</strong> Då är resten av huset tyst, och hos vissa nätbolag räknas natten bara till hälften. Det är ofta också då elpriset är lägst – se <a href="index.html">kalkylatorn</a>.</li>
+      <li><strong>Sänk laddeffekten.</strong> En bil som står parkerad hela natten behöver sällan 11 kW. Med 3,7 kW fyller du på en vanlig dags körning på ett par timmar.</li>
+      <li><strong>Schemalägg laddningen</strong> i bilen eller laddboxen så att den inte startar direkt när du kommer hem.</li>
+      <li><strong>Använd lastbalansering.</strong> Laddboxen sänker då effekten när huset drar mycket. Läs mer i <a href="laddbox.html">guiden om laddbox</a>.</li>
+      <li><strong>Sprid ut annan förbrukning.</strong> Undvik att köra disk, tvätt, torktumlare och bastu samtidigt som bilen laddar.</li>
+    </ul>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${FAQ_EFF.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+
+    <p class="hint">Uppgifterna om regler och nätbolag gäller december 2026 och kan ändras. Kontrollera alltid ditt nätbolags aktuella prislista.</p>
+    <p class="cta-row"><a class="btn" href="index.html">Räkna ut din laddkostnad</a></p>
+  </main>`
+}));
+
 // ---------- Laddbox ----------
 
 const FAQ_BOX = [
@@ -718,7 +811,7 @@ written.push(page({
     <ul>
       <li><strong>Schemaläggning:</strong> starta laddningen när elen är billig, till exempel på natten.</li>
       <li><strong>Timprisstyrning:</strong> vissa laddboxar och appar väljer automatiskt de billigaste timmarna. Det lönar sig om du har ett tim- eller kvartsprisavtal.</li>
-      <li><strong>Lastbalansering:</strong> sänker effekten när huset drar mycket ström, så att säkringen inte löser ut och en eventuell effektavgift hålls nere.</li>
+      <li><strong>Lastbalansering:</strong> sänker effekten när huset drar mycket ström, så att säkringen inte löser ut och en eventuell <a href="effektavgift.html">effektavgift</a> hålls nere.</li>
       <li><strong>App och statistik:</strong> se hur mycket du laddat och vad det kostat.</li>
     </ul>
     <p>Vill du se när det är billigast att ladda idag? Använd <a href="index.html">kalkylatorn</a> eller se <a href="elpris-imorgon.html">elpriset imorgon</a>.</p>
@@ -783,6 +876,7 @@ written.push(page({
       <a href="#schemalagg">Schemalägg laddningen</a>
       <a href="#laddbox">Laddbox eller uttag</a>
       <a href="laddbox.html">Guide: välja laddbox</a>
+      <a href="effektavgift.html">Effektavgift</a>
       <a href="#laddniva">Rätt laddnivå</a>
       <a href="#effektavgift">Effektavgift</a>
       <a href="#fragor">Vanliga frågor</a>
@@ -811,7 +905,7 @@ written.push(page({
     <p>Kom också ihåg laddförlusterna: räkna med att 5–15 procent mer el går åt än det som hamnar i batteriet.</p>
 
     <h2 id="effektavgift">6. Håll koll på effektavgiften</h2>
-    <p>Vissa nätbolag tar betalt efter dina högsta effekttoppar, så kallad effektavgift. Laddar du med hög effekt samtidigt som spisen, tvättmaskinen och värmen är igång kan nätavgiften bli dyrare. Ladda hellre på natten, eller sänk laddeffekten om du har effektavgift.</p>
+    <p>Vissa nätbolag tar betalt efter dina högsta effekttoppar, så kallad effektavgift. Laddar du med hög effekt samtidigt som spisen, tvättmaskinen och värmen är igång kan nätavgiften bli dyrare. Ladda hellre på natten, eller sänk laddeffekten om du har effektavgift. Alla nätbolag har inte effektavgift. <a href="effektavgift.html">Läs mer och räkna på effektavgiften →</a></p>
 
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
