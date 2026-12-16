@@ -2,15 +2,16 @@
  * Användbar batterikapacitet (kWh) och ungefärlig blandad förbrukning (kWh/mil),
  * avrundade värden. Förbrukningen är högre vintertid.
  * id:t sparas i besökarnas webbläsare och används i sidadresser – ändra det inte.
- * popular: true ger en egen sida, ladda-<id>.html. */
+ * popular: true ger en egen sida, ladda-<id>.html.
+ * Bilarna med popular: true är kontrollerade mot ev-database.org (dec 2026). */
 window.VOLTLADD_CARS = [
-  { id: "audi-q4-e-tron-45", brand: "Audi", model: "Q4 e-tron 45", kwh: 77, mil: 1.9, popular: true },
+  { id: "audi-q4-e-tron-45", brand: "Audi", model: "Q4 e-tron 45", kwh: 77, mil: 1.8, popular: true },
   { id: "audi-q6-e-tron", brand: "Audi", model: "Q6 e-tron", kwh: 95, mil: 1.9 },
   { id: "audi-q8-e-tron-55", brand: "Audi", model: "Q8 e-tron 55", kwh: 106, mil: 2.3 },
   { id: "bmw-i4-edrive40", brand: "BMW", model: "i4 eDrive40", kwh: 81, mil: 1.7 },
   { id: "bmw-i5-edrive40", brand: "BMW", model: "i5 eDrive40", kwh: 81, mil: 1.8 },
   { id: "bmw-ix-xdrive50", brand: "BMW", model: "iX xDrive50", kwh: 105, mil: 2.2 },
-  { id: "bmw-ix1-xdrive30", brand: "BMW", model: "iX1 xDrive30", kwh: 65, mil: 1.8, popular: true },
+  { id: "bmw-ix1-xdrive30", brand: "BMW", model: "iX1 xDrive30", kwh: 65, mil: 1.7, popular: true },
   { id: "bmw-ix3", brand: "BMW", model: "iX3", kwh: 74, mil: 1.9 },
   { id: "byd-atto-3", brand: "BYD", model: "Atto 3", kwh: 60, mil: 1.8, popular: true },
   { id: "byd-dolphin", brand: "BYD", model: "Dolphin", kwh: 60, mil: 1.6 },
@@ -22,11 +23,11 @@ window.VOLTLADD_CARS = [
   { id: "ford-explorer-extended-range", brand: "Ford", model: "Explorer Extended Range", kwh: 77, mil: 1.8 },
   { id: "ford-mustang-mach-e-extended-range", brand: "Ford", model: "Mustang Mach-E Extended Range", kwh: 91, mil: 2.0 },
   { id: "hyundai-inster", brand: "Hyundai", model: "Inster", kwh: 49, mil: 1.5 },
-  { id: "hyundai-ioniq-5-long-range", brand: "Hyundai", model: "Ioniq 5 Long Range", kwh: 84, mil: 1.9, popular: true },
+  { id: "hyundai-ioniq-5-long-range", brand: "Hyundai", model: "Ioniq 5 Long Range", kwh: 80, mil: 1.8, popular: true },
   { id: "hyundai-ioniq-6-long-range", brand: "Hyundai", model: "Ioniq 6 Long Range", kwh: 77, mil: 1.5 },
   { id: "hyundai-kona-electric", brand: "Hyundai", model: "Kona Electric", kwh: 65, mil: 1.5 },
-  { id: "kia-ev3-long-range", brand: "Kia", model: "EV3 Long Range", kwh: 81, mil: 1.6, popular: true },
-  { id: "kia-ev6-long-range", brand: "Kia", model: "EV6 Long Range", kwh: 77, mil: 1.8, popular: true },
+  { id: "kia-ev3-long-range", brand: "Kia", model: "EV3 Long Range", kwh: 78, mil: 1.7, popular: true },
+  { id: "kia-ev6-long-range", brand: "Kia", model: "EV6 Long Range", kwh: 80, mil: 1.8, popular: true },
   { id: "kia-ev9", brand: "Kia", model: "EV9", kwh: 96, mil: 2.3 },
   { id: "kia-niro-ev", brand: "Kia", model: "Niro EV", kwh: 64, mil: 1.6 },
   { id: "mercedes-benz-eqa-250", brand: "Mercedes-Benz", model: "EQA 250+", kwh: 70, mil: 1.7, popular: true },
@@ -36,7 +37,7 @@ window.VOLTLADD_CARS = [
   { id: "nissan-leaf", brand: "Nissan", model: "Leaf", kwh: 39, mil: 1.7 },
   { id: "peugeot-e-208", brand: "Peugeot", model: "e-208", kwh: 48, mil: 1.5 },
   { id: "peugeot-e-2008", brand: "Peugeot", model: "e-2008", kwh: 48, mil: 1.6 },
-  { id: "polestar-2-long-range", brand: "Polestar", model: "2 Long Range", kwh: 79, mil: 1.8, popular: true },
+  { id: "polestar-2-long-range", brand: "Polestar", model: "2 Long Range", kwh: 79, mil: 1.7, popular: true },
   { id: "polestar-3-long-range", brand: "Polestar", model: "3 Long Range", kwh: 107, mil: 2.3 },
   { id: "polestar-4-long-range", brand: "Polestar", model: "4 Long Range", kwh: 94, mil: 2.0 },
   { id: "renault-5-e-tech", brand: "Renault", model: "5 E-Tech", kwh: 52, mil: 1.5 },
@@ -54,7 +55,7 @@ window.VOLTLADD_CARS = [
   { id: "volkswagen-id-7-pro", brand: "Volkswagen", model: "ID.7 Pro", kwh: 77, mil: 1.6, popular: true },
   { id: "volkswagen-id-buzz", brand: "Volkswagen", model: "ID. Buzz", kwh: 79, mil: 2.2 },
   { id: "volvo-ec40", brand: "Volvo", model: "EC40", kwh: 79, mil: 1.9 },
-  { id: "volvo-ex30-extended-range", brand: "Volvo", model: "EX30 Extended Range", kwh: 64, mil: 1.7, popular: true },
+  { id: "volvo-ex30-extended-range", brand: "Volvo", model: "EX30 Extended Range", kwh: 65, mil: 1.8, popular: true },
   { id: "volvo-ex30-single-motor", brand: "Volvo", model: "EX30 Single Motor", kwh: 49, mil: 1.7 },
   { id: "volvo-ex40-xc40-recharge", brand: "Volvo", model: "EX40 / XC40 Recharge", kwh: 79, mil: 2.0, popular: true },
   { id: "volvo-ex90", brand: "Volvo", model: "EX90", kwh: 107, mil: 2.4 }
