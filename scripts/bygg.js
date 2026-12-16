@@ -109,6 +109,7 @@ function footer(abs) {
         ${areaLinks}
         <a href="${p}bilar.html">Laddkostnad per bil</a>
         <a href="${p}guide.html">Ladda billigt – guide</a>
+        <a href="${p}laddbox.html">Laddbox – guide</a>
         <a href="${p}om.html">Om sajten</a>
       </nav>
       <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Spotpriserna visas utan nätavgift och skatt om du inte lägger till ett påslag. Beräkningarna är uppskattningar.</p>
@@ -465,9 +466,9 @@ for (const c of POPULAR) {
       </div>
 
       <h2>Hur lång tid tar det att ladda?</h2>
-      <p>Ungefärlig laddtid från 20 till 80 procent (${fmt(e2080)} kWh från elnätet). Bilens inbyggda laddare kan begränsa effekten – kontrollera vad din bil klarar.</p>
+      <p>Ungefärlig laddtid från 20 till 80 procent (${fmt(e2080)} kWh från elnätet). Bilens inbyggda laddare kan begränsa effekten – kontrollera vad din bil klarar. <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
       <div class="table-scroll">
-        <table class="price-table">
+        <table class="price-table lb-table lb-times">
           <thead><tr><th>Laddning</th><th>20–80 %</th></tr></thead>
           <tbody>
             ${POWERS.map(([kw, label]) => `<tr><td>${label}</td><td>ca ${fmt(e2080 / kw, 1)} h</td></tr>`).join("\n            ")}
@@ -614,6 +615,132 @@ written.push(page({
   </main>`
 }));
 
+// ---------- Laddbox ----------
+
+const FAQ_BOX = [
+  ["Behöver jag en laddbox för att ladda elbilen hemma?",
+    "Det går att ladda i ett vanligt uttag, men det tar lång tid och uttaget belastas hårt i många timmar. En laddbox är byggd för det, laddar snabbare och har skydd som ett vanligt uttag saknar. För regelbunden laddning hemma rekommenderas en laddbox."],
+  ["Räcker en 1-fas laddbox?",
+    "Kör du ungefär 4–5 mil om dagen räcker oftast 3,7 kW – det fyller på en dags körning på ett par timmar. Kör du längre, har ett stort batteri eller vill hinna ladda under de billigaste timmarna är 11 kW på 3-fas bättre."],
+  ["Lönar det sig med 22 kW?",
+    "Sällan. De flesta elbilar kan bara ta emot 11 kW eller mindre från en laddbox, och 22 kW kräver ofta en större huvudsäkring. För de flesta villaägare är 11 kW det bästa valet."],
+  ["Får jag installera laddboxen själv?",
+    "Nej. En laddbox ska installeras av en behörig elinstallatör. Det krävs också för att få skattereduktion för grön teknik."],
+  ["Vad är lastbalansering?",
+    "Lastbalansering gör att laddboxen sänker laddeffekten när resten av huset drar mycket ström, så att huvudsäkringen inte löser ut. Det gör det möjligt att ladda med högre effekt utan att uppgradera säkringen, och kan också hjälpa dig att hålla nere en effektavgift."]
+];
+
+written.push(page({
+  file: "laddbox.html",
+  title: `Laddbox – vilken ska jag välja och vad kostar det? | ${NAME}`,
+  description: "Guide till laddbox för elbil: rätt effekt, 1-fas eller 3-fas, vad laddbox och installation kostar, skattereduktion för grön teknik och smarta funktioner.",
+  active: "guide",
+  scripts: `\n  <script src="cars.js"></script>\n  <script src="laddbox.js"></script>`,
+  jsonld: {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ_BOX.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+  },
+  body: `  <main class="wrap prose">
+    <h1>Laddbox – vilken ska du välja?</h1>
+    <p class="lead">En laddbox gör det snabbare, säkrare och billigare att ladda elbilen hemma. Här går vi igenom vilken effekt du behöver, vad det kostar och vad du ska tänka på.</p>
+
+    <nav class="toc" aria-label="Innehåll">
+      <a href="#varfor">Varför laddbox?</a>
+      <a href="#effekt">Rätt effekt</a>
+      <a href="#laddtid">Laddtid för din bil</a>
+      <a href="#kostnad">Vad kostar det?</a>
+      <a href="#skattereduktion">Skattereduktion</a>
+      <a href="#smart">Smarta funktioner</a>
+      <a href="#checklista">Checklista</a>
+      <a href="#fragor">Vanliga frågor</a>
+    </nav>
+
+    <h2 id="varfor">Varför laddbox i stället för vanligt uttag?</h2>
+    <ul>
+      <li><strong>Säkrare.</strong> Ett vanligt uttag är inte byggt för att leverera hög ström i många timmar. En laddbox har rätt skydd och kopplas in med en fast installation.</li>
+      <li><strong>Snabbare.</strong> 11 kW laddar ungefär fem gånger snabbare än ett vanligt uttag på 2,3 kW.</li>
+      <li><strong>Billigare.</strong> Med högre effekt hinner du ladda under nattens billigaste timmar, och laddförlusterna blir oftast lägre.</li>
+      <li><strong>Smartare.</strong> De flesta laddboxar kan schemaläggas, styras efter timpriset och balansera mot husets övriga förbrukning.</li>
+    </ul>
+
+    <h2 id="effekt">Vilken effekt behöver du?</h2>
+    <div class="table-scroll">
+      <table class="price-table lb-table">
+        <thead><tr><th>Typ</th><th>Effekt</th><th>Passar för</th></tr></thead>
+        <tbody>
+          <tr><td>1-fas 16 A</td><td>3,7 kW</td><td>Kortare pendling, mindre batteri</td></tr>
+          <tr><td>1-fas 32 A</td><td>7,4 kW</td><td>Vanligt i vissa bilar och äldre hus</td></tr>
+          <tr><td>3-fas 16 A</td><td>11 kW</td><td>Det vanligaste valet i villa</td></tr>
+          <tr><td>3-fas 32 A</td><td>22 kW</td><td>Sällan nödvändigt – få bilar klarar det</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Två saker begränsar vilken effekt du faktiskt kan använda: <strong>bilens inbyggda laddare</strong> (många elbilar klarar max 11 kW) och <strong>husets huvudsäkring</strong>. Med en huvudsäkring på 16 eller 20 A kan det behövas lastbalansering eller en lägre effekt. Elinstallatören hjälper dig att räkna på det.</p>
+
+    <h2 id="laddtid">Laddtid för din bil</h2>
+    <div class="card lb-calc">
+      <label class="label" for="lb-car">Välj bil</label>
+      <select id="lb-car"></select>
+      <div class="table-scroll">
+        <table class="price-table lb-table lb-times">
+          <thead><tr><th>Laddning</th><th>20–80 %</th><th>4 mil/dag</th></tr></thead>
+          <tbody id="lb-rows"></tbody>
+        </table>
+      </div>
+      <p class="hint" id="lb-note"></p>
+    </div>
+
+    <h2 id="kostnad">Vad kostar en laddbox?</h2>
+    <p>Priset beror på laddbox, avståndet från elcentralen och hur kabeln ska dras. Som en grov riktlinje:</p>
+    <ul>
+      <li><strong>Laddbox:</strong> ofta runt 5 000–15 000 kronor beroende på effekt och funktioner.</li>
+      <li><strong>Installation:</strong> ofta runt 5 000–15 000 kronor, mer om det krävs lång kabeldragning, grävning eller ändringar i elcentralen.</li>
+    </ul>
+    <p>Begär gärna offert från flera elinstallatörer och fråga vad som ingår – till exempel jordfelsbrytare, kabeldragning och anmälan till nätbolaget.</p>
+
+    <aside class="card ad">
+      <div>
+        <span class="ad-label">Annonslänk</span>
+        <h2>Jämför laddboxar och installation</h2>
+        <p>Få priser på laddbox inklusive installation från flera leverantörer.</p>
+      </div>
+      <!-- Platshållare: byt href mot affiliatelänken för laddbox -->
+      <a class="btn laddbox-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför laddboxar</a>
+    </aside>
+
+    <h2 id="skattereduktion">Skattereduktion för grön teknik</h2>
+    <p>Installerar du en laddbox i din bostad kan du få skattereduktion för grön teknik. Den har gällt 50 procent av kostnaden för arbete och material, upp till 50 000 kronor per person och år. Avdraget görs oftast direkt på fakturan av installatören, på samma sätt som rot-avdraget.</p>
+    <p>Regler och nivåer kan ändras – kontrollera vad som gäller just nu hos <a href="https://www.skatteverket.se" rel="noopener" target="_blank">Skatteverket</a> innan du beställer.</p>
+
+    <h2 id="smart">Smarta funktioner som sparar pengar</h2>
+    <ul>
+      <li><strong>Schemaläggning:</strong> starta laddningen när elen är billig, till exempel på natten.</li>
+      <li><strong>Timprisstyrning:</strong> vissa laddboxar och appar väljer automatiskt de billigaste timmarna. Det lönar sig om du har ett tim- eller kvartsprisavtal.</li>
+      <li><strong>Lastbalansering:</strong> sänker effekten när huset drar mycket ström, så att säkringen inte löser ut och en eventuell effektavgift hålls nere.</li>
+      <li><strong>App och statistik:</strong> se hur mycket du laddat och vad det kostat.</li>
+    </ul>
+    <p>Vill du se när det är billigast att ladda idag? Använd <a href="index.html">kalkylatorn</a> eller se <a href="elpris-imorgon.html">elpriset imorgon</a>.</p>
+
+    <h2 id="checklista">Checklista innan du köper</h2>
+    <ol class="steps">
+      <li>Hur mycket kör du per dag, och hur stort är bilens batteri?</li>
+      <li>Vilken effekt klarar bilens inbyggda laddare?</li>
+      <li>Vilken huvudsäkring har huset – behövs lastbalansering?</li>
+      <li>Fast kabel eller uttag (Typ 2)? Fast kabel är smidigt, uttag passar flera bilar.</li>
+      <li>Vill du kunna styra laddningen efter timpriset?</li>
+      <li>Bor du i bostadsrätt? Prata med föreningen innan du gör något.</li>
+      <li>Begär offert från flera behöriga elinstallatörer.</li>
+    </ol>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${FAQ_BOX.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+
+    <p class="hint">Uppgifterna är allmänna riktlinjer, inte råd för just din installation. Priser är ungefärliga och varierar.</p>
+    <p class="cta-row"><a class="btn" href="index.html">Räkna ut din laddkostnad</a></p>
+  </main>`
+}));
+
 // ---------- Guide ----------
 
 const FAQ = [
@@ -654,6 +781,7 @@ written.push(page({
       <a href="#elavtal">Välj rätt elavtal</a>
       <a href="#schemalagg">Schemalägg laddningen</a>
       <a href="#laddbox">Laddbox eller uttag</a>
+      <a href="laddbox.html">Guide: välja laddbox</a>
       <a href="#laddniva">Rätt laddnivå</a>
       <a href="#effektavgift">Effektavgift</a>
       <a href="#fragor">Vanliga frågor</a>
@@ -675,6 +803,7 @@ written.push(page({
     <h2 id="laddbox">4. Laddbox eller vanligt uttag?</h2>
     <p>Ett vanligt eluttag ger runt 2,3 kW, vilket betyder lång laddtid och ofta högre laddförluster. Vanliga uttag är inte heller gjorda för hög belastning under många timmar. En fast installerad laddbox är säkrare, laddar snabbare och gör det lättare att hinna ladda under de billigaste timmarna.</p>
     <p>Installation av laddbox kan ge skattereduktion för grön teknik. Kontrollera aktuella regler och belopp hos Skatteverket innan du beställer.</p>
+    <p><a href="laddbox.html">Läs mer: så väljer du rätt laddbox →</a></p>
 
     <h2 id="laddniva">5. Ladda till rätt nivå</h2>
     <p>Till vardags räcker det oftast att ladda till ungefär 80 procent, vilket är skonsamt för många batterier. Ladda till 100 procent inför längre resor. Vissa bilar med LFP-batteri ska enligt tillverkaren laddas fullt regelbundet – följ instruktionerna för din bil.</p>

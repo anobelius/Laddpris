@@ -410,6 +410,15 @@ input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px;
 .hour-table td { padding: 6px 8px; }
 .area-card.current { border-color: var(--brand); background: var(--brand-soft); }
 
+/* Laddbox */
+.prose ul { padding-left: 1.2em; }
+.prose li { margin: 4px 0; }
+.lb-calc { margin: 12px 0; }
+.lb-calc select { margin: 6px 0 4px; }
+.lb-calc small { color: var(--muted); display: block; }
+.lb-table:not(.lb-times) td:last-child, .lb-times td:first-child { white-space: normal; }
+.lb-table:not(.lb-times) td:last-child, .lb-table:not(.lb-times) th:last-child { text-align: left; }
+
 /* Statistik */
 .stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .stats3 > div {
