@@ -354,6 +354,9 @@ input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px;
 }
 .btn:hover { background: var(--brand-dark); }
 @media (prefers-color-scheme: dark) { .btn { color: #06201d; } }
+button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
+.btn-secondary, .btn-secondary:hover { background: transparent; color: var(--brand-dark); border: 1.5px solid var(--brand) !important; }
+.btn-secondary:disabled { opacity: .7; cursor: default; }
 
 /* Prose (Om-sidan) */
 .prose h1 { font-size: clamp(1.6rem, 5vw, 2.1rem); letter-spacing: -.02em; margin: 28px 0 8px; }

@@ -921,7 +921,7 @@ written.push(page({
     </aside>
 
     <h2 id="skattereduktion">Skattereduktion för grön teknik</h2>
-    <p>Installerar du en laddbox i din bostad kan du få skattereduktion för grön teknik. Den har gällt 50 procent av kostnaden för arbete och material, upp till 50 000 kronor per person och år. Avdraget görs oftast direkt på fakturan av installatören, på samma sätt som rot-avdraget.</p>
+    <p>Installerar du en laddbox i din bostad kan du få skattereduktion för grön teknik. Den har gällt 50 procent av kostnaden för arbete och material, upp till 50 000 kronor per person och år. Avdraget görs oftast direkt på fakturan av installatören, på samma sätt som rot-avdraget. Skattereduktionen gäller själva laddpunkten med kabeldragning, men inte en ny eller utökad elcentral. Köper du laddboxen själv från någon annan än installatören gäller den bara arbetet.</p>
     <p>Regler och nivåer kan ändras – kontrollera vad som gäller just nu hos <a href="https://www.skatteverket.se" rel="noopener" target="_blank">Skatteverket</a> innan du beställer.</p>
 
     <h2 id="smart">Smarta funktioner som sparar pengar</h2>
@@ -1048,7 +1048,7 @@ written.push(page({
     <p>Elpriserna sätts numera per kvart. ${NAME} använder kvartspriserna i beräkningen när de finns, och timpriser annars.</p>
 
     <h2>Var kommer elpriserna ifrån?</h2>
-    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Under &rdquo;Fler inställningar&rdquo; kan du lägga till moms och ett eget påslag för att komma närmare det du faktiskt betalar.</p>
+    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Under &rdquo;Fler inställningar&rdquo; kan du lägga till moms och ett eget påslag för att komma närmare det du faktiskt betalar.</p>
 
     <h2>Hur exakt är det?</h2>
     <p>Beräkningarna är uppskattningar. Batteristorlekarna är ungefärliga, laddförlusterna varierar och bilen laddar ofta långsammare när batteriet närmar sig fullt. Se resultatet som en vägledning, inte som en exakt kostnad.</p>
@@ -1059,10 +1059,22 @@ written.push(page({
 
     <h2>Integritet</h2>
     <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (elområde, bil och laddnivåer) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
+    <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
+    <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
 
+    <h2>Ansvar</h2>
+    <p>Innehållet på ${NAME} är allmän information och uppskattningar, inte ekonomisk, juridisk eller skattemässig rådgivning. Vi gör vårt bästa för att uppgifterna ska stämma, men kan inte garantera att elpriser, bildata, regler eller beräkningar alltid är korrekta eller aktuella. Kontrollera viktiga beslut med ditt elbolag, ditt nätbolag, din elinstallatör eller berörd myndighet.</p>
+    <p>Bilmärken och modellnamn används bara för att beskriva bilarna. ${NAME} har inget samarbete med biltillverkarna. Batteristorlek och förbrukning är ungefärliga uppgifter sammanställda från offentliga källor.</p>
     <p class="cta-row"><a class="btn" href="index.html">Till laddkalkylatorn</a></p>
-  </main>`
+  </main>
+  <script>
+    document.getElementById("clear-settings").addEventListener("click", function () {
+      try { localStorage.removeItem("voltladd-settings-v1"); } catch (e) {}
+      this.textContent = "Dina sparade val är borttagna";
+      this.disabled = true;
+    });
+  </script>`
 }));
 
 // ---------- 404 ----------
