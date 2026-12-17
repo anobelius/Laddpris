@@ -468,7 +468,7 @@ for (const c of POPULAR) {
       <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. Välj elområde och laddnivå nedan så räknar ${NAME} ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
     </section>
     ${hasImg(c) ? `<figure class="car-photo">
-      <img src="bilar/${c.id}.webp" alt="${esc(name)}" width="800" height="533">
+      <div class="car-stage"><img src="bilar/${c.id}.webp" alt="${esc(name)}" width="800" height="533"></div>
       <figcaption>${credit(c)}</figcaption>
     </figure>` : ""}
 

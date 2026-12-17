@@ -530,4 +530,41 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .car-cell { display: flex; align-items: center; gap: 10px; }
 .car-thumb { width: 66px; height: 44px; flex: none; }
 .car-card { overflow: hidden; }
-.car-photo { background: radial-gradient(ellipse 70% 55% at 50% 78%, var(--brand-soft), transparent 72%); border-radius: 14px; }
+/* Djup: studioscen bakom bilen, konturskugga och lätt lyft */
+:root {
+  --stage-top: #ffffff;
+  --stage-floor: #dcebe8;
+  --car-depth: drop-shadow(0 14px 14px rgba(16, 32, 28, .22)) drop-shadow(0 3px 3px rgba(16, 32, 28, .18));
+  --car-depth-hover: drop-shadow(0 22px 20px rgba(16, 32, 28, .26)) drop-shadow(0 4px 4px rgba(16, 32, 28, .18));
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --stage-top: #1d2d2a;
+    --stage-floor: #0b1110;
+    --car-depth: drop-shadow(0 0 1px rgba(255, 255, 255, .35)) drop-shadow(0 0 22px rgba(45, 212, 191, .22)) drop-shadow(0 14px 14px rgba(0, 0, 0, .6));
+    --car-depth-hover: drop-shadow(0 0 1px rgba(255, 255, 255, .45)) drop-shadow(0 0 30px rgba(45, 212, 191, .32)) drop-shadow(0 22px 20px rgba(0, 0, 0, .65));
+  }
+}
+.car-stage {
+  padding: 4% 3% 1%;
+  border-radius: 18px;
+  background:
+    radial-gradient(ellipse 58% 14% at 50% 93%, rgba(16, 32, 28, .14), transparent 70%),
+    radial-gradient(ellipse 75% 60% at 50% 38%, var(--stage-top), transparent 75%),
+    linear-gradient(180deg, var(--brand-soft) 0%, var(--stage-top) 55%, var(--stage-floor) 100%);
+  box-shadow: inset 0 -1px 0 var(--line), var(--shadow);
+  overflow: hidden;
+}
+.car-photo img, .calc-photo img, .car-card .card-photo, .car-thumb {
+  filter: var(--car-depth);
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), filter .35s ease;
+}
+.car-card .card-photo { transform: translateY(0) scale(1); transform-origin: 50% 85%; }
+@media (hover: hover) {
+  .car-card:hover .card-photo { transform: translateY(-4px) scale(1.06); filter: var(--car-depth-hover); }
+  .car-table tr:hover .car-thumb { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .car-photo img, .calc-photo img { animation: car-in .7s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes car-in { from { opacity: 0; transform: translateX(-18px) scale(.97); } to { opacity: 1; transform: none; } }
+}
