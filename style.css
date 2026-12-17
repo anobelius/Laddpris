@@ -665,3 +665,7 @@ nav a { white-space: nowrap; }
   .calc-photo img { max-width: 170px; }
   .car-stage img { width: 62%; }
 }
+@media (max-width: 560px) {
+  .calc-photo img { max-width: 130px; }
+  .car-stage img { width: 48%; }
+}

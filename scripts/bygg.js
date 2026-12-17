@@ -40,6 +40,8 @@ const AREAS = {
 // Bildata delas med kalkylatorn (cars.js).
 const carSandbox = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(ROOT, "cars.js"), "utf8"), carSandbox);
+// Versionsnummer på css/js så att besökare får nya filer direkt efter en ändring.
+const ver = (f) => f + "?v=" + require("crypto").createHash("md5").update(fs.readFileSync(path.join(ROOT, f))).digest("hex").slice(0, 8);
 const CARS = carSandbox.window.VOLTLADD_CARS;
 const POPULAR = CARS.filter((c) => c.popular);
 const carName = (c) => `${c.brand} ${c.model}`;
@@ -109,7 +111,7 @@ function head({ title, description, file, abs }) {
   <link rel="icon" href="${p}favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
   <link rel="manifest" href="${p}site.webmanifest">
-  <link rel="stylesheet" href="${p}style.css">
+  <link rel="stylesheet" href="${p}${ver("style.css")}">
   <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>`;
 }
@@ -363,7 +365,7 @@ function carCards(list) {
 const IMG_JS = {};
 for (const c of CARS) if (hasImg(c)) IMG_JS[c.id] = { a: IMG[c.id].artist, l: IMG[c.id].license, p: IMG[c.id].page, u: IMG[c.id].licenseUrl };
 fs.writeFileSync(path.join(ROOT, "bilder.js"), "/* Genereras av scripts/bygg.js – redigera inte. */\nwindow.VOLTLADD_IMAGES = " + JSON.stringify(IMG_JS) + ";\n");
-const SCRIPT = `\n  <script src="cars.js"></script>\n  <script src="bilder.js"></script>\n  <script src="app.js"></script>`;
+const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilder.js")}"></script>\n  <script src="${ver("app.js")}"></script>`;
 const written = [];
 
 // ---------- Startsidan ----------
@@ -583,7 +585,7 @@ written.push(page({
   title: `Elpris imorgon – timpris för SE1, SE2, SE3 och SE4 | ${NAME}`,
   description: "Se morgondagens elpris timme för timme i ditt elområde. Billigaste och dyraste timmen, snittpris och jämförelse med idag för SE1–SE4.",
   active: "",
-  scripts: `\n  <script src="imorgon.js"></script>`,
+  scripts: `\n  <script src="${ver("imorgon.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -684,7 +686,7 @@ written.push(page({
   title: `Ladda elbil i bostadsrätt – regler, bidrag och kostnad | ${NAME}`,
   description: "Så får du laddning i din bostadsrättsförening: nya rätten att begära laddpunkt från 2026, bidraget Ladda bilen, vem som betalar och vad laddningen kostar.",
   active: "guide",
-  scripts: `\n  <script src="cars.js"></script>\n  <script src="brf.js"></script>`,
+  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("brf.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -800,7 +802,7 @@ written.push(page({
   title: `Effektavgift och elbil – så påverkas din nätavgift | ${NAME}`,
   description: "Vad är effektavgift och hur påverkar den laddningen av elbilen? Räkna ut vad laddningen kostar i effektavgift och se hur du håller nere dina effekttoppar.",
   active: "guide",
-  scripts: `\n  <script src="effekt.js"></script>`,
+  scripts: `\n  <script src="${ver("effekt.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -892,7 +894,7 @@ written.push(page({
   title: `Laddbox – vilken ska jag välja och vad kostar det? | ${NAME}`,
   description: "Guide till laddbox för elbil: rätt effekt, 1-fas eller 3-fas, vad laddbox och installation kostar, skattereduktion för grön teknik och smarta funktioner.",
   active: "guide",
-  scripts: `\n  <script src="cars.js"></script>\n  <script src="laddbox.js"></script>`,
+  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("laddbox.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
