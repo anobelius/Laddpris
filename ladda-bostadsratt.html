@@ -20,7 +20,29 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="site.webmanifest">
-  <link rel="stylesheet" href="style.css?v=2d6e66ea">
+  <script>
+    (function () {
+      var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+      function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
+      function apply(t) {
+        d.setAttribute("data-theme", t);
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0e1513" : "#0f766e";
+        var b = document.querySelector(".theme-toggle");
+        if (b) { b.setAttribute("aria-label", t === "dark" ? "Byt till ljust läge" : "Byt till mörkt läge"); b.title = b.getAttribute("aria-label"); }
+      }
+      apply(saved() || (mq && mq.matches ? "dark" : "light"));
+      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) apply(e.matches ? "dark" : "light"); });
+      document.addEventListener("DOMContentLoaded", function () { apply(d.getAttribute("data-theme")); });
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest || !e.target.closest(".theme-toggle")) return;
+        var t = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        try { localStorage.setItem(K, t); } catch (err) {}
+        d.classList.add("theme-anim"); apply(t);
+        setTimeout(function () { d.classList.remove("theme-anim"); }, 400);
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=8ed817ba">
   <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -32,6 +54,10 @@
         <a href="guide.html" aria-current="page">Guide</a>
         <a href="om.html">Om sajten</a>
       </nav>
+      <button class="theme-toggle" type="button" aria-label="Byt ljust/mörkt läge">
+        <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21 15.4a.6.6 0 0 0-.7-.8z"/></svg>
+      </button>
     </div>
   </header>
 
