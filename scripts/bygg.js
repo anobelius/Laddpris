@@ -86,7 +86,7 @@ const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, 
 
 const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>`;
 
-function head({ title, description, file, abs }) {
+function head({ title, description, file, abs, ogImage }) {
   const p = abs ? "/" : "";
   const url = SITE + "/" + (file === "index.html" ? "" : file);
   return `<!DOCTYPE html>
@@ -103,7 +103,7 @@ function head({ title, description, file, abs }) {
   <meta property="og:title" content="${title}">
   <meta property="og:description" content="${description}">
   <meta property="og:url" content="${url}">
-  <meta property="og:image" content="${SITE}/og.png">
+  <meta property="og:image" content="${SITE}/${ogImage || "og.png"}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
@@ -183,11 +183,11 @@ function footer(abs) {
   </footer>`;
 }
 
-function page({ file, title, description, active, body, scripts = "", abs = false, jsonld = null }) {
+function page({ file, title, description, active, body, scripts = "", abs = false, jsonld = null, ogImage = null }) {
   const ld = jsonld
     ? `\n  <script type="application/ld+json">${JSON.stringify(jsonld)}</script>`
     : "";
-  const html = `${head({ title, description, file, abs })}
+  const html = `${head({ title, description, file, abs, ogImage })}
 <body>
   ${header(active, abs)}
 
@@ -501,6 +501,7 @@ for (const c of CARS) {
   const others = [...CARS.filter((o) => o !== c && o.brand === c.brand), ...POPULAR.filter((o) => o !== c && o.brand !== c.brand)].slice(0, 6);
   written.push(page({
     file: carFile(c),
+    ogImage: fs.existsSync(path.join(ROOT, "og", c.id + ".jpg")) ? `og/${c.id}.jpg` : null,
     title: `Vad kostar det att ladda en ${name}? | ${NAME}`,
     description: `Se vad det kostar att ladda en ${name} (${c.kwh} kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.`,
     active: "",

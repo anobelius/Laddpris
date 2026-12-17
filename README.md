@@ -20,6 +20,7 @@ Redigera texterna i `scripts/bygg.js` (inte HTML-filerna direkt) och kör:
 ```sh
 node scripts/bygg.js     # skriver om HTML-sidorna och sitemap.xml
 node scripts/bilder.js   # bara om ikoner/delningsbild ändrats (kräver Playwright)
+node scripts/delningsbilder.js [id ...]  # delningsbild per bil i og/<id>.jpg (kräver Playwright), kör före bygg.js för nya bilar
 ```
 
 Inget byggsteg behövs på servern – de genererade filerna committas.
