@@ -458,7 +458,7 @@ const LOSS = 0.9;
 const PRICES = [1, 1.5, 2, 2.5]; // kr/kWh totalt
 const POWERS = [[2.3, "Vanligt uttag (2,3 kW)"], [3.7, "Laddbox 1-fas (3,7 kW)"], [11, "Laddbox 3-fas (11 kW)"]];
 
-for (const c of POPULAR) {
+for (const c of CARS) {
   const name = carName(c);
   const e2080 = (c.kwh * 0.6) / LOSS;
   const eFull = c.kwh / LOSS;
@@ -472,7 +472,7 @@ for (const c of POPULAR) {
     [`Vad kostar det att köra en mil med en ${name}?`,
       `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster.`]
   ];
-  const others = POPULAR.filter((o) => o !== c).slice(0, 6);
+  const others = [...CARS.filter((o) => o !== c && o.brand === c.brand), ...POPULAR.filter((o) => o !== c && o.brand !== c.brand)].slice(0, 6);
   written.push(page({
     file: carFile(c),
     title: `Vad kostar det att ladda en ${name}? Laddkostnad idag | ${NAME}`,
@@ -557,7 +557,7 @@ written.push(page({
         <tbody>
           ${CARS.map((c) => {
             const nb = `<span class="visually-hidden">${c.brand} </span>${c.model.replace(/-/g, "\u2011")}`; // bryt inte rader vid bindestreck
-            const label = c.popular ? `<a href="${carFile(c)}">${nb}</a>` : nb;
+            const label = `<a href="${carFile(c)}">${nb}</a>`;
             return `<tr><td><span class="car-cell">${thumb(c)}<span>${brandTag(c.brand)}${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
           }).join("\n          ")}
         </tbody>

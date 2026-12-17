@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vad kostar det att ladda en Tesla Model Y RWD? Laddkostnad idag | Voltladd</title>
+  <meta name="description" content="Se vad det kostar att ladda en Tesla Model Y RWD (60 kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.">
+  <link rel="canonical" href="https://voltladd.se/ladda-tesla-model-y-rwd.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Voltladd">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="Vad kostar det att ladda en Tesla Model Y RWD? Laddkostnad idag | Voltladd">
+  <meta property="og:description" content="Se vad det kostar att ladda en Tesla Model Y RWD (60 kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.">
+  <meta property="og:url" content="https://voltladd.se/ladda-tesla-model-y-rwd.html">
+  <meta property="og:image" content="https://voltladd.se/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="stylesheet" href="style.css?v=2d6e66ea">
+  <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="index.html"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>Voltladd</a>
+      <nav>
+        <a href="index.html">Kalkylator</a>
+        <a href="guide.html">Guide</a>
+        <a href="om.html">Om sajten</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" data-car="tesla-model-y-rwd">
+    <section class="intro">
+      <p class="eyebrow"><span class="brand-tag" style="--h:355;--s:60%" title="Tesla" aria-hidden="true">TESLA</span><span class="visually-hidden">Tesla</span> · 60 kWh</p>
+      <h1>Vad kostar det att ladda en Tesla Model Y RWD?</h1>
+      <p>Tesla Model Y RWD har ett användbart batteri på ungefär 60 kWh. Välj elområde och laddnivå nedan så räknar Voltladd ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
+    </section>
+    <figure class="car-photo">
+      <div class="car-stage"><img src="bilar/tesla-model-y-rwd.webp" alt="Tesla Model Y RWD" width="800" height="533"></div>
+      <figcaption>Foto (bearbetat): <a href="https://commons.wikimedia.org/wiki/File:Tesla_Model_Y_(Facelift)_%E2%80%93_f_05052026.jpg" rel="noopener" target="_blank">© M 93</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0/de/deed.en" rel="noopener license" target="_blank">CC BY-SA 3.0 de</a>, via Wikimedia Commons</figcaption>
+    </figure>
+
+    <div class="fact-grid">
+      <div class="card fact"><span>Batteri</span><strong>ca 60 kWh</strong><small>användbar kapacitet</small></div>
+      <div class="card fact"><span>Förbrukning</span><strong>ca 1,60 kWh/mil</strong><small>blandad körning</small></div>
+      <div class="card fact"><span>Räckvidd</span><strong>ca 38 mil</strong><small>kortare vintertid</small></div>
+    </div>
+
+    <section class="card" aria-labelledby="settings-title">
+      <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
+      <form id="settings" class="settings" autocomplete="off">
+        <div class="field">
+          <span class="label" id="area-label">Elområde</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="area-label">
+            <label><input type="radio" name="area" value="SE1"><span>SE1<small>Luleå</small></span></label>
+            <label><input type="radio" name="area" value="SE2"><span>SE2<small>Sundsvall</small></span></label>
+            <label><input type="radio" name="area" value="SE3" checked><span>SE3<small>Stockholm</small></span></label>
+            <label><input type="radio" name="area" value="SE4"><span>SE4<small>Malmö</small></span></label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="label" for="car">Bilmodell</label>
+          <select id="car" name="car"></select>
+          <figure class="calc-photo" id="car-photo" hidden>
+            <img id="car-photo-img" alt="" width="320" height="213">
+            <figcaption id="car-photo-credit"></figcaption>
+          </figure>
+        </div>
+
+        <div class="field" id="custom-battery-field" hidden>
+          <label class="label" for="battery">Batteristorlek (kWh)</label>
+          <input id="battery" name="battery" type="number" min="5" max="250" step="0.1" value="60" inputmode="decimal">
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="label" for="from">Från <output id="from-out" for="from">20 %</output></label>
+            <input id="from" name="from" type="range" min="0" max="100" step="5" value="20">
+          </div>
+          <div class="field">
+            <label class="label" for="to">Till <output id="to-out" for="to">80 %</output></label>
+            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80">
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary>Fler inställningar</summary>
+          <div class="field-row">
+            <div class="field">
+              <label class="label" for="power">Laddeffekt</label>
+              <select id="power" name="power">
+                <option value="2.3">2,3 kW (vanligt uttag)</option>
+                <option value="3.7">3,7 kW (laddbox 1-fas)</option>
+                <option value="7.4">7,4 kW (laddbox 1-fas 32 A)</option>
+                <option value="11" selected>11 kW (laddbox 3-fas)</option>
+                <option value="22">22 kW (laddbox 3-fas 32 A)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="label" for="fees">Påslag (öre/kWh)</label>
+              <input id="fees" name="fees" type="number" min="0" max="500" step="1" value="0" inputmode="decimal">
+              <small class="hint">Inkl. moms, t.ex. nätavgift, energiskatt och elhandlarens påslag.</small>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="vat" name="vat" checked> Räkna med moms (25 %)</label>
+          <label class="check"><input type="checkbox" id="losses" name="losses" checked> Räkna med laddförluster (ca 10 %)</label>
+        </details>
+      </form>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <section id="results" class="results" hidden>
+      <div class="result-grid">
+        <article class="card stat">
+          <h2>Ladda nu</h2>
+          <p class="big" id="cost-now">–</p>
+          <p class="sub" id="cost-now-sub"></p>
+        </article>
+        <article class="card stat stat-best">
+          <h2>Billigast idag/i natt</h2>
+          <p class="big" id="cost-best">–</p>
+          <p class="sub" id="cost-best-sub"></p>
+        </article>
+      </div>
+
+      <p class="summary" id="summary"></p>
+
+      <article class="card">
+        <h2 id="stats-title">Dagens elpris</h2>
+        <div class="stats3">
+          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
+          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
+          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>Elpris per timme</h2>
+          <div class="legend">
+            <span><i class="sw sw-low"></i>Billigt</span>
+            <span><i class="sw sw-mid"></i>Medel</span>
+            <span><i class="sw sw-high"></i>Dyrt</span>
+            <span><i class="sw sw-sel"></i>Bästa laddfönster</span>
+          </div>
+        </div>
+        <div class="chart-scroll">
+          <div class="chart" id="chart" role="img" aria-label="Stapeldiagram med elpris per timme"></div>
+        </div>
+        <p class="hint" id="chart-note"></p>
+      </article>
+
+      <article class="card">
+        <h2>Billigaste timmarna</h2>
+        <ol class="cheap-list" id="cheap-list"></ol>
+      </article>
+
+      <article class="card" id="compare-card">
+        <h2>Lönar sig timpris för dig?</h2>
+        <p class="hint">Jämför vad laddningen kostar per månad med olika elavtal, räknat på dagens priser.</p>
+        <form id="compare-form" class="cmp-form" autocomplete="off">
+          <div class="field">
+            <label class="label" for="cmp-mil">Mil/månad</label>
+            <input id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="label" for="cmp-kwh">kWh/mil</label>
+            <input id="cmp-kwh" name="cmp-kwh" type="number" min="0.5" max="5" step="0.05" placeholder="1,6" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="label" for="cmp-fixed">Fast pris</label>
+            <input id="cmp-fixed" name="cmp-fixed" type="number" min="0" max="1000" step="1" placeholder="öre" inputmode="decimal">
+          </div>
+        </form>
+        <p class="hint">Fast pris i öre/kWh inkl. moms, som det står i avtalet. Förbrukningen fylls i efter vald bil om du lämnar fältet tomt.</p>
+        <ul class="cmp-rows" id="compare-rows"></ul>
+        <p class="summary" id="compare-summary"></p>
+        <p class="hint" id="compare-note"></p>
+      </article>
+
+      <article class="card" id="permil-card">
+        <h2>Vad kostar en mil?</h2>
+        <p class="hint">Elbilen jämfört med en bensinbil, räknat på dagens elpriser.</p>
+        <form id="permil-form" class="cmp-form" autocomplete="off">
+          <div class="field">
+            <label class="label" for="pm-grid">Nät + skatt</label>
+            <input id="pm-grid" name="pm-grid" type="number" min="0" max="500" step="1" value="80" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="label" for="pm-petrol">Bensin kr/l</label>
+            <input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="17" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="label" for="pm-lpm">Liter/mil</label>
+            <input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.6" inputmode="decimal">
+          </div>
+        </form>
+        <p class="hint">Nätavgift och energiskatt i öre/kWh inkl. moms – se din elräkning. Ändra bensinpriset till dagens pris vid din mack.</p>
+        <ul class="cmp-rows" id="permil-rows"></ul>
+        <p class="summary" id="permil-summary"></p>
+        <p class="hint" id="permil-note"></p>
+      </article>
+
+      <aside class="card ad">
+        <div>
+          <span class="ad-label">Annonslänk</span>
+          <h2>Hitta ett elavtal med timpris</h2>
+          <p>Jämför elavtal och se vad du kan spara på laddningen.</p>
+        </div>
+        <!-- Platshållare: byt href mot affiliatelänken -->
+        <a class="btn compare-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför elavtal</a>
+      </aside>
+    </section>
+
+    <section class="more prose">
+      <h2>Laddkostnad för Tesla Model Y RWD vid olika elpriser</h2>
+      <p>Totalpris per kWh inklusive nätavgift, energiskatt och moms. Beräknat med cirka 10 procent laddförluster.</p>
+      <div class="table-scroll">
+        <table class="price-table">
+          <thead><tr><th>Elpris</th><th>20–80 %</th><th>0–100 %</th><th>Per mil</th></tr></thead>
+          <tbody>
+            <tr><td>1,00 kr/kWh</td><td>40 kr</td><td>67 kr</td><td>1,78 kr</td></tr>
+            <tr><td>1,50 kr/kWh</td><td>60 kr</td><td>100 kr</td><td>2,67 kr</td></tr>
+            <tr><td>2,00 kr/kWh</td><td>80 kr</td><td>133 kr</td><td>3,56 kr</td></tr>
+            <tr><td>2,50 kr/kWh</td><td>100 kr</td><td>167 kr</td><td>4,44 kr</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Hur lång tid tar det att ladda?</h2>
+      <p>Ungefärlig laddtid från 20 till 80 procent (40 kWh från elnätet). Bilens inbyggda laddare kan begränsa effekten – kontrollera vad din bil klarar. <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
+      <div class="table-scroll">
+        <table class="price-table lb-table lb-times">
+          <thead><tr><th>Laddning</th><th>20–80 %</th></tr></thead>
+          <tbody>
+            <tr><td>Vanligt uttag (2,3 kW)</td><td>ca 17,4 h</td></tr>
+            <tr><td>Laddbox 1-fas (3,7 kW)</td><td>ca 10,8 h</td></tr>
+            <tr><td>Laddbox 3-fas (11 kW)</td><td>ca 3,6 h</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Vanliga frågor</h2>
+      <details class="faq"><summary>Vad kostar det att ladda en Tesla Model Y RWD?</summary><p>Att ladda en Tesla Model Y RWD från 20 till 80 procent kräver ungefär 40 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. En full laddning från tomt kostar cirka 133 kronor vid samma pris.</p></details>
+      <details class="faq"><summary>Hur lång tid tar det att ladda en Tesla Model Y RWD hemma?</summary><p>Från 20 till 80 procent tar det ungefär 3,6 timmar med en laddbox på 11 kW, om bilen klarar den effekten, och cirka 17 timmar från ett vanligt uttag.</p></details>
+      <details class="faq"><summary>Vad kostar det att köra en mil med en Tesla Model Y RWD?</summary><p>Med en förbrukning på ungefär 1,60 kWh per mil kostar det cirka 3,56 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster.</p></details>
+      <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller, versioner, körsätt och väder.</p>
+    </section>
+
+    <section class="more">
+      <h2>Andra populära elbilar</h2>
+      <div class="area-grid">
+        <a class="area-card car-card" href="ladda-tesla-model-3-long-range.html"><img class="card-photo" src="bilar/tesla-model-3-long-range-s.webp" alt="" width="320" height="213" loading="lazy"><span class="card-brand"><span class="brand-tag" style="--h:355;--s:60%" title="Tesla" aria-hidden="true">TESLA</span><span class="visually-hidden">Tesla</span></span><strong class="car-model">Model 3 Long Range</strong><small>75 kWh · laddkostnad →</small></a>
+        <a class="area-card car-card" href="ladda-tesla-model-3-rwd.html"><img class="card-photo" src="bilar/tesla-model-3-rwd-s.webp" alt="" width="320" height="213" loading="lazy"><span class="card-brand"><span class="brand-tag" style="--h:355;--s:60%" title="Tesla" aria-hidden="true">TESLA</span><span class="visually-hidden">Tesla</span></span><strong class="car-model">Model 3 RWD</strong><small>57 kWh · laddkostnad →</small></a>
+        <a class="area-card car-card" href="ladda-tesla-model-y-long-range.html"><img class="card-photo" src="bilar/tesla-model-y-long-range-s.webp" alt="" width="320" height="213" loading="lazy"><span class="card-brand"><span class="brand-tag" style="--h:355;--s:60%" title="Tesla" aria-hidden="true">TESLA</span><span class="visually-hidden">Tesla</span></span><strong class="car-model">Model Y Long Range</strong><small>75 kWh · laddkostnad →</small></a>
+        <a class="area-card car-card" href="ladda-audi-q4-e-tron-45.html"><img class="card-photo" src="bilar/audi-q4-e-tron-45-s.webp" alt="" width="320" height="213" loading="lazy"><span class="card-brand"><span class="brand-tag" style="--h:0;--s:8%" title="Audi" aria-hidden="true">AUDI</span><span class="visually-hidden">Audi</span></span><strong class="car-model">Q4 e-tron 45</strong><small>77 kWh · laddkostnad →</small></a>
+        <a class="area-card car-card" href="ladda-bmw-ix1-xdrive30.html"><img class="card-photo" src="bilar/bmw-ix1-xdrive30-s.webp" alt="" width="320" height="213" loading="lazy"><span class="card-brand"><span class="brand-tag" style="--h:210;--s:65%" title="BMW" aria-hidden="true">BMW</span><span class="visually-hidden">BMW</span></span><strong class="car-model">iX1 xDrive30</strong><small>65 kWh · laddkostnad →</small></a>
+        <a class="area-card car-card" href="ladda-byd-atto-3.html"><img class="card-photo" src="bilar/byd-atto-3-s.webp" alt="" width="320" height="213" loading="lazy"><span class="card-brand"><span class="brand-tag" style="--h:195;--s:50%" title="BYD" aria-hidden="true">BYD</span><span class="visually-hidden">BYD</span></span><strong class="car-model">Atto 3</strong><small>60 kWh · laddkostnad →</small></a>
+      </div>
+      <p><a href="bilar.html">Se alla bilar →</a></p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav class="footer-nav" aria-label="Sidfot">
+        <a href="elpris-imorgon.html">Elpris imorgon</a>
+        <a href="elpris-se1.html">Elpris SE1</a>
+        <a href="elpris-se2.html">Elpris SE2</a>
+        <a href="elpris-se3.html">Elpris SE3</a>
+        <a href="elpris-se4.html">Elpris SE4</a>
+        <a href="bilar.html">Laddkostnad per bil</a>
+        <a href="guide.html">Ladda billigt – guide</a>
+        <a href="laddbox.html">Laddbox – guide</a>
+        <a href="effektavgift.html">Effektavgift</a>
+        <a href="ladda-bostadsratt.html">Ladda i bostadsrätt</a>
+        <a href="om.html">Om sajten</a>
+        <a href="om.html#kontakt">Kontakt</a>
+        <a href="bildkallor.html">Bildkällor</a>
+      </nav>
+      <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Spotpriserna visas utan nätavgift och skatt om du inte lägger till ett påslag. Beräkningarna är uppskattningar.</p>
+      <p>Sajten innehåller annonslänkar och kan få provision. <a href="om.html#annonslankar">Läs mer</a>.</p>
+    </div>
+  </footer>
+  <script src="cars.js?v=aa92f039"></script>
+  <script src="bilder.js?v=f6fae9bf"></script>
+  <script src="app.js?v=fdd79237"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Tesla Model Y RWD?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Tesla Model Y RWD från 20 till 80 procent kräver ungefär 40 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. En full laddning från tomt kostar cirka 133 kronor vid samma pris."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Tesla Model Y RWD hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 3,6 timmar med en laddbox på 11 kW, om bilen klarar den effekten, och cirka 17 timmar från ett vanligt uttag."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Tesla Model Y RWD?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,60 kWh per mil kostar det cirka 3,56 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster."}}]}</script>
+</body>
+</html>
