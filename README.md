@@ -5,9 +5,11 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 ## Filer
 
 - `app.js` – hämtning av priser från elprisetjustnu.se och alla beräkningar
-- `cars.js` – billistan (batteri, förbrukning). `popular: true` ger en egen bilsida
+- `cars.js` – billistan (batteri, förbrukning). Alla bilar får en egen sida; `popular: true` visar bilen bland "Populära bilar" på startsidan
+- `imorgon.js`, `effekt.js`, `brf.js`, `laddbox.js` – kalkylatorerna på respektive guidesida
+- `bilar/<id>.webp` och `bilar/<id>-s.webp` – bilfoton (frilagda, med skugga och tonade rutor). Fotograf och licens finns i `scripts/bilder.json`
 - `style.css` – design
-- `index.html`, `elpris-se1–4.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
+- `index.html`, `elpris-se1–4.html`, `elpris-imorgon.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `laddbox.html`, `effektavgift.html`, `ladda-bostadsratt.html`, `om.html`, `bildkallor.html`, `404.html`, `sitemap.xml`, `bilder.js` – **genereras** av `scripts/bygg.js`
 - `robots.txt`, `site.webmanifest`, `favicon.svg`, `CNAME`, `.nojekyll` – statiska filer
 - `og.png`, `apple-touch-icon.png`, `icon-*.png` – genereras av `scripts/bilder.js`
 
@@ -24,4 +26,10 @@ Inget byggsteg behövs på servern – de genererade filerna committas.
 
 ## Affiliatelänk
 
-Knapparna "Jämför elavtal" har klassen `compare-btn` och `href="#"` som platshållare. Byt `href` i funktionen `ad()` i `scripts/bygg.js` och kör byggskriptet.
+Knapparna "Jämför elavtal" (`compare-btn`) och laddboxknappen (`laddbox-btn`) har `href="#"` som platshållare. Byt `href` i `scripts/bygg.js` (elavtal i funktionen `ad()`, laddbox där `laddbox-btn` står) och kör byggskriptet.
+
+## Ljust/mörkt läge
+
+Knappen i sidhuvudet sätter `data-theme` på `<html>` och sparar valet i `localStorage` (`voltladd-theme`). Utan sparat val följs enhetens inställning. Mörka färger ligger under `html[data-theme="dark"]` i `style.css`.
+
+CSS och JS länkas med `?v=<hash>` så att besökare får nya versioner direkt.
