@@ -57,6 +57,10 @@ const credit = (c) => {
 };
 const thumb = (c, cls = "car-thumb") => hasImg(c) ? `<img class="${cls}" src="bilar/${c.id}-s.webp" alt="" width="320" height="213" loading="lazy">` : "";
 
+// Antaget totalpris (spot + nätavgift + skatt + moms) i exemplen. Ses över varje år.
+const EXPRIS = 2;
+const EXPRIS_TXT = "2 kr";
+
 const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // ---------- Gemensamma delar ----------
@@ -288,7 +292,7 @@ function calculator(area) {
           </div>
           <div class="field">
             <label class="label" for="cmp-fixed">Fast pris</label>
-            <input id="cmp-fixed" name="cmp-fixed" type="number" min="0" max="1000" step="1" placeholder="öre/kWh" inputmode="decimal">
+            <input id="cmp-fixed" name="cmp-fixed" type="number" min="0" max="1000" step="1" placeholder="öre" inputmode="decimal">
           </div>
         </form>
         <p class="hint">Fast pris i öre/kWh inkl. moms, som det står i avtalet. Förbrukningen fylls i efter vald bil om du lämnar fältet tomt.</p>
@@ -443,11 +447,11 @@ for (const c of POPULAR) {
   const perMil = (p) => (c.mil / LOSS) * p;
   const faq = [
     [`Vad kostar det att ladda en ${name}?`,
-      `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 1,50 kr per kWh kostar det cirka ${fmt(e2080 * 1.5)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * 1.5)} kronor vid samma pris.`],
+      `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris.`],
     [`Hur lång tid tar det att ladda en ${name} hemma?`,
       `Från 20 till 80 procent tar det ungefär ${fmt(e2080 / 11, 1)} timmar med en laddbox på 11 kW, om bilen klarar den effekten, och cirka ${fmt(e2080 / 2.3)} timmar från ett vanligt uttag.`],
     [`Vad kostar det att köra en mil med en ${name}?`,
-      `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(1.5), 2)} kronor per mil vid ett totalt elpris på 1,50 kr per kWh, inklusive laddförluster.`]
+      `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster.`]
   ];
   const others = POPULAR.filter((o) => o !== c).slice(0, 6);
   written.push(page({
@@ -525,16 +529,17 @@ written.push(page({
   body: `  <main class="wrap">
     <section class="intro">
       <h1>Vad kostar det att ladda olika elbilar?</h1>
-      <p>Ungefärlig laddkostnad från 20 till 80 procent och kostnad per mil vid ett totalt elpris på 1,50 kr per kWh, inklusive laddförluster. Välj en bil för att räkna med dagens elpris.</p>
+      <p>Ungefärlig laddkostnad från 20 till 80 procent och kostnad per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Välj en bil för att räkna med dagens elpris.</p>
     </section>
 
     <div class="table-scroll card">
       <table class="price-table car-table">
-        <thead><tr><th>Bil</th><th>Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
+        <thead><tr><th>Bil</th><th class="col-kwh">Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
         <tbody>
           ${CARS.map((c) => {
-            const label = c.popular ? `<a href="${carFile(c)}">${carName(c)}</a>` : carName(c);
-            return `<tr><td><span class="car-cell">${thumb(c)}<span>${label}</span></span></td><td>${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * 1.5)} kr</td><td>${fmt((c.mil / LOSS) * 1.5, 2)} kr</td></tr>`;
+            const nb = carName(c).replace(/-/g, "\u2011"); // bryt inte rader vid bindestreck
+            const label = c.popular ? `<a href="${carFile(c)}">${nb}</a>` : nb;
+            return `<tr><td><span class="car-cell">${thumb(c)}<span>${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
           }).join("\n          ")}
         </tbody>
       </table>
@@ -980,7 +985,7 @@ written.push(page({
 
 const FAQ = [
   ["Vad kostar det att ladda en elbil hemma?",
-    "Det beror på hur mycket du laddar och vad elen kostar. Ett exempel: laddar du 45 kWh (ungefär från 20 till 80 procent i en bil med 75 kWh batteri) och betalar totalt 1,50 kr per kWh inklusive nätavgift, skatt och moms blir det cirka 68 kronor. Med kalkylatorn på startsidan kan du räkna med dagens priser."],
+    "Det beror på hur mycket du laddar och vad elen kostar. Ett exempel: laddar du 45 kWh (ungefär från 20 till 80 procent i en bil med 75 kWh batteri) och betalar totalt 2 kr per kWh inklusive nätavgift, skatt och moms blir det cirka 90 kronor. Med kalkylatorn på startsidan kan du räkna med dagens priser."],
   ["Hur lång tid tar det att ladda en elbil?",
     "Dela energin du behöver med laddeffekten. 45 kWh tar ungefär 4 timmar med en laddbox på 11 kW, drygt 6 timmar med 7,4 kW och nästan ett dygn från ett vanligt uttag på 2,3 kW."],
   ["Är det alltid billigast att ladda på natten?",
@@ -1130,7 +1135,7 @@ written.push(page({
   active: "",
   body: `  <main class="wrap prose">
     <h1>Bildkällor</h1>
-    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har bearbetats: bakgrunden är borttagen, registreringsskyltar är suddade och bilderna är beskurna och förminskade. De bearbetade bilderna får användas under samma licens som originalet. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges.</p>
+    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har bearbetats: bakgrunden är borttagen, registreringsskyltar är suddade, en skugga är tillagd, vissa bilder är spegelvända så att alla bilar pekar åt samma håll och bilderna är beskurna och förminskade. De bearbetade bilderna får användas under samma licens som originalet. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges.</p>
     <div class="table-scroll">
       <table class="price-table lb-table">
         <thead><tr><th>Bil</th><th>Fotograf och licens</th></tr></thead>

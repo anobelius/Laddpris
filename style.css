@@ -245,7 +245,7 @@ input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px;
   padding-top: 18px;
 }
 .bar {
-  flex: 1 0 18px;
+  flex: 1 0 12px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -534,14 +534,14 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 :root {
   --stage-top: #ffffff;
   --stage-floor: #dcebe8;
-  --car-depth: drop-shadow(0 14px 14px rgba(16, 32, 28, .22)) drop-shadow(0 3px 3px rgba(16, 32, 28, .18));
-  --car-depth-hover: drop-shadow(0 22px 20px rgba(16, 32, 28, .26)) drop-shadow(0 4px 4px rgba(16, 32, 28, .18));
+  --car-depth: drop-shadow(0 6px 8px rgba(16, 32, 28, .16)) drop-shadow(0 2px 2px rgba(16, 32, 28, .14));
+  --car-depth-hover: drop-shadow(0 14px 14px rgba(16, 32, 28, .22)) drop-shadow(0 3px 3px rgba(16, 32, 28, .16));
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --stage-top: #1d2d2a;
     --stage-floor: #0b1110;
-    --car-depth: drop-shadow(0 0 1px rgba(255, 255, 255, .35)) drop-shadow(0 0 22px rgba(45, 212, 191, .22)) drop-shadow(0 14px 14px rgba(0, 0, 0, .6));
+    --car-depth: drop-shadow(0 0 1px rgba(255, 255, 255, .35)) drop-shadow(0 0 22px rgba(45, 212, 191, .22)) drop-shadow(0 6px 8px rgba(0, 0, 0, .55));
     --car-depth-hover: drop-shadow(0 0 1px rgba(255, 255, 255, .45)) drop-shadow(0 0 30px rgba(45, 212, 191, .32)) drop-shadow(0 22px 20px rgba(0, 0, 0, .65));
   }
 }
@@ -567,4 +567,32 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 @media (prefers-reduced-motion: no-preference) {
   .car-photo img, .calc-photo img { animation: car-in .7s cubic-bezier(.2, .8, .2, 1) both; }
   @keyframes car-in { from { opacity: 0; transform: translateX(-18px) scale(.97); } to { opacity: 1; transform: none; } }
+}
+
+/* Finjusteringar */
+.bar:first-child .v { left: 0; }
+.bar:last-child .v { right: 0; }
+.cheap-list li { flex-wrap: wrap; gap: 2px 8px; }
+.cheap-list .t, .cheap-list .p { white-space: nowrap; }
+.car-stage img { max-width: 600px; margin: 0 auto; }
+.car-kwh { display: none; }
+@media (max-width: 560px) {
+  .car-table .col-kwh { display: none; }
+  .car-kwh { display: block; font-size: .78rem; color: var(--muted); }
+  .car-table td, .car-table th { padding-left: 6px; padding-right: 6px; }
+  .car-table td:first-child a, .car-table td:first-child > .car-cell > span { hyphens: none; overflow-wrap: normal; }
+  .car-thumb { width: 54px; height: 36px; }
+}
+nav a { white-space: nowrap; }
+@media (max-width: 380px) {
+  .logo { font-size: 1.05rem; gap: 6px; }
+  .logo-mark { width: 26px; height: 26px; }
+  nav { gap: 0; }
+  nav a { padding: 6px 7px; font-size: .88rem; }
+}
+@media (max-width: 340px) { nav a:first-child { display: none; } }
+@media (max-width: 400px) {
+  .car-table { font-size: .9rem; }
+  .car-table .car-thumb { width: 44px; height: 30px; }
+  .car-table .car-cell { gap: 6px; }
 }

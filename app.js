@@ -34,6 +34,10 @@
     }).format(d);
   }
 
+  function stockholmHour(d) {
+    return Number(new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(d));
+  }
+
   function addDays(isoDate, n) {
     var p = isoDate.split("-").map(Number);
     var d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n));
@@ -123,7 +127,10 @@
     var today = stockholmDate(new Date());
     return Promise.all([
       fetchDay(area, today),
-      fetchDay(area, addDays(today, 1)).catch(function () { return null; })
+      // Morgondagens priser publiceras runt kl. 13, så fråga inte innan dess.
+      stockholmHour(new Date()) >= 12
+        ? fetchDay(area, addDays(today, 1)).catch(function () { return null; })
+        : Promise.resolve(null)
     ]).then(function (days) {
       if (!days[0]) throw new Error("Inga priser för idag");
       var slots = days[0].concat(days[1] || []);
@@ -494,10 +501,19 @@
     });
     var avg = w ? sum / w : null;
 
+    // Smart laddning en vanlig dag: bilen laddar under dygnets billigaste
+    // perioder (hela dygnet, inte bara resten av dagen), så att jämförelsen
+    // med dygnets snittpris blir rättvis.
     var smart = null;
-    if (best) {
-      var r = simulate(slots, best.start.getTime(), energy, withVat);
-      if (r) smart = r.cost / energy;
+    if (today.length) {
+      var need = energy / s.power, got = 0, cost = 0;
+      today.slice().sort(function (a, b) { return a.spot - b.spot; }).some(function (sl) {
+        var h = Math.min((sl.end - sl.start) / 3.6e6, need - got);
+        cost += effectivePrice(sl.spot, withVat) * h;
+        got += h;
+        return got >= need - 1e-9;
+      });
+      smart = got > 0 ? cost / got : null;
     }
 
     renderPerMil(slots, s, smart);
@@ -542,7 +558,7 @@
     if (!monthKwh) {
       out.textContent = "Fyll i hur långt du kör per månad.";
     } else if (smart == null) {
-      out.textContent = "Morgondagens priser behövs för att räkna på smart laddning i natt. De publiceras runt kl. 13.";
+      out.textContent = "Dagens priser behövs för jämförelsen. Försök igen om en stund.";
     } else {
       // Jämför med ditt fasta pris om det är ifyllt, annars med rörligt månadspris.
       var worst = s.fixed ? rows[2] : rows[1];
