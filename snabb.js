@@ -1,0 +1,83 @@
+/* Voltladd – räknare för snabbladdning jämfört med hemmaladdning. Använder cars.js. */
+(function () {
+  "use strict";
+  var CARS = window.VOLTLADD_CARS;
+  var LOSS_HOME = 0.9;  // laddförluster vid laddning hemma (AC)
+  var LOSS_FAST = 0.95; // snabbladdare mäter el efter de flesta förlusterna
+  var $ = function (id) { return document.getElementById(id); };
+  var sel = $("sn-car");
+
+  var groups = {};
+  CARS.forEach(function (c) {
+    if (!groups[c.brand]) {
+      groups[c.brand] = document.createElement("optgroup");
+      groups[c.brand].label = c.brand;
+      sel.appendChild(groups[c.brand]);
+    }
+    var o = document.createElement("option");
+    o.value = c.id;
+    o.textContent = c.brand + " " + c.model;
+    groups[c.brand].appendChild(o);
+  });
+  try {
+    var saved = JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {};
+    sel.value = saved.car && CARS.some(function (c) { return c.id === saved.car; }) ? saved.car : "tesla-model-y-long-range";
+  } catch (e) { sel.value = "tesla-model-y-long-range"; }
+
+  function num(id, def, max) {
+    var v = parseFloat(String($(id).value).replace(",", "."));
+    if (!isFinite(v) || v < 0) return def;
+    return max != null ? Math.min(v, max) : v;
+  }
+  function kr(v) { return Math.round(v).toLocaleString("sv-SE") + " kr"; }
+
+  function render() {
+    var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
+    var mil = num("sn-mil", 125);
+    var share = num("sn-share", 20, 100) / 100;
+    var home = num("sn-home", 2);
+    var drop = num("sn-drop", 6.5);
+    var sub = num("sn-sub", 3.9);
+    var fee = num("sn-fee", 135);
+
+    var batt = mil * car.mil;                 // kWh till batteriet per månad
+    var homeKwh = batt * (1 - share) / LOSS_HOME;
+    var fastKwh = batt * share / LOSS_FAST;
+    var allHome = batt / LOSS_HOME * home;
+    var rows = [
+      ["Allt hemma", allHome, "Bara hemmaladdning"],
+      ["Med snabbladdning utan abonnemang", homeKwh * home + fastKwh * drop, Math.round(share * 100) + " % snabbladdat, " + drop.toLocaleString("sv-SE") + " kr/kWh"],
+      ["Med snabbladdning och abonnemang", homeKwh * home + fastKwh * sub + (share > 0 ? fee : 0), Math.round(share * 100) + " % snabbladdat, " + sub.toLocaleString("sv-SE") + " kr/kWh + " + kr(fee) + "/mån"]
+    ];
+    var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1;
+    var min = Math.min.apply(null, rows.slice(1).map(function (r) { return r[1]; }));
+    var list = $("sn-rows");
+    list.innerHTML = "";
+    rows.forEach(function (r, i) {
+      var li = document.createElement("li");
+      if (i > 0 && share > 0 && r[1] === min) li.className = "best";
+      var t = document.createElement("div"); t.className = "cmp-top";
+      var n = document.createElement("span"); n.className = "cmp-name"; n.textContent = r[0];
+      var c = document.createElement("strong"); c.textContent = kr(r[1]) + "/mån";
+      t.append(n, c);
+      var s = document.createElement("small");
+      s.textContent = kr(r[1] * 12) + "/år · " + r[2];
+      var bar = document.createElement("div"); bar.className = "cmp-bar";
+      var f = document.createElement("i"); f.style.width = (r[1] / max * 100) + "%";
+      bar.appendChild(f);
+      li.append(t, s, bar);
+      list.appendChild(li);
+    });
+
+    // En laddning 10–80 % på resan
+    var e1080 = car.kwh * 0.7 / LOSS_FAST;
+    var even = drop > sub ? fee / (drop - sub) : Infinity;
+    $("sn-note").textContent = "En snabbladdning 10–80 % i en " + car.brand + " " + car.model + " (ca " +
+      Math.round(e1080) + " kWh) kostar ungefär " + kr(e1080 * drop) + " utan abonnemang och " +
+      kr(e1080 * sub) + " med abonnemang. Samma mängd hemma kostar ca " + kr(car.kwh * 0.7 / LOSS_HOME * home) + "." +
+      (isFinite(even) ? " Abonnemanget lönar sig om du snabbladdar mer än ca " + Math.round(even) + " kWh i månaden." : "");
+  }
+  sel.addEventListener("change", render);
+  $("sn-form").addEventListener("input", render);
+  render();
+})();

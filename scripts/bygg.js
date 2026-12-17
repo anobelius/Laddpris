@@ -18,7 +18,8 @@ const GUIDE_DATES = {
   "guide.html": "2026-12-17",
   "laddbox.html": "2026-12-16",
   "effektavgift.html": "2026-12-16",
-  "ladda-bostadsratt.html": "2026-12-16"
+  "ladda-bostadsratt.html": "2026-12-16",
+  "snabbladdning.html": "2026-12-17"
 };
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 const updatedLine = (file) => {
@@ -185,6 +186,7 @@ function footer(abs) {
         <a href="${p}laddbox.html">Laddbox – guide</a>
         <a href="${p}effektavgift.html">Effektavgift</a>
         <a href="${p}ladda-bostadsratt.html">Ladda i bostadsrätt</a>
+        <a href="${p}snabbladdning.html">Vad kostar snabbladdning?</a>
         <a href="${p}om.html">Om sajten</a>
         <a href="${p}om.html#kontakt">Kontakt</a>
         <a href="${p}bildkallor.html">Bildkällor</a>
@@ -748,7 +750,7 @@ written.push(page({
     <ol class="steps">
       <li><strong>Föreningen bygger laddplatser</strong> i garaget eller på parkeringen. Det vanligaste och oftast billigaste sättet, särskilt med bidrag.</li>
       <li><strong>Du begär en egen laddpunkt</strong> på din parkeringsplats och betalar själv. Sedan maj 2026 har du i vissa fall rätt till det.</li>
-      <li><strong>Du laddar någon annanstans</strong> – på jobbet, vid publika laddare eller hos snabbladdare. Smidigt men oftast dyrare.</li>
+      <li><strong>Du laddar någon annanstans</strong> – på jobbet, vid publika laddare eller hos snabbladdare. Smidigt men oftast dyrare – se <a href="snabbladdning.html">vad snabbladdning kostar</a>.</li>
     </ol>
 
     <h2 id="lagen">Nya rätten att begära laddpunkt</h2>
@@ -818,6 +820,134 @@ written.push(page({
 
     <p class="hint">Informationen gäller december 2026 och är inte juridisk rådgivning. Regler och bidrag kan ändras.</p>
     <p class="cta-row"><a class="btn" href="laddbox.html">Läs guiden om laddbox</a></p>
+  </main>`
+}));
+
+// ---------- Snabbladdning ----------
+
+const FAQ_SNABB = [
+  ["Vad kostar det att snabbladda en elbil?",
+    "Utan abonnemang kostar snabbladdning i Sverige oftast mellan 5,50 och 7,50 kr per kWh (december 2026). Med abonnemang eller medlemskap kan priset bli runt 3,40–4,20 kr per kWh, men då betalar du också en månadsavgift. Priset skiljer sig mellan operatörer, platser och ibland tid på dygnet, så kontrollera alltid priset i appen innan du laddar."],
+  ["Hur mycket dyrare är snabbladdning än att ladda hemma?",
+    "Ofta två till fyra gånger så dyrt. Hemma betalar du ungefär 1,50–2,50 kr per kWh inklusive nätavgift, skatt och moms. Snabbladdning utan abonnemang ligger oftast på 5,50–7,50 kr per kWh."],
+  ["Lönar sig ett laddabonnemang?",
+    "Det beror på hur mycket du snabbladdar. Dela månadsavgiften med hur mycket billigare varje kWh blir. Kostar abonnemanget 135 kr i månaden och sänker priset från 6,50 till 3,90 kr per kWh lönar det sig om du laddar mer än cirka 52 kWh i månaden – ungefär en laddning från 10 till 80 procent i en mellanstor elbil. Många operatörer låter dig avsluta abonnemanget månadsvis, så det kan löna sig att bara ha det de månader du åker långt."],
+  ["Varför ska man bara snabbladda till 80 procent?",
+    "Över ungefär 80 procent sänker bilen laddeffekten kraftigt för att skona batteriet. De sista procenten tar därför lång tid, och hos operatörer som tar betalt per minut eller har tidsavgift blir de dyra. Det går oftast snabbare att köra vidare och ladda igen."],
+  ["Är snabbladdning dåligt för batteriet?",
+    "Enstaka snabbladdningar på resor är inget problem för moderna elbilar. Batteriet mår bäst av att till vardags laddas långsammare hemma, men tillverkarna räknar med att bilen snabbladdas ibland."]
+];
+
+written.push(page({
+  file: "snabbladdning.html",
+  title: `Vad kostar snabbladdning? Jämför med att ladda hemma | ${NAME}`,
+  description: "Vad kostar det att snabbladda elbilen jämfört med att ladda hemma? Prisnivåer för snabbladdare, när ett laddabonnemang lönar sig och en räknare för din bil.",
+  active: "guide",
+  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("snabb.js")}"></script>`,
+  jsonld: {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ_SNABB.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+  },
+  body: `  <main class="wrap prose">
+    <h1>Vad kostar snabbladdning?</h1>
+    <p class="lead">Snabbladdning är smidigt på resan, men kostar ofta flera gånger mer än att ladda hemma. Här ser du vad det brukar kosta, när ett abonnemang lönar sig och vad det blir för just din bil.</p>${updatedLine("snabbladdning.html")}
+
+    <nav class="toc" aria-label="Innehåll">
+      <a href="#priser">Prisnivåer</a>
+      <a href="#abonnemang">Lönar sig abonnemang?</a>
+      <a href="#raknare">Räkna på din bil</a>
+      <a href="#tips">Ladda billigare på resan</a>
+      <a href="#fragor">Vanliga frågor</a>
+    </nav>
+
+    <h2 id="priser">Vad kostar det per kWh?</h2>
+    <p>Ungefärliga prisnivåer i Sverige i december 2026, inklusive moms:</p>
+    <div class="table-scroll">
+      <table class="price-table sn-table">
+        <thead><tr><th scope="col">Var du laddar</th><th scope="col">Pris per kWh</th></tr></thead>
+        <tbody>
+          <tr><td>Hemma (elpris, nätavgift, skatt och moms)</td><td>ca 1,50–2,50 kr</td></tr>
+          <tr><td>Snabbladdare utan abonnemang</td><td>ca 5,50–7,50 kr</td></tr>
+          <tr><td>Snabbladdare med abonnemang eller medlemskap</td><td>ca 3,40–4,20 kr<br>+ 79–139 kr/mån</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li>Priset skiljer sig mellan operatörer och platser. Vissa operatörer har <strong>lägre pris på natten</strong> och högre när det är mest trafik.</li>
+      <li>Ofta blir det billigare att betala i operatörens egen app än med kort direkt i laddaren.</li>
+      <li>Teslas Superchargers är billigast för Teslaägare. Andra bilar kan ladda där på många platser, men till högre pris om de inte har ett medlemskap.</li>
+      <li>Vissa laddare har <strong>tidsavgift</strong> om bilen står kvar efter att laddningen är klar.</li>
+    </ul>
+    <p>Priserna ändras ofta. <strong>Kontrollera alltid priset i operatörens app eller på laddaren</strong> innan du börjar ladda.</p>
+
+    <h2 id="abonnemang">När lönar sig ett abonnemang?</h2>
+    <p>Ett abonnemang sänker priset per kWh mot en fast månadsavgift. Det lönar sig när du snabbladdar så mycket att rabatten blir större än avgiften:</p>
+    <p><strong>Månadsavgift ÷ (pris utan abonnemang − pris med abonnemang) = antal kWh per månad</strong> som du behöver snabbladda för att abonnemanget ska löna sig.</p>
+    <p>Exempel: 135 kr ÷ (6,50 − 3,90 kr) ≈ 52 kWh i månaden. Det är ungefär en laddning från 10 till 80 procent i en mellanstor elbil. Snabbladdar du sällan är det billigare att betala per tillfälle. Kan du avsluta abonnemanget månadsvis kan du ha det bara de månader du åker långt.</p>
+
+    <h2 id="raknare">Räkna på din bil</h2>
+    <div class="card">
+      <div class="field">
+        <label class="label" for="sn-car">Bil</label>
+        <select id="sn-car"></select>
+      </div>
+      <form id="sn-form" class="cmp-form brf-form sn-form" autocomplete="off">
+        <div class="field">
+          <label class="label" for="sn-mil">Mil/månad</label>
+          <input id="sn-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="sn-share">Snabbladdat %</label>
+          <input id="sn-share" type="number" min="0" max="100" step="5" value="20" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="sn-home">Hemma kr/kWh</label>
+          <input id="sn-home" type="number" min="0" max="20" step="0.1" value="2" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="sn-drop">Snabb kr/kWh</label>
+          <input id="sn-drop" type="number" min="0" max="20" step="0.1" value="6.5" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="sn-sub">Abonn. kr/kWh</label>
+          <input id="sn-sub" type="number" min="0" max="20" step="0.1" value="3.9" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="sn-fee">Abonn. kr/mån</label>
+          <input id="sn-fee" type="number" min="0" max="1000" step="1" value="135" inputmode="decimal">
+        </div>
+      </form>
+      <ul class="cmp-rows" id="sn-rows"></ul>
+      <p class="hint" id="sn-note"></p>
+      <p class="hint">Räknaren utgår från bilens ungefärliga blandade förbrukning och räknar med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning. Fyll i priserna från din egen operatör och ditt elavtal.</p>
+    </div>
+    <p>Vill du veta vad elen hemma kostar just idag? <a href="index.html">Se dagens laddkostnad och billigaste timmar</a>.</p>
+
+    <h2 id="tips">Så laddar du billigare på resan</h2>
+    <ol class="steps">
+      <li><strong>Ladda fullt hemma innan du åker.</strong> Varje kWh från hemmaladdningen är oftast flera kronor billigare.</li>
+      <li><strong>Ladda mellan ungefär 10 och 80 procent.</strong> Då laddar bilen som snabbast, och du betalar inte för långsamma minuter.</li>
+      <li><strong>Jämför operatörerna längs vägen</strong> och skaffa deras appar i förväg. Priset kan skilja flera kronor per kWh.</li>
+      <li><strong>Utnyttja nattpris</strong> hos de operatörer som har det, om du ändå ska stanna.</li>
+      <li><strong>Ladda på destinationen.</strong> Hotell och parkeringar har ofta långsammare laddare som är billigare eller ingår.</li>
+      <li><strong>Ta abonnemang bara när det lönar sig</strong> – till exempel en månad med en lång semesterresa.</li>
+    </ol>
+
+    <aside class="card ad">
+      <div>
+        <span class="ad-label">Annonslänk</span>
+        <h2>Ladda billigare hemma</h2>
+        <p>Med laddbox hemma laddar du snabbare och kan välja de billigaste timmarna. Jämför priser inklusive installation.</p>
+      </div>
+      <a class="btn laddbox-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför laddboxar</a>
+    </aside>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${FAQ_SNABB.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+
+    <p class="hint">Prisnivåerna är ungefärliga, gäller december 2026 och kommer från operatörernas och jämförelsesajters uppgifter. Kontrollera aktuellt pris hos operatören.</p>
+    <p class="cta-row"><a class="btn" href="guide.html">Fler tips för billig laddning</a></p>
   </main>`
 }));
 
@@ -1082,6 +1212,7 @@ written.push(page({
       <a href="laddbox.html">Guide: välja laddbox</a>
       <a href="effektavgift.html">Guide: effektavgift</a>
       <a href="ladda-bostadsratt.html">Ladda i bostadsrätt</a>
+      <a href="snabbladdning.html">Vad kostar snabbladdning?</a>
       <a href="#laddniva">Rätt laddnivå</a>
       <a href="#effektavgift">Håll koll på effekten</a>
       <a href="#fragor">Vanliga frågor</a>

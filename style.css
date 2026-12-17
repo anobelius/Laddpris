@@ -399,6 +399,7 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .price-table th { font-size: .8rem; color: var(--muted); font-weight: 600; }
 .price-table tr:last-child td { border-bottom: 0; }
 .car-table td:first-child { white-space: normal; }
+.sn-table td:first-child { white-space: normal; }
 
 /* Elpris imorgon */
 .chart-day { gap: 2px; }
@@ -419,6 +420,7 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .prose .cmp-rows { padding-left: 0; }
 .brf-form { grid-template-columns: repeat(2, 1fr); }
 @media (min-width: 560px) { .brf-form { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 560px) { .sn-form { grid-template-columns: repeat(3, 1fr); } }
 .prose li { margin: 4px 0; }
 .lb-calc { margin: 12px 0; }
 .lb-calc select { margin: 6px 0 4px; }
