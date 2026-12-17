@@ -61,6 +61,23 @@ const thumb = (c, cls = "car-thumb") => hasImg(c) ? `<img class="${cls}" src="bi
 const EXPRIS = 2;
 const EXPRIS_TXT = "2 kr";
 
+// Märkesbrickor: egen förkortning i sajtens stil (inga skyddade loggor).
+const BRAND_TAG = {
+  "Audi": ["AUDI", 0, "8%"], "BMW": ["BMW", 210, "65%"], "BYD": ["BYD", 195, "50%"],
+  "Citroën": ["CIT", 350, "45%"], "Cupra": ["CUPRA", 25, "45%"], "Ford": ["FORD", 215, "70%"],
+  "Hyundai": ["HYU", 220, "45%"], "Kia": ["KIA", 250, "18%"], "Mercedes-Benz": ["MB", 200, "12%"],
+  "MG": ["MG", 0, "55%"], "Nissan": ["NIS", 0, "40%"], "Polestar": ["PS", 40, "25%"],
+  "Renault": ["REN", 48, "80%"], "Škoda": ["ŠKODA", 140, "45%"], "Tesla": ["TESLA", 355, "60%"],
+  "Toyota": ["TOY", 0, "70%"], "Volkswagen": ["VW", 220, "60%"], "Volvo": ["VOLVO", 210, "30%"]
+};
+const brandTag = (brand) => {
+  const [t, h, sat] = BRAND_TAG[brand] || [brand.slice(0, 3).toUpperCase(), 170, "40%"];
+  return `<span class="brand-tag" style="--h:${h};--s:${sat}" title="${brand}" aria-hidden="true">${t}</span>`;
+};
+// Bricka plus märkesnamn, men namnet bara om brickan inte redan säger det (t.ex. "HYU Hyundai" men bara "BMW").
+const tagSays = (brand) => (BRAND_TAG[brand] || [""])[0] === brand.toUpperCase();
+const brandLabel = (brand) => `${brandTag(brand)}<span${tagSays(brand) ? ' class="visually-hidden"' : ""}>${brand}</span>`;
+
 const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // ---------- Gemensamma delar ----------
@@ -339,7 +356,7 @@ function areaCards(except) {
 
 function carCards(list) {
   return `<div class="area-grid">
-        ${list.map((c) => `<a class="area-card car-card" href="${carFile(c)}">${thumb(c, "card-photo")}<span>${c.brand}</span><strong class="car-model">${c.model}</strong><small>${c.kwh} kWh · laddkostnad →</small></a>`).join("\n        ")}
+        ${list.map((c) => `<a class="area-card car-card" href="${carFile(c)}">${thumb(c, "card-photo")}<span class="card-brand">${brandLabel(c.brand)}</span><strong class="car-model">${c.model}</strong><small>${c.kwh} kWh · laddkostnad →</small></a>`).join("\n        ")}
       </div>`;
 }
 
@@ -467,7 +484,7 @@ for (const c of POPULAR) {
     },
     body: `  <main class="wrap" data-car="${c.id}">
     <section class="intro">
-      <p class="eyebrow">${c.brand} · ${c.kwh} kWh</p>
+      <p class="eyebrow">${brandLabel(c.brand)} · ${c.kwh} kWh</p>
       <h1>Vad kostar det att ladda en ${name}?</h1>
       <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. Välj elområde och laddnivå nedan så räknar ${NAME} ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
     </section>
@@ -537,9 +554,9 @@ written.push(page({
         <thead><tr><th>Bil</th><th class="col-kwh">Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
         <tbody>
           ${CARS.map((c) => {
-            const nb = carName(c).replace(/-/g, "\u2011"); // bryt inte rader vid bindestreck
+            const nb = `<span class="visually-hidden">${c.brand} </span>${c.model.replace(/-/g, "\u2011")}`; // bryt inte rader vid bindestreck
             const label = c.popular ? `<a href="${carFile(c)}">${nb}</a>` : nb;
-            return `<tr><td><span class="car-cell">${thumb(c)}<span>${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
+            return `<tr><td><span class="car-cell">${thumb(c)}<span>${brandTag(c.brand)}${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
           }).join("\n          ")}
         </tbody>
       </table>

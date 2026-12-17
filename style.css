@@ -640,3 +640,24 @@ nav a { white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) {
   .segmented::before, .results { transition: none; }
 }
+
+/* Märkesbrickor */
+.brand-tag {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.4em; padding: 1px 6px; margin-right: 6px;
+  border-radius: 6px; vertical-align: .1em;
+  font-size: .66rem; font-weight: 800; letter-spacing: .07em; line-height: 1.5;
+  text-transform: none; font-style: normal;
+  background: hsl(var(--h) var(--s) 94%);
+  color: hsl(var(--h) var(--s) 27%);
+  border: 1px solid hsl(var(--h) var(--s) 84%);
+}
+@media (prefers-color-scheme: dark) {
+  .brand-tag { background: hsl(var(--h) calc(var(--s) * .55) 17%); color: hsl(var(--h) var(--s) 82%); border-color: hsl(var(--h) calc(var(--s) * .55) 30%); }
+}
+.card-brand { display: flex; align-items: center; }
+.eyebrow .brand-tag { font-size: .7rem; }
+.car-table .brand-tag { margin-right: 5px; }
+.area-card .brand-tag { font-size: .66rem; color: hsl(var(--h) var(--s) 27%); }
+@media (prefers-color-scheme: dark) { .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%); } }
+.card-brand { gap: 0; min-height: 1.4em; }
