@@ -596,3 +596,47 @@ nav a { white-space: nowrap; }
   .car-table .car-thumb { width: 44px; height: 30px; }
   .car-table .car-cell { gap: 6px; }
 }
+
+/* Övergångar vid byte av elområde */
+@supports selector(:has(a)) {
+.segmented { position: relative; }
+.segmented label { z-index: 1; }
+.segmented span { background: color-mix(in srgb, var(--bg) 55%, transparent); transition: color .3s, border-color .3s, background .3s; }
+.segmented input:checked + span { background: transparent; border-color: transparent; }
+.segmented::before {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  left: calc(var(--idx, 0) * (100% + 6px) / 4);
+  width: calc((100% - 18px) / 4);
+  border: 1px solid var(--brand);
+  border-radius: 10px;
+  background: var(--brand-soft);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--brand) 22%, transparent);
+  transition: left .45s cubic-bezier(.2, .9, .25, 1.15);
+}
+.segmented:has(input[value="SE2"]:checked) { --idx: 1; }
+.segmented:has(input[value="SE3"]:checked) { --idx: 2; }
+.segmented:has(input[value="SE4"]:checked) { --idx: 3; }
+.segmented:not(:has(input:checked))::before { opacity: 0; }
+}
+
+.results { transition: opacity .3s ease, filter .3s ease, transform .3s ease; }
+.results.switching { opacity: .45; filter: saturate(.5) blur(1.5px); transform: scale(.993); pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .results.entering > * { animation: rise .55s cubic-bezier(.2, .8, .2, 1) both; }
+  .results.entering > *:nth-child(2) { animation-delay: .05s; }
+  .results.entering > *:nth-child(3) { animation-delay: .1s; }
+  .results.entering > *:nth-child(4) { animation-delay: .15s; }
+  .results.entering > *:nth-child(5) { animation-delay: .2s; }
+  .results.entering > *:nth-child(n+6) { animation-delay: .25s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+  .chart.grow .bar .col { animation: grow-bar .6s cubic-bezier(.2, .9, .25, 1.1) both; animation-delay: calc(var(--i, 0) * 16ms + .1s); transform-origin: 50% 100%; }
+  .chart.grow .bar .v { animation: rise .4s ease both; animation-delay: .6s; }
+  @keyframes grow-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .segmented::before, .results { transition: none; }
+}

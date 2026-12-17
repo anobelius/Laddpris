@@ -286,6 +286,46 @@
 
   // ---------- Rendering ----------
 
+  // Mjuka övergångar när ett nytt elområde laddats.
+  var animateNext = false, animating = false;
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function setVal(el, value, fmt) {
+    var from = parseFloat(el.getAttribute("data-v"));
+    el.setAttribute("data-v", value);
+    if (!animating || reduceMotion || isNaN(from) || from === value) {
+      el.textContent = fmt(value);
+      return;
+    }
+    var t0 = null, dur = 650;
+    el._tween = (el._tween || 0) + 1;
+    var id = el._tween;
+    function step(t) {
+      if (id !== el._tween) return;
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      el.textContent = fmt(from + (value - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function playEnter() {
+    if (reduceMotion) return;
+    var res = $("results"), chart = $("chart");
+    res.classList.remove("entering");
+    chart.classList.remove("grow");
+    void res.offsetWidth;
+    res.classList.add("entering");
+    chart.classList.add("grow");
+    clearTimeout(playEnter.t);
+    playEnter.t = setTimeout(function () {
+      res.classList.remove("entering");
+      chart.classList.remove("grow");
+    }, 1400);
+  }
+
   function setStatus(msg, isError) {
     var el = $("status");
     el.textContent = msg || "";
@@ -304,6 +344,9 @@
     var data = currentSlots;
     var now = Date.now();
     var slots = data.slots;
+    animating = animateNext;
+    animateNext = false;
+    if (animating) playEnter();
 
     if (s.to <= s.from) {
       $("results").hidden = true;
@@ -339,14 +382,16 @@
     var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + " kW";
 
     if (nowRun) {
-      $("cost-now").textContent = kr(nowRun.cost);
+      setVal($("cost-now"), nowRun.cost, kr);
       $("cost-now-sub").textContent = "Klar kl. " + hm(nowRun.end) +
         (current ? " · nu " + ore(effectivePrice(current.spot, s)) + "/kWh" : "");
     } else if (current) {
+      $("cost-now").removeAttribute("data-v");
       $("cost-now").textContent = "ca " + kr(energy * effectivePrice(current.spot, s));
       $("cost-now-sub").textContent = "Uppskattat med nuvarande pris " +
         ore(effectivePrice(current.spot, s)) + "/kWh";
     } else {
+      $("cost-now").removeAttribute("data-v");
       $("cost-now").textContent = "–";
       $("cost-now-sub").textContent = "Inget pris för just nu";
     }
@@ -354,7 +399,7 @@
     var summary = $("summary");
     if (best) {
       var startTxt = best.start.getTime() <= now + 1000 ? "nu" : hm(best.start);
-      $("cost-best").textContent = kr(best.cost);
+      setVal($("cost-best"), best.cost, kr);
       $("cost-best-sub").textContent = "Starta " + (startTxt === "nu" ? "nu" : dayWord(best.start, data.today) + " kl. " + startTxt) +
         " · klar " + hm(best.end);
 
@@ -373,6 +418,7 @@
         summary.textContent = "Just nu är det billigaste tillfället – ladda direkt! " + info + ".";
       }
     } else {
+      $("cost-best").removeAttribute("data-v");
       $("cost-best").textContent = "–";
       $("cost-best-sub").textContent = "Morgondagens priser saknas ännu";
       summary.textContent = "Laddningen sträcker sig längre än de priser som är publicerade. " +
@@ -406,6 +452,7 @@
       var cls = h.price <= lowCut ? "low" : h.price >= highCut ? "high" : "mid";
       if (max - min < 0.005) cls = "low";
       bar.className = "bar " + cls;
+      bar.style.setProperty("--i", i);
       if (h.start.getTime() <= now) bar.classList.add("now");
       if (best && h.start < best.end && h.end > best.start) bar.classList.add("sel");
       if (i === minIdx || i === maxIdx) bar.classList.add("minmax");
@@ -458,10 +505,10 @@
       weight += w;
     });
     $("stats-title").textContent = "Dagens elpris i " + s.area + (s.vat ? " (inkl. moms)" : " (exkl. moms)");
-    $("today-min").textContent = ore(effectivePrice(min.spot, s));
+    setVal($("today-min"), effectivePrice(min.spot, s), ore);
     $("today-min-t").textContent = "kl. " + hm(min.start) + "–" + hm(min.end);
-    $("today-avg").textContent = ore(sum / weight);
-    $("today-max").textContent = ore(effectivePrice(max.spot, s));
+    setVal($("today-avg"), sum / weight, ore);
+    setVal($("today-max"), effectivePrice(max.spot, s), ore);
     $("today-max-t").textContent = "kl. " + hm(max.start) + "–" + hm(max.end);
   }
 
@@ -670,22 +717,25 @@
     }
     if (s.area !== currentArea) {
       currentSlots = null;
-      $("results").hidden = true;
-      setStatus("Hämtar elpriser för " + s.area + "…");
+      if ($("results").hidden) setStatus("Hämtar elpriser för " + s.area + "…");
+      else $("results").classList.add("switching");
     }
     var area = s.area;
     if (force) cache = {};
     loadPrices(area).then(function (data) {
       if (readSettings().area !== area) return; // användaren hann byta område
+      if (currentArea !== area) animateNext = true;
       currentArea = area;
       currentSlots = data;
       loadedForDate = data.today;
+      $("results").classList.remove("switching");
       setStatus("");
       render();
     }).catch(function (err) {
       if (readSettings().area !== area) return;
       currentArea = null;
       currentSlots = null;
+      $("results").classList.remove("switching");
       $("results").hidden = true;
       setStatus("Kunde inte hämta elpriserna just nu (" + err.message + "). Försök igen om en stund.", true);
     });

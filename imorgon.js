@@ -82,6 +82,7 @@
     return h + "–" + String(next).padStart(2, "0");
   }
 
+  var shownArea = null;
   function render() {
     var area = currentArea();
     var vat = $("vat").checked;
@@ -135,9 +136,10 @@
       var floor = Math.min(0, min.price);
       var span = (max.price - floor) || 1;
       var low = min.price + (max.price - min.price) / 3, high = min.price + (max.price - min.price) * 2 / 3;
-      hours.forEach(function (h) {
+      hours.forEach(function (h, i) {
         var bar = document.createElement("div");
         bar.className = "bar " + (h.price <= low ? "low" : h.price >= high ? "high" : "mid");
+        bar.style.setProperty("--i", i);
         if (h === min || h === max) bar.classList.add("minmax");
         bar.tabIndex = 0;
         bar.title = hourLabel(h.hour) + " · " + ore(h.price) + "/kWh";
@@ -148,6 +150,15 @@
         bar.append(v, col, l);
         chart.appendChild(bar);
       });
+      // Staplarna växer fram när man byter elområde.
+      if (shownArea !== area) {
+        shownArea = area;
+        chart.classList.remove("grow");
+        void chart.offsetWidth;
+        chart.classList.add("grow");
+        clearTimeout(render.t);
+        render.t = setTimeout(function () { chart.classList.remove("grow"); }, 1400);
+      }
 
       // Tabell
       var tbody = $("hour-rows");
