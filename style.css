@@ -661,3 +661,7 @@ nav a { white-space: nowrap; }
 .area-card .brand-tag { font-size: .66rem; color: hsl(var(--h) var(--s) 27%); }
 @media (prefers-color-scheme: dark) { .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%); } }
 .card-brand { gap: 0; min-height: 1.4em; }
+@media (max-width: 560px) {
+  .calc-photo img { max-width: 170px; }
+  .car-stage img { width: 62%; }
+}
