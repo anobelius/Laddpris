@@ -1152,7 +1152,7 @@ written.push(page({
   active: "",
   body: `  <main class="wrap prose">
     <h1>Bildkällor</h1>
-    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har bearbetats: bakgrunden är borttagen, registreringsskyltar är suddade, en skugga är tillagd, vissa bilder är spegelvända så att alla bilar pekar åt samma håll och bilderna är beskurna och förminskade. De bearbetade bilderna får användas under samma licens som originalet. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges.</p>
+    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har bearbetats: bakgrunden är borttagen, registreringsskyltar är suddade, en skugga är tillagd, rutorna är tonade, vissa bilder är spegelvända så att alla bilar pekar åt samma håll och bilderna är beskurna och förminskade. De bearbetade bilderna får användas under samma licens som originalet. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges.</p>
     <div class="table-scroll">
       <table class="price-table lb-table">
         <thead><tr><th>Bil</th><th>Fotograf och licens</th></tr></thead>
