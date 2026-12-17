@@ -501,7 +501,7 @@ for (const c of CARS) {
   const others = [...CARS.filter((o) => o !== c && o.brand === c.brand), ...POPULAR.filter((o) => o !== c && o.brand !== c.brand)].slice(0, 6);
   written.push(page({
     file: carFile(c),
-    title: `Vad kostar det att ladda en ${name}? Laddkostnad idag | ${NAME}`,
+    title: `Vad kostar det att ladda en ${name}? | ${NAME}`,
     description: `Se vad det kostar att ladda en ${name} (${c.kwh} kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.`,
     active: "",
     scripts: SCRIPT,
@@ -1176,7 +1176,7 @@ page({
 written.push(page({
   file: "bildkallor.html",
   title: `Bildkällor – ${NAME}`,
-  description: `Fotograf och licens för bilfotona på ${NAME}.`,
+  description: `Fotograf, licens och källa för alla bilfoton på ${NAME}. Bilderna kommer från Wikimedia Commons och är bearbetade.`,
   active: "",
   body: `  <main class="wrap prose">
     <h1>Bildkällor</h1>

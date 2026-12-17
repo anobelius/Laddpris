@@ -107,6 +107,12 @@
 
       $("day-title").textContent = (rowsT ? "Elpris imorgon, " : "Elpris idag, ") + longDate(showing) + " – " + area + " " + CITY[area];
       $("pending").hidden = !!rowsT;
+      if (!rowsT) {
+        var hr = +new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date());
+        $("pending").textContent = hr >= 13
+          ? "Morgondagens priser har inte kommit än – de brukar publiceras strax efter kl. 13 men kan dröja ibland. Sidan uppdateras automatiskt. Så länge visas dagens priser."
+          : "Morgondagens priser är inte publicerade än – de kommer vanligtvis strax efter kl. 13. Så länge visas dagens priser.";
+      }
       $("s-min").textContent = ore(min.price);
       $("s-min-t").textContent = "kl. " + hourLabel(min.hour);
       $("s-avg").textContent = ore(a);
