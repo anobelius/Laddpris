@@ -162,9 +162,9 @@
     if (!fig) return;
     var id = $("car").value, img = IMAGES[id];
     if (!img || document.querySelector("[data-car]")) { fig.hidden = true; return; }
-    $("car-photo-img").src = "bilar/" + id + "-s.jpg";
+    $("car-photo-img").src = "bilar/" + id + "-s.webp";
     var cap = $("car-photo-credit");
-    cap.textContent = "Foto: ";
+    cap.textContent = "Foto (bearbetat): ";
     var a = document.createElement("a");
     a.href = img.p; a.rel = "noopener"; a.target = "_blank"; a.textContent = img.a || "okänd";
     var l = document.createElement("a");

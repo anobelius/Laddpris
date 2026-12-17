@@ -50,12 +50,12 @@ const carFile = (c) => `ladda-${c.id}.html`;
 const IMG_FILE = path.join(__dirname, "bilder.json");
 const IMG = fs.existsSync(IMG_FILE) ? JSON.parse(fs.readFileSync(IMG_FILE, "utf8")) : {};
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const hasImg = (c) => !!IMG[c.id] && fs.existsSync(path.join(ROOT, "bilar", c.id + ".jpg"));
+const hasImg = (c) => !!IMG[c.id] && fs.existsSync(path.join(ROOT, "bilar", c.id + ".webp"));
 const credit = (c) => {
   const i = IMG[c.id];
-  return `Foto: <a href="${esc(i.page)}" rel="noopener" target="_blank">${esc(i.artist || "okänd")}</a>, <a href="${esc(i.licenseUrl || i.page)}" rel="noopener license" target="_blank">${esc(i.license)}</a>, via Wikimedia Commons`;
+  return `Foto (bearbetat): <a href="${esc(i.page)}" rel="noopener" target="_blank">${esc(i.artist || "okänd")}</a>, <a href="${esc(i.licenseUrl || i.page)}" rel="noopener license" target="_blank">${esc(i.license)}</a>, via Wikimedia Commons`;
 };
-const thumb = (c, cls = "car-thumb") => hasImg(c) ? `<img class="${cls}" src="bilar/${c.id}-s.jpg" alt="" width="320" height="213" loading="lazy">` : "";
+const thumb = (c, cls = "car-thumb") => hasImg(c) ? `<img class="${cls}" src="bilar/${c.id}-s.webp" alt="" width="320" height="213" loading="lazy">` : "";
 
 const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -468,7 +468,7 @@ for (const c of POPULAR) {
       <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. Välj elområde och laddnivå nedan så räknar ${NAME} ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
     </section>
     ${hasImg(c) ? `<figure class="car-photo">
-      <img src="bilar/${c.id}.jpg" alt="${esc(name)}" width="800" height="533">
+      <img src="bilar/${c.id}.webp" alt="${esc(name)}" width="800" height="533">
       <figcaption>${credit(c)}</figcaption>
     </figure>` : ""}
 
@@ -1130,7 +1130,7 @@ written.push(page({
   active: "",
   body: `  <main class="wrap prose">
     <h1>Bildkällor</h1>
-    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har beskurits och förminskats. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges.</p>
+    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har bearbetats: bakgrunden är borttagen, registreringsskyltar är suddade och bilderna är beskurna och förminskade. De bearbetade bilderna får användas under samma licens som originalet. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges.</p>
     <div class="table-scroll">
       <table class="price-table lb-table">
         <thead><tr><th>Bil</th><th>Fotograf och licens</th></tr></thead>

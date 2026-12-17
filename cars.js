@@ -42,7 +42,6 @@ window.VOLTLADD_CARS = [
   { id: "polestar-2-long-range", brand: "Polestar", model: "2 Long Range", kwh: 79, mil: 1.7, popular: true },
   { id: "polestar-3-long-range", brand: "Polestar", model: "3 Long Range", kwh: 107, mil: 2.1 },
   { id: "polestar-4-long-range", brand: "Polestar", model: "4 Long Range", kwh: 94, mil: 1.9 },
-  { id: "renault-5-e-tech", brand: "Renault", model: "5 E-Tech", kwh: 52, mil: 1.5 },
   { id: "renault-megane-e-tech", brand: "Renault", model: "Megane E-Tech", kwh: 60, mil: 1.5 },
   { id: "renault-zoe", brand: "Renault", model: "Zoe", kwh: 52, mil: 1.7 },
   { id: "skoda-elroq-85", brand: "Škoda", model: "Elroq 85", kwh: 77, mil: 1.7 },
