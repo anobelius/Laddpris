@@ -104,13 +104,6 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:Cupra_Born_VZ_(Facelift)_%E2%80%93_f_27082026.jpg"
  },
- "fiat-500e": {
-  "artist": "AuHaidhausen",
-  "file": "File:Fiat_500e_in_München.jpg",
-  "license": "CC BY 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Fiat_500e_in_M%C3%BCnchen.jpg"
- },
  "ford-explorer-extended-range": {
   "artist": "Alexander-93",
   "file": "File:Ford_Explorer_EV_Auto_Zuerich_2024_DSC_6360.jpg",
@@ -215,20 +208,6 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:2018_Nissan_Leaf_Tekna_Front.jpg"
- },
- "peugeot-e-2008": {
-  "artist": "Alexander-93",
-  "file": "File:Peugeot_e-2008_Facelift_Autofrühling_Ulm_IMG_9302.jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Peugeot_e-2008_Facelift_Autofr%C3%BChling_Ulm_IMG_9302.jpg"
- },
- "peugeot-e-208": {
-  "artist": "Damian B Oh",
-  "file": "File:Peugeot_e-208_GT_P21_Faro_Yellow_(10).jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Peugeot_e-208_GT_P21_Faro_Yellow_(10).jpg"
  },
  "polestar-2-long-range": {
   "artist": "Alexander Migl",
