@@ -704,3 +704,4 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 @media (max-width: 370px) { .header-inner nav a:first-child { display: none; } }
 @media (max-width: 380px) { .header-inner nav a { padding: 6px 5px; } }
 html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:hover { color: var(--brand-dark); }
+.updated, .prose .updated { margin: -4px 0 14px; font-size: .85rem; color: var(--muted); }

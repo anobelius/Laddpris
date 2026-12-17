@@ -13,6 +13,18 @@ const ROOT = path.join(__dirname, "..");
 const SITE = "https://voltladd.se";
 const NAME = "Voltladd";
 const UPDATED = new Date().toISOString().slice(0, 10);
+// Senast uppdaterad på guiderna: ändra datumet när innehållet (regler, priser, fakta) ses över.
+const GUIDE_DATES = {
+  "guide.html": "2026-12-17",
+  "laddbox.html": "2026-12-16",
+  "effektavgift.html": "2026-12-16",
+  "ladda-bostadsratt.html": "2026-12-16"
+};
+const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
+const updatedLine = (file) => {
+  const d = GUIDE_DATES[file]; const [y, m, day] = d.split("-").map(Number);
+  return `\n    <p class="updated">Senast uppdaterad <time datetime="${d}">${day} ${MONTHS[m - 1]} ${y}</time></p>`;
+};
 
 const AREAS = {
   SE1: {
@@ -721,7 +733,7 @@ written.push(page({
   },
   body: `  <main class="wrap prose">
     <h1>Ladda elbil i bostadsrätt</h1>
-    <p class="lead">Bor du i bostadsrätt kan det vara krångligare att ladda hemma än i villa – men det har blivit lättare. Här är dina möjligheter, reglerna och vad det kostar.</p>
+    <p class="lead">Bor du i bostadsrätt kan det vara krångligare att ladda hemma än i villa – men det har blivit lättare. Här är dina möjligheter, reglerna och vad det kostar.</p>${updatedLine("ladda-bostadsratt.html")}
 
     <nav class="toc" aria-label="Innehåll">
       <a href="#vagar">Tre vägar</a>
@@ -837,7 +849,7 @@ written.push(page({
   },
   body: `  <main class="wrap prose">
     <h1>Effektavgift och elbil</h1>
-    <p class="lead">Har ditt elnätsbolag effektavgift kan det spela stor roll <em>när</em> och med vilken effekt du laddar elbilen. Här är hur det fungerar och hur du undviker onödiga kostnader.</p>
+    <p class="lead">Har ditt elnätsbolag effektavgift kan det spela stor roll <em>när</em> och med vilken effekt du laddar elbilen. Här är hur det fungerar och hur du undviker onödiga kostnader.</p>${updatedLine("effektavgift.html")}
 
     <nav class="toc" aria-label="Innehåll">
       <a href="#vad">Vad är effektavgift?</a>
@@ -929,7 +941,7 @@ written.push(page({
   },
   body: `  <main class="wrap prose">
     <h1>Laddbox – vilken ska du välja?</h1>
-    <p class="lead">En laddbox gör det snabbare, säkrare och billigare att ladda elbilen hemma. Här går vi igenom vilken effekt du behöver, vad det kostar och vad du ska tänka på.</p>
+    <p class="lead">En laddbox gör det snabbare, säkrare och billigare att ladda elbilen hemma. Här går vi igenom vilken effekt du behöver, vad det kostar och vad du ska tänka på.</p>${updatedLine("laddbox.html")}
 
     <nav class="toc" aria-label="Innehåll">
       <a href="#varfor">Varför laddbox?</a>
@@ -1060,7 +1072,7 @@ written.push(page({
   },
   body: `  <main class="wrap prose">
     <h1>Så laddar du elbilen billigast</h1>
-    <p class="lead">Samma laddning kan kosta flera gånger mer vid fel tidpunkt. Med några enkla vanor kan du sänka kostnaden rejält – utan att köra mindre.</p>
+    <p class="lead">Samma laddning kan kosta flera gånger mer vid fel tidpunkt. Med några enkla vanor kan du sänka kostnaden rejält – utan att köra mindre.</p>${updatedLine("guide.html")}
 
     <nav class="toc" aria-label="Innehåll">
       <a href="#ratt-tid">Ladda vid rätt tid</a>
@@ -1200,7 +1212,7 @@ const urls = written.map((f) => {
   const daily = f === "index.html" || f.startsWith("elpris-");
   return `  <url>
     <loc>${loc}</loc>
-    <lastmod>${UPDATED}</lastmod>
+    <lastmod>${GUIDE_DATES[f] || UPDATED}</lastmod>
     <changefreq>${daily ? "daily" : "monthly"}</changefreq>
   </url>`;
 });
