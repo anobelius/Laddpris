@@ -227,6 +227,8 @@ html[data-theme="dark"] .stat-best .big { color: var(--brand); }
   font-size: 1.02rem;
 }
 
+.fees-note { margin: 6px 4px 0; }
+
 /* Chart */
 .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: .78rem; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 4px; }

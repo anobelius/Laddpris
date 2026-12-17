@@ -49,7 +49,7 @@
   function hourly(rows, vat) {
     var map = {}, order = [];
     rows.forEach(function (r) {
-      var k = r.time_start.slice(0, 13);
+      var k = r.time_start.slice(0, 13) + r.time_start.slice(19); // tidszon med, se app.js
       if (!map[k]) { map[k] = { hour: r.time_start.slice(11, 13), sum: 0, n: 0 }; order.push(k); }
       map[k].sum += Number(r.SEK_per_kWh) * (vat ? 1.25 : 1);
       map[k].n += 1;
@@ -225,5 +225,14 @@
 
   render();
   // Ladda om automatiskt när morgondagens priser kan ha kommit.
-  setInterval(function () { if (!$("pending").hidden) { cache = {}; render(); } }, 10 * 60 * 1000);
+  // Byt dag efter midnatt, och hämta igen när morgondagens priser kan ha kommit.
+  var shownFor = stockholmDate(new Date()), lastFetch = Date.now();
+  function tick() {
+    var today = stockholmDate(new Date());
+    if (today !== shownFor || (!$("pending").hidden && Date.now() - lastFetch > 10 * 60 * 1000)) {
+      shownFor = today; lastFetch = Date.now(); cache = {}; render();
+    }
+  }
+  setInterval(tick, 60 * 1000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
 })();

@@ -306,6 +306,7 @@ function calculator(area) {
       </div>
 
       <p class="summary" id="summary"></p>
+      <p class="hint fees-note" id="fees-note"></p>
 
       <article class="card">
         <h2 id="stats-title">Dagens elpris</h2>

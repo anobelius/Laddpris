@@ -269,7 +269,9 @@
   function hourly(slots, s) {
     var map = {}, order = [];
     slots.forEach(function (sl) {
-      var k = sl.key.slice(0, 13); // "2026-12-16T13" i lokal tid enligt API:t
+      // "2026-12-16T13+01:00": lokal timme plus tidszon, så att timmen som
+      // upprepas när sommartiden slutar inte slås ihop.
+      var k = sl.key.slice(0, 13) + sl.key.slice(19);
       if (!map[k]) {
         map[k] = { key: k, start: sl.start, end: sl.end, sum: 0, n: 0 };
         order.push(k);
@@ -396,6 +398,9 @@
       $("cost-now-sub").textContent = "Inget pris för just nu";
     }
 
+    $("fees-note").textContent = s.fees
+      ? "Kostnaden räknas på spotpris" + (s.vat ? " inkl. moms" : "") + " plus ditt påslag på " + num(s.fees, 1) + " öre/kWh."
+      : "Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") + "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – lägg in dem under Fler inställningar för att se hela kostnaden.";
     var summary = $("summary");
     if (best) {
       var startTxt = best.start.getTime() <= now + 1000 ? "nu" : hm(best.start);
@@ -771,7 +776,7 @@
   // Uppdatera beräkningen varje minut, och hämta nya priser när morgondagen
   // publiceras eller dygnet byts.
   var lastFetch = Date.now();
-  setInterval(function () {
+  function tick() {
     var stale = currentSlots && !currentSlots.hasTomorrow && Date.now() - lastFetch > 15 * 60 * 1000;
     if (stale || stockholmDate(new Date()) !== loadedForDate) {
       lastFetch = Date.now();
@@ -779,9 +784,11 @@
     } else {
       render();
     }
-  }, 60 * 1000);
+  }
+  setInterval(tick, 60 * 1000);
+  // Mobiler pausar sidor i bakgrunden: kolla direkt när sidan visas igen.
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden) render();
+    if (!document.hidden) tick();
   });
 
   render();
