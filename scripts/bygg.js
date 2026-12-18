@@ -441,7 +441,7 @@ const written = [];
 
 written.push(page({
   file: "index.html",
-  title: `${NAME} – när är det billigast att ladda elbilen?`,
+  title: `${NAME} – När är det billigast att ladda elbilen?`,
   description: "Se dagens elpriser och räkna ut vad det kostar att ladda din elbil nu – och när det är billigast att ladda idag och i natt. Gratis för SE1–SE4.",
   active: "start",
   scripts: SCRIPT,
