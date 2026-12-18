@@ -95,7 +95,7 @@ const logoSize = (brand) => {
 };
 const brandTag = (brand) => {
   const size = logoSize(brand);
-  if (size) return `<img class="brand-logo${MONO.has(brand) ? " mono" : ""}" src="marken/${brandSlug(brand)}.webp" alt="" width="${size[0]}" height="${size[1]}" aria-hidden="true">`;
+  if (size) return `<img class="brand-logo${MONO.has(brand) ? " mono" : ""}" src="${ver("marken/" + brandSlug(brand) + ".webp")}" alt="" width="${size[0]}" height="${size[1]}" aria-hidden="true">`;
   const [t, h, sat] = BRAND_TAG[brand] || [brand.slice(0, 3).toUpperCase(), 170, "40%"];
   return `<span class="brand-tag" style="--h:${h};--s:${sat}" title="${brand}" aria-hidden="true">${t}</span>`;
 };
