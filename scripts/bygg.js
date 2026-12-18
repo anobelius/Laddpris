@@ -20,7 +20,8 @@ const GUIDE_DATES = {
   "effektavgift.html": "2026-12-16",
   "ladda-bostadsratt.html": "2026-12-16",
   "snabbladdning.html": "2026-12-17",
-  "elbil-eller-bensinbil.html": "2026-12-18"
+  "elbil-eller-bensinbil.html": "2026-12-18",
+  "volvo-laddhybrid.html": "2026-12-18"
 };
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 const updatedLine = (file) => {
@@ -190,6 +191,7 @@ function footer(abs) {
         <a href="${p}snabbladdning.html">Vad kostar snabbladdning?</a>
         <a href="${p}elbil-eller-bensinbil.html">Elbil eller bensinbil?</a>
         <a href="${p}elpris-historik.html">Elpris historik</a>
+        <a href="${p}volvo-laddhybrid.html">Volvo laddhybrid</a>
         <a href="${p}om.html">Om sajten</a>
         <a href="${p}om.html#kontakt">Kontakt</a>
         <a href="${p}bildkallor.html">Bildkällor</a>
@@ -631,7 +633,7 @@ written.push(page({
         </tbody>
       </table>
     </div>
-    <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="index.html">kalkylatorn</a>.</p>
+    <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="index.html">kalkylatorn</a>. Har du en laddhybrid? Se <a href="volvo-laddhybrid.html">Volvo XC60, XC90 och V60 laddhybrid</a>.</p>
   </main>`
 }));
 
@@ -1009,6 +1011,160 @@ if (HIST) {
   }));
 }
 
+// ---------- Volvo laddhybrider ----------
+
+{
+  const PH = [
+    { id: "v60-t6", name: "Volvo V60 T6", bat: 14.7, ac: 6.4, kwh: 1.9, lpm: 0.7 },
+    { id: "xc60-t8", name: "Volvo XC60 T8", bat: 14.7, ac: 6.4, kwh: 2.1, lpm: 0.75 },
+    { id: "xc90-t8", name: "Volvo XC90 T8", bat: 14.7, ac: 6.4, kwh: 2.4, lpm: 0.85 }
+  ];
+  const PETROL = 18;
+  const hm = (h) => { const m = Math.round(h * 6) * 10; return `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ""}`; };
+  const hs = (h) => `${fmt(Math.round(h * 2) / 2, 1).replace(",0", "")} h`;
+  const calc = (c) => {
+    const grid = c.bat / LOSS;
+    return { grid, cost: grid * EXPRIS, range: c.bat / c.kwh, t64: grid / c.ac, t37: grid / 3.7, t23: grid / 2.3, elMil: c.kwh / LOSS * EXPRIS, bMil: c.lpm * PETROL };
+  };
+  const X = Object.fromEntries(PH.map((c) => [c.id, calc(c)]));
+  const xc60 = X["xc60-t8"];
+  const FAQ_PH = [
+    ["Vad kostar det att ladda en Volvo laddhybrid?",
+      `En full laddning av XC60, XC90 eller V60 kräver ungefär ${fmt(xc60.grid)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(xc60.cost)} kronor. Laddar du på natten när elen är billig blir det ofta mindre.`],
+    ["Hur lång tid tar det att ladda Volvo XC60 eller XC90 laddhybrid?",
+      `Med en laddbox tar en full laddning ungefär ${hm(xc60.t64)} för nyare årsmodeller, som laddar med upp till 6,4 kW. Med 3,7 kW tar det cirka ${hm(xc60.t37)} och i ett vanligt uttag (2,3 kW) runt ${hm(xc60.t23)}.`],
+    ["Kan man snabbladda en Volvo laddhybrid?",
+      "Nej. XC60, XC90 och V60 laddhybrid kan bara laddas med växelström (AC), hemma eller vid vanliga publika laddstolpar. Snabbladdare med likström (DC) fungerar inte."],
+    ["Lönar det sig att ladda laddhybriden?",
+      `Ja, nästan alltid. På el kostar XC60 ungefär ${fmt(xc60.elMil, 2)} kr per mil med el för ${EXPRIS_TXT} per kWh, mot cirka ${fmt(xc60.bMil, 2)} kr per mil på bensin med tomt batteri och bensin för ${PETROL} kr litern. Kör du kortare sträckor varje dag kan du köra det mesta på el.`],
+    ["Hur långt går en Volvo laddhybrid på el?",
+      "Ungefär 6–8 mil i verkligheten för nyare årsmodeller, beroende på modell, väder och körsätt. På vintern blir räckvidden kortare. Bilar före årsmodell 2023 har ett mindre batteri och kortare räckvidd."],
+    ["Vilken laddbox behöver jag?",
+      "En vanlig laddbox på 11 kW fungerar bra. Nyare Volvo laddhybrider laddar med två faser och högst 6,4 kW, så en starkare laddbox gör ingen skillnad. En laddbox på en fas (3,7 kW) räcker också om bilen står laddad över natten."]
+  ];
+
+  written.push(page({
+    file: "volvo-laddhybrid.html",
+    title: `Ladda Volvo laddhybrid – XC60, XC90 och V60 | ${NAME}`,
+    description: `Vad kostar det att ladda Volvo XC60, XC90 och V60 laddhybrid? Räkna ut kostnad, laddtid och vad du sparar mot bensin – med dagens elpris.`,
+    active: "",
+    scripts: `\n  <script src="${ver("phev.js")}"></script>`,
+    jsonld: {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: FAQ_PH.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+    },
+    body: `  <main class="wrap prose">
+    <h1>Ladda Volvo laddhybrid: XC60, XC90 och V60</h1>
+    <p class="lead">En full laddning av en Volvo laddhybrid kostar oftast 20–40 kronor och räcker 6–8 mil. Räkna ut vad det kostar med dagens elpris, när det är billigast att ladda och hur mycket du sparar mot att köra på bensin.</p>${updatedLine("volvo-laddhybrid.html")}
+
+    <nav class="toc" aria-label="Innehåll">
+      <a href="#raknare">Räkna på din Volvo</a>
+      <a href="#jamfor">Jämför modellerna</a>
+      <a href="#tips">Tips</a>
+      <a href="#fragor">Vanliga frågor</a>
+    </nav>
+
+    <h2 id="raknare">Räkna på din Volvo</h2>
+    <div class="card">
+      <form id="ph-form" class="settings" autocomplete="off">
+        <div class="field">
+          <span class="label" id="ph-model-label">Bil</span>
+          <div class="segmented seg3" role="radiogroup" aria-labelledby="ph-model-label">
+            ${PH.map((c, i) => `<label><input type="radio" name="model" value="${c.id}"${i === 1 ? " checked" : ""}><span>${c.name.replace("Volvo ", "")}<small>${c.id.startsWith("v60") ? "kombi" : "SUV"}</small></span></label>`).join("\n            ")}
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" id="ph-area-label">Elområde</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="ph-area-label">
+            ${Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}</small></span></label>`).join("\n            ")}
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" id="ph-box-label">Laddning hemma</span>
+          <div class="segmented seg3" role="radiogroup" aria-labelledby="ph-box-label">
+            <label><input type="radio" name="box" value="2.3"><span>2,3 kW<small>uttag</small></span></label>
+            <label><input type="radio" name="box" value="3.7"><span>3,7 kW<small>laddbox 1-fas</small></span></label>
+            <label><input type="radio" name="box" value="11" checked><span>11 kW<small>laddbox 3-fas</small></span></label>
+          </div>
+          <p class="hint" id="ph-box-note"></p>
+        </div>
+        <div class="cmp-form brf-form">
+          <div class="field">
+            <label class="label" for="ph-day">Mil per dag</label>
+            <input id="ph-day" type="number" min="0" max="50" step="0.5" value="4" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="label" for="ph-el">El kr/kWh</label>
+            <input id="ph-el" type="number" min="0" max="20" step="0.01" value="2" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="label" for="ph-petrol">Bensin kr/l</label>
+            <input id="ph-petrol" type="number" min="0" max="50" step="0.1" value="${PETROL}" inputmode="decimal">
+          </div>
+          <div class="field">
+            <label class="label" for="ph-lpm">Bensin l/mil</label>
+            <input id="ph-lpm" type="number" min="0.1" max="3" step="0.05" value="0.75" inputmode="decimal">
+          </div>
+        </div>
+        <div class="field">
+          <label class="label" for="ph-fees">Nätavgift, skatt och påslag (öre/kWh)</label>
+          <input id="ph-fees" type="number" min="0" max="500" step="1" value="80" inputmode="decimal">
+        </div>
+      </form>
+      <p class="hint" id="ph-el-note">Hämtar dagens elpris…</p>
+
+      <h3>Full laddning, 0–100 %</h3>
+      <div class="stats3">
+        <div><span>Kostar nu</span><strong id="ph-cost">–</strong><small id="ph-grid">–</small></div>
+        <div><span>Billigast</span><strong id="ph-best">–</strong><small id="ph-best-t"></small></div>
+        <div><span>Laddtid</span><strong id="ph-time">–</strong><small id="ph-time-t"></small></div>
+      </div>
+      <p class="hint">Räckvidd på el: <strong id="ph-range">–</strong>. "Billigast" är den billigaste sammanhängande laddningen från nu, med de priser som är kända – morgondagens kommer runt kl. 13.</p>
+
+      <h3>Per månad</h3>
+      <ul class="cmp-rows" id="ph-rows"></ul>
+      <p class="summary" id="ph-summary"></p>
+      <p class="hint">Uppskattning med cirka 10 procent laddförluster. Elförbrukning och bensinförbrukning med tomt batteri är ungefärliga värden för nyare årsmodeller (2023 och senare) – ändra bensinförbrukningen om du vet vad din bil drar.</p>
+    </div>
+
+    <h2 id="jamfor">Jämför modellerna</h2>
+    <p>Ungefärliga värden för nyare årsmodeller. Batteriet är det användbara, och kostnaderna räknas med ett totalt elpris på ${EXPRIS_TXT} per kWh och bensin för ${PETROL} kr litern.</p>
+    <div class="table-scroll">
+      <table class="price-table hist-table ph-table">
+        <thead><tr><th scope="col"><span class="visually-hidden">Uppgift</span></th>${PH.map((c) => `<th scope="col">${c.name.replace("Volvo ", "")}</th>`).join("")}</tr></thead>
+        <tbody>
+          <tr><td>Batteri</td>${PH.map((c) => `<td>${fmt(c.bat, 1)} kWh</td>`).join("")}</tr>
+          <tr><td>Räckvidd på el</td>${PH.map((c) => `<td>${fmt(X[c.id].range, 1)} mil</td>`).join("")}</tr>
+          <tr><td>Full laddning</td>${PH.map((c) => `<td>${fmt(X[c.id].cost)} kr</td>`).join("")}</tr>
+          <tr><td>Laddtid, 6,4 kW</td>${PH.map((c) => `<td>${hs(X[c.id].t64)}</td>`).join("")}</tr>
+          <tr><td>Laddtid, 3,7 kW</td>${PH.map((c) => `<td>${hs(X[c.id].t37)}</td>`).join("")}</tr>
+          <tr><td>Kr/mil, el</td>${PH.map((c) => `<td>${fmt(X[c.id].elMil, 2)}</td>`).join("")}</tr>
+          <tr><td>Kr/mil, bensin</td>${PH.map((c) => `<td>${fmt(X[c.id].bMil, 2)}</td>`).join("")}</tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Alla tre har samma batteri (18,8 kWh, varav cirka 14,7 kWh användbart) och laddas bara med växelström. XC90 är tyngst och drar mest, så den går kortast på en laddning. Bilar före årsmodell 2023 har ett mindre batteri och laddar med högst 3,7 kW.</p>
+
+    ${ad("Ladda när elen är billigast", "Med ett elavtal med timpris betalar du mindre när du laddar på natten. Jämför elavtal.")}
+
+    <h2 id="tips">Tips för att ladda laddhybriden billigt</h2>
+    <ul>
+      <li><strong>Ladda varje natt.</strong> En laddhybrid lönar sig bara om den laddas. Elen kostar ofta en tredjedel av bensinen per mil.</li>
+      <li><strong>Välj billiga timmar.</strong> En full laddning tar bara 2–5 timmar, så det går nästan alltid att ladda när elen är som billigast. Ställ in laddtiden i Volvo-appen eller i laddboxen. <a href="index.html">Se när elen är billigast idag</a>.</li>
+      <li><strong>Förvärm på sladden.</strong> Värm eller kyl kupén medan bilen laddar, så räcker batteriet längre.</li>
+      <li><strong>Spara batteriet till stan.</strong> Kör du långt kan du låta bensinmotorn ta landsvägen och spara elen till kortare sträckor och köer.</li>
+    </ul>
+    <p>Funderar du på laddbox? Läs <a href="laddbox.html">guiden om laddbox</a>. Vill du jämföra med en elbil? Se <a href="elbil-eller-bensinbil.html">elbil eller bensinbil</a> och <a href="ladda-volvo-ex90.html">Volvo EX90</a>, <a href="ladda-volvo-ex30-extended-range.html">EX30</a> och <a href="ladda-volvo-ex40-xc40-recharge.html">EX40</a>.</p>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${FAQ_PH.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+
+    <p class="hint">Värdena för bilarna är ungefärliga och sammanställda från tillverkarens uppgifter och tester. Volvo har inget samarbete med Voltladd.</p>
+  </main>`
+  }));
+}
+
 // ---------- Elbil eller bensinbil ----------
 
 const FAQ_EB = [
@@ -1105,7 +1261,7 @@ written.push(page({
         </tbody>
       </table>
     </div>
-    <p>Elbilen sparar alltså runt 11 000–12 000 kronor om året i drivmedel i det här exemplet. Laddar du på de billigaste timmarna blir skillnaden större – se <a href="index.html">när elen är billigast idag</a>.</p>
+    <p>Elbilen sparar alltså runt 11 000–12 000 kronor om året i drivmedel i det här exemplet. Laddar du på de billigaste timmarna blir skillnaden större – se <a href="index.html">när elen är billigast idag</a>. Funderar du på en laddhybrid? Räkna på <a href="volvo-laddhybrid.html">Volvo XC60, XC90 och V60 laddhybrid</a>.</p>
 
     ${ad("Sänk elpriset för laddningen", "Med ett elavtal med timpris kan du ladda när elen är som billigast. Jämför elavtal.")}
 
