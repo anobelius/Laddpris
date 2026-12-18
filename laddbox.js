@@ -35,6 +35,14 @@
     return hh ? hh + " h" + (mm ? " " + mm + " min" : "") : mm + " min";
   }
 
+  // Samma regel som carPower i app.js: 11 och 22 kW är 3-fas; en bil som bara
+  // laddar på en fas får en fas av dem (3,7 resp. 7,4 kW).
+  function carPower(box, car) {
+    if (!car.ac) return box;
+    if (car.fas === 1) return Math.min(box === 11 ? 3.7 : box === 22 ? 7.4 : box, car.ac);
+    return Math.min(box, car.ac);
+  }
+
   function render() {
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
     var energy = car.kwh * 0.6 / LOSS; // 20–80 %
@@ -47,18 +55,26 @@
       a.textContent = p[1];
       var small = document.createElement("small");
       small.textContent = " " + p[2];
-      a.appendChild(small);
+      var kw = carPower(p[0], car);
+      if (kw < p[0]) {
+        var lim = document.createElement("small");
+        lim.className = "lb-limit";
+        lim.textContent = "bilen tar " + kw.toLocaleString("sv-SE") + " kW";
+        a.append(document.createElement("br"), lim);
+      }
+      a.insertBefore(small, a.querySelector("br"));
       var b = document.createElement("td");
-      b.textContent = dur(energy / p[0]);
+      b.textContent = dur(energy / kw);
       var c = document.createElement("td");
-      c.textContent = dur(daily / p[0]);
+      c.textContent = dur(daily / kw);
       tr.append(a, b, c);
       body.appendChild(tr);
     });
     $("lb-note").textContent = "20–80 % motsvarar ungefär " + Math.round(energy) + " kWh från elnätet för " +
       car.brand + " " + car.model + ", inklusive laddförluster. 4 mil per dag ≈ " +
       daily.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) +
-      " kWh. Bilens inbyggda laddare begränsar ofta effekten – många bilar klarar max 11 kW, och vissa mindre.";
+      " kWh. " + car.brand + " " + car.model + " laddar med högst " + car.ac.toLocaleString("sv-SE") + " kW växelström" +
+      (car.fas === 1 ? " på en fas, så en 3-fasladdbox ger bara en fas av effekten." : ", och en laddbox med högre effekt än så gör ingen skillnad.");
   }
   sel.addEventListener("change", render);
   render();

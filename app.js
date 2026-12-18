@@ -212,10 +212,10 @@
       vat: $("vat").checked,
       losses: $("losses").checked,
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
-      kwhPerMil: parseFloat(String($("cmp-kwh").value).replace(",", ".")) ||
+      kwhPerMil: Math.max(0, parseFloat(String($("cmp-kwh").value).replace(",", ".")) || 0) ||
         (carVal === "custom" ? DEFAULT_KWH_PER_MIL : findCar(carVal).mil),
       kwhPerMilRaw: $("cmp-kwh").value,
-      fixed: parseFloat(String($("cmp-fixed").value).replace(",", ".")) || 0,
+      fixed: Math.max(0, parseFloat(String($("cmp-fixed").value).replace(",", ".")) || 0),
       fixedRaw: $("cmp-fixed").value,
       grid: Math.max(0, parseFloat(String($("pm-grid").value).replace(",", ".")) || 0),
       gridRaw: $("pm-grid").value,
@@ -376,6 +376,11 @@
     if (s.to <= s.from) {
       $("results").hidden = true;
       setStatus("Välj en högre till-nivå än från-nivå för att räkna ut laddningen.");
+      return;
+    }
+    if (!s.battery) {
+      $("results").hidden = true;
+      setStatus("Ange bilens batteristorlek i kWh för att räkna ut laddningen.");
       return;
     }
     if (!s.battery) {

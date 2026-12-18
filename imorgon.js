@@ -92,7 +92,9 @@
     $("status").textContent = "Hämtar elpriser…";
     $("status").classList.remove("error");
 
+    var token = render.token = (render.token || 0) + 1;
     Promise.all([fetchDay(area, tomorrow), fetchDay(area, today)]).then(function (res) {
+      if (token !== render.token) return; // ett nyare val hann före
       var rowsT = res[0], rowsI = res[1];
       var showing = rowsT ? tomorrow : today;
       var rows = rowsT || rowsI;
@@ -133,7 +135,7 @@
           cmp.append("Snittpriset imorgon är ", b, " än idag" + (pct ? " (" + pct + " %)" : "") + ".");
         }
       } else if (!rowsT) {
-        cmp.textContent = "Morgondagens priser publiceras vanligtvis runt kl. 13. Ladda om sidan efter det.";
+        cmp.textContent = "Morgondagens priser publiceras vanligtvis runt kl. 13. Sidan uppdateras av sig själv när de kommit.";
       }
 
       // Diagram
@@ -189,6 +191,7 @@
 
       renderAreas(showing, vat);
     }).catch(function (err) {
+      if (token !== render.token) return;
       $("status").textContent = "Kunde inte hämta elpriserna just nu (" + err.message + "). Försök igen om en stund.";
       $("status").classList.add("error");
     });
