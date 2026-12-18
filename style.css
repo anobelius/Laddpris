@@ -725,7 +725,6 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 #days-chart .col, #months-chart .col { position: relative; display: flex; justify-content: center; }
 #days-chart .v, #months-chart .v { top: auto; bottom: 100%; margin-bottom: 2px; padding: 0 2px; border-radius: 3px; background: var(--card); }
 .prose .card > h2:first-child { margin-top: 0; }
-.ph-photo { margin: 4px auto 10px; max-width: 420px; }
 /* Ingen bil vald än: bilkontur och "Välj din bil" */
 .results.no-car .car-only { display: none; }
 .car-outline { display: block; width: 100%; max-width: 220px; height: auto; aspect-ratio: 3 / 2; margin: 0 auto; fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
@@ -738,3 +737,4 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .pick-box .car-outline { flex: 0 0 96px; width: 96px; max-width: 96px; margin: 0; }
 .pick-box p { margin: 0; color: var(--muted); font-size: .92rem; }
 .pick-box strong { display: block; color: var(--text); font-size: 1rem; }
+.car-card .car-outline { max-width: none; width: 100%; aspect-ratio: 3 / 2; opacity: .6; }

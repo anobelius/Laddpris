@@ -59,6 +59,7 @@ vm.runInNewContext(fs.readFileSync(path.join(ROOT, "cars.js"), "utf8"), carSandb
 const ver = (f) => f + "?v=" + require("crypto").createHash("md5").update(fs.readFileSync(path.join(ROOT, f))).digest("hex").slice(0, 8);
 const CARS = carSandbox.window.VOLTLADD_CARS;
 const POPULAR = CARS.filter((c) => c.popular);
+const PHEV = carSandbox.window.VOLTLADD_PHEV || [];
 const carName = (c) => `${c.brand} ${c.model}`;
 const carFile = (c) => `ladda-${c.id}.html`;
 
@@ -638,7 +639,15 @@ written.push(page({
         </tbody>
       </table>
     </div>
-    <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="index.html">kalkylatorn</a>. Har du en laddhybrid? Se <a href="volvo-laddhybrid.html">Volvo XC60, XC90 och V60 laddhybrid</a>.</p>
+    <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="index.html">kalkylatorn</a>.</p>
+
+    <section class="more" id="laddhybrider">
+      <h2>Laddhybrider</h2>
+      <p>En laddhybrid har ett mindre batteri, så en full laddning kostar bara några tior. Se vad det kostar att ladda, hur lång tid det tar och vad du sparar mot bensin.</p>
+      <div class="area-grid">
+        ${PHEV.map((c) => `<a class="area-card car-card" href="volvo-laddhybrid.html?bil=${c.id.replace("volvo-", "")}#raknare">${CAR_OUTLINE("")}<span class="card-brand">${brandLabel(c.brand)}</span><strong class="car-model">${c.model.replace(" (laddhybrid)", "")}</strong><small>${fmt(c.kwh, 1)} kWh · full laddning ca ${fmt(c.kwh / LOSS * EXPRIS)} kr →</small></a>`).join("\n        ")}
+      </div>
+    </section>
   </main>`
 }));
 
@@ -1092,10 +1101,6 @@ function pickBox(id, text) {
             ${PH.map((c, i) => `<label><input type="radio" name="model" value="${c.id}"${i === 1 ? " checked" : ""}><span>${c.name.replace("Volvo ", "")}<small>${c.id.startsWith("v60") ? "kombi" : "SUV"}</small></span></label>`).join("\n            ")}
           </div>
         </div>
-        <figure class="car-photo ph-photo">
-          <div class="car-stage"><img id="ph-photo" src="bilar/volvo-xc60-t8.webp" alt="Volvo XC60 T8" width="800" height="533"></div>
-          <figcaption>Foto: Volvo Cars</figcaption>
-        </figure>
         <div class="field">
           <span class="label" id="ph-area-label">Elområde</span>
           <div class="segmented" role="radiogroup" aria-labelledby="ph-area-label">
@@ -1817,13 +1822,12 @@ written.push(page({
   active: "",
   body: `  <main class="wrap prose">
     <h1>Bildkällor</h1>
-    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har bearbetats: bakgrunden är borttagen, registreringsskyltar är suddade, en skugga är tillagd, rutorna är tonade, vissa bilder är spegelvända så att alla bilar pekar åt samma håll och bilderna är beskurna och förminskade. De bearbetade bilderna får användas under samma licens som originalet. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges. Bilderna på Volvos laddhybrider är pressbilder från Volvo Cars, frilagda och med tillagd skugga.</p>
+    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har bearbetats: bakgrunden är borttagen, registreringsskyltar är suddade, en skugga är tillagd, rutorna är tonade, vissa bilder är spegelvända så att alla bilar pekar åt samma håll och bilderna är beskurna och förminskade. De bearbetade bilderna får användas under samma licens som originalet. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges.</p>
     <div class="table-scroll">
       <table class="price-table lb-table">
         <thead><tr><th>Bil</th><th>Fotograf och licens</th></tr></thead>
         <tbody>
           ${CARS.filter(hasImg).map((c) => `<tr><td>${esc(carName(c))}</td><td>${credit(c)}</td></tr>`).join("\n          ")}
-          ${["Volvo V60 T6", "Volvo XC60 T8", "Volvo XC90 T8"].map((n) => `<tr><td>${n} (laddhybrid)</td><td>Pressbild: Volvo Cars</td></tr>`).join("\n          ")}
         </tbody>
       </table>
     </div>

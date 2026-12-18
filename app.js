@@ -10,7 +10,9 @@
   var LOSS_FACTOR = 0.9; // ca 10 % laddförluster
   var DEFAULT_KWH_PER_MIL = 1.8; // för "Annan bil"
 
-  var CARS = window.VOLTLADD_CARS; // från cars.js
+  var EVS = window.VOLTLADD_CARS; // från cars.js
+  var PHEVS = window.VOLTLADD_PHEV || [];
+  var CARS = EVS.concat(PHEVS);
 
   function findCar(id) {
     for (var i = 0; i < CARS.length; i++) if (CARS[i].id === id) return CARS[i];
@@ -143,7 +145,7 @@
   function populateCars() {
     var sel = $("car");
     var groups = {};
-    CARS.forEach(function (c) {
+    EVS.forEach(function (c) {
       if (!groups[c.brand]) {
         groups[c.brand] = document.createElement("optgroup");
         groups[c.brand].label = c.brand;
@@ -154,6 +156,17 @@
       o.textContent = c.brand + " " + c.model + " – " + c.kwh + " kWh";
       groups[c.brand].appendChild(o);
     });
+    if (PHEVS.length) {
+      var g = document.createElement("optgroup");
+      g.label = "Laddhybrider";
+      PHEVS.forEach(function (c) {
+        var o = document.createElement("option");
+        o.value = c.id;
+        o.textContent = c.brand + " " + c.model + " – " + c.kwh.toLocaleString("sv-SE") + " kWh";
+        g.appendChild(o);
+      });
+      sel.appendChild(g);
+    }
     // Förstagångsbesök: ingen bil vald förrän besökaren väljer sin egen.
     var ph = document.createElement("option");
     ph.value = "";
@@ -204,6 +217,8 @@
       var perPhase = box === 11 ? 3.7 : box === 22 ? 7.4 : box;
       return Math.min(perPhase, car.ac);
     }
+    // Tvåfasladdare (laddhybrider): på en fas högst 16 A, alltså ca 3,7 kW.
+    if (car.fas === 2) return Math.min(box === 7.4 ? 3.7 : box, car.ac);
     return Math.min(box, car.ac);
   }
 

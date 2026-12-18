@@ -176,14 +176,17 @@
     if (e.target.name === "model") {
       var m = MODELS[radio("model")];
       $("ph-lpm").value = m.lpm;
-      var img = $("ph-photo");
-      img.src = "bilar/" + "volvo-" + radio("model") + ".webp";
-      img.alt = m.name;
     }
     if (e.target.name === "area") elTouched = false;
     render();
   });
   form.addEventListener("input", function (e) { if (e.target.type !== "radio") render(); });
+  // Förvälj bil: ?bil=xc90-t8 i adressen, annars bilen som är sparad i kalkylatorn.
+  var want = (location.search.match(/[?&]bil=([a-z0-9-]+)/) || [])[1] ||
+    (saved.car && saved.car.indexOf("volvo-") === 0 ? saved.car.slice(6) : "");
+  if (MODELS[want]) {
+    form.querySelector('input[name="model"][value="' + want + '"]').checked = true;
+  }
   $("ph-lpm").value = MODELS[radio("model")].lpm;
   render();
 })();

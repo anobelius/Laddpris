@@ -59,3 +59,14 @@ window.VOLTLADD_CARS = [
   { id: "volvo-ex40-xc40-recharge", brand: "Volvo", model: "EX40 / XC40 Recharge", kwh: 79, mil: 2.0, ac: 11, dc: 30, popular: true },
   { id: "volvo-ex90", brand: "Volvo", model: "EX90", kwh: 107, mil: 2.1, ac: 11, dc: 30 }
 ];
+
+/* Laddhybrider. Visas som egen grupp i bilvalen men får inga egna bilsidor
+ * (de har en gemensam sida, volvo-laddhybrid.html). kwh är användbart batteri.
+ * fas: 2 betyder att ombordladdaren använder två faser: på en laddbox med en fas
+ * får bilen bara ca 3,7 kW. Värdena är ungefärliga för årsmodell 2023 och senare
+ * och ska stämma med phev.js. */
+window.VOLTLADD_PHEV = [
+  { id: "volvo-v60-t6", brand: "Volvo", model: "V60 T6 (laddhybrid)", kwh: 14.7, mil: 1.9, ac: 6.4, fas: 2, phev: true },
+  { id: "volvo-xc60-t8", brand: "Volvo", model: "XC60 T8 (laddhybrid)", kwh: 14.7, mil: 2.1, ac: 6.4, fas: 2, phev: true },
+  { id: "volvo-xc90-t8", brand: "Volvo", model: "XC90 T8 (laddhybrid)", kwh: 14.7, mil: 2.4, ac: 6.4, fas: 2, phev: true }
+];

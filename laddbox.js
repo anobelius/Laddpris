@@ -25,6 +25,20 @@
     o.textContent = c.brand + " " + c.model + " – " + c.kwh + " kWh";
     groups[c.brand].appendChild(o);
   });
+  // Laddhybrider som egen grupp.
+  var PHEVS = window.VOLTLADD_PHEV || [];
+  if (PHEVS.length) {
+    var pg = document.createElement("optgroup");
+    pg.label = "Laddhybrider";
+    PHEVS.forEach(function (c) {
+      var o = document.createElement("option");
+      o.value = c.id;
+      o.textContent = c.brand + " " + c.model + " – " + c.kwh.toLocaleString("sv-SE") + " kWh";
+      pg.appendChild(o);
+    });
+    sel.appendChild(pg);
+  }
+  CARS = CARS.concat(PHEVS);
   // Ingen förvald bil: besökaren väljer sin egen. Valet sparas och gäller på alla sidor.
   var ph = document.createElement("option");
   ph.value = ""; ph.textContent = "Välj din bil"; ph.disabled = true;
@@ -58,6 +72,7 @@
   function carPower(box, car) {
     if (!car.ac) return box;
     if (car.fas === 1) return Math.min(box === 11 ? 3.7 : box === 22 ? 7.4 : box, car.ac);
+    if (car.fas === 2) return Math.min(box === 7.4 ? 3.7 : box, car.ac); // tvåfasladdare
     return Math.min(box, car.ac);
   }
 
@@ -88,7 +103,9 @@
       car.brand + " " + car.model + ", inklusive laddförluster. 4 mil per dag ≈ " +
       daily.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) +
       " kWh. " + car.brand + " " + car.model + " laddar med högst " + car.ac.toLocaleString("sv-SE") + " kW växelström" +
-      (car.fas === 1 ? " på en fas, så en 3-fasladdbox ger bara en fas av effekten." : ", och en laddbox med högre effekt än så gör ingen skillnad.");
+      (car.fas === 1 ? " på en fas, så en 3-fasladdbox ger bara en fas av effekten."
+        : car.fas === 2 ? " på två faser. En laddbox på en fas ger bara ca 3,7 kW, och mer än " + car.ac.toLocaleString("sv-SE") + " kW gör ingen skillnad."
+        : ", och en laddbox med högre effekt än så gör ingen skillnad.");
   }
   sel.addEventListener("change", render);
   render();
