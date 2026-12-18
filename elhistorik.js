@@ -89,7 +89,8 @@
       var col = document.createElement("div"); col.className = "col";
       col.style.height = Math.max(2, (x.v - floor) / span * 100) + "%";
       var l = document.createElement("span"); l.className = "h"; l.textContent = label(x, i);
-      bar.append(v, col, l);
+      col.appendChild(v); // värdet precis ovanför stapeln
+      bar.append(col, l);
       el.appendChild(bar);
     });
     var sc = el.parentNode;
@@ -130,7 +131,10 @@
 
     // Månader
     var months = agg(area, 7, vat);
-    var cur = months[months.length - 1], prev = months[months.length - 2];
+    // Innevarande månad, inte morgondagens om den hör till nästa månad.
+    var tm = today().slice(0, 7), ci = months.length - 1;
+    while (ci > 0 && months[ci].k > tm) ci--;
+    var cur = months[ci], prev = months[ci - 1];
     var ly = months.filter(function (m) { return m.k === (Number(cur.k.slice(0, 4)) - 1) + cur.k.slice(4); })[0];
     var out = $("month-summary");
     out.textContent = "";
@@ -158,7 +162,7 @@
       list.forEach(function (x) {
         var tr = document.createElement("tr");
         var td = document.createElement("td");
-        var running = kind === "m" ? x.k === t.slice(0, 7) : x.k === t.slice(0, 4);
+        var running = kind === "m" ? x.k >= t.slice(0, 7) : x.k >= t.slice(0, 4);
         td.textContent = (kind === "m" ? monthName(x.k) : x.k) + " ";
         if (running) { var so = document.createElement("span"); so.className = "sofar"; so.textContent = "(hittills)"; td.appendChild(so); }
         tr.appendChild(td);

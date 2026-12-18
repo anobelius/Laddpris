@@ -721,3 +721,6 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
   .hist-table th, .hist-table td { padding: 8px 5px; }
   .hist-table .sofar { display: block; font-size: .75rem; color: var(--muted); }
 }
+#days-chart .col, #months-chart .col { position: relative; display: flex; justify-content: center; }
+#days-chart .v, #months-chart .v { top: auto; bottom: 100%; margin-bottom: 2px; padding: 0 2px; border-radius: 3px; background: var(--card); }
+.prose .card > h2:first-child { margin-top: 0; }

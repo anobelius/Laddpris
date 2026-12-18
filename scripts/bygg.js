@@ -869,18 +869,19 @@ if (HIST) {
     return Object.keys(out).sort().reverse().map((k) => ({ k, v: Object.fromEntries(AR.map((a) => [a, out[k][a] ? out[k][a].s / out[k][a].n : null])) }));
   };
   const months = agg(7), years = agg(4);
-  const today = HIST.end;
-  const curMonth = today.slice(0, 7);
+  const today = HIST.end; // senaste dag med data (ofta i morgon)
+  const nowIso = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
+  const curMonth = nowIso.slice(0, 7) < today.slice(0, 7) ? nowIso.slice(0, 7) : today.slice(0, 7);
   const monthName = (k) => `${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(0, 4)}`;
   const o = (v) => (v == null ? "–" : `${Math.round(v)}`);
   const row = (label, v) => `<tr><td>${label}</td>${AR.map((a) => `<td data-a="${a}">${o(v[a])}</td>`).join("")}</tr>`;
   const head = `<thead><tr><th scope="col">Period</th>${AR.map((a) => `<th scope="col" data-a="${a}">${a}</th>`).join("")}</tr></thead>`;
-  const full = months.filter((m) => m.k !== curMonth);
+  const full = months.filter((m) => m.k < curMonth);
   const last = full[0], prevYear = months.find((m) => m.k === `${Number(last.k.slice(0, 4)) - 1}${last.k.slice(4)}`);
   const peak = full.reduce((b, m) => (m.v.SE3 > b.v.SE3 ? m : b), full[0]);
   const low = full.reduce((b, m) => (m.v.SE3 < b.v.SE3 ? m : b), full[0]);
   const y2022 = years.find((y) => y.k === "2022");
-  const lastYear = years.find((y) => y.k === String(Number(today.slice(0, 4)) - 1));
+  const lastYear = years.find((y) => y.k === String(Number(curMonth.slice(0, 4)) - 1));
   const [ty, tm, td] = today.split("-").map(Number);
   const todayTxt = `${td} ${MONTHS[tm - 1]} ${ty}`;
 
@@ -962,7 +963,7 @@ if (HIST) {
       <table class="price-table hist-table" id="months-table">
         ${head}
         <tbody>
-          ${months.slice(0, 24).map((m) => row(monthName(m.k) + (m.k === curMonth ? ' <span class="sofar">(hittills)</span>' : ""), m.v)).join("\n          ")}
+          ${months.slice(0, 24).map((m) => row(monthName(m.k) + (m.k >= curMonth ? ' <span class="sofar">(hittills)</span>' : ""), m.v)).join("\n          ")}
         </tbody>
       </table>
     </div>
@@ -983,7 +984,7 @@ if (HIST) {
       <table class="price-table hist-table" id="years-table">
         ${head}
         <tbody>
-          ${years.map((y) => row(y.k + (y.k === today.slice(0, 4) ? ' <span class="sofar">(hittills)</span>' : ""), y.v)).join("\n          ")}
+          ${years.map((y) => row(y.k + (y.k >= curMonth.slice(0, 4) ? ' <span class="sofar">(hittills)</span>' : ""), y.v)).join("\n          ")}
         </tbody>
       </table>
     </div>
