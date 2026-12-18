@@ -189,6 +189,7 @@ function footer(abs) {
         <a href="${p}ladda-bostadsratt.html">Ladda i bostadsrätt</a>
         <a href="${p}snabbladdning.html">Vad kostar snabbladdning?</a>
         <a href="${p}elbil-eller-bensinbil.html">Elbil eller bensinbil?</a>
+        <a href="${p}elpris-historik.html">Elpris historik</a>
         <a href="${p}om.html">Om sajten</a>
         <a href="${p}om.html#kontakt">Kontakt</a>
         <a href="${p}bildkallor.html">Bildkällor</a>
@@ -438,7 +439,7 @@ written.push(page({
       <h2>Elpris idag per elområde</h2>
       <p>Sverige är indelat i fyra elområden med olika elpriser. Välj ditt område för att se dagens priser och när det är billigast att ladda.</p>
       ${areaCards()}
-      <p><a href="elpris-imorgon.html">Se elpriset imorgon, timme för timme →</a></p>
+      <p><a href="elpris-imorgon.html">Se elpriset imorgon, timme för timme →</a><br><a href="elpris-historik.html">Elpris historik – snittpris per månad och år →</a></p>
     </section>
 
     <section class="more">
@@ -483,7 +484,7 @@ for (const [area, info] of Object.entries(AREAS)) {
       <h2>Om elområde ${area}</h2>
       <p>${info.text}</p>
       <p>Priserna ovan är spotpriser från elbörsen. Morgondagens priser publiceras vanligtvis runt kl. 13, och då visar ${NAME} även de billigaste timmarna i natt och i morgon.</p>
-      <p><a href="elpris-imorgon.html">Se elpriset imorgon för ${area}, timme för timme →</a></p>
+      <p><a href="elpris-imorgon.html">Se elpriset imorgon för ${area}, timme för timme →</a><br><a href="elpris-historik.html">Elpris historik för ${area} – per månad och år →</a></p>
       <p><a href="guide.html">Tips: så laddar du elbilen billigast →</a></p>
     </section>
 
@@ -848,6 +849,164 @@ written.push(page({
     <p class="cta-row"><a class="btn" href="laddbox.html">Läs guiden om laddbox</a></p>
   </main>`
 }));
+
+// ---------- Elprishistorik ----------
+
+const HIST = fs.existsSync(path.join(ROOT, "data", "elpris.json"))
+  ? JSON.parse(fs.readFileSync(path.join(ROOT, "data", "elpris.json"), "utf8")) : null;
+if (HIST) {
+  const MON = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  const AR = Object.keys(AREAS);
+  const isoAt = (i) => { const [y, m, d] = HIST.start.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + i)).toISOString().slice(0, 10); };
+  // Snitt per månad och år inkl. moms (öre/kWh), dygnen vägs lika.
+  const agg = (keyLen) => {
+    const out = {};
+    for (const a of AR) HIST[a].forEach((v, i) => {
+      if (v == null) return;
+      const k = isoAt(i).slice(0, keyLen);
+      const o = (out[k] = out[k] || {}); const c = (o[a] = o[a] || { s: 0, n: 0 }); c.s += v * 1.25; c.n++;
+    });
+    return Object.keys(out).sort().reverse().map((k) => ({ k, v: Object.fromEntries(AR.map((a) => [a, out[k][a] ? out[k][a].s / out[k][a].n : null])) }));
+  };
+  const months = agg(7), years = agg(4);
+  const today = HIST.end;
+  const curMonth = today.slice(0, 7);
+  const monthName = (k) => `${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(0, 4)}`;
+  const o = (v) => (v == null ? "–" : `${Math.round(v)}`);
+  const row = (label, v) => `<tr><td>${label}</td>${AR.map((a) => `<td data-a="${a}">${o(v[a])}</td>`).join("")}</tr>`;
+  const head = `<thead><tr><th scope="col">Period</th>${AR.map((a) => `<th scope="col" data-a="${a}">${a}</th>`).join("")}</tr></thead>`;
+  const full = months.filter((m) => m.k !== curMonth);
+  const last = full[0], prevYear = months.find((m) => m.k === `${Number(last.k.slice(0, 4)) - 1}${last.k.slice(4)}`);
+  const peak = full.reduce((b, m) => (m.v.SE3 > b.v.SE3 ? m : b), full[0]);
+  const low = full.reduce((b, m) => (m.v.SE3 < b.v.SE3 ? m : b), full[0]);
+  const y2022 = years.find((y) => y.k === "2022");
+  const lastYear = years.find((y) => y.k === String(Number(today.slice(0, 4)) - 1));
+  const [ty, tm, td] = today.split("-").map(Number);
+  const todayTxt = `${td} ${MONTHS[tm - 1]} ${ty}`;
+
+  const FAQ_HIST = [
+    [`Vad var elpriset i ${monthName(last.k)}?`,
+      `Snittpriset i ${monthName(last.k)} var ${o(last.v.SE1)} öre/kWh i SE1, ${o(last.v.SE2)} öre i SE2, ${o(last.v.SE3)} öre i SE3 och ${o(last.v.SE4)} öre i SE4, inklusive moms men utan nätavgift, energiskatt och elhandlarens påslag.` +
+      (prevYear ? ` Samma månad året innan var snittpriset i SE3 ${o(prevYear.v.SE3)} öre/kWh.` : "")],
+    ["Vad var elpriset 2022?",
+      `2022 var ett år med mycket höga elpriser i södra Sverige på grund av energikrisen i Europa. Årets snittpris var ungefär ${o(y2022.v.SE1)} öre/kWh i SE1, ${o(y2022.v.SE2)} öre i SE2, ${o(y2022.v.SE3)} öre i SE3 och ${o(y2022.v.SE4)} öre i SE4, inklusive moms.`],
+    ["När var elpriset som högst?",
+      `Sedan 2022 var månadssnittet i SE3 högst i ${monthName(peak.k)}, ungefär ${o(peak.v.SE3)} öre/kWh inklusive moms. Lägst var det i ${monthName(low.k)}, ungefär ${o(low.v.SE3)} öre/kWh.`],
+    ["Varför är elpriset olika i SE1, SE2, SE3 och SE4?",
+      "Det mesta av elen produceras i norra Sverige, med vattenkraft och vindkraft, medan mest el används i söder. Överföringen mellan områdena är begränsad, och södra Sverige påverkas mer av elpriserna i Danmark, Tyskland och Baltikum. Därför är priset oftast lägst i SE1 och högst i SE4."],
+    ["Är elpriset högre på vintern?",
+      "Oftast, eftersom elanvändningen är större när det är kallt och mörkt. Men det varierar mellan åren: blåsiga och regniga perioder kan ge låga priser även på vintern, och torra somrar kan ge höga priser."]
+  ];
+
+  written.push(page({
+    file: "elpris-historik.html",
+    title: `Elpris historik – snittpris per månad och år, SE1–SE4 | ${NAME}`,
+    description: `Elprisets historik för SE1, SE2, SE3 och SE4: snittpris per dag, månad och år sedan 2022. ${monthName(last.k)[0].toUpperCase() + monthName(last.k).slice(1)}: ${o(last.v.SE3)} öre/kWh i SE3. Uppdateras varje dag.`,
+    active: "",
+    scripts: `\n  <script src="${ver("elhistorik.js")}"></script>`,
+    jsonld: {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: FAQ_HIST.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+    },
+    body: `  <main class="wrap prose" data-start="${HIST.start}">
+    <h1>Elpris historik</h1>
+    <p class="lead">Snittpriset på el per dag, månad och år i SE1–SE4 sedan 2022. Se hur elpriset har förändrats och hur det här året står sig mot tidigare år.</p>
+    <p class="updated">Uppdateras varje dag · senaste data <time datetime="${today}" id="hist-end">${todayTxt}</time></p>
+
+    <nav class="toc" aria-label="Innehåll">
+      <a href="#dagar">Senaste 30 dagarna</a>
+      <a href="#manader">Per månad</a>
+      <a href="#ar">Per år</a>
+      <a href="#varfor">Därför varierar priset</a>
+      <a href="#fragor">Vanliga frågor</a>
+    </nav>
+
+    <section class="card">
+      <form id="hist-form" class="settings" autocomplete="off">
+        <div class="field">
+          <span class="label" id="area-label">Elområde</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="area-label">
+            ${AR.map((a) => `<label><input type="radio" name="area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}</small></span></label>`).join("\n            ")}
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
+      </form>
+    </section>
+
+    <article class="card" id="dagar">
+      <h2 id="days-title">Senaste 30 dagarna – SE3</h2>
+      <div class="stats3">
+        <div><span>Snitt</span><strong id="d-avg">–</strong><small>per kWh</small></div>
+        <div><span>Lägst</span><strong id="d-min">–</strong><small id="d-min-t"></small></div>
+        <div><span>Högst</span><strong id="d-max">–</strong><small id="d-max-t"></small></div>
+      </div>
+      <p class="summary" id="month-summary"></p>
+      <div class="chart-scroll">
+        <div class="chart chart-day" id="days-chart" role="img" aria-label="Stapeldiagram med dygnets snittpris de senaste 30 dagarna"></div>
+      </div>
+      <p class="hint" id="days-note">Dygnets snittpris i öre/kWh, utan nätavgift, energiskatt och elhandlarens påslag.</p>
+    </article>
+
+    <article class="card">
+      <h2 id="months-title">Snittpris per månad – SE3</h2>
+      <div class="chart-scroll">
+        <div class="chart chart-day" id="months-chart" role="img" aria-label="Stapeldiagram med snittpris per månad de senaste två åren"></div>
+      </div>
+      <p class="hint">De senaste 24 månaderna. Innevarande månad räknas hittills.</p>
+    </article>
+
+    <h2 id="manader">Snittpris per månad, alla elområden</h2>
+    <p class="hint" id="table-unit">Öre/kWh inkl. moms, utan nätavgift, energiskatt och påslag.</p>
+    <div class="table-scroll">
+      <table class="price-table hist-table" id="months-table">
+        ${head}
+        <tbody>
+          ${months.slice(0, 24).map((m) => row(monthName(m.k) + (m.k === curMonth ? ' <span class="sofar">(hittills)</span>' : ""), m.v)).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+    <details class="faq">
+      <summary>Visa alla månader sedan 2022</summary>
+      <div class="table-scroll">
+        <table class="price-table hist-table" id="months-all">
+          ${head}
+          <tbody>
+            ${months.slice(24).map((m) => row(monthName(m.k), m.v)).join("\n            ")}
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <h2 id="ar">Snittpris per år</h2>
+    <div class="table-scroll">
+      <table class="price-table hist-table" id="years-table">
+        ${head}
+        <tbody>
+          ${years.map((y) => row(y.k + (y.k === today.slice(0, 4) ? ' <span class="sofar">(hittills)</span>' : ""), y.v)).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+    ${lastYear ? `<p>Under ${lastYear.k} var snittpriset i SE3 ungefär ${o(lastYear.v.SE3)} öre/kWh inklusive moms, jämfört med ${o(y2022.v.SE3)} öre under krisåret 2022.</p>` : ""}
+
+    ${ad("Betala rätt pris för elen", "Med timpris följer du elpriset och kan ladda när det är billigast. Jämför elavtal.")}
+
+    <h2 id="varfor">Därför varierar elpriset</h2>
+    <ul>
+      <li><strong>Väder:</strong> mycket vind och vatten i magasinen ger billig el, medan kalla, vindstilla perioder ger dyr el.</li>
+      <li><strong>Årstid:</strong> elanvändningen är störst på vintern, och priserna är ofta högre då.</li>
+      <li><strong>Elområde:</strong> norra Sverige har mest produktion och oftast lägst pris. Södra Sverige påverkas mer av priserna i Europa.</li>
+      <li><strong>Omvärlden:</strong> gaspriser och kärnkraft i Europa påverkar – som under energikrisen 2022.</li>
+    </ul>
+    <p>För dig som laddar elbil är det ofta större skillnad mellan timmarna under ett och samma dygn än mellan månaderna. <a href="index.html">Se när det är billigast att ladda idag</a> eller <a href="elpris-imorgon.html">elpriset imorgon</a>.</p>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${FAQ_HIST.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+
+    <p class="hint">Snittpriserna är beräknade från spotpriserna hos <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Varje dygn räknas lika i månads- och årssnittet. Det du betalar beror på ditt elavtal, nätavgift och energiskatt.</p>
+  </main>`
+  }));
+}
 
 // ---------- Elbil eller bensinbil ----------
 

@@ -9,9 +9,13 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 - `imorgon.js`, `effekt.js`, `brf.js`, `laddbox.js` – kalkylatorerna på respektive guidesida
 - `bilar/<id>.webp` och `bilar/<id>-s.webp` – bilfoton (frilagda, med skugga och tonade rutor). Fotograf och licens finns i `scripts/bilder.json`
 - `style.css` – design
-- `index.html`, `elpris-se1–4.html`, `elpris-imorgon.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `laddbox.html`, `effektavgift.html`, `ladda-bostadsratt.html`, `om.html`, `bildkallor.html`, `404.html`, `sitemap.xml`, `bilder.js` – **genereras** av `scripts/bygg.js`
+- `index.html`, `elpris-se1–4.html`, `elpris-imorgon.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `laddbox.html`, `effektavgift.html`, `ladda-bostadsratt.html`, `elpris-historik.html`, `om.html`, `bildkallor.html`, `404.html`, `sitemap.xml`, `bilder.js` – **genereras** av `scripts/bygg.js`
 - `robots.txt`, `site.webmanifest`, `favicon.svg`, `CNAME`, `.nojekyll` – statiska filer
 - `og.png`, `apple-touch-icon.png`, `icon-*.png` – genereras av `scripts/bilder.js`
+
+## Elprishistorik
+
+`data/elpris.json` har dygnets snittpris (öre/kWh exkl. moms) per elområde sedan 2022-01-01. `node scripts/historik.js` hämtar det som saknas från elprisetjustnu.se (och de tre senaste dagarna på nytt). GitHub Actions (`.github/workflows/elpris.yml`) kör det plus `bygg.js` varje dag efter kl. 13 och committar till main. Den kan också köras manuellt under fliken Actions → "Uppdatera elprishistorik" → Run workflow. Sidan `elhistorik.js` hämtar själv in dagar som saknas i filen.
 
 ## Ändra innehåll
 

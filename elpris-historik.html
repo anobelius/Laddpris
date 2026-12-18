@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Elpris historik – snittpris per månad och år, SE1–SE4 | Voltladd</title>
+  <meta name="description" content="Elprisets historik för SE1, SE2, SE3 och SE4: snittpris per dag, månad och år sedan 2022. November 2026: 231 öre/kWh i SE3. Uppdateras varje dag.">
+  <link rel="canonical" href="https://voltladd.se/elpris-historik.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Voltladd">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="Elpris historik – snittpris per månad och år, SE1–SE4 | Voltladd">
+  <meta property="og:description" content="Elprisets historik för SE1, SE2, SE3 och SE4: snittpris per dag, månad och år sedan 2022. November 2026: 231 öre/kWh i SE3. Uppdateras varje dag.">
+  <meta property="og:url" content="https://voltladd.se/elpris-historik.html">
+  <meta property="og:image" content="https://voltladd.se/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <script>
+    (function () {
+      var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+      function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
+      function apply(t) {
+        d.setAttribute("data-theme", t);
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0e1513" : "#0f766e";
+        var b = document.querySelector(".theme-toggle");
+        if (b) { b.setAttribute("aria-label", t === "dark" ? "Byt till ljust läge" : "Byt till mörkt läge"); b.title = b.getAttribute("aria-label"); }
+      }
+      apply(saved() || (mq && mq.matches ? "dark" : "light"));
+      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) apply(e.matches ? "dark" : "light"); });
+      document.addEventListener("DOMContentLoaded", function () { apply(d.getAttribute("data-theme")); });
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest || !e.target.closest(".theme-toggle")) return;
+        var t = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        try { localStorage.setItem(K, t); } catch (err) {}
+        d.classList.add("theme-anim"); apply(t);
+        setTimeout(function () { d.classList.remove("theme-anim"); }, 400);
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=a6b95961">
+  <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="index.html"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>Voltladd</a>
+      <nav>
+        <a href="index.html">Kalkylator</a>
+        <a href="guide.html">Guide</a>
+        <a href="om.html">Om sajten</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Byt ljust/mörkt läge">
+        <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21 15.4a.6.6 0 0 0-.7-.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap prose" data-start="2022-01-01">
+    <h1>Elpris historik</h1>
+    <p class="lead">Snittpriset på el per dag, månad och år i SE1–SE4 sedan 2022. Se hur elpriset har förändrats och hur det här året står sig mot tidigare år.</p>
+    <p class="updated">Uppdateras varje dag · senaste data <time datetime="2026-12-18" id="hist-end">18 december 2026</time></p>
+
+    <nav class="toc" aria-label="Innehåll">
+      <a href="#dagar">Senaste 30 dagarna</a>
+      <a href="#manader">Per månad</a>
+      <a href="#ar">Per år</a>
+      <a href="#varfor">Därför varierar priset</a>
+      <a href="#fragor">Vanliga frågor</a>
+    </nav>
+
+    <section class="card">
+      <form id="hist-form" class="settings" autocomplete="off">
+        <div class="field">
+          <span class="label" id="area-label">Elområde</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="area-label">
+            <label><input type="radio" name="area" value="SE1"><span>SE1<small>Luleå</small></span></label>
+            <label><input type="radio" name="area" value="SE2"><span>SE2<small>Sundsvall</small></span></label>
+            <label><input type="radio" name="area" value="SE3" checked><span>SE3<small>Stockholm</small></span></label>
+            <label><input type="radio" name="area" value="SE4"><span>SE4<small>Malmö</small></span></label>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
+      </form>
+    </section>
+
+    <article class="card" id="dagar">
+      <h2 id="days-title">Senaste 30 dagarna – SE3</h2>
+      <div class="stats3">
+        <div><span>Snitt</span><strong id="d-avg">–</strong><small>per kWh</small></div>
+        <div><span>Lägst</span><strong id="d-min">–</strong><small id="d-min-t"></small></div>
+        <div><span>Högst</span><strong id="d-max">–</strong><small id="d-max-t"></small></div>
+      </div>
+      <p class="summary" id="month-summary"></p>
+      <div class="chart-scroll">
+        <div class="chart chart-day" id="days-chart" role="img" aria-label="Stapeldiagram med dygnets snittpris de senaste 30 dagarna"></div>
+      </div>
+      <p class="hint" id="days-note">Dygnets snittpris i öre/kWh, utan nätavgift, energiskatt och elhandlarens påslag.</p>
+    </article>
+
+    <article class="card">
+      <h2 id="months-title">Snittpris per månad – SE3</h2>
+      <div class="chart-scroll">
+        <div class="chart chart-day" id="months-chart" role="img" aria-label="Stapeldiagram med snittpris per månad de senaste två åren"></div>
+      </div>
+      <p class="hint">De senaste 24 månaderna. Innevarande månad räknas hittills.</p>
+    </article>
+
+    <h2 id="manader">Snittpris per månad, alla elområden</h2>
+    <p class="hint" id="table-unit">Öre/kWh inkl. moms, utan nätavgift, energiskatt och påslag.</p>
+    <div class="table-scroll">
+      <table class="price-table hist-table" id="months-table">
+        <thead><tr><th scope="col">Period</th><th scope="col" data-a="SE1">SE1</th><th scope="col" data-a="SE2">SE2</th><th scope="col" data-a="SE3">SE3</th><th scope="col" data-a="SE4">SE4</th></tr></thead>
+        <tbody>
+          <tr><td>december 2026 <span class="sofar">(hittills)</span></td><td data-a="SE1">80</td><td data-a="SE2">85</td><td data-a="SE3">221</td><td data-a="SE4">309</td></tr>
+          <tr><td>november 2026</td><td data-a="SE1">68</td><td data-a="SE2">67</td><td data-a="SE3">231</td><td data-a="SE4">330</td></tr>
+          <tr><td>oktober 2026</td><td data-a="SE1">38</td><td data-a="SE2">46</td><td data-a="SE3">103</td><td data-a="SE4">196</td></tr>
+          <tr><td>september 2026</td><td data-a="SE1">57</td><td data-a="SE2">64</td><td data-a="SE3">109</td><td data-a="SE4">150</td></tr>
+          <tr><td>augusti 2026</td><td data-a="SE1">48</td><td data-a="SE2">55</td><td data-a="SE3">83</td><td data-a="SE4">101</td></tr>
+          <tr><td>juli 2026</td><td data-a="SE1">20</td><td data-a="SE2">22</td><td data-a="SE3">67</td><td data-a="SE4">108</td></tr>
+          <tr><td>juni 2026</td><td data-a="SE1">56</td><td data-a="SE2">55</td><td data-a="SE3">97</td><td data-a="SE4">130</td></tr>
+          <tr><td>maj 2026</td><td data-a="SE1">63</td><td data-a="SE2">67</td><td data-a="SE3">96</td><td data-a="SE4">118</td></tr>
+          <tr><td>april 2026</td><td data-a="SE1">33</td><td data-a="SE2">34</td><td data-a="SE3">70</td><td data-a="SE4">83</td></tr>
+          <tr><td>mars 2026</td><td data-a="SE1">28</td><td data-a="SE2">26</td><td data-a="SE3">73</td><td data-a="SE4">106</td></tr>
+          <tr><td>februari 2026</td><td data-a="SE1">123</td><td data-a="SE2">123</td><td data-a="SE3">138</td><td data-a="SE4">142</td></tr>
+          <tr><td>januari 2026</td><td data-a="SE1">117</td><td data-a="SE2">118</td><td data-a="SE3">136</td><td data-a="SE4">141</td></tr>
+          <tr><td>december 2025</td><td data-a="SE1">40</td><td data-a="SE2">40</td><td data-a="SE3">65</td><td data-a="SE4">81</td></tr>
+          <tr><td>november 2025</td><td data-a="SE1">46</td><td data-a="SE2">43</td><td data-a="SE3">87</td><td data-a="SE4">101</td></tr>
+          <tr><td>oktober 2025</td><td data-a="SE1">18</td><td data-a="SE2">17</td><td data-a="SE3">79</td><td data-a="SE4">89</td></tr>
+          <tr><td>september 2025</td><td data-a="SE1">22</td><td data-a="SE2">20</td><td data-a="SE3">65</td><td data-a="SE4">88</td></tr>
+          <tr><td>augusti 2025</td><td data-a="SE1">30</td><td data-a="SE2">29</td><td data-a="SE3">61</td><td data-a="SE4">92</td></tr>
+          <tr><td>juli 2025</td><td data-a="SE1">17</td><td data-a="SE2">20</td><td data-a="SE3">46</td><td data-a="SE4">58</td></tr>
+          <tr><td>juni 2025</td><td data-a="SE1">4</td><td data-a="SE2">6</td><td data-a="SE3">28</td><td data-a="SE4">51</td></tr>
+          <tr><td>maj 2025</td><td data-a="SE1">18</td><td data-a="SE2">19</td><td data-a="SE3">54</td><td data-a="SE4">75</td></tr>
+          <tr><td>april 2025</td><td data-a="SE1">18</td><td data-a="SE2">18</td><td data-a="SE3">47</td><td data-a="SE4">73</td></tr>
+          <tr><td>mars 2025</td><td data-a="SE1">20</td><td data-a="SE2">14</td><td data-a="SE3">64</td><td data-a="SE4">76</td></tr>
+          <tr><td>februari 2025</td><td data-a="SE1">16</td><td data-a="SE2">18</td><td data-a="SE3">96</td><td data-a="SE4">130</td></tr>
+          <tr><td>januari 2025</td><td data-a="SE1">30</td><td data-a="SE2">30</td><td data-a="SE3">79</td><td data-a="SE4">95</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <details class="faq">
+      <summary>Visa alla månader sedan 2022</summary>
+      <div class="table-scroll">
+        <table class="price-table hist-table" id="months-all">
+          <thead><tr><th scope="col">Period</th><th scope="col" data-a="SE1">SE1</th><th scope="col" data-a="SE2">SE2</th><th scope="col" data-a="SE3">SE3</th><th scope="col" data-a="SE4">SE4</th></tr></thead>
+          <tbody>
+            <tr><td>december 2024</td><td data-a="SE1">16</td><td data-a="SE2">14</td><td data-a="SE3">73</td><td data-a="SE4">87</td></tr>
+            <tr><td>november 2024</td><td data-a="SE1">31</td><td data-a="SE2">23</td><td data-a="SE3">84</td><td data-a="SE4">106</td></tr>
+            <tr><td>oktober 2024</td><td data-a="SE1">16</td><td data-a="SE2">17</td><td data-a="SE3">29</td><td data-a="SE4">38</td></tr>
+            <tr><td>september 2024</td><td data-a="SE1">12</td><td data-a="SE2">14</td><td data-a="SE3">21</td><td data-a="SE4">38</td></tr>
+            <tr><td>augusti 2024</td><td data-a="SE1">11</td><td data-a="SE2">11</td><td data-a="SE3">11</td><td data-a="SE4">57</td></tr>
+            <tr><td>juli 2024</td><td data-a="SE1">26</td><td data-a="SE2">26</td><td data-a="SE3">26</td><td data-a="SE4">54</td></tr>
+            <tr><td>juni 2024</td><td data-a="SE1">30</td><td data-a="SE2">30</td><td data-a="SE3">34</td><td data-a="SE4">78</td></tr>
+            <tr><td>maj 2024</td><td data-a="SE1">22</td><td data-a="SE2">22</td><td data-a="SE3">30</td><td data-a="SE4">63</td></tr>
+            <tr><td>april 2024</td><td data-a="SE1">63</td><td data-a="SE2">63</td><td data-a="SE3">70</td><td data-a="SE4">78</td></tr>
+            <tr><td>mars 2024</td><td data-a="SE1">71</td><td data-a="SE2">71</td><td data-a="SE3">74</td><td data-a="SE4">79</td></tr>
+            <tr><td>februari 2024</td><td data-a="SE1">56</td><td data-a="SE2">56</td><td data-a="SE3">63</td><td data-a="SE4">69</td></tr>
+            <tr><td>januari 2024</td><td data-a="SE1">76</td><td data-a="SE2">76</td><td data-a="SE3">100</td><td data-a="SE4">105</td></tr>
+            <tr><td>december 2023</td><td data-a="SE1">91</td><td data-a="SE2">91</td><td data-a="SE3">99</td><td data-a="SE4">100</td></tr>
+            <tr><td>november 2023</td><td data-a="SE1">76</td><td data-a="SE2">76</td><td data-a="SE3">103</td><td data-a="SE4">106</td></tr>
+            <tr><td>oktober 2023</td><td data-a="SE1">22</td><td data-a="SE2">22</td><td data-a="SE3">41</td><td data-a="SE4">45</td></tr>
+            <tr><td>september 2023</td><td data-a="SE1">14</td><td data-a="SE2">14</td><td data-a="SE3">30</td><td data-a="SE4">64</td></tr>
+            <tr><td>augusti 2023</td><td data-a="SE1">30</td><td data-a="SE2">30</td><td data-a="SE3">46</td><td data-a="SE4">62</td></tr>
+            <tr><td>juli 2023</td><td data-a="SE1">47</td><td data-a="SE2">47</td><td data-a="SE3">47</td><td data-a="SE4">52</td></tr>
+            <tr><td>juni 2023</td><td data-a="SE1">65</td><td data-a="SE2">65</td><td data-a="SE3">66</td><td data-a="SE4">129</td></tr>
+            <tr><td>maj 2023</td><td data-a="SE1">35</td><td data-a="SE2">35</td><td data-a="SE3">49</td><td data-a="SE4">92</td></tr>
+            <tr><td>april 2023</td><td data-a="SE1">83</td><td data-a="SE2">83</td><td data-a="SE3">86</td><td data-a="SE4">93</td></tr>
+            <tr><td>mars 2023</td><td data-a="SE1">71</td><td data-a="SE2">71</td><td data-a="SE3">101</td><td data-a="SE4">115</td></tr>
+            <tr><td>februari 2023</td><td data-a="SE1">65</td><td data-a="SE2">65</td><td data-a="SE3">103</td><td data-a="SE4">129</td></tr>
+            <tr><td>januari 2023</td><td data-a="SE1">88</td><td data-a="SE2">88</td><td data-a="SE3">116</td><td data-a="SE4">131</td></tr>
+            <tr><td>december 2022</td><td data-a="SE1">257</td><td data-a="SE2">257</td><td data-a="SE3">336</td><td data-a="SE4">339</td></tr>
+            <tr><td>november 2022</td><td data-a="SE1">153</td><td data-a="SE2">153</td><td data-a="SE3">164</td><td data-a="SE4">169</td></tr>
+            <tr><td>oktober 2022</td><td data-a="SE1">63</td><td data-a="SE2">64</td><td data-a="SE3">101</td><td data-a="SE4">101</td></tr>
+            <tr><td>september 2022</td><td data-a="SE1">126</td><td data-a="SE2">126</td><td data-a="SE3">286</td><td data-a="SE4">302</td></tr>
+            <tr><td>augusti 2022</td><td data-a="SE1">23</td><td data-a="SE2">65</td><td data-a="SE3">279</td><td data-a="SE4">382</td></tr>
+            <tr><td>juli 2022</td><td data-a="SE1">28</td><td data-a="SE2">28</td><td data-a="SE3">108</td><td data-a="SE4">153</td></tr>
+            <tr><td>juni 2022</td><td data-a="SE1">64</td><td data-a="SE2">64</td><td data-a="SE3">158</td><td data-a="SE4">226</td></tr>
+            <tr><td>maj 2022</td><td data-a="SE1">72</td><td data-a="SE2">72</td><td data-a="SE3">129</td><td data-a="SE4">174</td></tr>
+            <tr><td>april 2022</td><td data-a="SE1">66</td><td data-a="SE2">67</td><td data-a="SE3">112</td><td data-a="SE4">142</td></tr>
+            <tr><td>mars 2022</td><td data-a="SE1">29</td><td data-a="SE2">29</td><td data-a="SE3">162</td><td data-a="SE4">193</td></tr>
+            <tr><td>februari 2022</td><td data-a="SE1">32</td><td data-a="SE2">32</td><td data-a="SE3">97</td><td data-a="SE4">105</td></tr>
+            <tr><td>januari 2022</td><td data-a="SE1">36</td><td data-a="SE2">36</td><td data-a="SE3">131</td><td data-a="SE4">137</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <h2 id="ar">Snittpris per år</h2>
+    <div class="table-scroll">
+      <table class="price-table hist-table" id="years-table">
+        <thead><tr><th scope="col">Period</th><th scope="col" data-a="SE1">SE1</th><th scope="col" data-a="SE2">SE2</th><th scope="col" data-a="SE3">SE3</th><th scope="col" data-a="SE4">SE4</th></tr></thead>
+        <tbody>
+          <tr><td>2026 <span class="sofar">(hittills)</span></td><td data-a="SE1">60</td><td data-a="SE2">62</td><td data-a="SE3">115</td><td data-a="SE4">154</td></tr>
+          <tr><td>2025</td><td data-a="SE1">23</td><td data-a="SE2">23</td><td data-a="SE3">64</td><td data-a="SE4">84</td></tr>
+          <tr><td>2024</td><td data-a="SE1">36</td><td data-a="SE2">35</td><td data-a="SE3">51</td><td data-a="SE4">71</td></tr>
+          <tr><td>2023</td><td data-a="SE1">57</td><td data-a="SE2">57</td><td data-a="SE3">74</td><td data-a="SE4">93</td></tr>
+          <tr><td>2022</td><td data-a="SE1">79</td><td data-a="SE2">83</td><td data-a="SE3">172</td><td data-a="SE4">203</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Under 2025 var snittpriset i SE3 ungefär 64 öre/kWh inklusive moms, jämfört med 172 öre under krisåret 2022.</p>
+
+    <aside class="card ad">
+        <div>
+          <span class="ad-label">Annonslänk</span>
+          <h2>Betala rätt pris för elen</h2>
+          <p>Med timpris följer du elpriset och kan ladda när det är billigast. Jämför elavtal.</p>
+        </div>
+        <!-- Platshållare: byt href mot affiliatelänken -->
+        <a class="btn compare-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför elavtal</a>
+      </aside>
+
+    <h2 id="varfor">Därför varierar elpriset</h2>
+    <ul>
+      <li><strong>Väder:</strong> mycket vind och vatten i magasinen ger billig el, medan kalla, vindstilla perioder ger dyr el.</li>
+      <li><strong>Årstid:</strong> elanvändningen är störst på vintern, och priserna är ofta högre då.</li>
+      <li><strong>Elområde:</strong> norra Sverige har mest produktion och oftast lägst pris. Södra Sverige påverkas mer av priserna i Europa.</li>
+      <li><strong>Omvärlden:</strong> gaspriser och kärnkraft i Europa påverkar – som under energikrisen 2022.</li>
+    </ul>
+    <p>För dig som laddar elbil är det ofta större skillnad mellan timmarna under ett och samma dygn än mellan månaderna. <a href="index.html">Se när det är billigast att ladda idag</a> eller <a href="elpris-imorgon.html">elpriset imorgon</a>.</p>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    <details class="faq"><summary>Vad var elpriset i november 2026?</summary><p>Snittpriset i november 2026 var 68 öre/kWh i SE1, 67 öre i SE2, 231 öre i SE3 och 330 öre i SE4, inklusive moms men utan nätavgift, energiskatt och elhandlarens påslag. Samma månad året innan var snittpriset i SE3 87 öre/kWh.</p></details>
+    <details class="faq"><summary>Vad var elpriset 2022?</summary><p>2022 var ett år med mycket höga elpriser i södra Sverige på grund av energikrisen i Europa. Årets snittpris var ungefär 79 öre/kWh i SE1, 83 öre i SE2, 172 öre i SE3 och 203 öre i SE4, inklusive moms.</p></details>
+    <details class="faq"><summary>När var elpriset som högst?</summary><p>Sedan 2022 var månadssnittet i SE3 högst i december 2022, ungefär 336 öre/kWh inklusive moms. Lägst var det i augusti 2024, ungefär 11 öre/kWh.</p></details>
+    <details class="faq"><summary>Varför är elpriset olika i SE1, SE2, SE3 och SE4?</summary><p>Det mesta av elen produceras i norra Sverige, med vattenkraft och vindkraft, medan mest el används i söder. Överföringen mellan områdena är begränsad, och södra Sverige påverkas mer av elpriserna i Danmark, Tyskland och Baltikum. Därför är priset oftast lägst i SE1 och högst i SE4.</p></details>
+    <details class="faq"><summary>Är elpriset högre på vintern?</summary><p>Oftast, eftersom elanvändningen är större när det är kallt och mörkt. Men det varierar mellan åren: blåsiga och regniga perioder kan ge låga priser även på vintern, och torra somrar kan ge höga priser.</p></details>
+
+    <p class="hint">Snittpriserna är beräknade från spotpriserna hos <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Varje dygn räknas lika i månads- och årssnittet. Det du betalar beror på ditt elavtal, nätavgift och energiskatt.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav class="footer-nav" aria-label="Sidfot">
+        <a href="elpris-imorgon.html">Elpris imorgon</a>
+        <a href="elpris-se1.html">Elpris SE1</a>
+        <a href="elpris-se2.html">Elpris SE2</a>
+        <a href="elpris-se3.html">Elpris SE3</a>
+        <a href="elpris-se4.html">Elpris SE4</a>
+        <a href="bilar.html">Laddkostnad per bil</a>
+        <a href="guide.html">Ladda billigt – guide</a>
+        <a href="laddbox.html">Laddbox – guide</a>
+        <a href="effektavgift.html">Effektavgift</a>
+        <a href="ladda-bostadsratt.html">Ladda i bostadsrätt</a>
+        <a href="snabbladdning.html">Vad kostar snabbladdning?</a>
+        <a href="elbil-eller-bensinbil.html">Elbil eller bensinbil?</a>
+        <a href="elpris-historik.html">Elpris historik</a>
+        <a href="om.html">Om sajten</a>
+        <a href="om.html#kontakt">Kontakt</a>
+        <a href="bildkallor.html">Bildkällor</a>
+      </nav>
+      <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
+      <p>Sajten innehåller annonslänkar och kan få provision. <a href="om.html#annonslankar">Läs mer</a>.</p>
+    </div>
+  </footer>
+  <script src="elhistorik.js?v=31f9316e"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad var elpriset i november 2026?","acceptedAnswer":{"@type":"Answer","text":"Snittpriset i november 2026 var 68 öre/kWh i SE1, 67 öre i SE2, 231 öre i SE3 och 330 öre i SE4, inklusive moms men utan nätavgift, energiskatt och elhandlarens påslag. Samma månad året innan var snittpriset i SE3 87 öre/kWh."}},{"@type":"Question","name":"Vad var elpriset 2022?","acceptedAnswer":{"@type":"Answer","text":"2022 var ett år med mycket höga elpriser i södra Sverige på grund av energikrisen i Europa. Årets snittpris var ungefär 79 öre/kWh i SE1, 83 öre i SE2, 172 öre i SE3 och 203 öre i SE4, inklusive moms."}},{"@type":"Question","name":"När var elpriset som högst?","acceptedAnswer":{"@type":"Answer","text":"Sedan 2022 var månadssnittet i SE3 högst i december 2022, ungefär 336 öre/kWh inklusive moms. Lägst var det i augusti 2024, ungefär 11 öre/kWh."}},{"@type":"Question","name":"Varför är elpriset olika i SE1, SE2, SE3 och SE4?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norra Sverige, med vattenkraft och vindkraft, medan mest el används i söder. Överföringen mellan områdena är begränsad, och södra Sverige påverkas mer av elpriserna i Danmark, Tyskland och Baltikum. Därför är priset oftast lägst i SE1 och högst i SE4."}},{"@type":"Question","name":"Är elpriset högre på vintern?","acceptedAnswer":{"@type":"Answer","text":"Oftast, eftersom elanvändningen är större när det är kallt och mörkt. Men det varierar mellan åren: blåsiga och regniga perioder kan ge låga priser även på vintern, och torra somrar kan ge höga priser."}}]}</script>
+</body>
+</html>

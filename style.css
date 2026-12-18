@@ -713,3 +713,11 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .lb-limit { color: var(--muted); font-size: .78rem; }
 .time-rows .lb-limit { display: block; font-weight: 400; }
 .chart-scroll.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+.hist-table th, .hist-table td { text-align: right; }
+.hist-table th:first-child, .hist-table td:first-child { text-align: left; }
+.hist-table .sel { font-weight: 700; color: var(--text); background: var(--brand-soft); }
+@media (max-width: 520px) {
+  .hist-table { font-size: .88rem; }
+  .hist-table th, .hist-table td { padding: 8px 5px; }
+  .hist-table .sofar { display: block; font-size: .75rem; color: var(--muted); }
+}

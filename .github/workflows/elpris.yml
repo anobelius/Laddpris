@@ -1,0 +1,35 @@
+name: Uppdatera elprishistorik
+
+on:
+  schedule:
+    - cron: "37 12 * * *"   # efter att morgondagens priser publicerats (~13 svensk tid)
+    - cron: "17 15 * * *"   # extra körning om något missades
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: elpris
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hämta priser
+        run: node scripts/historik.js
+      - name: Bygg sidor
+        run: node scripts/bygg.js
+      - name: Committa om något ändrats
+        run: |
+          if git diff --quiet; then echo "Inga ändringar"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Uppdatera elprishistorik $(date -u +%F)"
+          git push
