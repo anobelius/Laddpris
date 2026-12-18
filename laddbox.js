@@ -4,10 +4,10 @@
   var CARS = window.VOLTLADD_CARS;
   var POWERS = [
     [2.3, "Vanligt uttag", "2,3 kW"],
-    [3.7, "Laddbox 1-fas 16 A", "3,7 kW"],
-    [7.4, "Laddbox 1-fas 32 A", "7,4 kW"],
-    [11, "Laddbox 3-fas 16 A", "11 kW"],
-    [22, "Laddbox 3-fas 32 A", "22 kW"]
+    [3.7, "Laddbox 1\u2011fas 16\u00a0A", "3,7 kW"],
+    [7.4, "Laddbox 1\u2011fas 32\u00a0A", "7,4 kW"],
+    [11, "Laddbox 3\u2011fas 16\u00a0A", "11 kW"],
+    [22, "Laddbox 3\u2011fas 32\u00a0A", "22 kW"]
   ];
   var LOSS = 0.9;
   var $ = function (id) { return document.getElementById(id); };
@@ -54,15 +54,10 @@
       var a = document.createElement("td");
       a.textContent = p[1];
       var small = document.createElement("small");
-      small.textContent = " " + p[2];
+      small.textContent = p[2].replace(" ", "\u00a0");
       var kw = carPower(p[0], car);
-      if (kw < p[0]) {
-        var lim = document.createElement("small");
-        lim.className = "lb-limit";
-        lim.textContent = "bilen tar " + kw.toLocaleString("sv-SE") + " kW";
-        a.append(document.createElement("br"), lim);
-      }
-      a.insertBefore(small, a.querySelector("br"));
+      if (kw < p[0]) small.textContent += " – bilen tar " + kw.toLocaleString("sv-SE") + "\u00a0kW";
+      a.appendChild(small);
       var b = document.createElement("td");
       b.textContent = dur(energy / kw);
       var c = document.createElement("td");
