@@ -181,6 +181,17 @@
     cap.hidden = false;
   }
 
+  // Laddeffekt med hänsyn till bilen. Laddboxens val: 2,3/3,7/7,4 kW är 1-fas,
+  // 11 och 22 kW är 3-fas (16 resp. 32 A). En 1-fasbil får bara en fas av dem.
+  function carPower(box, car) {
+    if (!car || !car.ac) return box;
+    if (car.fas === 1) {
+      var perPhase = box === 11 ? 3.7 : box === 22 ? 7.4 : box;
+      return Math.min(perPhase, car.ac);
+    }
+    return Math.min(box, car.ac);
+  }
+
   function readSettings() {
     var carVal = $("car").value;
     var battery = carVal === "custom"
@@ -193,7 +204,9 @@
       customBattery: $("battery").value,
       from: Number($("from").value),
       to: Number($("to").value),
-      power: Number($("power").value),
+      powerRaw: Number($("power").value),
+      // Bilen kan begränsa effekten (ombordladdare, 1-fas). power är det som faktiskt används.
+      power: carPower(Number($("power").value), carVal === "custom" ? null : findCar(carVal)),
       fees: Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
       feesV: 2,
       vat: $("vat").checked,
@@ -227,7 +240,8 @@
     if (s.customBattery) $("battery").value = s.customBattery;
     if (s.from != null) $("from").value = s.from;
     if (s.to != null) $("to").value = s.to;
-    if ($("power").querySelector('option[value="' + s.power + '"]')) $("power").value = String(s.power);
+    var pw = s.powerRaw != null ? s.powerRaw : s.power;
+    if ($("power").querySelector('option[value="' + pw + '"]')) $("power").value = String(pw);
     // Förr var påslaget 0 som standard; nu 80 öre. Sparat 0 från den tiden byts ut.
     if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
     if (typeof s.vat === "boolean") $("vat").checked = s.vat;
@@ -390,7 +404,8 @@
       if (r && (!best || r.cost < best.cost - 1e-9)) best = r;
     });
 
-    var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + " kW";
+    var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + " kW" +
+      (s.power < s.powerRaw ? " (bilen klarar inte mer)" : "");
 
     if (nowRun) {
       setVal($("cost-now"), nowRun.cost, kr);

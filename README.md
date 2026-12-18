@@ -5,7 +5,7 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 ## Filer
 
 - `app.js` – hämtning av priser från elprisetjustnu.se och alla beräkningar
-- `cars.js` – billistan (batteri, förbrukning). Alla bilar får en egen sida; `popular: true` visar bilen bland "Populära bilar" på startsidan
+- `cars.js` – billistan (batteri, förbrukning, största AC-effekt `ac`, `fas: 1` för 1-fasbilar och ungefärlig snabbladdningstid 10–80 % `dc`). Alla bilar får en egen sida; `popular: true` visar bilen bland "Populära bilar" på startsidan
 - `imorgon.js`, `effekt.js`, `brf.js`, `laddbox.js` – kalkylatorerna på respektive guidesida
 - `bilar/<id>.webp` och `bilar/<id>-s.webp` – bilfoton (frilagda, med skugga och tonade rutor). Fotograf och licens finns i `scripts/bilder.json`
 - `style.css` – design
