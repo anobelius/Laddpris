@@ -42,7 +42,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=9c435376">
+  <link rel="stylesheet" href="style.css?v=e2d5f1d8">
   <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -110,6 +110,10 @@
       <div class="field">
         <label class="label" for="brf-car">Bil</label>
         <select id="brf-car"></select>
+        <div class="pick-box" id="brf-pick" hidden>
+        <svg class="car-outline" viewBox="0 0 300 200" aria-hidden="true" focusable="false"><path d="M9 165V149C9 139 13 133 30 131L89 123C110 104 129 93 158 92H209C227 92 238 99 251 115L275 123C285 127 291 135 291 147V165M9 165H44M102 165H193M251 165H291M44 165A29 29 0 0 1 102 165M193 165A29 29 0 0 1 251 165M102 123C118 107 131 100 155 100H166V123ZM175 100H205C218 100 229 107 237 117L240 123H175Z"/><circle cx="73" cy="168" r="21"/><circle cx="222" cy="168" r="21"/><circle cx="73" cy="168" r="7"/><circle cx="222" cy="168" r="7"/></svg>
+        <p><strong>Välj din bil</strong> så räknar vi ut vad laddningen kostar per månad.</p>
+      </div>
       </div>
       <form id="brf-form" class="cmp-form brf-form" autocomplete="off">
         <div class="field">
@@ -129,8 +133,8 @@
           <input id="brf-public" type="number" min="0" max="20" step="0.1" value="5" inputmode="decimal">
         </div>
       </form>
-      <p class="hint" id="brf-note"></p>
-      <ul class="cmp-rows" id="brf-rows"></ul>
+      <p class="hint" id="brf-note" data-needs-car></p>
+      <ul class="cmp-rows" id="brf-rows" data-needs-car></ul>
       <p class="hint">Fyll i det pris och den eventuella månadsavgift som din förening tar. Publik snabbladdning kostar ofta flera kronor per kWh – kontrollera priset hos din laddoperatör.</p>
     </div>
     <p>Har föreningen timpris kan det löna sig att ladda på natten. Se <a href="index.html">när det är billigast idag</a>.</p>
@@ -181,7 +185,7 @@
     </div>
   </footer>
   <script src="cars.js?v=b2d7d190"></script>
-  <script src="brf.js?v=096e1231"></script>
+  <script src="brf.js?v=f482abb5"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Kan föreningen säga nej till att jag installerar en laddbox?","acceptedAnswer":{"@type":"Answer","text":"Sedan den 29 maj 2026 har bostadsrättshavare och hyresgäster i vissa fall rätt att begära att en laddningspunkt installeras på den egna parkeringsplatsen, på egen bekostnad. Föreningen får bara vägra om det finns befogad anledning. Det är föreningen som låter utföra installationen – du får inte göra den på egen hand."}},{"@type":"Question","name":"Vem betalar laddningen i en bostadsrättsförening?","acceptedAnswer":{"@type":"Answer","text":"Vanligast är att föreningen mäter hur mycket varje laddplats använder och tar betalt per kWh, ibland med en fast månadsavgift för platsen. Begär du en egen laddpunkt enligt den nya lagen betalar du själv installationen."}},{"@type":"Question","name":"Kan föreningen få bidrag för laddplatser?","acceptedAnswer":{"@type":"Answer","text":"Ja. Bostadsrättsföreningar kan söka bidraget Ladda bilen från Naturvårdsverket för laddstationer som föreningen äger och som används av de boende. Ansökan kan göras löpande. Kontrollera villkoren på Naturvårdsverkets webbplats innan ni börjar."}},{"@type":"Question","name":"Får jag skattereduktion för grön teknik i bostadsrätt?","acceptedAnswer":{"@type":"Answer","text":"Skattereduktionen kan gälla även bostadsrättshavare, om du själv beställer och betalar installationen och den hör till din bostadsrätt. Föreningen som juridisk person kan inte få skattereduktionen. Vad som gäller för en laddbox på en parkeringsplats kan vara oklart – fråga Skatteverket."}},{"@type":"Question","name":"Hur mycket kostar det att ladda i föreningens garage?","acceptedAnswer":{"@type":"Answer","text":"Det beror på vad föreningen tar betalt. Laddning hemma i föreningen är nästan alltid billigare än publik snabbladdning. Använd räknaren på den här sidan för att jämföra."}}]}</script>
 </body>
 </html>

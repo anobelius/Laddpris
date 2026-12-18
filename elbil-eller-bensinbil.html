@@ -42,7 +42,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=9c435376">
+  <link rel="stylesheet" href="style.css?v=e2d5f1d8">
   <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -80,6 +80,10 @@
         <label class="label" for="eb-car">Elbil</label>
         <select id="eb-car"></select>
       </div>
+      <div class="pick-box" id="eb-pick" hidden>
+        <svg class="car-outline" viewBox="0 0 300 200" aria-hidden="true" focusable="false"><path d="M9 165V149C9 139 13 133 30 131L89 123C110 104 129 93 158 92H209C227 92 238 99 251 115L275 123C285 127 291 135 291 147V165M9 165H44M102 165H193M251 165H291M44 165A29 29 0 0 1 102 165M193 165A29 29 0 0 1 251 165M102 123C118 107 131 100 155 100H166V123ZM175 100H205C218 100 229 107 237 117L240 123H175Z"/><circle cx="73" cy="168" r="21"/><circle cx="222" cy="168" r="21"/><circle cx="73" cy="168" r="7"/><circle cx="222" cy="168" r="7"/></svg>
+        <p><strong>Välj din bil</strong> så jämför vi vad den kostar per mil med en bensin- och dieselbil.</p>
+      </div>
       <form id="eb-form" class="cmp-form brf-form sn-form" autocomplete="off">
         <div class="field">
           <label class="label" for="eb-mil">Mil/månad</label>
@@ -115,8 +119,8 @@
         </div>
       </form>
       <p class="hint" id="eb-el-note">Hämtar dagens elpris…</p>
-      <ul class="cmp-rows" id="eb-rows"></ul>
-      <p class="summary" id="eb-summary"></p>
+      <ul class="cmp-rows" id="eb-rows" data-needs-car></ul>
+      <p class="summary" id="eb-summary" data-needs-car></p>
       <p class="hint">Bara drivmedel – inte skatt, försäkring, service eller värdeminskning. Elbilen räknas med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning. Bensin- och dieselpriset är ungefärliga listpriser i december 2026 – ändra till priset vid din mack.</p>
     </div>
 
@@ -198,7 +202,7 @@
     </div>
   </footer>
   <script src="cars.js?v=b2d7d190"></script>
-  <script src="elbensin.js?v=5ad8d611"></script>
+  <script src="elbensin.js?v=9174fd04"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Är det billigare att köra elbil än bensinbil?","acceptedAnswer":{"@type":"Answer","text":"Ja, räknat på drivmedel nästan alltid. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil med ett totalt elpris på 2 kr per kWh, inklusive laddförluster. En bensinbil som drar 0,65 liter per mil kostar runt 11,70 kr per mil med bensin för 18 kr litern (december 2026). Skillnaden minskar om du snabbladdar mycket."}},{"@type":"Question","name":"Hur mycket sparar man per år med elbil?","acceptedAnswer":{"@type":"Answer","text":"Kör du 1 500 mil om året och laddar hemma sparar du ofta 10 000–12 000 kronor om året i drivmedel jämfört med en bensinbil, med priserna i december 2026. Använd räknaren på sidan för att räkna med din bil, din körsträcka och dagens elpris."}},{"@type":"Question","name":"Vad händer om man snabbladdar mycket?","acceptedAnswer":{"@type":"Answer","text":"Snabbladdning kostar ofta 5,50–7,50 kr per kWh utan abonnemang. Laddar du bara på snabbladdare kan elbilen kosta ungefär lika mycket per mil som en bensinbil. Läs mer i guiden om vad snabbladdning kostar."}},{"@type":"Question","name":"Vilka andra kostnader skiljer sig?","acceptedAnswer":{"@type":"Answer","text":"Elbilar har låg fordonsskatt och ingen malus, och servicen är ofta billigare eftersom det inte finns motorolja, avgassystem eller kamrem. Inköpspriset är däremot ofta högre, och försäkring och värdeminskning varierar mellan modeller. Jämför därför hela kostnaden för de bilar du funderar på."}},{"@type":"Question","name":"Varför höjdes bensinpriset i december 2026?","acceptedAnswer":{"@type":"Answer","text":"Den tillfälliga skattesänkningen på bensin och diesel upphörde den 1 december 2026, vilket höjde priset med ungefär 3 kronor per liter inklusive moms."}}]}</script>
 </body>
 </html>

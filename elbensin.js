@@ -25,7 +25,26 @@
   });
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; } catch (e) { /* privat läge */ }
-  sel.value = saved.car && CARS.some(function (c) { return c.id === saved.car; }) ? saved.car : "tesla-model-y-long-range";
+  // Ingen förvald bil: besökaren väljer sin egen. Valet sparas och gäller på alla sidor.
+  var ph = document.createElement("option");
+  ph.value = ""; ph.textContent = "Välj din bil"; ph.disabled = true;
+  sel.insertBefore(ph, sel.firstChild);
+  sel.value = saved.car && CARS.some(function (c) { return c.id === saved.car; }) ? saved.car : "";
+  sel.addEventListener("change", function () {
+    try {
+      var s = JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {};
+      s.car = sel.value;
+      localStorage.setItem("voltladd-settings-v1", JSON.stringify(s));
+    } catch (e) { /* privat läge */ }
+  });
+  // Visar "Välj din bil" eller resultatet. Returnerar true när en bil är vald.
+  function hasCar(pickId) {
+    var has = !!sel.value;
+    $(pickId).hidden = has;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-needs-car]"), function (e) { e.hidden = !has; });
+    return has;
+  }
+
   var area = ["SE1", "SE2", "SE3", "SE4"].indexOf(saved.area) >= 0 ? saved.area : "SE3";
   var fees = typeof saved.fees === "number" && saved.feesV ? saved.fees : 80;
 
@@ -61,6 +80,7 @@
     });
 
   function render() {
+    if (!hasCar("eb-pick")) return;
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
     var mil = num("eb-mil", 125);
     var el = num("eb-el", 2);

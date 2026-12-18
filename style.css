@@ -734,3 +734,7 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .pick-card { text-align: center; border-style: dashed; }
 .pick-card h2 { margin-bottom: 4px; }
 .pick-card p { margin: 0; color: var(--muted); }
+.pick-box { display: flex; align-items: center; gap: 14px; margin: 12px 0 4px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px; }
+.pick-box .car-outline { flex: 0 0 96px; width: 96px; max-width: 96px; margin: 0; }
+.pick-box p { margin: 0; color: var(--muted); font-size: .92rem; }
+.pick-box strong { display: block; color: var(--text); font-size: 1rem; }

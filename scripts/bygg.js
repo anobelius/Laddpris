@@ -248,7 +248,7 @@ function calculator(area) {
           <label class="label" for="car">Bilmodell</label>
           <select id="car" name="car"></select>
           <figure class="calc-photo" id="car-photo" hidden>
-            <svg class="car-outline" id="car-outline" viewBox="0 0 300 200" aria-hidden="true" focusable="false"><path d="M9 165V149C9 139 13 133 30 131L89 123C110 104 129 93 158 92H209C227 92 238 99 251 115L275 123C285 127 291 135 291 147V165M9 165H44M102 165H193M251 165H291M44 165A29 29 0 0 1 102 165M193 165A29 29 0 0 1 251 165M102 123C118 107 131 100 155 100H166V123ZM175 100H205C218 100 229 107 237 117L240 123H175Z"/><circle cx="73" cy="168" r="21"/><circle cx="222" cy="168" r="21"/><circle cx="73" cy="168" r="7"/><circle cx="222" cy="168" r="7"/></svg>
+            ${CAR_OUTLINE("car-outline")}
             <img id="car-photo-img" alt="" width="320" height="213">
           </figure>
         </div>
@@ -815,6 +815,7 @@ written.push(page({
       <div class="field">
         <label class="label" for="brf-car">Bil</label>
         <select id="brf-car"></select>
+        ${pickBox("brf-pick", "så räknar vi ut vad laddningen kostar per månad.")}
       </div>
       <form id="brf-form" class="cmp-form brf-form" autocomplete="off">
         <div class="field">
@@ -834,8 +835,8 @@ written.push(page({
           <input id="brf-public" type="number" min="0" max="20" step="0.1" value="5" inputmode="decimal">
         </div>
       </form>
-      <p class="hint" id="brf-note"></p>
-      <ul class="cmp-rows" id="brf-rows"></ul>
+      <p class="hint" id="brf-note" data-needs-car></p>
+      <ul class="cmp-rows" id="brf-rows" data-needs-car></ul>
       <p class="hint">Fyll i det pris och den eventuella månadsavgift som din förening tar. Publik snabbladdning kostar ofta flera kronor per kWh – kontrollera priset hos din laddoperatör.</p>
     </div>
     <p>Har föreningen timpris kan det löna sig att ladda på natten. Se <a href="index.html">när det är billigast idag</a>.</p>
@@ -1014,6 +1015,18 @@ if (HIST) {
     <p class="hint">Snittpriserna är beräknade från spotpriserna hos <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Varje dygn räknas lika i månads- och årssnittet. Det du betalar beror på ditt elavtal, nätavgift och energiskatt.</p>
   </main>`
   }));
+}
+
+// Bilkontur som visas innan någon bil är vald.
+function CAR_OUTLINE(id) {
+  return `<svg class="car-outline"${id ? ` id="${id}"` : ""} viewBox="0 0 300 200" aria-hidden="true" focusable="false"><path d="M9 165V149C9 139 13 133 30 131L89 123C110 104 129 93 158 92H209C227 92 238 99 251 115L275 123C285 127 291 135 291 147V165M9 165H44M102 165H193M251 165H291M44 165A29 29 0 0 1 102 165M193 165A29 29 0 0 1 251 165M102 123C118 107 131 100 155 100H166V123ZM175 100H205C218 100 229 107 237 117L240 123H175Z"/><circle cx="73" cy="168" r="21"/><circle cx="222" cy="168" r="21"/><circle cx="73" cy="168" r="7"/><circle cx="222" cy="168" r="7"/></svg>`;
+}
+// Ruta som ber besökaren välja bil (räknarna på guidesidorna).
+function pickBox(id, text) {
+  return `<div class="pick-box" id="${id}" hidden>
+        ${CAR_OUTLINE("")}
+        <p><strong>Välj din bil</strong> ${text}</p>
+      </div>`;
 }
 
 // ---------- Volvo laddhybrider ----------
@@ -1218,6 +1231,7 @@ written.push(page({
         <label class="label" for="eb-car">Elbil</label>
         <select id="eb-car"></select>
       </div>
+      ${pickBox("eb-pick", "så jämför vi vad den kostar per mil med en bensin- och dieselbil.")}
       <form id="eb-form" class="cmp-form brf-form sn-form" autocomplete="off">
         <div class="field">
           <label class="label" for="eb-mil">Mil/månad</label>
@@ -1253,8 +1267,8 @@ written.push(page({
         </div>
       </form>
       <p class="hint" id="eb-el-note">Hämtar dagens elpris…</p>
-      <ul class="cmp-rows" id="eb-rows"></ul>
-      <p class="summary" id="eb-summary"></p>
+      <ul class="cmp-rows" id="eb-rows" data-needs-car></ul>
+      <p class="summary" id="eb-summary" data-needs-car></p>
       <p class="hint">Bara drivmedel – inte skatt, försäkring, service eller värdeminskning. Elbilen räknas med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning. Bensin- och dieselpriset är ungefärliga listpriser i december 2026 – ändra till priset vid din mack.</p>
     </div>
 
@@ -1368,6 +1382,7 @@ written.push(page({
         <label class="label" for="sn-car">Bil</label>
         <select id="sn-car"></select>
       </div>
+      ${pickBox("sn-pick", "så räknar vi ut vad snabbladdningen kostar per månad.")}
       <form id="sn-form" class="cmp-form brf-form sn-form" autocomplete="off">
         <div class="field">
           <label class="label" for="sn-mil">Mil/månad</label>
@@ -1394,8 +1409,8 @@ written.push(page({
           <input id="sn-fee" type="number" min="0" max="1000" step="1" value="135" inputmode="decimal">
         </div>
       </form>
-      <ul class="cmp-rows" id="sn-rows"></ul>
-      <p class="hint" id="sn-note"></p>
+      <ul class="cmp-rows" id="sn-rows" data-needs-car></ul>
+      <p class="hint" id="sn-note" data-needs-car></p>
       <p class="hint">Räknaren utgår från bilens ungefärliga blandade förbrukning och räknar med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning. Fyll i priserna från din egen operatör och ditt elavtal.</p>
     </div>
     <p>Vill du veta vad elen hemma kostar just idag? <a href="index.html">Se dagens laddkostnad och billigaste timmar</a>.</p>
@@ -1586,13 +1601,14 @@ written.push(page({
     <div class="card lb-calc">
       <label class="label" for="lb-car">Välj bil</label>
       <select id="lb-car"></select>
-      <div class="table-scroll">
+      ${pickBox("lb-pick", "så visas laddtiden med olika laddboxar.")}
+      <div class="table-scroll" data-needs-car>
         <table class="price-table lb-table lb-times">
           <thead><tr><th>Laddning</th><th>20–80 %</th><th>4 mil/dag</th></tr></thead>
           <tbody id="lb-rows"></tbody>
         </table>
       </div>
-      <p class="hint" id="lb-note"></p>
+      <p class="hint" id="lb-note" data-needs-car></p>
     </div>
 
     <h2 id="kostnad">Vad kostar en laddbox?</h2>
