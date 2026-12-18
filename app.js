@@ -168,16 +168,17 @@
     var fig = $("car-photo");
     if (!fig) return;
     var id = $("car").value, img = IMAGES[id];
-    if (!img || document.querySelector("[data-car]")) { fig.hidden = true; return; }
-    $("car-photo-img").src = "bilar/" + id + "-s.webp";
     var cap = $("car-photo-credit");
-    cap.textContent = "Foto (bearbetat): ";
+    if (!img || document.querySelector("[data-car]")) { fig.hidden = true; cap.hidden = true; return; }
+    $("car-photo-img").src = "bilar/" + id + "-s.webp";
+    cap.textContent = "Bilfoto (bearbetat): ";
     var a = document.createElement("a");
     a.href = img.p; a.rel = "noopener"; a.target = "_blank"; a.textContent = img.a || "okänd";
     var l = document.createElement("a");
     l.href = img.u || img.p; l.rel = "noopener license"; l.target = "_blank"; l.textContent = img.l;
     cap.append(a, ", ", l);
     fig.hidden = false;
+    cap.hidden = false;
   }
 
   function readSettings() {

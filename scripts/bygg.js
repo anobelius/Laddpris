@@ -246,7 +246,6 @@ function calculator(area) {
           <select id="car" name="car"></select>
           <figure class="calc-photo" id="car-photo" hidden>
             <img id="car-photo-img" alt="" width="320" height="213">
-            <figcaption id="car-photo-credit"></figcaption>
           </figure>
         </div>
 
@@ -289,6 +288,7 @@ function calculator(area) {
           <label class="check"><input type="checkbox" id="losses" name="losses" checked> Räkna med laddförluster (ca 10 %)</label>
         </details>
       </form>
+      <p class="photo-credit" id="car-photo-credit" hidden></p>
     </section>
 
     <div id="status" class="status" role="status" aria-live="polite"></div>
