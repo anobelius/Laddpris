@@ -205,8 +205,8 @@ function footer(abs) {
         <a href="${p}om.html#kontakt">Kontakt</a>
       </nav>
       <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
-      <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
-    </div>
+${HAS_ADS ? `      <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
+` : ""}    </div>
   </footer>`;
 }
 
@@ -228,15 +228,28 @@ ${body}
   return file;
 }
 
-const ad = (title, text) => `<aside class="card ad">
-        <div>
-          <span class="ad-label">Annonslänk</span>
-          <h2>${title}</h2>
-          <p>${text}</p>
-        </div>
-        <!-- Platshållare: byt href mot affiliatelänken -->
-        <a class="btn compare-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför elavtal</a>
-      </aside>`;
+// Affiliatelänkar (Adtraction). Tom sträng = annonsrutan visas inte alls.
+// ATT GÖRA: fyll i länkarna när Adtraction har godkänt kanalen, så syns rutorna igen.
+const AFFILIATE = {
+  elavtal: "", // knappen "Jämför elavtal"
+  laddbox: ""  // knappen "Jämför laddboxar"
+};
+const adBox = (kind, title, text) => {
+  const href = AFFILIATE[kind];
+  if (!href) return "";
+  const btn = kind === "laddbox" ? ["laddbox-btn", "Jämför laddboxar"] : ["compare-btn", "Jämför elavtal"];
+  return `<aside class="card ad">
+      <div>
+        <span class="ad-label">Annonslänk</span>
+        <h2>${title}</h2>
+        <p>${text}</p>
+      </div>
+      <a class="btn ${btn[0]}" href="${esc(href)}" rel="sponsored nofollow noopener" target="_blank">${btn[1]}</a>
+    </aside>`;
+};
+const ad = (title, text) => adBox("elavtal", title, text);
+// Texterna om annonslänkar (sidfot och Om sajten) visas bara när någon länk är ifylld.
+const HAS_ADS = Object.values(AFFILIATE).some(Boolean);
 
 function calculator(area) {
   const radios = Object.keys(AREAS)
@@ -716,15 +729,7 @@ written.push(page({
       <div class="area-grid" id="area-avg"></div>
     </section>
 
-    <aside class="card ad">
-      <div>
-        <span class="ad-label">Annonslänk</span>
-        <h2>Vill du betala timpris?</h2>
-        <p>Med ett timprisavtal betalar du det faktiska priset – och kan flytta förbrukningen till billiga timmar.</p>
-      </div>
-      <!-- Platshållare: byt href mot affiliatelänken -->
-      <a class="btn compare-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför elavtal</a>
-    </aside>
+    ${adBox("elavtal", "Vill du betala timpris?", "Med ett timprisavtal betalar du det faktiska priset – och kan flytta förbrukningen till billiga timmar.")}
 
     <section class="more">
       <h2>Ladda elbilen när det är billigast</h2>
@@ -840,14 +845,7 @@ written.push(page({
     </div>
     <p>Har föreningen timpris kan det löna sig att ladda på natten. Se <a href="index.html">när det är billigast idag</a>.</p>
 
-    <aside class="card ad">
-      <div>
-        <span class="ad-label">Annonslänk</span>
-        <h2>Jämför laddboxar och installation</h2>
-        <p>Få priser på laddbox inklusive installation från flera leverantörer.</p>
-      </div>
-      <a class="btn laddbox-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför laddboxar</a>
-    </aside>
+    ${adBox("laddbox", "Jämför laddboxar och installation", "Få priser på laddbox inklusive installation från flera leverantörer.")}
 
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ_BRF.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
@@ -1266,14 +1264,7 @@ written.push(page({
       <li><strong>Ta abonnemang bara när det lönar sig</strong> – till exempel en månad med en lång semesterresa.</li>
     </ol>
 
-    <aside class="card ad">
-      <div>
-        <span class="ad-label">Annonslänk</span>
-        <h2>Ladda billigare hemma</h2>
-        <p>Med laddbox hemma laddar du snabbare och kan välja de billigaste timmarna. Jämför priser inklusive installation.</p>
-      </div>
-      <a class="btn laddbox-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför laddboxar</a>
-    </aside>
+    ${adBox("laddbox", "Ladda billigare hemma", "Med laddbox hemma laddar du snabbare och kan välja de billigaste timmarna. Jämför priser inklusive installation.")}
 
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ_SNABB.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
@@ -1460,15 +1451,7 @@ written.push(page({
     </ul>
     <p>Begär gärna offert från flera elinstallatörer och fråga vad som ingår – till exempel jordfelsbrytare, kabeldragning och anmälan till nätbolaget.</p>
 
-    <aside class="card ad">
-      <div>
-        <span class="ad-label">Annonslänk</span>
-        <h2>Jämför laddboxar och installation</h2>
-        <p>Få priser på laddbox inklusive installation från flera leverantörer.</p>
-      </div>
-      <!-- Platshållare: byt href mot affiliatelänken för laddbox -->
-      <a class="btn laddbox-btn" href="#" rel="sponsored nofollow noopener" target="_blank">Jämför laddboxar</a>
-    </aside>
+    ${adBox("laddbox", "Jämför laddboxar och installation", "Få priser på laddbox inklusive installation från flera leverantörer.")}
 
     <h2 id="skattereduktion">Skattereduktion för grön teknik</h2>
     <p>Installerar du en laddbox i din bostad kan du få skattereduktion för grön teknik. Den har gällt 50 procent av kostnaden för arbete och material, upp till 50 000 kronor per person och år. Avdraget görs oftast direkt på fakturan av installatören, på samma sätt som rot-avdraget. Skattereduktionen gäller själva laddpunkten med kabeldragning, men inte en ny eller utökad elcentral. Köper du laddboxen själv från någon annan än installatören gäller den bara arbetet.</p>
@@ -1605,11 +1588,11 @@ written.push(page({
     <h2>Hur exakt är det?</h2>
     <p>Beräkningarna är uppskattningar. Batteristorlekarna är ungefärliga, laddförlusterna varierar och bilen laddar ofta långsammare när batteriet närmar sig fullt. Se resultatet som en vägledning, inte som en exakt kostnad.</p>
 
-    <h2 id="annonslankar">Annonslänkar och provision</h2>
+${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>${NAME} är gratis att använda. För att täcka kostnaderna innehåller sajten annonslänkar, till exempel till tjänster där du kan jämföra elavtal. Om du klickar på en sådan länk och tecknar ett avtal kan ${NAME} få provision från företaget. Det kostar inget extra för dig.</p>
     <p>Annonslänkar är alltid märkta med <strong>&rdquo;Annonslänk&rdquo;</strong>. Provisionen påverkar inte hur elpriserna eller laddkostnaderna räknas ut.</p>
 
-    <h2>Integritet</h2>
+` : ""}    <h2>Integritet</h2>
     <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (elområde, bil, laddnivåer och ljust eller mörkt läge) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
