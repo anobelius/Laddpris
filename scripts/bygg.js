@@ -480,13 +480,13 @@ for (const [area, info] of Object.entries(AREAS)) {
   const file = `elpris-${area.toLowerCase()}.html`;
   written.push(page({
     file,
-    title: `Elpris idag ${area} ${info.city} – billigast att ladda elbilen | ${NAME}`,
-    description: `Dagens elpris i elområde ${area} (${info.city}) timme för timme. Se vad det kostar att ladda elbilen nu och när det är billigast idag och i natt.`,
+    title: `Elpris idag ${area} ${info.city} och ${info.city2} – billigast att ladda elbilen | ${NAME}`,
+    description: `Dagens elpris i elområde ${area} (${info.city} och ${info.city2}) timme för timme. Se vad det kostar att ladda elbilen nu och när det är billigast idag och i natt.`,
     active: "",
     scripts: SCRIPT,
     body: `  <main class="wrap" data-area="${area}">
     <section class="intro">
-      <p class="eyebrow">Elområde ${area} · ${info.city}</p>
+      <p class="eyebrow">Elområde ${area} · ${info.city} och ${info.city2}</p>
       <h1>Elpris idag i ${area} – när är det billigast att ladda?</h1>
       <p>Dagens elpriser för elområde ${area}, som bland annat omfattar ${info.cities}. Välj bil och laddnivå så räknar ${NAME} ut vad laddningen kostar och när det är billigast.</p>
     </section>

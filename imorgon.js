@@ -8,7 +8,7 @@
   var API = "https://www.elprisetjustnu.se/api/v1/prices/";
   var STORAGE_KEY = "voltladd-settings-v1"; // delas med kalkylatorn
   var AREAS = ["SE1", "SE2", "SE3", "SE4"];
-  var CITY = { SE1: "Luleå", SE2: "Sundsvall", SE3: "Stockholm", SE4: "Malmö" };
+  var CITY = { SE1: "Luleå och Kiruna", SE2: "Sundsvall och Umeå", SE3: "Stockholm och Göteborg", SE4: "Malmö och Helsingborg" };
   var CITIES = { SE1: "Luleå, Kiruna", SE2: "Sundsvall, Umeå", SE3: "Stockholm, Göteborg", SE4: "Malmö, Helsingborg" };
 
   var $ = function (id) { return document.getElementById(id); };
