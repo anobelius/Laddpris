@@ -31,7 +31,7 @@
     }).format(new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)));
   }
 
-  function ore(v) { return Math.round(v * 100).toLocaleString("sv-SE") + " öre"; }
+  function ore(v) { return Math.round(v * 100).toLocaleString("sv-SE") + "\u00a0öre"; }
 
   function fetchDay(area, iso) {
     var url = API + iso.slice(0, 4) + "/" + iso.slice(5) + "_" + area + ".json";
@@ -142,8 +142,6 @@
         } else {
           cmp.append("Snittpriset imorgon är ", b, " än idag" + (pct ? " (" + pct + " %)" : "") + ".");
         }
-      } else if (!rowsT) {
-        cmp.textContent = "Morgondagens priser publiceras vanligtvis runt kl. 13. Sidan uppdateras av sig själv när de kommit.";
       }
 
       // Diagram

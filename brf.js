@@ -27,8 +27,8 @@
     var v = parseFloat(String($(id).value).replace(",", "."));
     return isFinite(v) && v >= 0 ? v : def;
   }
-  function kr(v) { return Math.round(v).toLocaleString("sv-SE") + " kr"; }
-  function kr2(v) { return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr"; }
+  function kr(v) { return Math.round(v).toLocaleString("sv-SE") + "\u00a0kr"; }
+  function kr2(v) { return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0kr"; }
 
   function render() {
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];

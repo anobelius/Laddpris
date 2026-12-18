@@ -8,8 +8,8 @@
     var v = parseFloat(String($(id).value).replace(",", "."));
     return isFinite(v) && v >= 0 ? v : def;
   }
-  function kr(v) { return Math.round(v).toLocaleString("sv-SE") + " kr"; }
-  function kw(v) { return v.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) + " kW"; }
+  function kr(v) { return Math.round(v).toLocaleString("sv-SE") + "\u00a0kr"; }
+  function kw(v) { return v.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) + "\u00a0kW"; }
 
   function render() {
     var price = num("ef-price", 50);
@@ -22,7 +22,7 @@
       ["Laddar samtidigt som husets topp", top + charge, "T.ex. direkt när du kommer hem, medan spis och tvätt är igång"],
       ["Laddar på natten", Math.max(top, nightPeak),
         night ? "Nattimmar räknas till halva effekten" : "Natten räknas som vanliga timmar"],
-      ["Laddar på natten med 3,7 kW", Math.max(top, (NIGHT_BASE + Math.min(charge, 3.7)) * (night ? 0.5 : 1)),
+      ["Laddar på natten med 3,7\u00a0kW", Math.max(top, (NIGHT_BASE + Math.min(charge, 3.7)) * (night ? 0.5 : 1)),
         "Lägre laddeffekt, t.ex. via laddboxens app"]
     ];
     var base = top * price, max = (top + charge) * price;

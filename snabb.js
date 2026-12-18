@@ -29,7 +29,7 @@
     if (!isFinite(v) || v < 0) return def;
     return max != null ? Math.min(v, max) : v;
   }
-  function kr(v) { return Math.round(v).toLocaleString("sv-SE") + " kr"; }
+  function kr(v) { return Math.round(v).toLocaleString("sv-SE") + "\u00a0kr"; }
 
   function render() {
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];

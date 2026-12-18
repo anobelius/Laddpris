@@ -34,8 +34,8 @@
     if (!isFinite(v) || v < 0) return def;
     return max != null ? Math.min(v, max) : v;
   }
-  function kr(v) { return Math.round(v).toLocaleString("sv-SE") + " kr"; }
-  function kr2(v) { return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr"; }
+  function kr(v) { return Math.round(v).toLocaleString("sv-SE") + "\u00a0kr"; }
+  function kr2(v) { return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0kr"; }
 
   // Dagens snittpris i elområdet, inkl. moms, plus nätavgift m.m.
   var elTouched = false;

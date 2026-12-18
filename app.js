@@ -74,11 +74,11 @@
   }
 
   function krHel(v) {
-    return Math.round(v).toLocaleString("sv-SE") + " kr";
+    return Math.round(v).toLocaleString("sv-SE") + "\u00a0kr";
   }
 
   function ore(sekPerKwh) {
-    return Math.round(sekPerKwh * 100).toLocaleString("sv-SE") + " öre";
+    return Math.round(sekPerKwh * 100).toLocaleString("sv-SE") + "\u00a0öre";
   }
 
   function duration(hours) {
@@ -409,7 +409,7 @@
       if (r && (!best || r.cost < best.cost - 1e-9)) best = r;
     });
 
-    var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + " kW" +
+    var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + "\u00a0kW" +
       (s.power < s.powerRaw ? " (bilen klarar inte mer)" : "");
 
     if (nowRun) {
@@ -675,7 +675,7 @@
   }
 
   function kr2(v) {
-    return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr";
+    return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0kr";
   }
 
   // Kostnad per mil: elbil (smart laddning och ladda nu) mot bensinbil.
