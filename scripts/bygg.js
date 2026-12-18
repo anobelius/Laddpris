@@ -645,7 +645,7 @@ written.push(page({
       <h2>Laddhybrider</h2>
       <p>En laddhybrid har ett mindre batteri, så en full laddning kostar bara några tior. Se vad det kostar att ladda, hur lång tid det tar och vad du sparar mot bensin.</p>
       <div class="area-grid">
-        ${PHEV.map((c) => `<a class="area-card car-card" href="volvo-laddhybrid.html?bil=${c.id.replace("volvo-", "")}#raknare">${CAR_OUTLINE("")}<span class="card-brand">${brandLabel(c.brand)}</span><strong class="car-model">${c.model.replace(" (laddhybrid)", "")}</strong><small>${fmt(c.kwh, 1)} kWh · full laddning ca ${fmt(c.kwh / LOSS * EXPRIS)} kr →</small></a>`).join("\n        ")}
+        ${PHEV.map((c) => `<a class="area-card car-card" href="volvo-laddhybrid.html?bil=${c.id.replace("volvo-", "")}#raknare"><span class="card-brand">${brandLabel(c.brand)}</span><strong class="car-model">${c.model.replace(" (laddhybrid)", "")}</strong><small>${fmt(c.kwh, 1)} kWh · full laddning ca ${fmt(c.kwh / LOSS * EXPRIS)} kr →</small></a>`).join("\n        ")}
       </div>
     </section>
   </main>`
