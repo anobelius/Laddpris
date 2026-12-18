@@ -104,34 +104,6 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:2021_Mustang_Mach-E_Red_Ford.jpg"
  },
- "hyundai-inster": {
-  "artist": "Alexander Migl",
-  "file": "File:Hyundai_Inster_DSC_8778_(cropped).jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Hyundai_Inster_DSC_8778_(cropped).jpg"
- },
- "hyundai-ioniq-5-long-range": {
-  "artist": "Damian B Oh",
-  "file": "File:Hyundai_IONIQ_5_Long_Range_Prestige_NE1_PE_Atlas_White_Matte_(7).jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Hyundai_IONIQ_5_Long_Range_Prestige_NE1_PE_Atlas_White_Matte_(7).jpg"
- },
- "hyundai-ioniq-6-long-range": {
-  "artist": "Damian B Oh",
-  "file": "File:Hyundai_IONIQ_6_N_CE1_N_Performance_Blue_Pearl_(6).jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Hyundai_IONIQ_6_N_CE1_N_Performance_Blue_Pearl_(6).jpg"
- },
- "hyundai-kona-electric": {
-  "artist": "Benespit",
-  "file": "File:23_Hyundai_Kona_Electric_(SX2)_1.jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:23_Hyundai_Kona_Electric_(SX2)_1.jpg"
- },
  "kia-ev3-long-range": {
   "artist": "© M 93",
   "file": "File:Kia_EV3_Earth_–_f_21042025.jpg",
@@ -181,20 +153,6 @@
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:MG4_EV_Automesse_Ludwigsburg_2022_1X7A5920.jpg"
  },
- "nissan-ariya-87-kwh": {
-  "artist": "Raum 7597",
-  "file": "File:Nissan_Ariya_ZAA-SNFE0,_front_perspective_view.jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:Nissan_Ariya_ZAA-SNFE0,_front_perspective_view.jpg"
- },
- "nissan-leaf": {
-  "artist": "Vauxford",
-  "file": "File:2018 Nissan Leaf Tekna Front.jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2018_Nissan_Leaf_Tekna_Front.jpg"
- },
  "polestar-2-long-range": {
   "artist": "Alexander Migl",
   "file": "File:Polestar_2_1X7A0419.jpg",
@@ -222,13 +180,6 @@
   "license": "CC BY-SA 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
   "page": "https://commons.wikimedia.org/wiki/File:2022_Renault_Megane_E-Tech_Techno_EV_Front.jpg"
- },
- "renault-zoe": {
-  "artist": "Vauxford",
-  "file": "File:2018_Renault_ZOE.jpg",
-  "license": "CC BY-SA 4.0",
-  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
-  "page": "https://commons.wikimedia.org/wiki/File:2018_Renault_ZOE.jpg"
  },
  "skoda-elroq-85": {
   "artist": "Alexander Migl",
