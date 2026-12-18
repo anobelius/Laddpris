@@ -194,6 +194,7 @@
       to: Number($("to").value),
       power: Number($("power").value),
       fees: Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
+      feesV: 2,
       vat: $("vat").checked,
       losses: $("losses").checked,
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
@@ -226,7 +227,8 @@
     if (s.from != null) $("from").value = s.from;
     if (s.to != null) $("to").value = s.to;
     if ($("power").querySelector('option[value="' + s.power + '"]')) $("power").value = String(s.power);
-    if (s.fees != null) $("fees").value = s.fees;
+    // Förr var påslaget 0 som standard; nu 80 öre. Sparat 0 från den tiden byts ut.
+    if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
     if (typeof s.vat === "boolean") $("vat").checked = s.vat;
     if (typeof s.losses === "boolean") $("losses").checked = s.losses;
     if (s.milPerMonth != null) $("cmp-mil").value = s.milPerMonth;
@@ -241,6 +243,12 @@
 
   function effectivePrice(spot, s) {
     return spot * (s.vat ? 1.25 : 1) + s.fees / 100;
+  }
+
+  // Diagram, dagens elpris och billigaste timmar visar själva elpriset,
+  // utan nätavgift och påslag, så att de stämmer med elområdessidorna.
+  function spotOnly(s) {
+    return { vat: s.vat, fees: 0, power: s.power };
   }
 
   // Simulerar en laddning som startar vid startMs. Returnerar null om
@@ -386,12 +394,12 @@
     if (nowRun) {
       setVal($("cost-now"), nowRun.cost, kr);
       $("cost-now-sub").textContent = "Klar kl. " + hm(nowRun.end) +
-        (current ? " · nu " + ore(effectivePrice(current.spot, s)) + "/kWh" : "");
+        (current ? " · elpris nu " + ore(effectivePrice(current.spot, spotOnly(s))) + "/kWh" : "");
     } else if (current) {
       $("cost-now").removeAttribute("data-v");
       $("cost-now").textContent = "ca " + kr(energy * effectivePrice(current.spot, s));
       $("cost-now-sub").textContent = "Uppskattat med nuvarande pris " +
-        ore(effectivePrice(current.spot, s)) + "/kWh";
+        ore(effectivePrice(current.spot, s)) + "/kWh inkl. nätavgift m.m.";
     } else {
       $("cost-now").removeAttribute("data-v");
       $("cost-now").textContent = "–";
@@ -399,7 +407,8 @@
     }
 
     $("fees-note").textContent = s.fees
-      ? "Kostnaden räknas på spotpris" + (s.vat ? " inkl. moms" : "") + " plus ditt påslag på " + num(s.fees, 1) + " öre/kWh."
+      ? "Kostnaden räknas på elpriset" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
+        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ändra under Fler inställningar."
       : "Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") + "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – lägg in dem under Fler inställningar för att se hela kostnaden.";
     var summary = $("summary");
     if (best) {
@@ -437,7 +446,7 @@
   }
 
   function renderChart(slots, s, now, best, data) {
-    var hours = hourly(slots, s).filter(function (h) { return h.end.getTime() > now; });
+    var hours = hourly(slots, spotOnly(s)).filter(function (h) { return h.end.getTime() > now; });
     var chart = $("chart");
     chart.innerHTML = "";
     if (!hours.length) return;
@@ -489,7 +498,7 @@
     var quarter = slots.length > 1 && (slots[1].start - slots[0].start) <= 15 * 60 * 1000;
     var notes = [];
     notes.push("Pris i öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") +
-      (s.fees ? " och påslag" : "") + ". Tryck på en stapel för att se priset.");
+      ", utan nätavgift och påslag. Tryck på en stapel för att se priset.");
     if (quarter) notes.push("Priserna sätts per kvart – staplarna visar timmens medelpris, men beräkningen använder kvartspriserna.");
     if (!data.hasTomorrow) notes.push("Morgondagens priser publiceras vanligtvis runt kl. 13.");
     $("chart-note").textContent = notes.join(" ");
@@ -500,25 +509,26 @@
   function renderStats(slots, s, data) {
     var today = slots.filter(function (sl) { return sl.key.slice(0, 10) === data.today; });
     if (!today.length) return;
+    var sp = spotOnly(s);
     var min = today[0], max = today[0], sum = 0, weight = 0;
     today.forEach(function (sl) {
-      var p = effectivePrice(sl.spot, s);
-      if (p < effectivePrice(min.spot, s)) min = sl;
-      if (p > effectivePrice(max.spot, s)) max = sl;
+      var p = effectivePrice(sl.spot, sp);
+      if (p < effectivePrice(min.spot, sp)) min = sl;
+      if (p > effectivePrice(max.spot, sp)) max = sl;
       var w = (sl.end - sl.start) / 3.6e6;
       sum += p * w;
       weight += w;
     });
     $("stats-title").textContent = "Dagens elpris i " + s.area + (s.vat ? " (inkl. moms)" : " (exkl. moms)");
-    setVal($("today-min"), effectivePrice(min.spot, s), ore);
+    setVal($("today-min"), effectivePrice(min.spot, sp), ore);
     $("today-min-t").textContent = "kl. " + hm(min.start) + "–" + hm(min.end);
     setVal($("today-avg"), sum / weight, ore);
-    setVal($("today-max"), effectivePrice(max.spot, s), ore);
+    setVal($("today-max"), effectivePrice(max.spot, sp), ore);
     $("today-max-t").textContent = "kl. " + hm(max.start) + "–" + hm(max.end);
   }
 
   function renderCheapest(slots, s, now, data) {
-    var hours = hourly(slots, s).filter(function (h) { return h.end.getTime() > now; });
+    var hours = hourly(slots, spotOnly(s)).filter(function (h) { return h.end.getTime() > now; });
     var list = $("cheap-list");
     list.innerHTML = "";
     hours.slice().sort(function (a, b) { return a.price - b.price; }).slice(0, 6)

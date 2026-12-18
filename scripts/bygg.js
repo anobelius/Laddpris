@@ -191,7 +191,7 @@ function footer(abs) {
         <a href="${p}om.html#kontakt">Kontakt</a>
         <a href="${p}bildkallor.html">Bildkällor</a>
       </nav>
-      <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Spotpriserna visas utan nätavgift och skatt om du inte lägger till ett påslag. Beräkningarna är uppskattningar.</p>
+      <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
       <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
     </div>
   </footer>`;
@@ -278,9 +278,9 @@ function calculator(area) {
               </select>
             </div>
             <div class="field">
-              <label class="label" for="fees">Påslag (öre/kWh)</label>
-              <input id="fees" name="fees" type="number" min="0" max="500" step="1" value="0" inputmode="decimal">
-              <small class="hint">Inkl. moms, t.ex. nätavgift, energiskatt och elhandlarens påslag.</small>
+              <label class="label" for="fees">Nätavgift, skatt och påslag (öre/kWh)</label>
+              <input id="fees" name="fees" type="number" min="0" max="500" step="1" value="80" inputmode="decimal">
+              <small class="hint">Inkl. moms: nätbolagets överföringsavgift, energiskatt och elhandlarens påslag. 80 öre är ett ungefärligt snitt – se din elräkning.</small>
             </div>
           </div>
           <label class="check"><input type="checkbox" id="vat" name="vat" checked> Räkna med moms (25 %)</label>
@@ -1267,7 +1267,7 @@ written.push(page({
     <p>Elpriserna sätts numera per kvart. ${NAME} använder kvartspriserna i beräkningen när de finns, och timpriser annars.</p>
 
     <h2>Var kommer elpriserna ifrån?</h2>
-    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Under &rdquo;Fler inställningar&rdquo; kan du lägga till moms och ett eget påslag för att komma närmare det du faktiskt betalar.</p>
+    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och påslag. Under &rdquo;Fler inställningar&rdquo; kan du ändra det till det som står på din elräkning.</p>
 
     <h2>Hur exakt är det?</h2>
     <p>Beräkningarna är uppskattningar. Batteristorlekarna är ungefärliga, laddförlusterna varierar och bilen laddar ofta långsammare när batteriet närmar sig fullt. Se resultatet som en vägledning, inte som en exakt kostnad.</p>
