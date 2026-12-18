@@ -176,6 +176,9 @@
     if (e.target.name === "model") {
       var m = MODELS[radio("model")];
       $("ph-lpm").value = m.lpm;
+      var img = $("ph-photo");
+      img.src = "bilar/" + "volvo-" + radio("model") + ".webp";
+      img.alt = m.name;
     }
     if (e.target.name === "area") elTouched = false;
     render();

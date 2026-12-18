@@ -1074,6 +1074,10 @@ if (HIST) {
             ${PH.map((c, i) => `<label><input type="radio" name="model" value="${c.id}"${i === 1 ? " checked" : ""}><span>${c.name.replace("Volvo ", "")}<small>${c.id.startsWith("v60") ? "kombi" : "SUV"}</small></span></label>`).join("\n            ")}
           </div>
         </div>
+        <figure class="car-photo ph-photo">
+          <div class="car-stage"><img id="ph-photo" src="bilar/volvo-xc60-t8.webp" alt="Volvo XC60 T8" width="800" height="533"></div>
+          <figcaption>Foto: Volvo Cars</figcaption>
+        </figure>
         <div class="field">
           <span class="label" id="ph-area-label">Elområde</span>
           <div class="segmented" role="radiogroup" aria-labelledby="ph-area-label">
@@ -1792,12 +1796,13 @@ written.push(page({
   active: "",
   body: `  <main class="wrap prose">
     <h1>Bildkällor</h1>
-    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har bearbetats: bakgrunden är borttagen, registreringsskyltar är suddade, en skugga är tillagd, rutorna är tonade, vissa bilder är spegelvända så att alla bilar pekar åt samma håll och bilderna är beskurna och förminskade. De bearbetade bilderna får användas under samma licens som originalet. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges.</p>
+    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har bearbetats: bakgrunden är borttagen, registreringsskyltar är suddade, en skugga är tillagd, rutorna är tonade, vissa bilder är spegelvända så att alla bilar pekar åt samma håll och bilderna är beskurna och förminskade. De bearbetade bilderna får användas under samma licens som originalet. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges. Bilderna på Volvos laddhybrider är pressbilder från Volvo Cars, frilagda och med tillagd skugga.</p>
     <div class="table-scroll">
       <table class="price-table lb-table">
         <thead><tr><th>Bil</th><th>Fotograf och licens</th></tr></thead>
         <tbody>
           ${CARS.filter(hasImg).map((c) => `<tr><td>${esc(carName(c))}</td><td>${credit(c)}</td></tr>`).join("\n          ")}
+          ${["Volvo V60 T6", "Volvo XC60 T8", "Volvo XC90 T8"].map((n) => `<tr><td>${n} (laddhybrid)</td><td>Pressbild: Volvo Cars</td></tr>`).join("\n          ")}
         </tbody>
       </table>
     </div>
