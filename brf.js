@@ -18,20 +18,6 @@
     o.textContent = c.brand + " " + c.model;
     groups[c.brand].appendChild(o);
   });
-  // Laddhybrider som egen grupp.
-  var PHEVS = window.VOLTLADD_PHEV || [];
-  if (PHEVS.length) {
-    var pg = document.createElement("optgroup");
-    pg.label = "Laddhybrider";
-    PHEVS.forEach(function (c) {
-      var o = document.createElement("option");
-      o.value = c.id;
-      o.textContent = c.brand + " " + c.model;
-      pg.appendChild(o);
-    });
-    sel.appendChild(pg);
-  }
-  CARS = CARS.concat(PHEVS);
   // Ingen förvald bil: besökaren väljer sin egen. Valet sparas och gäller på alla sidor.
   var ph = document.createElement("option");
   ph.value = ""; ph.textContent = "Välj din bil"; ph.disabled = true;

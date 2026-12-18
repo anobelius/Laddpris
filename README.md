@@ -5,11 +5,11 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 ## Filer
 
 - `app.js` – hämtning av priser från elprisetjustnu.se och alla beräkningar
-- `cars.js` – billistan (batteri, förbrukning, största AC-effekt `ac`, `fas: 1` för 1-fasbilar och ungefärlig snabbladdningstid 10–80 % `dc`). Alla bilar får en egen sida; `popular: true` visar bilen bland "Populära bilar" på startsidan. `VOLTLADD_PHEV` i samma fil är laddhybriderna: de syns som egen grupp i bilvalen (inte i snabbladdning och elbil eller bensinbil) men får inga egna sidor; `fas: 2` = tvåfasladdare
-- `imorgon.js`, `effekt.js`, `brf.js`, `laddbox.js`, `snabb.js`, `elbensin.js`, `elhistorik.js`, `phev.js` – kalkylatorerna på respektive sida. `phev.js` har egna ungefärliga värden för Volvo V60 T6, XC60 T8 och XC90 T8 (finns också i `scripts/bygg.js` för tabellen)
+- `cars.js` – billistan (batteri, förbrukning, största AC-effekt `ac`, `fas: 1` för 1-fasbilar och ungefärlig snabbladdningstid 10–80 % `dc`). Alla bilar får en egen sida; `popular: true` visar bilen bland "Populära bilar" på startsidan.
+- `imorgon.js`, `effekt.js`, `brf.js`, `laddbox.js`, `snabb.js`, `elbensin.js`, `elhistorik.js` – kalkylatorerna på respektive sida
 - `marken/<märke>.webp` – märkesloggor (frilagda, 72 px höga). `MONO` i `scripts/bygg.js` anger mörka loggor som ljusas upp i mörkt läge. Märken utan logga får en förkortningsbricka
 - `style.css` – design
-- `index.html`, `elpris-se1–4.html`, `elpris-imorgon.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `laddbox.html`, `effektavgift.html`, `ladda-bostadsratt.html`, `elpris-historik.html`, `volvo-laddhybrid.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
+- `index.html`, `elpris-se1–4.html`, `elpris-imorgon.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `laddbox.html`, `effektavgift.html`, `ladda-bostadsratt.html`, `elpris-historik.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
 - `robots.txt`, `site.webmanifest`, `favicon.svg`, `CNAME`, `.nojekyll` – statiska filer
 - `og.png`, `apple-touch-icon.png`, `icon-*.png` – genereras av `scripts/bilder.js`
 
