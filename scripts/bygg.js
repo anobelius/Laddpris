@@ -248,6 +248,7 @@ function calculator(area) {
           <label class="label" for="car">Bilmodell</label>
           <select id="car" name="car"></select>
           <figure class="calc-photo" id="car-photo" hidden>
+            <svg class="car-outline" id="car-outline" viewBox="0 0 300 200" aria-hidden="true" focusable="false"><path d="M9 165V149C9 139 13 133 30 131L89 123C110 104 129 93 158 92H209C227 92 238 99 251 115L275 123C285 127 291 135 291 147V165M9 165H44M102 165H193M251 165H291M44 165A29 29 0 0 1 102 165M193 165A29 29 0 0 1 251 165M102 123C118 107 131 100 155 100H166V123ZM175 100H205C218 100 229 107 237 117L240 123H175Z"/><circle cx="73" cy="168" r="21"/><circle cx="222" cy="168" r="21"/><circle cx="73" cy="168" r="7"/><circle cx="222" cy="168" r="7"/></svg>
             <img id="car-photo-img" alt="" width="320" height="213">
           </figure>
         </div>
@@ -297,7 +298,11 @@ function calculator(area) {
     <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <section id="results" class="results" hidden>
-      <div class="result-grid">
+      <article class="card pick-card" id="pick-card" hidden>
+        <h2>Välj din bil</h2>
+        <p>Välj bilmodell ovan, så räknar vi ut vad laddningen kostar och när det är billigast att ladda.</p>
+      </article>
+      <div class="result-grid car-only">
         <article class="card stat">
           <h2>Ladda nu</h2>
           <p class="big" id="cost-now">–</p>
@@ -310,8 +315,8 @@ function calculator(area) {
         </article>
       </div>
 
-      <p class="summary" id="summary"></p>
-      <p class="hint fees-note" id="fees-note"></p>
+      <p class="summary car-only" id="summary"></p>
+      <p class="hint fees-note car-only" id="fees-note"></p>
 
       <article class="card">
         <h2 id="stats-title">Dagens elpris</h2>
@@ -343,7 +348,7 @@ function calculator(area) {
         <ol class="cheap-list" id="cheap-list"></ol>
       </article>
 
-      <article class="card" id="compare-card">
+      <article class="card car-only" id="compare-card">
         <h2>Lönar sig timpris för dig?</h2>
         <p class="hint">Jämför vad laddningen kostar per månad med olika elavtal, räknat på dagens priser.</p>
         <form id="compare-form" class="cmp-form" autocomplete="off">
@@ -366,7 +371,7 @@ function calculator(area) {
         <p class="hint" id="compare-note"></p>
       </article>
 
-      <article class="card" id="permil-card">
+      <article class="card car-only" id="permil-card">
         <h2>Vad kostar en mil?</h2>
         <p class="hint">Elbilen jämfört med en bensinbil, räknat på dagens elpriser.</p>
         <form id="permil-form" class="cmp-form" autocomplete="off">

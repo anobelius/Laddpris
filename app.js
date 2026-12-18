@@ -11,7 +11,6 @@
   var DEFAULT_KWH_PER_MIL = 1.8; // för "Annan bil"
 
   var CARS = window.VOLTLADD_CARS; // från cars.js
-  var DEFAULT_CAR = "tesla-model-y-long-range";
 
   function findCar(id) {
     for (var i = 0; i < CARS.length; i++) if (CARS[i].id === id) return CARS[i];
@@ -155,7 +154,13 @@
       o.textContent = c.brand + " " + c.model + " – " + c.kwh + " kWh";
       groups[c.brand].appendChild(o);
     });
-    sel.value = DEFAULT_CAR;
+    // Förstagångsbesök: ingen bil vald förrän besökaren väljer sin egen.
+    var ph = document.createElement("option");
+    ph.value = "";
+    ph.textContent = "Välj din bil";
+    ph.disabled = true;
+    sel.insertBefore(ph, sel.firstChild);
+    sel.value = "";
     var o = document.createElement("option");
     o.value = "custom";
     o.textContent = "Annan bil – ange batteristorlek";
@@ -169,8 +174,18 @@
     if (!fig) return;
     var id = $("car").value, img = IMAGES[id];
     var cap = $("car-photo-credit");
+    var outline = $("car-outline"), photo = $("car-photo-img");
+    if (!id && !document.querySelector("[data-car]")) {
+      // Ingen bil vald än: visa en bilkontur i stället för foto.
+      if (outline) outline.removeAttribute("hidden");
+      photo.hidden = true;
+      fig.hidden = false; cap.hidden = true;
+      return;
+    }
+    if (outline) outline.setAttribute("hidden", "");
+    photo.hidden = false;
     if (!img || document.querySelector("[data-car]")) { fig.hidden = true; cap.hidden = true; return; }
-    $("car-photo-img").src = "bilar/" + id + "-s.webp";
+    photo.src = "bilar/" + id + "-s.webp";
     cap.textContent = "Bilfoto (bearbetat): ";
     var a = document.createElement("a");
     a.href = img.p; a.rel = "noopener"; a.target = "_blank"; a.textContent = img.a || "okänd";
@@ -193,10 +208,11 @@
   }
 
   function readSettings() {
-    var carVal = $("car").value;
+    var carVal = $("car").value || "";
+    var carObj = findCar(carVal);
     var battery = carVal === "custom"
       ? Math.max(0, parseFloat(String($("battery").value).replace(",", ".")) || 0)
-      : findCar(carVal).kwh;
+      : carObj ? carObj.kwh : 0;
     return {
       area: form.querySelector('input[name="area"]:checked').value,
       car: carVal,
@@ -206,14 +222,14 @@
       to: Number($("to").value),
       powerRaw: Number($("power").value),
       // Bilen kan begränsa effekten (ombordladdare, 1-fas). power är det som faktiskt används.
-      power: carPower(Number($("power").value), carVal === "custom" ? null : findCar(carVal)),
+      power: carPower(Number($("power").value), carObj),
       fees: Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
       feesV: 2,
       vat: $("vat").checked,
       losses: $("losses").checked,
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
       kwhPerMil: Math.max(0, parseFloat(String($("cmp-kwh").value).replace(",", ".")) || 0) ||
-        (carVal === "custom" ? DEFAULT_KWH_PER_MIL : findCar(carVal).mil),
+        (carObj ? carObj.mil : DEFAULT_KWH_PER_MIL),
       kwhPerMilRaw: $("cmp-kwh").value,
       fixed: Math.max(0, parseFloat(String($("cmp-fixed").value).replace(",", ".")) || 0),
       fixedRaw: $("cmp-fixed").value,
@@ -364,6 +380,9 @@
     $("to-out").textContent = s.to + " %";
     $("custom-battery-field").hidden = s.car !== "custom";
     saveSettings(s);
+    var noCar = !s.car;
+    $("results").classList.toggle("no-car", noCar);
+    $("pick-card").hidden = !noCar;
 
     if (!currentSlots) return;
     var data = currentSlots;
@@ -372,6 +391,16 @@
     animating = animateNext;
     animateNext = false;
     if (animating) playEnter();
+
+    if (noCar) {
+      // Utan bil visas bara dagens priser, diagrammet och de billigaste timmarna.
+      setStatus("");
+      $("results").hidden = false;
+      renderStats(slots, s, data);
+      renderChart(slots, s, now, null, data);
+      renderCheapest(slots, s, now, data);
+      return;
+    }
 
     if (s.to <= s.from) {
       $("results").hidden = true;
@@ -581,7 +610,7 @@
   // Jämför månadskostnaden för laddning med olika elavtal. Alla priser
   // inkl. moms men exkl. nätavgift och energiskatt, som är samma oavsett avtal.
   function renderCompare(slots, s, best, energy, data) {
-    $("cmp-kwh").placeholder = num(s.car === "custom" ? DEFAULT_KWH_PER_MIL : findCar(s.car).mil, 2);
+    $("cmp-kwh").placeholder = num(findCar(s.car) ? findCar(s.car).mil : DEFAULT_KWH_PER_MIL, 2);
     var withVat = { power: s.power, vat: true, fees: 0 };
 
     var today = slots.filter(function (sl) { return sl.key.slice(0, 10) === data.today; });

@@ -42,7 +42,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=4856aa61">
+  <link rel="stylesheet" href="style.css?v=9c435376">
   <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -95,6 +95,7 @@
           <label class="label" for="car">Bilmodell</label>
           <select id="car" name="car"></select>
           <figure class="calc-photo" id="car-photo" hidden>
+            <svg class="car-outline" id="car-outline" viewBox="0 0 300 200" aria-hidden="true" focusable="false"><path d="M9 165V149C9 139 13 133 30 131L89 123C110 104 129 93 158 92H209C227 92 238 99 251 115L275 123C285 127 291 135 291 147V165M9 165H44M102 165H193M251 165H291M44 165A29 29 0 0 1 102 165M193 165A29 29 0 0 1 251 165M102 123C118 107 131 100 155 100H166V123ZM175 100H205C218 100 229 107 237 117L240 123H175Z"/><circle cx="73" cy="168" r="21"/><circle cx="222" cy="168" r="21"/><circle cx="73" cy="168" r="7"/><circle cx="222" cy="168" r="7"/></svg>
             <img id="car-photo-img" alt="" width="320" height="213">
           </figure>
         </div>
@@ -144,7 +145,11 @@
     <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <section id="results" class="results" hidden>
-      <div class="result-grid">
+      <article class="card pick-card" id="pick-card" hidden>
+        <h2>Välj din bil</h2>
+        <p>Välj bilmodell ovan, så räknar vi ut vad laddningen kostar och när det är billigast att ladda.</p>
+      </article>
+      <div class="result-grid car-only">
         <article class="card stat">
           <h2>Ladda nu</h2>
           <p class="big" id="cost-now">–</p>
@@ -157,8 +162,8 @@
         </article>
       </div>
 
-      <p class="summary" id="summary"></p>
-      <p class="hint fees-note" id="fees-note"></p>
+      <p class="summary car-only" id="summary"></p>
+      <p class="hint fees-note car-only" id="fees-note"></p>
 
       <article class="card">
         <h2 id="stats-title">Dagens elpris</h2>
@@ -190,7 +195,7 @@
         <ol class="cheap-list" id="cheap-list"></ol>
       </article>
 
-      <article class="card" id="compare-card">
+      <article class="card car-only" id="compare-card">
         <h2>Lönar sig timpris för dig?</h2>
         <p class="hint">Jämför vad laddningen kostar per månad med olika elavtal, räknat på dagens priser.</p>
         <form id="compare-form" class="cmp-form" autocomplete="off">
@@ -213,7 +218,7 @@
         <p class="hint" id="compare-note"></p>
       </article>
 
-      <article class="card" id="permil-card">
+      <article class="card car-only" id="permil-card">
         <h2>Vad kostar en mil?</h2>
         <p class="hint">Elbilen jämfört med en bensinbil, räknat på dagens elpriser.</p>
         <form id="permil-form" class="cmp-form" autocomplete="off">
@@ -326,7 +331,7 @@
   </footer>
   <script src="cars.js?v=b2d7d190"></script>
   <script src="bilder.js?v=0ec86603"></script>
-  <script src="app.js?v=31c1adce"></script>
+  <script src="app.js?v=cf9f3c0a"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Audi Q4 e-tron 45?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Audi Q4 e-tron 45 från 20 till 80 procent kräver ungefär 51 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 103 kronor. En full laddning från tomt kostar cirka 171 kronor vid samma pris."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Audi Q4 e-tron 45 hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 4 h 40 min med en laddbox på 11 kW, och ungefär 22 h 30 min från ett vanligt uttag. En full laddning från tomt tar ungefär 7 h 50 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Audi Q4 e-tron 45?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 30 minuter att ladda Audi Q4 e-tron 45 från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Audi Q4 e-tron 45?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,80 kWh per mil kostar det cirka 4,00 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster."}}]}</script>
 </body>
 </html>
