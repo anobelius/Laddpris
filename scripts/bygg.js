@@ -19,7 +19,8 @@ const GUIDE_DATES = {
   "laddbox.html": "2026-12-16",
   "effektavgift.html": "2026-12-16",
   "ladda-bostadsratt.html": "2026-12-16",
-  "snabbladdning.html": "2026-12-17"
+  "snabbladdning.html": "2026-12-17",
+  "elbil-eller-bensinbil.html": "2026-12-18"
 };
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 const updatedLine = (file) => {
@@ -187,6 +188,7 @@ function footer(abs) {
         <a href="${p}effektavgift.html">Effektavgift</a>
         <a href="${p}ladda-bostadsratt.html">Ladda i bostadsrätt</a>
         <a href="${p}snabbladdning.html">Vad kostar snabbladdning?</a>
+        <a href="${p}elbil-eller-bensinbil.html">Elbil eller bensinbil?</a>
         <a href="${p}om.html">Om sajten</a>
         <a href="${p}om.html#kontakt">Kontakt</a>
         <a href="${p}bildkallor.html">Bildkällor</a>
@@ -371,14 +373,14 @@ function calculator(area) {
           </div>
           <div class="field">
             <label class="label" for="pm-petrol">Bensin kr/l</label>
-            <input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="17" inputmode="decimal">
+            <input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="18" inputmode="decimal">
           </div>
           <div class="field">
             <label class="label" for="pm-lpm">Liter/mil</label>
             <input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.6" inputmode="decimal">
           </div>
         </form>
-        <p class="hint">Nätavgift och energiskatt i öre/kWh inkl. moms – se din elräkning. Ändra bensinpriset till dagens pris vid din mack.</p>
+        <p class="hint">Nätavgift och energiskatt i öre/kWh inkl. moms – se din elräkning. Ändra bensinpriset till dagens pris vid din mack. <a href="elbil-eller-bensinbil.html">Jämför även med diesel →</a></p>
         <ul class="cmp-rows" id="permil-rows"></ul>
         <p class="summary" id="permil-summary"></p>
         <p class="hint" id="permil-note"></p>
@@ -824,6 +826,131 @@ written.push(page({
   </main>`
 }));
 
+// ---------- Elbil eller bensinbil ----------
+
+const FAQ_EB = [
+  ["Är det billigare att köra elbil än bensinbil?",
+    "Ja, räknat på drivmedel nästan alltid. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil med ett totalt elpris på 2 kr per kWh, inklusive laddförluster. En bensinbil som drar 0,65 liter per mil kostar runt 11,70 kr per mil med bensin för 18 kr litern (december 2026). Skillnaden minskar om du snabbladdar mycket."],
+  ["Hur mycket sparar man per år med elbil?",
+    "Kör du 1 500 mil om året och laddar hemma sparar du ofta 10 000–12 000 kronor om året i drivmedel jämfört med en bensinbil, med priserna i december 2026. Använd räknaren på sidan för att räkna med din bil, din körsträcka och dagens elpris."],
+  ["Vad händer om man snabbladdar mycket?",
+    "Snabbladdning kostar ofta 5,50–7,50 kr per kWh utan abonnemang. Laddar du bara på snabbladdare kan elbilen kosta ungefär lika mycket per mil som en bensinbil. Läs mer i guiden om vad snabbladdning kostar."],
+  ["Vilka andra kostnader skiljer sig?",
+    "Elbilar har låg fordonsskatt och ingen malus, och servicen är ofta billigare eftersom det inte finns motorolja, avgassystem eller kamrem. Inköpspriset är däremot ofta högre, och försäkring och värdeminskning varierar mellan modeller. Jämför därför hela kostnaden för de bilar du funderar på."],
+  ["Varför höjdes bensinpriset i december 2026?",
+    "Den tillfälliga skattesänkningen på bensin och diesel upphörde den 1 december 2026, vilket höjde priset med ungefär 3 kronor per liter inklusive moms."]
+];
+
+written.push(page({
+  file: "elbil-eller-bensinbil.html",
+  title: `Elbil eller bensinbil – vad kostar det per mil? | ${NAME}`,
+  description: "Räkna ut vad det kostar att köra elbil jämfört med bensinbil och dieselbil per mil, månad och år – med dagens elpris för din bil.",
+  active: "guide",
+  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("elbensin.js")}"></script>`,
+  jsonld: {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ_EB.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+  },
+  body: `  <main class="wrap prose">
+    <h1>Elbil eller bensinbil – vad kostar det att köra?</h1>
+    <p class="lead">En elbil kostar ofta en tredjedel så mycket per mil som en bensinbil – om du laddar hemma. Räkna på din bil med dagens elpris och se vad du sparar per månad och år.</p>${updatedLine("elbil-eller-bensinbil.html")}
+
+    <nav class="toc" aria-label="Innehåll">
+      <a href="#raknare">Räkna på din bil</a>
+      <a href="#exempel">Exempel per år</a>
+      <a href="#varfor">Varför är elbilen billigare?</a>
+      <a href="#andra">Andra kostnader</a>
+      <a href="#fragor">Vanliga frågor</a>
+    </nav>
+
+    <h2 id="raknare">Räkna på din bil</h2>
+    <div class="card">
+      <div class="field">
+        <label class="label" for="eb-car">Elbil</label>
+        <select id="eb-car"></select>
+      </div>
+      <form id="eb-form" class="cmp-form brf-form sn-form" autocomplete="off">
+        <div class="field">
+          <label class="label" for="eb-mil">Mil/månad</label>
+          <input id="eb-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="eb-el">El kr/kWh</label>
+          <input id="eb-el" type="number" min="0" max="20" step="0.01" value="2" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="eb-share">Snabbladdat %</label>
+          <input id="eb-share" type="number" min="0" max="100" step="5" value="10" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="eb-fast">Snabb kr/kWh</label>
+          <input id="eb-fast" type="number" min="0" max="20" step="0.1" value="6.5" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="eb-petrol">Bensin kr/l</label>
+          <input id="eb-petrol" type="number" min="0" max="50" step="0.1" value="18" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="eb-lpm">Bensin l/mil</label>
+          <input id="eb-lpm" type="number" min="0.1" max="3" step="0.05" value="0.65" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="eb-diesel">Diesel kr/l</label>
+          <input id="eb-diesel" type="number" min="0" max="50" step="0.1" value="22" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="eb-dpm">Diesel l/mil</label>
+          <input id="eb-dpm" type="number" min="0.1" max="3" step="0.05" value="0.55" inputmode="decimal">
+        </div>
+      </form>
+      <p class="hint" id="eb-el-note">Hämtar dagens elpris…</p>
+      <ul class="cmp-rows" id="eb-rows"></ul>
+      <p class="summary" id="eb-summary"></p>
+      <p class="hint">Bara drivmedel – inte skatt, försäkring, service eller värdeminskning. Elbilen räknas med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning. Bensin- och dieselpriset är ungefärliga listpriser i december 2026 – ändra till priset vid din mack.</p>
+    </div>
+
+    <h2 id="exempel">Exempel: 1 500 mil om året</h2>
+    <p>Med priser från december 2026 och laddning hemma:</p>
+    <div class="table-scroll">
+      <table class="price-table sn-table">
+        <thead><tr><th scope="col">Bil</th><th scope="col">Per mil</th><th scope="col">Per år</th></tr></thead>
+        <tbody>
+          <tr><td>Elbil, 1,8 kWh/mil, el 2 kr/kWh</td><td>4,00 kr</td><td>6 000 kr</td></tr>
+          <tr><td>Bensinbil, 0,65 l/mil, 18 kr/l</td><td>11,70 kr</td><td>17 550 kr</td></tr>
+          <tr><td>Dieselbil, 0,55 l/mil, 22 kr/l</td><td>12,10 kr</td><td>18 150 kr</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Elbilen sparar alltså runt 11 000–12 000 kronor om året i drivmedel i det här exemplet. Laddar du på de billigaste timmarna blir skillnaden större – se <a href="index.html">när elen är billigast idag</a>.</p>
+
+    ${ad("Sänk elpriset för laddningen", "Med ett elavtal med timpris kan du ladda när elen är som billigast. Jämför elavtal.")}
+
+    <h2 id="varfor">Varför är elbilen billigare att köra?</h2>
+    <ul>
+      <li><strong>Elmotorn är effektiv.</strong> En elbil gör om det mesta av energin till rörelse, medan en bensinmotor förlorar största delen som värme.</li>
+      <li><strong>El är billigare än bensin per energimängd</strong>, särskilt när du laddar hemma på natten.</li>
+      <li><strong>Elbilen tar tillbaka energi</strong> när den bromsar och i nedförsbackar.</li>
+    </ul>
+    <p>Skillnaden blir mindre på vintern, när elbilen drar mer, och om du laddar mycket på dyra snabbladdare. Läs mer om <a href="snabbladdning.html">vad snabbladdning kostar</a>.</p>
+
+    <h2 id="andra">Andra kostnader att räkna med</h2>
+    <ul>
+      <li><strong>Fordonsskatt:</strong> elbilar betalar låg fordonsskatt och ingen malus. Bensin- och dieselbilar betalar mer ju mer koldioxid de släpper ut, och diesel har dessutom ett tillägg. Se exakt skatt för en bil hos <a href="https://www.transportstyrelsen.se/sv/vagtrafik/fordon/Fordonsskatt/" rel="noopener" target="_blank">Transportstyrelsen</a>.</li>
+      <li><strong>Service:</strong> ofta billigare för elbilar – inga oljebyten, ingen kamrem och inget avgassystem. Däck och bromsvätska behöver fortfarande ses över.</li>
+      <li><strong>Inköpspris:</strong> elbilar kostar ofta mer att köpa. Hur snabbt det lönar sig beror på hur långt du kör.</li>
+      <li><strong>Laddbox:</strong> en engångskostnad om du ska ladda hemma, men ger snabbare och säkrare laddning. Läs <a href="laddbox.html">guiden om laddbox</a>.</li>
+      <li><strong>Försäkring och värdeminskning:</strong> varierar mellan modeller – jämför de bilar du är intresserad av.</li>
+    </ul>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${FAQ_EB.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+
+    <p class="hint">Exemplen är ungefärliga och gäller priser i december 2026. Elpriset i räknaren hämtas automatiskt från dagens priser.</p>
+    <p class="cta-row"><a class="btn" href="index.html">Se dagens laddkostnad</a></p>
+  </main>`
+}));
+
 // ---------- Snabbladdning ----------
 
 const FAQ_SNABB = [
@@ -1182,7 +1309,7 @@ const FAQ = [
   ["När kommer morgondagens elpriser?",
     "Spotpriserna för nästa dygn publiceras vanligtvis strax efter kl. 13. Efter det kan du se och planera för nattens och morgondagens billigaste timmar."],
   ["Vad kostar det att köra en mil med elbil?",
-    "Multiplicera bilens förbrukning med vad elen kostar totalt. En elbil som drar 1,8 kWh per mil kostar ungefär 3,60 kr per mil om elen kostar 2 kr per kWh inklusive nätavgift, skatt och moms. En bensinbil som drar 0,6 liter per mil kostar cirka 10 kr per mil med ett literpris på 17 kronor. I kalkylatorn kan du räkna med dagens elpriser."],
+    "Multiplicera bilens förbrukning med vad elen kostar totalt. En elbil som drar 1,8 kWh per mil kostar ungefär 3,60 kr per mil om elen kostar 2 kr per kWh inklusive nätavgift, skatt och moms. En bensinbil som drar 0,6 liter per mil kostar cirka 10,80 kr per mil med ett literpris på 18 kronor. Jämför mer på sidan Elbil eller bensinbil."],
   ["Hur mycket försvinner i laddförluster?",
     "En del av energin blir värme i laddaren och batteriet. Räkna med ungefär 5–15 procent, och mer vid låg laddeffekt från ett vanligt uttag eller i kyla."]
 ];
@@ -1214,6 +1341,7 @@ written.push(page({
       <a href="effektavgift.html">Guide: effektavgift</a>
       <a href="ladda-bostadsratt.html">Ladda i bostadsrätt</a>
       <a href="snabbladdning.html">Vad kostar snabbladdning?</a>
+      <a href="elbil-eller-bensinbil.html">Elbil eller bensinbil?</a>
       <a href="#laddniva">Rätt laddnivå</a>
       <a href="#effektavgift">Håll koll på effekten</a>
       <a href="#fragor">Vanliga frågor</a>

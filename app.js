@@ -235,7 +235,7 @@
     if (s.kwhPerMilRaw) $("cmp-kwh").value = s.kwhPerMilRaw;
     if (s.fixedRaw) $("cmp-fixed").value = s.fixedRaw;
     if (s.gridRaw) $("pm-grid").value = s.gridRaw;
-    if (s.petrolRaw) $("pm-petrol").value = s.petrolRaw;
+    if (s.petrolRaw && s.petrolRaw !== "17") $("pm-petrol").value = s.petrolRaw; // 17 var standard före dec 2026
     if (s.lpmRaw) $("pm-lpm").value = s.lpmRaw;
   }
 
