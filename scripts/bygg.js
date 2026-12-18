@@ -70,21 +70,37 @@ const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const EXPRIS = 2;
 const EXPRIS_TXT = "2 kr";
 
-// Märkesbrickor: egen förkortning i sajtens stil (inga skyddade loggor).
+// Märkesbrickor: förkortning i sajtens stil för märken utan logga i marken/.
 const BRAND_TAG = {
-  "Audi": ["AUDI", 0, "8%"], "BMW": ["BMW", 210, "65%"], "BYD": ["BYD", 195, "50%"],
-  "Citroën": ["CIT", 350, "45%"], "Cupra": ["CUPRA", 25, "45%"], "Ford": ["FORD", 215, "70%"],
-  "Hyundai": ["HYU", 220, "45%"], "Kia": ["KIA", 250, "18%"], "Mercedes-Benz": ["MB", 200, "12%"],
-  "MG": ["MG", 0, "55%"], "Nissan": ["NIS", 0, "40%"], "Polestar": ["PS", 40, "25%"],
+  "Audi": ["AUDI", 0, "8%"], "BMW": ["BMW", 210, "65%"],
+  "Ford": ["FORD", 215, "70%"],
+  "Kia": ["KIA", 250, "18%"], "Mercedes-Benz": ["MB", 200, "12%"],
+  "MG": ["MG", 0, "55%"], "Polestar": ["PS", 40, "25%"],
   "Renault": ["REN", 48, "80%"], "Škoda": ["ŠKODA", 140, "45%"], "Tesla": ["TESLA", 355, "60%"],
   "Toyota": ["TOY", 0, "70%"], "Volkswagen": ["VW", 220, "60%"], "Volvo": ["VOLVO", 210, "30%"]
 };
+// Märkesloggor i marken/<slug>.webp (från användaren). MONO = svart/mörk logga som ljusas upp i mörkt läge.
+const brandSlug = (brand) => brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+const MONO = new Set(["Kia", "MG", "Polestar", "Volkswagen", "Volvo"]);
+const logoSize = (brand) => {
+  const f = path.join(ROOT, "marken", brandSlug(brand) + ".webp");
+  if (!fs.existsSync(f)) return null;
+  const b = fs.readFileSync(f);
+  // WebP lossless (VP8L): bredd/höjd i bitarna efter signaturen 0x2f.
+  if (b.toString("ascii", 12, 16) === "VP8L") {
+    const bits = b.readUInt32LE(21);
+    return [(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1];
+  }
+  return [72, 72];
+};
 const brandTag = (brand) => {
+  const size = logoSize(brand);
+  if (size) return `<img class="brand-logo${MONO.has(brand) ? " mono" : ""}" src="marken/${brandSlug(brand)}.webp" alt="" width="${size[0]}" height="${size[1]}" aria-hidden="true">`;
   const [t, h, sat] = BRAND_TAG[brand] || [brand.slice(0, 3).toUpperCase(), 170, "40%"];
   return `<span class="brand-tag" style="--h:${h};--s:${sat}" title="${brand}" aria-hidden="true">${t}</span>`;
 };
-// Bricka plus märkesnamn, men namnet bara om brickan inte redan säger det (t.ex. "HYU Hyundai" men bara "BMW").
-const tagSays = (brand) => (BRAND_TAG[brand] || [""])[0] === brand.toUpperCase();
+// Logga/bricka plus märkesnamn, men namnet bara om brickan inte redan säger det (t.ex. "BMW").
+const tagSays = (brand) => !logoSize(brand) && (BRAND_TAG[brand] || [""])[0] === brand.toUpperCase();
 const brandLabel = (brand) => `${brandTag(brand)}<span${tagSays(brand) ? ' class="visually-hidden"' : ""}>${brand}</span>`;
 
 const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });

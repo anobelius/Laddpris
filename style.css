@@ -737,3 +737,10 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .pick-box .car-outline { flex: 0 0 96px; width: 96px; max-width: 96px; margin: 0; }
 .pick-box p { margin: 0; color: var(--muted); font-size: .92rem; }
 .pick-box strong { display: block; color: var(--text); font-size: 1rem; }
+
+/* Märkesloggor */
+.brand-logo { display: inline-block; height: 1.35em; width: auto; max-width: 3.2em; object-fit: contain; vertical-align: -.35em; margin-right: 7px; }
+.car-table .brand-logo { height: 1.2em; margin-right: 6px; }
+.card-brand .brand-logo { height: 1.5em; }
+.eyebrow .brand-logo { height: 2em; vertical-align: -.7em; }
+html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg); }
