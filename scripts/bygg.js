@@ -64,16 +64,7 @@ const carName = (c) => `${c.brand} ${c.model}`;
 const carFile = (c) => `ladda-${c.id}.html`;
 
 // Svensk talformattering
-// Bilfoton från Wikimedia Commons (fria licenser), se scripts/bilder.json.
-const IMG_FILE = path.join(__dirname, "bilder.json");
-const IMG = fs.existsSync(IMG_FILE) ? JSON.parse(fs.readFileSync(IMG_FILE, "utf8")) : {};
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const hasImg = (c) => !!IMG[c.id] && fs.existsSync(path.join(ROOT, "bilar", c.id + ".webp"));
-const credit = (c) => {
-  const i = IMG[c.id];
-  return `Foto (bearbetat): <a href="${esc(i.page)}" rel="noopener" target="_blank">${esc(i.artist || "okänd")}</a>, <a href="${esc(i.licenseUrl || i.page)}" rel="noopener license" target="_blank">${esc(i.license)}</a>, via Wikimedia Commons`;
-};
-const thumb = (c, cls = "car-thumb") => hasImg(c) ? `<img class="${cls}" src="bilar/${c.id}-s.webp" alt="" width="320" height="213" loading="lazy">` : "";
 
 // Antaget totalpris (spot + nätavgift + skatt + moms) i exemplen. Ses över varje år.
 const EXPRIS = 2;
@@ -195,7 +186,6 @@ function footer(abs) {
         <a href="${p}volvo-laddhybrid.html">Volvo laddhybrid</a>
         <a href="${p}om.html">Om sajten</a>
         <a href="${p}om.html#kontakt">Kontakt</a>
-        <a href="${p}bildkallor.html">Bildkällor</a>
       </nav>
       <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
       <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
@@ -250,7 +240,6 @@ function calculator(area) {
           <select id="car" name="car"></select>
           <figure class="calc-photo" id="car-photo" hidden>
             ${CAR_OUTLINE("car-outline")}
-            <img id="car-photo-img" alt="" width="320" height="213">
           </figure>
         </div>
 
@@ -293,7 +282,6 @@ function calculator(area) {
           <label class="check"><input type="checkbox" id="losses" name="losses" checked> Räkna med laddförluster (ca 10 %)</label>
         </details>
       </form>
-      <p class="photo-credit" id="car-photo-credit" hidden></p>
     </section>
 
     <div id="status" class="status" role="status" aria-live="polite"></div>
@@ -410,14 +398,11 @@ function areaCards(except) {
 
 function carCards(list) {
   return `<div class="area-grid">
-        ${list.map((c) => `<a class="area-card car-card" href="${carFile(c)}">${thumb(c, "card-photo")}<span class="card-brand">${brandLabel(c.brand)}</span><strong class="car-model">${c.model}</strong><small>${c.kwh} kWh · laddkostnad →</small></a>`).join("\n        ")}
+        ${list.map((c) => `<a class="area-card car-card" href="${carFile(c)}"><span class="card-brand">${brandLabel(c.brand)}</span><strong class="car-model">${c.model}</strong><small>${c.kwh} kWh · laddkostnad →</small></a>`).join("\n        ")}
       </div>`;
 }
 
-const IMG_JS = {};
-for (const c of CARS) if (hasImg(c)) IMG_JS[c.id] = { a: IMG[c.id].artist, l: IMG[c.id].license, p: IMG[c.id].page, u: IMG[c.id].licenseUrl };
-fs.writeFileSync(path.join(ROOT, "bilder.js"), "/* Genereras av scripts/bygg.js – redigera inte. */\nwindow.VOLTLADD_IMAGES = " + JSON.stringify(IMG_JS) + ";\n");
-const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilder.js")}"></script>\n  <script src="${ver("app.js")}"></script>`;
+const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("app.js")}"></script>`;
 const written = [];
 
 // ---------- Startsidan ----------
@@ -548,7 +533,6 @@ for (const c of CARS) {
   const others = [...CARS.filter((o) => o !== c && o.brand === c.brand), ...POPULAR.filter((o) => o !== c && o.brand !== c.brand)].slice(0, 6);
   written.push(page({
     file: carFile(c),
-    ogImage: fs.existsSync(path.join(ROOT, "og", c.id + ".jpg")) ? `og/${c.id}.jpg` : null,
     title: `Vad kostar det att ladda en ${name}? | ${NAME}`,
     description: `Se vad det kostar att ladda en ${name} (${c.kwh} kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.`,
     active: "",
@@ -564,10 +548,6 @@ for (const c of CARS) {
       <h1>Vad kostar det att ladda en ${name}?</h1>
       <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. Välj elområde och laddnivå nedan så räknar ${NAME} ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
     </section>
-    ${hasImg(c) ? `<figure class="car-photo">
-      <div class="car-stage"><img src="bilar/${c.id}.webp" alt="${esc(name)}" width="800" height="533"></div>
-      <figcaption>${credit(c)}</figcaption>
-    </figure>` : ""}
 
     <div class="fact-grid">
       <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} kWh</strong><small>användbar kapacitet</small></div>
@@ -634,7 +614,7 @@ written.push(page({
           ${CARS.map((c) => {
             const nb = `<span class="visually-hidden">${c.brand} </span>${c.model.replace(/-/g, "\u2011")}`; // bryt inte rader vid bindestreck
             const label = `<a href="${carFile(c)}">${nb}</a>`;
-            return `<tr><td><span class="car-cell">${thumb(c)}<span>${brandTag(c.brand)}${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
+            return `<tr><td><span class="car-cell"><span>${brandTag(c.brand)}${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
           }).join("\n          ")}
         </tbody>
       </table>
@@ -1812,27 +1792,6 @@ page({
     <p><a href="/elpris-se1.html">SE1</a> · <a href="/elpris-se2.html">SE2</a> · <a href="/elpris-se3.html">SE3</a> · <a href="/elpris-se4.html">SE4</a> · <a href="/guide.html">Guide</a></p>
   </main>`
 });
-
-// ---------- Bildkällor ----------
-
-written.push(page({
-  file: "bildkallor.html",
-  title: `Bildkällor – ${NAME}`,
-  description: `Fotograf, licens och källa för alla bilfoton på ${NAME}. Bilderna kommer från Wikimedia Commons och är bearbetade.`,
-  active: "",
-  body: `  <main class="wrap prose">
-    <h1>Bildkällor</h1>
-    <p class="lead">Bilfotona på ${NAME} kommer från <a href="https://commons.wikimedia.org" rel="noopener" target="_blank">Wikimedia Commons</a> och används enligt sina fria licenser. Bilderna har bearbetats: bakgrunden är borttagen, registreringsskyltar är suddade, en skugga är tillagd, rutorna är tonade, vissa bilder är spegelvända så att alla bilar pekar åt samma håll och bilderna är beskurna och förminskade. De bearbetade bilderna får användas under samma licens som originalet. Bilderna visar modellen men inte nödvändigtvis exakt den version, färg eller årsmodell som anges.</p>
-    <div class="table-scroll">
-      <table class="price-table lb-table">
-        <thead><tr><th>Bil</th><th>Fotograf och licens</th></tr></thead>
-        <tbody>
-          ${CARS.filter(hasImg).map((c) => `<tr><td>${esc(carName(c))}</td><td>${credit(c)}</td></tr>`).join("\n          ")}
-        </tbody>
-      </table>
-    </div>
-  </main>`
-}));
 
 // ---------- sitemap.xml ----------
 

@@ -180,33 +180,11 @@
     sel.appendChild(o);
   }
 
-  // Visa foto på vald bil (inte på bilsidor, där fotot redan syns överst).
-  var IMAGES = window.VOLTLADD_IMAGES || {};
+  // Ingen bil vald än: visa en bilkontur. När en bil är vald döljs den.
   function renderPhoto() {
     var fig = $("car-photo");
     if (!fig) return;
-    var id = $("car").value, img = IMAGES[id];
-    var cap = $("car-photo-credit");
-    var outline = $("car-outline"), photo = $("car-photo-img");
-    if (!id && !document.querySelector("[data-car]")) {
-      // Ingen bil vald än: visa en bilkontur i stället för foto.
-      if (outline) outline.removeAttribute("hidden");
-      photo.hidden = true;
-      fig.hidden = false; cap.hidden = true;
-      return;
-    }
-    if (outline) outline.setAttribute("hidden", "");
-    photo.hidden = false;
-    if (!img || document.querySelector("[data-car]")) { fig.hidden = true; cap.hidden = true; return; }
-    photo.src = "bilar/" + id + "-s.webp";
-    cap.textContent = "Bilfoto (bearbetat): ";
-    var a = document.createElement("a");
-    a.href = img.p; a.rel = "noopener"; a.target = "_blank"; a.textContent = img.a || "okänd";
-    var l = document.createElement("a");
-    l.href = img.u || img.p; l.rel = "noopener license"; l.target = "_blank"; l.textContent = img.l;
-    cap.append(a, ", ", l);
-    fig.hidden = false;
-    cap.hidden = false;
+    fig.hidden = !!($("car").value || document.querySelector("[data-car]"));
   }
 
   // Laddeffekt med hänsyn till bilen. Laddboxens val: 2,3/3,7/7,4 kW är 1-fas,
