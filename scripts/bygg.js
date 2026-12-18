@@ -327,6 +327,8 @@ function calculator(area) {
       <p class="summary car-only" id="summary"></p>
       <p class="hint fees-note car-only" id="fees-note"></p>
 
+      ${ad("Hitta ett elavtal med timpris", "Jämför elavtal och se vad du kan spara på laddningen.")}
+
       <article class="card">
         <h2 id="stats-title">Dagens elpris</h2>
         <div class="stats3">
@@ -402,8 +404,6 @@ function calculator(area) {
         <p class="summary" id="permil-summary"></p>
         <p class="hint" id="permil-note"></p>
       </article>
-
-      ${ad("Hitta ett elavtal med timpris", "Jämför elavtal och se vad du kan spara på laddningen.")}
     </section>`;
 }
 
