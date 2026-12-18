@@ -2,7 +2,8 @@
  * Användbar batterikapacitet (kWh) och ungefärlig blandad förbrukning (kWh/mil),
  * avrundade värden. Förbrukningen är högre vintertid.
  * id:t sparas i besökarnas webbläsare och används i sidadresser – ändra det inte.
- * popular: true ger en egen sida, ladda-<id>.html.
+ * Alla bilar får en egen sida, ladda-<id>.html. popular: true visar bilen bland
+ * "Populära bilar" på startsidan.
  * ac: största laddeffekt med växelström (kW) i standardutförande. fas: 1 betyder att
  * bilen bara laddar på en fas – då ger en laddbox på 3 × 16 A bara ca 3,7 kW.
  * dc: ungefärlig tid i minuter för snabbladdning 10–80 % under goda förhållanden,
