@@ -492,7 +492,7 @@ for (const [area, info] of Object.entries(AREAS)) {
   const file = `elpris-${area.toLowerCase()}.html`;
   written.push(page({
     file,
-    title: `Elpris idag ${area} ${info.city} och ${info.city2} – billigast att ladda elbilen | ${NAME}`,
+    title: `Elpris idag ${area} ${info.city} och ${info.city2} – Billigast att ladda elbilen | ${NAME}`,
     description: `Dagens elpris i elområde ${area} (${info.city} och ${info.city2}) timme för timme. Se vad det kostar att ladda elbilen nu och när det är billigast idag och i natt.`,
     active: "",
     scripts: SCRIPT,
@@ -671,7 +671,7 @@ const FAQ_TOMORROW = [
 
 written.push(page({
   file: "elpris-imorgon.html",
-  title: `Elpris imorgon – timpris för SE1, SE2, SE3 och SE4 | ${NAME}`,
+  title: `Elpris imorgon – Timpris för SE1, SE2, SE3 och SE4 | ${NAME}`,
   description: "Se morgondagens elpris timme för timme i ditt elområde. Billigaste och dyraste timmen, snittpris och jämförelse med idag för SE1–SE4.",
   active: "",
   scripts: `\n  <script src="${ver("imorgon.js")}"></script>`,
@@ -764,7 +764,7 @@ const FAQ_BRF = [
 
 written.push(page({
   file: "ladda-bostadsratt.html",
-  title: `Ladda elbil i bostadsrätt – regler, bidrag och kostnad | ${NAME}`,
+  title: `Ladda elbil i bostadsrätt – Regler, bidrag och kostnad | ${NAME}`,
   description: "Så får du laddning i din bostadsrättsförening: nya rätten att begära laddpunkt från 2026, bidraget Ladda bilen, vem som betalar och vad laddningen kostar.",
   active: "guide",
   scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("brf.js")}"></script>`,
@@ -908,7 +908,7 @@ if (HIST) {
 
   written.push(page({
     file: "elpris-historik.html",
-    title: `Elpris historik – snittpris per månad och år, SE1–SE4 | ${NAME}`,
+    title: `Elpris historik – Snittpris per månad och år, SE1–SE4 | ${NAME}`,
     description: `Elprisets historik för SE1, SE2, SE3 och SE4: snittpris per dag, månad och år sedan 2022. ${monthName(last.k)[0].toUpperCase() + monthName(last.k).slice(1)}: ${o(last.v.SE3)} öre/kWh i SE3. Uppdateras varje dag.`,
     active: "",
     scripts: `\n  <script src="${ver("elhistorik.js")}"></script>`,
@@ -1045,7 +1045,7 @@ const FAQ_EB = [
 
 written.push(page({
   file: "elbil-eller-bensinbil.html",
-  title: `Elbil eller bensinbil – vad kostar det per mil? | ${NAME}`,
+  title: `Elbil eller bensinbil – Vad kostar det per mil? | ${NAME}`,
   description: "Räkna ut vad det kostar att köra elbil jämfört med bensinbil och dieselbil per mil, månad och år – med dagens elpris för din bil.",
   active: "guide",
   scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("elbensin.js")}"></script>`,
@@ -1293,7 +1293,7 @@ const FAQ_EFF = [
 
 written.push(page({
   file: "effektavgift.html",
-  title: `Effektavgift och elbil – så påverkas din nätavgift | ${NAME}`,
+  title: `Effektavgift och elbil – Så påverkas din nätavgift | ${NAME}`,
   description: "Vad är effektavgift och hur påverkar den laddningen av elbilen? Räkna ut vad laddningen kostar i effektavgift och se hur du håller nere dina effekttoppar.",
   active: "guide",
   scripts: `\n  <script src="${ver("effekt.js")}"></script>`,
@@ -1385,7 +1385,7 @@ const FAQ_BOX = [
 
 written.push(page({
   file: "laddbox.html",
-  title: `Laddbox – vilken ska jag välja och vad kostar det? | ${NAME}`,
+  title: `Laddbox – Vilken ska jag välja och vad kostar det? | ${NAME}`,
   description: "Guide till laddbox för elbil: rätt effekt, 1-fas eller 3-fas, vad laddbox och installation kostar, skattereduktion för grön teknik och smarta funktioner.",
   active: "guide",
   scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("laddbox.js")}"></script>`,
@@ -1506,7 +1506,7 @@ const FAQ = [
 
 written.push(page({
   file: "guide.html",
-  title: `Så laddar du elbilen billigast – guide | ${NAME}`,
+  title: `Så laddar du elbilen billigast – Guide | ${NAME}`,
   description: "Guide: så laddar du elbilen så billigt som möjligt. Rätt elavtal, rätt timmar, laddbox eller uttag, laddförluster och effektavgift.",
   active: "guide",
   jsonld: {
