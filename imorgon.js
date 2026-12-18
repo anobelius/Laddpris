@@ -82,6 +82,14 @@
     return h + "–" + String(next).padStart(2, "0");
   }
 
+  // Svag toning i högerkanten när diagrammet går att svepa åt höger.
+  function scrollHint(el) {
+    if (!el) return;
+    var upd = function () { el.classList.toggle("more", el.scrollLeft + el.clientWidth < el.scrollWidth - 4); };
+    if (!el._hint) { el._hint = true; el.addEventListener("scroll", upd, { passive: true }); window.addEventListener("resize", upd); }
+    upd();
+  }
+
   var shownArea = null;
   function render() {
     var area = currentArea();
@@ -158,6 +166,7 @@
         bar.append(v, col, l);
         chart.appendChild(bar);
       });
+      scrollHint(chart.parentNode);
       // Staplarna växer fram när man byter elområde.
       if (shownArea !== area) {
         shownArea = area;

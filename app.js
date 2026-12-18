@@ -466,6 +466,14 @@
     renderCompare(slots, s, best, energy, data);
   }
 
+  // Svag toning i högerkanten när diagrammet går att svepa åt höger.
+  function scrollHint(el) {
+    if (!el) return;
+    var upd = function () { el.classList.toggle("more", el.scrollLeft + el.clientWidth < el.scrollWidth - 4); };
+    if (!el._hint) { el._hint = true; el.addEventListener("scroll", upd, { passive: true }); window.addEventListener("resize", upd); }
+    upd();
+  }
+
   function renderChart(slots, s, now, best, data) {
     var hours = hourly(slots, spotOnly(s)).filter(function (h) { return h.end.getTime() > now; });
     var chart = $("chart");
@@ -523,6 +531,7 @@
     if (quarter) notes.push("Priserna sätts per kvart – staplarna visar timmens medelpris, men beräkningen använder kvartspriserna.");
     if (!data.hasTomorrow) notes.push("Morgondagens priser publiceras vanligtvis runt kl. 13.");
     $("chart-note").textContent = notes.join(" ");
+    scrollHint($("chart").parentNode);
     $("chart").setAttribute("aria-label", "Stapeldiagram med elpris per timme, från " +
       ore(min) + " till " + ore(max) + " per kWh");
   }

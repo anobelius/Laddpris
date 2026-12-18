@@ -508,7 +508,7 @@ const carPower = (box, c) => {
 const hrs = (h) => {
   const m = h >= 10 ? Math.round(h * 2) * 30 : Math.round(h * 6) * 10;
   const H = Math.floor(m / 60), M = m % 60;
-  return "ca " + (H ? H + " h" : "") + (H && M ? " " : "") + (M ? M + " min" : "");
+  return (H ? H + " h" : "") + (H && M ? " " : "") + (M ? M + " min" : "");
 };
 
 for (const c of CARS) {
@@ -518,18 +518,19 @@ for (const c of CARS) {
   const range = c.kwh / c.mil;
   const perMil = (p) => (c.mil / LOSS) * p;
   const pBox = carPower(11, c);
+  const kwTxt = (v) => fmt(v, v % 1 ? 1 : 0) + "\u00a0kW";
   const timeRows = [
-    ["Vanligt uttag (2,3 kW)", 2.3],
-    ["Laddbox 1-fas 16 A (3,7 kW)", carPower(3.7, c)],
-    ...(c.fas === 1 ? [[`Laddbox 1-fas 32 A (${fmt(carPower(7.4, c), 1)} kW)`, carPower(7.4, c)]] : []),
-    [`Laddbox 3-fas 11 kW${pBox < 11 ? ` (bilen tar ${fmt(pBox, 1)} kW)` : ""}`, pBox],
-    ...(c.ac >= 22 ? [["Laddbox 3-fas 22 kW", carPower(22, c)]] : [])
+    ["Vanligt uttag", 2.3, 2.3],
+    ["Laddbox 1\u2011fas 16\u00a0A", 3.7, carPower(3.7, c)],
+    ...(c.fas === 1 ? [["Laddbox 1\u2011fas 32\u00a0A", 7.4, carPower(7.4, c)]] : []),
+    ["Laddbox 3\u2011fas 16\u00a0A", 11, pBox],
+    ...(c.ac >= 22 ? [["Laddbox 3\u2011fas 32\u00a0A", 22, carPower(22, c)]] : [])
   ];
   const faq = [
     [`Vad kostar det att ladda en ${name}?`,
       `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris.`],
     [`Hur lång tid tar det att ladda en ${name} hemma?`,
-      `Från 20 till 80 procent tar det ${hrs(e2080 / pBox)} med en laddbox på 11 kW${pBox < 11 ? `, eftersom bilen bara laddar på en fas med ungefär ${fmt(pBox, 1)} kW` : ""}, och ${hrs(e2080 / 2.3)} från ett vanligt uttag. En full laddning från tomt tar ${hrs(eFull / pBox)} med laddboxen.`],
+      `Från 20 till 80 procent tar det ungefär ${hrs(e2080 / pBox)} med en laddbox på 11 kW${pBox < 11 ? `, eftersom bilen bara laddar på en fas med ungefär ${fmt(pBox, 1)} kW` : ""}, och ungefär ${hrs(e2080 / 2.3)} från ett vanligt uttag. En full laddning från tomt tar ungefär ${hrs(eFull / pBox)} med laddboxen.`],
     [`Hur snabbt kan man snabbladda en ${name}?`,
       `På en snabbladdare tar det ungefär ${c.dc} minuter att ladda ${name} från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.`],
     [`Vad kostar det att köra en mil med en ${name}?`,
@@ -584,9 +585,9 @@ for (const c of CARS) {
       <div class="table-scroll">
         <table class="price-table lb-table lb-times">
           <thead><tr><th>Laddning</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
-          <tbody>
-            ${timeRows.map(([label, kw]) => `<tr><td>${label}</td><td>${hrs(e2080 / kw)}</td><td>${hrs(eFull / kw)}</td></tr>`).join("\n            ")}
-            <tr><td>Snabbladdare (10–80 %)</td><td colspan="2">ca ${c.dc} min</td></tr>
+          <tbody class="time-rows">
+            ${timeRows.map(([label, box, kw]) => `<tr><td>${label}<small class="lb-limit">${kwTxt(box)}${kw < box ? ` – bilen tar ${kwTxt(kw)}` : ""}</small></td><td>${hrs(e2080 / kw)}</td><td>${hrs(eFull / kw)}</td></tr>`).join("\n            ")}
+            <tr><td>Snabbladdare<small class="lb-limit">10–80 %</small></td><td colspan="2">${c.dc} min</td></tr>
           </tbody>
         </table>
       </div>

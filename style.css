@@ -711,3 +711,5 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
 html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:hover { color: var(--brand-dark); }
 .updated, .prose .updated { margin: -4px 0 14px; font-size: .85rem; color: var(--muted); }
 .lb-limit { color: var(--muted); font-size: .78rem; }
+.time-rows .lb-limit { display: block; font-weight: 400; }
+.chart-scroll.more { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
