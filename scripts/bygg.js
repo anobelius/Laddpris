@@ -32,21 +32,25 @@ const updatedLine = (file) => {
 const AREAS = {
   SE1: {
     city: "Luleå",
+    city2: "Kiruna",
     cities: "Luleå, Kiruna och Gällivare",
     text: "Elområde 1 är Sveriges nordligaste elområde. Här finns mycket vattenkraft och förhållandevis liten förbrukning, så elpriset är ofta bland de lägsta i landet. Skillnaden mellan dyra och billiga timmar kan ändå bli stor, särskilt under kalla vinterdagar."
   },
   SE2: {
     city: "Sundsvall",
+    city2: "Umeå",
     cities: "Sundsvall, Umeå och Östersund",
     text: "Elområde 2 omfattar stora delar av Norrland och har gott om vattenkraft och vindkraft. Priserna ligger ofta nära dem i SE1, men när det blåser mycket eller lite kan priset svänga kraftigt mellan timmarna."
   },
   SE3: {
     city: "Stockholm",
+    city2: "Göteborg",
     cities: "Stockholm, Göteborg, Uppsala, Västerås och Örebro",
     text: "Elområde 3 är det största elområdet sett till antal invånare och elförbrukning. Priset påverkas både av vattenkraften i norr och av elpriserna i grannländerna, och skillnaden mellan dag och natt kan vara stor. Därför lönar det sig ofta att välja rätt laddtimmar."
   },
   SE4: {
     city: "Malmö",
+    city2: "Helsingborg",
     cities: "Malmö, Helsingborg, Lund och Kristianstad",
     text: "Elområde 4 i södra Sverige har ofta de högsta elpriserna, eftersom området har mindre egen elproduktion och är tätt sammankopplat med elmarknaden i Danmark och Tyskland. Här kan det göra stor skillnad att ladda under dygnets billigaste timmar."
   }
@@ -239,7 +243,7 @@ const ad = (title, text) => `<aside class="card ad">
 
 function calculator(area) {
   const radios = Object.keys(AREAS)
-    .map((a) => `<label><input type="radio" name="area" value="${a}"${a === area ? " checked" : ""}><span>${a}<small>${AREAS[a].city}</small></span></label>`)
+    .map((a) => `<label><input type="radio" name="area" value="${a}"${a === area ? " checked" : ""}><span>${a}<small>${AREAS[a].city}<br>${AREAS[a].city2}</small></span></label>`)
     .join("\n            ");
   return `<section class="card" aria-labelledby="settings-title">
       <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
@@ -407,7 +411,7 @@ function areaCards(except) {
   return `<div class="area-grid">
         ${Object.keys(AREAS)
           .filter((a) => a !== except)
-          .map((a) => `<a class="area-card" href="elpris-${a.toLowerCase()}.html"><strong>${a}</strong><span>${AREAS[a].city}</span><small>Elpris idag →</small></a>`)
+          .map((a) => `<a class="area-card" href="elpris-${a.toLowerCase()}.html"><strong>${a}</strong><span>${AREAS[a].city}, ${AREAS[a].city2}</span><small>Elpris idag →</small></a>`)
           .join("\n        ")}
       </div>`;
 }
@@ -682,7 +686,7 @@ written.push(page({
         <div class="field">
           <span class="label" id="area-label">Elområde</span>
           <div class="segmented" role="radiogroup" aria-labelledby="area-label">
-            ${Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}</small></span></label>`).join("\n            ")}
+            ${Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}<br>${AREAS[a].city2}</small></span></label>`).join("\n            ")}
           </div>
         </div>
         <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
@@ -941,7 +945,7 @@ if (HIST) {
         <div class="field">
           <span class="label" id="area-label">Elområde</span>
           <div class="segmented" role="radiogroup" aria-labelledby="area-label">
-            ${AR.map((a) => `<label><input type="radio" name="area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}</small></span></label>`).join("\n            ")}
+            ${AR.map((a) => `<label><input type="radio" name="area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}<br>${AREAS[a].city2}</small></span></label>`).join("\n            ")}
           </div>
         </div>
         <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
@@ -1100,7 +1104,7 @@ function pickBox(id, text) {
         <div class="field">
           <span class="label" id="ph-area-label">Elområde</span>
           <div class="segmented" role="radiogroup" aria-labelledby="ph-area-label">
-            ${Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}</small></span></label>`).join("\n            ")}
+            ${Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}<br>${AREAS[a].city2}</small></span></label>`).join("\n            ")}
           </div>
         </div>
         <div class="field">

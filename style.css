@@ -160,7 +160,7 @@ input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px;
 
 .segmented {
   display: grid;
-  grid-template-columns: repeat(var(--n, 4), 1fr);
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
   gap: 6px;
 }
 .segmented.seg3 { --n: 3; }
@@ -177,7 +177,7 @@ input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px;
   background: var(--bg);
   transition: background .15s, border-color .15s;
 }
-.segmented small { font-weight: 400; font-size: .72rem; color: var(--muted); }
+.segmented small { font-weight: 400; font-size: .72rem; line-height: 1.25; color: var(--muted); text-align: center; }
 .segmented input:checked + span { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
 .segmented input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 1px; }
 
@@ -684,3 +684,6 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .card-brand .brand-logo { height: 1.5em; }
 .eyebrow .brand-logo { height: 2em; vertical-align: -.7em; }
 html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg); }
+/* Två städer under elområdesknapparna: mindre text i smala fönster */
+@media (max-width: 400px) { .segmented small { font-size: .66rem; letter-spacing: -.01em; } .segmented span { padding-left: 2px; padding-right: 2px; } }
+@media (max-width: 340px) { .segmented small { font-size: .6rem; } }

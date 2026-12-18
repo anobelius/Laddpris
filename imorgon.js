@@ -9,6 +9,7 @@
   var STORAGE_KEY = "voltladd-settings-v1"; // delas med kalkylatorn
   var AREAS = ["SE1", "SE2", "SE3", "SE4"];
   var CITY = { SE1: "Luleå", SE2: "Sundsvall", SE3: "Stockholm", SE4: "Malmö" };
+  var CITIES = { SE1: "Luleå, Kiruna", SE2: "Sundsvall, Umeå", SE3: "Stockholm, Göteborg", SE4: "Malmö, Helsingborg" };
 
   var $ = function (id) { return document.getElementById(id); };
   var cache = {};
@@ -216,7 +217,7 @@
         link.className = "area-card" + (a === currentArea() ? " current" : "");
         link.href = "elpris-" + a.toLowerCase() + ".html";
         var s = document.createElement("strong"); s.textContent = a;
-        var c = document.createElement("span"); c.textContent = CITY[a];
+        var c = document.createElement("span"); c.textContent = CITIES[a];
         var p = document.createElement("small");
         p.textContent = rows ? "Snitt " + ore(avg(hourly(rows, vat))) : "–";
         link.append(s, c, p);
