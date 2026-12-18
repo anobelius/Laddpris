@@ -75,13 +75,13 @@ const BRAND_TAG = {
   "Audi": ["AUDI", 0, "8%"], "BMW": ["BMW", 210, "65%"],
   "Ford": ["FORD", 215, "70%"],
   "Kia": ["KIA", 250, "18%"], "Mercedes-Benz": ["MB", 200, "12%"],
-  "MG": ["MG", 0, "55%"], "Polestar": ["PS", 40, "25%"],
+  "Polestar": ["PS", 40, "25%"],
   "Renault": ["REN", 48, "80%"], "Škoda": ["ŠKODA", 140, "45%"], "Tesla": ["TESLA", 355, "60%"],
   "Toyota": ["TOY", 0, "70%"], "Volkswagen": ["VW", 220, "60%"], "Volvo": ["VOLVO", 210, "30%"]
 };
 // Märkesloggor i marken/<slug>.webp (från användaren). MONO = svart/mörk logga som ljusas upp i mörkt läge.
 const brandSlug = (brand) => brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const MONO = new Set(["Kia", "MG", "Polestar", "Volkswagen", "Volvo"]);
+const MONO = new Set(["Kia", "Polestar", "Volkswagen", "Volvo"]);
 const logoSize = (brand) => {
   const f = path.join(ROOT, "marken", brandSlug(brand) + ".webp");
   if (!fs.existsSync(f)) return null;

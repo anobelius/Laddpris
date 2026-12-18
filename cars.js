@@ -27,7 +27,6 @@ window.VOLTLADD_CARS = [
   { id: "kia-niro-ev", brand: "Kia", model: "Niro EV", kwh: 65, mil: 1.7, ac: 11, dc: 45 },
   { id: "mercedes-benz-eqa-250", brand: "Mercedes-Benz", model: "EQA 250+", kwh: 70, mil: 1.7, ac: 11, dc: 35, popular: true },
   { id: "mercedes-benz-eqe-300", brand: "Mercedes-Benz", model: "EQE 300", kwh: 89, mil: 1.7, ac: 11, dc: 30 },
-  { id: "mg-mg4-long-range", brand: "MG", model: "MG4 Long Range", kwh: 62, mil: 1.7, ac: 11, dc: 30 },
   { id: "polestar-2-long-range", brand: "Polestar", model: "2 Long Range", kwh: 79, mil: 1.7, ac: 11, dc: 30, popular: true },
   { id: "polestar-3-long-range", brand: "Polestar", model: "3 Long Range", kwh: 107, mil: 2.1, ac: 11, dc: 30 },
   { id: "polestar-4-long-range", brand: "Polestar", model: "4 Long Range", kwh: 94, mil: 1.9, ac: 11, dc: 30 },
