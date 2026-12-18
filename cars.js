@@ -9,7 +9,9 @@
  * dc: ungefärlig tid i minuter för snabbladdning 10–80 % under goda förhållanden,
  * avrundad till 5 minuter (tillverkarens uppgifter och oberoende tester).
  * kwh och mil är kontrollerade mot ev-database.org (dec 2026). Där en modell finns
- * med flera batterier avser värdet versionen som namnet anger. */
+ * med flera batterier avser värdet versionen som namnet anger. Bilarna som lades till
+ * 2026-12-18 (fler Tesla, Mercedes-Benz, Volvo och Škoda) har ungefärliga värden som
+ * inte är kontrollerade mot ev-database.org – ses över i januari. */
 window.VOLTLADD_CARS = [
   { id: "audi-q4-e-tron-45", brand: "Audi", model: "Q4 e-tron 45", kwh: 77, mil: 1.8, ac: 11, dc: 30, popular: true },
   { id: "audi-q6-e-tron", brand: "Audi", model: "Q6 e-tron quattro", kwh: 95, mil: 2.0, ac: 11, dc: 20 },
@@ -26,26 +28,42 @@ window.VOLTLADD_CARS = [
   { id: "kia-ev6-long-range", brand: "Kia", model: "EV6 Long Range", kwh: 80, mil: 1.8, ac: 11, dc: 20, popular: true },
   { id: "kia-ev9", brand: "Kia", model: "EV9", kwh: 96, mil: 2.2, ac: 11, dc: 25 },
   { id: "kia-niro-ev", brand: "Kia", model: "Niro EV", kwh: 65, mil: 1.7, ac: 11, dc: 45 },
+  { id: "mercedes-benz-cla-250", brand: "Mercedes-Benz", model: "CLA 250+", kwh: 85, mil: 1.4, ac: 11, dc: 20 },
   { id: "mercedes-benz-eqa-250", brand: "Mercedes-Benz", model: "EQA 250+", kwh: 70, mil: 1.7, ac: 11, dc: 35, popular: true },
+  { id: "mercedes-benz-eqb-250", brand: "Mercedes-Benz", model: "EQB 250+", kwh: 70, mil: 1.8, ac: 11, dc: 30 },
   { id: "mercedes-benz-eqe-300", brand: "Mercedes-Benz", model: "EQE 300", kwh: 89, mil: 1.7, ac: 11, dc: 30 },
+  { id: "mercedes-benz-eqe-suv-350", brand: "Mercedes-Benz", model: "EQE SUV 350+", kwh: 89, mil: 1.9, ac: 11, dc: 30 },
+  { id: "mercedes-benz-eqs-450", brand: "Mercedes-Benz", model: "EQS 450+", kwh: 108, mil: 1.8, ac: 11, dc: 30 },
+  { id: "mercedes-benz-eqs-suv-450", brand: "Mercedes-Benz", model: "EQS SUV 450 4MATIC", kwh: 108, mil: 2.2, ac: 11, dc: 30 },
   { id: "polestar-2-long-range", brand: "Polestar", model: "2 Long Range", kwh: 79, mil: 1.7, ac: 11, dc: 30, popular: true },
   { id: "polestar-3-long-range", brand: "Polestar", model: "3 Long Range", kwh: 107, mil: 2.1, ac: 11, dc: 30 },
   { id: "polestar-4-long-range", brand: "Polestar", model: "4 Long Range", kwh: 94, mil: 1.9, ac: 11, dc: 30 },
   { id: "renault-megane-e-tech", brand: "Renault", model: "Megane E-Tech", kwh: 60, mil: 1.5, ac: 11, dc: 35 },
+  { id: "skoda-elroq-50", brand: "Škoda", model: "Elroq 50", kwh: 52, mil: 1.6, ac: 11, dc: 25 },
+  { id: "skoda-elroq-60", brand: "Škoda", model: "Elroq 60", kwh: 59, mil: 1.6, ac: 11, dc: 25 },
   { id: "skoda-elroq-85", brand: "Škoda", model: "Elroq 85", kwh: 77, mil: 1.7, ac: 11, dc: 30 },
+  { id: "skoda-enyaq-60", brand: "Škoda", model: "Enyaq 60", kwh: 59, mil: 1.7, ac: 11, dc: 25 },
   { id: "skoda-enyaq-85", brand: "Škoda", model: "Enyaq 85", kwh: 77, mil: 1.8, ac: 11, dc: 30, popular: true },
+  { id: "skoda-enyaq-coupe-85", brand: "Škoda", model: "Enyaq Coupé 85", kwh: 77, mil: 1.7, ac: 11, dc: 30 },
   { id: "tesla-model-3-long-range", brand: "Tesla", model: "Model 3 Long Range", kwh: 75, mil: 1.45, ac: 11, dc: 25, popular: true },
+  { id: "tesla-model-3-performance", brand: "Tesla", model: "Model 3 Performance", kwh: 75, mil: 1.6, ac: 11, dc: 25 },
   { id: "tesla-model-3-rwd", brand: "Tesla", model: "Model 3 RWD", kwh: 57, mil: 1.4, ac: 11, dc: 25 },
+  { id: "tesla-model-s-long-range", brand: "Tesla", model: "Model S Long Range", kwh: 95, mil: 1.75, ac: 11, dc: 30 },
+  { id: "tesla-model-x-long-range", brand: "Tesla", model: "Model X Long Range", kwh: 95, mil: 2.1, ac: 11, dc: 30 },
   { id: "tesla-model-y-long-range", brand: "Tesla", model: "Model Y Long Range", kwh: 75, mil: 1.6, ac: 11, dc: 25, popular: true },
+  { id: "tesla-model-y-performance", brand: "Tesla", model: "Model Y Performance", kwh: 75, mil: 1.75, ac: 11, dc: 25 },
   { id: "tesla-model-y-rwd", brand: "Tesla", model: "Model Y RWD", kwh: 60, mil: 1.6, ac: 11, dc: 25 },
   { id: "toyota-bz4x", brand: "Toyota", model: "bZ4X", kwh: 64, mil: 1.8, ac: 11, dc: 30 },
   { id: "volkswagen-id-3-pro", brand: "Volkswagen", model: "ID.3 Pro", kwh: 58, mil: 1.7, ac: 11, dc: 30 },
   { id: "volkswagen-id-4-pro", brand: "Volkswagen", model: "ID.4 Pro", kwh: 77, mil: 1.8, ac: 11, dc: 30, popular: true },
   { id: "volkswagen-id-7-pro", brand: "Volkswagen", model: "ID.7 Pro", kwh: 77, mil: 1.6, ac: 11, dc: 25, popular: true },
   { id: "volvo-ec40", brand: "Volvo", model: "EC40", kwh: 79, mil: 1.9, ac: 11, dc: 30 },
+  { id: "volvo-es90", brand: "Volvo", model: "ES90", kwh: 88, mil: 1.7, ac: 11, dc: 20 },
+  { id: "volvo-ex30-cross-country", brand: "Volvo", model: "EX30 Cross Country", kwh: 64, mil: 1.9, ac: 11, dc: 25 },
   { id: "volvo-ex30-extended-range", brand: "Volvo", model: "EX30 Extended Range", kwh: 65, mil: 1.8, ac: 11, dc: 25, popular: true },
   { id: "volvo-ex30-single-motor", brand: "Volvo", model: "EX30 Single Motor", kwh: 49, mil: 1.8, ac: 11, dc: 30 },
   { id: "volvo-ex40-xc40-recharge", brand: "Volvo", model: "EX40 / XC40 Recharge", kwh: 79, mil: 2.0, ac: 11, dc: 30, popular: true },
+  { id: "volvo-ex40-single-motor", brand: "Volvo", model: "EX40 Single Motor", kwh: 67, mil: 1.8, ac: 11, dc: 30 },
   { id: "volvo-ex90", brand: "Volvo", model: "EX90", kwh: 107, mil: 2.1, ac: 11, dc: 30 }
 ];
 
