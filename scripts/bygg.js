@@ -133,6 +133,8 @@ function head({ title, description, file, abs, ogImage }) {
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="${p}favicon.ico" sizes="48x48">
+  <link rel="icon" href="${p}favicon-96.png" type="image/png" sizes="96x96">
   <link rel="icon" href="${p}favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="${p}apple-touch-icon.png">
   <link rel="manifest" href="${p}site.webmanifest">
