@@ -10,11 +10,16 @@
  * avrundad till 5 minuter (tillverkarens uppgifter och oberoende tester).
  * kwh och mil är kontrollerade mot ev-database.org (dec 2026). Där en modell finns
  * med flera batterier avser värdet versionen som namnet anger. Bilarna som lades till
- * 2026-12-18 (fler Tesla, Mercedes-Benz, Volvo och Škoda) har ungefärliga värden som
+ * 2026-12-18 (fler Tesla, Mercedes-Benz, Volvo, Škoda, Audi och Toyota) har ungefärliga värden som
  * inte är kontrollerade mot ev-database.org – ses över i januari. */
 window.VOLTLADD_CARS = [
+  { id: "audi-a6-avant-e-tron", brand: "Audi", model: "A6 Avant e-tron", kwh: 94, mil: 1.6, ac: 11, dc: 20 },
+  { id: "audi-a6-sportback-e-tron", brand: "Audi", model: "A6 Sportback e-tron", kwh: 94, mil: 1.5, ac: 11, dc: 20 },
+  { id: "audi-e-tron-gt-quattro", brand: "Audi", model: "e-tron GT quattro", kwh: 97, mil: 2.0, ac: 11, dc: 20 },
   { id: "audi-q4-e-tron-45", brand: "Audi", model: "Q4 e-tron 45", kwh: 77, mil: 1.8, ac: 11, dc: 30, popular: true },
+  { id: "audi-q4-sportback-e-tron-45", brand: "Audi", model: "Q4 Sportback e-tron 45", kwh: 77, mil: 1.75, ac: 11, dc: 30 },
   { id: "audi-q6-e-tron", brand: "Audi", model: "Q6 e-tron quattro", kwh: 95, mil: 2.0, ac: 11, dc: 20 },
+  { id: "audi-q6-sportback-e-tron", brand: "Audi", model: "Q6 Sportback e-tron quattro", kwh: 95, mil: 1.9, ac: 11, dc: 20 },
   { id: "audi-q8-e-tron-55", brand: "Audi", model: "Q8 e-tron 55", kwh: 106, mil: 2.1, ac: 11, dc: 30 },
   { id: "bmw-i4-edrive40", brand: "BMW", model: "i4 eDrive40", kwh: 81, mil: 1.6, ac: 11, dc: 30 },
   { id: "bmw-i5-edrive40", brand: "BMW", model: "i5 eDrive40", kwh: 81, mil: 1.7, ac: 11, dc: 30 },
@@ -54,6 +59,9 @@ window.VOLTLADD_CARS = [
   { id: "tesla-model-y-performance", brand: "Tesla", model: "Model Y Performance", kwh: 75, mil: 1.75, ac: 11, dc: 25 },
   { id: "tesla-model-y-rwd", brand: "Tesla", model: "Model Y RWD", kwh: 60, mil: 1.6, ac: 11, dc: 25 },
   { id: "toyota-bz4x", brand: "Toyota", model: "bZ4X", kwh: 64, mil: 1.8, ac: 11, dc: 30 },
+  { id: "toyota-bz4x-touring", brand: "Toyota", model: "bZ4X Touring", kwh: 74, mil: 1.9, ac: 11, dc: 30 },
+  { id: "toyota-c-hr-plus", brand: "Toyota", model: "C-HR+", kwh: 74, mil: 1.6, ac: 11, dc: 30 },
+  { id: "toyota-urban-cruiser", brand: "Toyota", model: "Urban Cruiser 61 kWh", kwh: 59, mil: 1.65, ac: 11, dc: 45 },
   { id: "volkswagen-id-3-pro", brand: "Volkswagen", model: "ID.3 Pro", kwh: 58, mil: 1.7, ac: 11, dc: 30 },
   { id: "volkswagen-id-4-pro", brand: "Volkswagen", model: "ID.4 Pro", kwh: 77, mil: 1.8, ac: 11, dc: 30, popular: true },
   { id: "volkswagen-id-7-pro", brand: "Volkswagen", model: "ID.7 Pro", kwh: 77, mil: 1.6, ac: 11, dc: 25, popular: true },
