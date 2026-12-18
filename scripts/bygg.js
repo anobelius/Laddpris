@@ -625,7 +625,7 @@ written.push(page({
 
     <div class="table-scroll card">
       <table class="price-table car-table">
-        <thead><tr><th>Bil</th><th class="col-kwh">Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
+        <thead><tr><th>Modeller</th><th class="col-kwh">Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
         <tbody>
           ${CARS.map((c) => {
             const nb = `<span class="visually-hidden">${c.brand} </span>${c.model.replace(/-/g, "\u2011")}`; // bryt inte rader vid bindestreck
