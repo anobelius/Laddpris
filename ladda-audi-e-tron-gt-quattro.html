@@ -44,7 +44,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=4361c7a7">
+  <link rel="stylesheet" href="style.css?v=72f436c6">
   <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -91,7 +91,13 @@
 
         <div class="field">
           <label class="label" for="car">Bilmodell</label>
+          <div class="car-search-wrap">
+            <input id="car-search" class="car-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="car-suggest" aria-label="Sök bilmodell" aria-describedby="car-search-status" placeholder="Sök märke eller modell, t.ex. EX30" autocomplete="off" enterkeyhint="search" spellcheck="false">
+            <ul id="car-suggest" class="car-suggest" role="listbox" aria-label="Förslag på bilar" hidden></ul>
+          </div>
           <select id="car" name="car"></select>
+          <p class="hint" id="car-search-status" role="status" aria-live="polite"></p>
+          <p class="hint">Osäker på vilken version du har? <a href="https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordons-agaruppgift/sok-fordons-och-agaruppgifter/" target="_blank" rel="noopener">Sök på ditt registreringsnummer hos Transportstyrelsen</a> <span aria-hidden="true">↗</span></p>
           <figure class="calc-photo" id="car-photo" hidden>
             <svg class="car-outline" id="car-outline" viewBox="0 0 300 200" aria-hidden="true" focusable="false"><path d="M45 172H18C13 172 11 168 11 163V150C11 142 14 137 22 134L96 121C112 104 126 95 144 92H232C246 92 256 96 266 104L282 114C286 117 288 122 288 128V160C288 167 285 172 280 172H253A27 27 0 0 0 199 172H99A27 27 0 0 0 45 172Z"/><path stroke-width="2" d="M106 121C117 108 129 100 143 98H170V121Z"/><path stroke-width="2" d="M177 98H228L233 121H177Z"/><path stroke-width="2" d="M239 99C247 100 254 104 260 110L267 120H242Z"/><path stroke-width="2" d="M104 124V160C104 165 102 168 99 170"/><path stroke-width="2" d="M173.5 98V170"/><path stroke-width="2" d="M237 122V141"/><path stroke-width="2" d="M46 138L284 133"/><path stroke-width="2" d="M148 131H160"/><path stroke-width="2" d="M212 130H224"/><path stroke-width="2" d="M106 117C104 111 110 108 117 109L123 111C125 115 123 119 118 120Z"/><path stroke-width="2" d="M14 141L42 136C43 139 41 142 37 143L15 146"/><path stroke-width="2" d="M12 157H31C33 157 34 159 33 161L31 165H13"/><path stroke-width="2" d="M276 113L287 121V128L273 124Z"/><path stroke-width="2" d="M262 162H287"/><path stroke-width="2" d="M152 88H228"/><path stroke-width="2" d="M158 88V92"/><path stroke-width="2" d="M222 88V92"/><path stroke-width="2" d="M246 128H256V136H246Z"/><circle cx="72" cy="168" r="23"/><circle cx="72" cy="168" r="15" stroke-width="2"/><circle cx="72" cy="168" r="3.5" stroke-width="2"/><path stroke-width="2" d="M72.0 162.5L72.0 154.0M77.2 166.3L85.3 163.7M75.2 172.4L80.2 179.3M68.8 172.4L63.8 179.3M66.8 166.3L58.7 163.7"/><circle cx="226" cy="168" r="23"/><circle cx="226" cy="168" r="15" stroke-width="2"/><circle cx="226" cy="168" r="3.5" stroke-width="2"/><path stroke-width="2" d="M226.0 162.5L226.0 154.0M231.2 166.3L239.3 163.7M229.2 172.4L234.2 179.3M222.8 172.4L217.8 179.3M220.8 166.3L212.7 163.7"/><path stroke-width="2" opacity=".45" d="M28 193H272"/></svg>
           </figure>
@@ -324,7 +330,7 @@
     </div>
   </footer>
   <script src="cars.js?v=1ff314a9"></script>
-  <script src="app.js?v=1902045b"></script>
+  <script src="app.js?v=2630109a"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Audi e-tron GT quattro?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Audi e-tron GT quattro från 20 till 80 procent kräver ungefär 65 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 129 kronor. En full laddning från tomt kostar cirka 216 kronor vid samma pris."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Audi e-tron GT quattro hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 5 h 50 min med en laddbox på 11 kW, och ungefär 28 h från ett vanligt uttag. En full laddning från tomt tar ungefär 9 h 50 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Audi e-tron GT quattro?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 20 minuter att ladda Audi e-tron GT quattro från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Audi e-tron GT quattro?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 2,00 kWh per mil kostar det cirka 4,44 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster."}}]}</script>
 </body>
 </html>

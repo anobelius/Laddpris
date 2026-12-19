@@ -144,7 +144,7 @@ nav a[aria-current="page"] { color: var(--text); background: var(--brand-soft); 
 .label output { float: right; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
 .hint { color: var(--muted); font-size: .82rem; margin: 0; }
 
-select, input[type="number"] {
+select, input[type="number"], input[type="search"] {
   width: 100%;
   font: inherit;
   color: var(--text);
@@ -155,6 +155,28 @@ select, input[type="number"] {
   min-height: 44px;
 }
 select:focus, input:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+input[type="search"] { -webkit-appearance: none; appearance: none; }
+input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
+#car-search-status:empty { display: none; }
+.car-search-wrap { position: relative; }
+.car-suggest {
+  position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30;
+  margin: 0; padding: 4px; list-style: none;
+  background: var(--card); color: var(--text);
+  border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 28px rgba(16, 24, 22, .16);
+  max-height: min(340px, 55vh); overflow-y: auto; overscroll-behavior: contain;
+}
+.car-suggest [role="option"] {
+  display: flex; align-items: center; gap: 4px;
+  min-height: 44px; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+}
+.car-suggest [role="option"]:hover, .car-suggest [aria-selected="true"] { background: var(--brand-soft); }
+.car-suggest .brand-logo { height: 1.2em; max-width: 2.6em; vertical-align: middle; }
+.car-suggest .sug-name { flex: 1; min-width: 0; }
+.car-suggest .sug-kwh { color: var(--muted); font-size: .85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.car-suggest-head { padding: 8px 10px 4px; color: var(--muted); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.car-suggest-none { padding: 10px; color: var(--muted); font-size: .9rem; }
 
 input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px; }
 

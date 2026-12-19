@@ -11,6 +11,8 @@ const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://www.voltladd.se";
+// Transportstyrelsens egen, kostnadsfria sökning på fordonsuppgifter (besökaren söker själv).
+const TS_LOOKUP = "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordons-agaruppgift/sok-fordons-och-agaruppgifter/";
 const NAME = "Voltladd";
 const UPDATED = new Date().toISOString().slice(0, 10);
 // Senast uppdaterad på guiderna: ändra datumet när innehållet (regler, priser, fakta) ses över.
@@ -278,7 +280,13 @@ function calculator(area) {
 
         <div class="field">
           <label class="label" for="car">Bilmodell</label>
+          <div class="car-search-wrap">
+            <input id="car-search" class="car-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="car-suggest" aria-label="Sök bilmodell" aria-describedby="car-search-status" placeholder="Sök märke eller modell, t.ex. EX30" autocomplete="off" enterkeyhint="search" spellcheck="false">
+            <ul id="car-suggest" class="car-suggest" role="listbox" aria-label="Förslag på bilar" hidden></ul>
+          </div>
           <select id="car" name="car"></select>
+          <p class="hint" id="car-search-status" role="status" aria-live="polite"></p>
+          <p class="hint">Osäker på vilken version du har? <a href="${TS_LOOKUP}" target="_blank" rel="noopener">Sök på ditt registreringsnummer hos Transportstyrelsen</a> <span aria-hidden="true">↗</span></p>
           <figure class="calc-photo" id="car-photo" hidden>
             ${CAR_OUTLINE("car-outline")}
           </figure>

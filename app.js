@@ -172,6 +172,173 @@
     sel.appendChild(o);
   }
 
+  // ---------- Sök bil med förslag medan man skriver ----------
+  // "me" ger Mercedes-Benz (och Mégane), "id4"/"ID.4"/"id 4" ger ID.4.
+  // Vanliga bilar (popular i cars.js) kommer först.
+
+  function norm(t) {
+    return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+  function words(t) {
+    return String(t).split(/[\s\/-]+/).map(norm).filter(Boolean);
+  }
+  var MONO = { Kia: 1, Polestar: 1, Volkswagen: 1, Volvo: 1 };
+  // Smeknamn och förkortningar som folk skriver.
+  var BRAND_ALIAS = { "Volkswagen": ["vw", "folkvagn"], "Mercedes-Benz": ["mb", "merca", "mercedes"], "Škoda": ["skoda"], "BMW": [] };
+  function modelAlias(c) {
+    var a = [];
+    var m = /^Model ([3YSX])\b/.exec(c.model);
+    if (c.brand === "Tesla" && m) a.push("m" + m[1].toLowerCase(), "model" + m[1].toLowerCase());
+    if (/e-tron/i.test(c.model)) a.push("etron");
+    if (/ID\.\d/.test(c.model)) a.push(norm(c.model.match(/ID\.\d/)[0]));
+    return a;
+  }
+  var SEARCH = CARS.map(function (c, i) {
+    return {
+      car: c, i: i,
+      brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
+      modelWords: words(c.model).concat(modelAlias(c)),
+      all: norm(c.brand + c.model),
+      model: norm(c.model)
+    };
+  });
+
+  function suggest(q) {
+    var qw = words(q);
+    if (!qw.length) {
+      return SEARCH.filter(function (s) { return s.car.popular; }).map(function (s) { return s.car; });
+    }
+    var qj = qw.join("");
+    var hits = [];
+    SEARCH.forEach(function (s) {
+      var score = 0;
+      var tokens = s.brandWords.concat(s.modelWords);
+      var allWords = qw.every(function (w) {
+        return tokens.some(function (t) { return t.indexOf(w) === 0; });
+      });
+      if (allWords) score = 2;
+      if (s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0) score = Math.max(score, 2);
+      if (!score && qj.length >= 3 && s.all.indexOf(qj) !== -1) score = 1;
+      if (!score) return;
+      if (s.brandWords.some(function (t) { return t.indexOf(qw[0]) === 0; })) score += 2;
+      if (s.car.popular) score += 1;
+      hits.push({ car: s.car, score: score, i: s.i });
+    });
+    hits.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+    return hits.map(function (h) { return h.car; });
+  }
+
+  var sugList = [];
+  var sugActive = -1;
+
+  function closeSuggest() {
+    $("car-suggest").hidden = true;
+    $("car-search").setAttribute("aria-expanded", "false");
+    $("car-search").removeAttribute("aria-activedescendant");
+    sugActive = -1;
+  }
+
+  function setActive(i) {
+    var items = $("car-suggest").querySelectorAll('[role="option"]');
+    if (!items.length) return;
+    sugActive = (i + items.length) % items.length;
+    for (var k = 0; k < items.length; k++) items[k].setAttribute("aria-selected", k === sugActive ? "true" : "false");
+    $("car-search").setAttribute("aria-activedescendant", items[sugActive].id);
+    items[sugActive].scrollIntoView({ block: "nearest" });
+  }
+
+  function openSuggest() {
+    var input = $("car-search");
+    var q = input.value.trim();
+    var ul = $("car-suggest");
+    var status = $("car-search-status");
+    sugList = suggest(q);
+    ul.textContent = "";
+    sugActive = -1;
+    input.removeAttribute("aria-activedescendant");
+    if (!q) {
+      var head = document.createElement("li");
+      head.className = "car-suggest-head";
+      head.setAttribute("role", "presentation");
+      head.textContent = "Vanliga elbilar";
+      ul.appendChild(head);
+    }
+    sugList.forEach(function (c, i) {
+      var li = document.createElement("li");
+      li.id = "car-sug-" + i;
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", "false");
+      li.setAttribute("data-id", c.id);
+      var img = document.createElement("img");
+      img.className = "brand-logo" + (MONO[c.brand] ? " mono" : "");
+      img.src = "marken/" + c.brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".webp";
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.onerror = function () { img.remove(); };
+      li.appendChild(img);
+      var name = document.createElement("span");
+      name.className = "sug-name";
+      name.textContent = c.brand + " " + c.model;
+      li.appendChild(name);
+      var kwh = document.createElement("span");
+      kwh.className = "sug-kwh";
+      kwh.textContent = c.kwh + " kWh";
+      li.appendChild(kwh);
+      ul.appendChild(li);
+    });
+    if (q && !sugList.length) {
+      var none = document.createElement("li");
+      none.className = "car-suggest-none";
+      none.setAttribute("role", "presentation");
+      none.textContent = "Ingen bil hittades. Välj ”Annan bil” i listan nedan och ange batteristorleken.";
+      ul.appendChild(none);
+    }
+    ul.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+    status.textContent = !q ? "" : sugList.length ? sugList.length + " förslag. Använd pil upp och ner." : "Ingen bil hittades.";
+  }
+
+  function pickCar(id) {
+    var sel = $("car");
+    var input = $("car-search");
+    sel.value = id;
+    input.value = "";
+    closeSuggest();
+    var c = findCar(id);
+    $("car-search-status").textContent = c ? "Vald bil: " + c.brand + " " + c.model + "." : "";
+    sel.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function initCarSearch() {
+    var input = $("car-search");
+    var ul = $("car-suggest");
+    if (!input || !ul) return;
+    input.addEventListener("focus", openSuggest);
+    input.addEventListener("click", function () { if (ul.hidden) openSuggest(); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (ul.hidden) openSuggest();
+        setActive(sugActive + (e.key === "ArrowDown" ? 1 : -1));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        var i = sugActive >= 0 ? sugActive : input.value.trim() ? 0 : -1;
+        if (!ul.hidden && sugList[i]) pickCar(sugList[i].id);
+      } else if (e.key === "Escape") {
+        if (!ul.hidden) { e.preventDefault(); closeSuggest(); }
+      } else if (e.key === "Tab") {
+        closeSuggest();
+      }
+    });
+    // mousedown i listan ska inte ta fokus från sökrutan innan klicket valt bilen.
+    ul.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    ul.addEventListener("click", function (e) {
+      var li = e.target.closest('[role="option"]');
+      if (li) pickCar(li.getAttribute("data-id"));
+    });
+    input.addEventListener("blur", function () { setTimeout(closeSuggest, 120); });
+  }
+
   // Ingen bil vald än: visa en bilkontur. När en bil är vald döljs den.
   function renderPhoto() {
     var fig = $("car-photo");
@@ -864,6 +1031,7 @@
   }
 
   populateCars();
+  initCarSearch();
   restoreSettings();
   // Elområdessidor (t.ex. elpris-se3.html) startar alltid i sitt eget område.
   var pageArea = document.querySelector("[data-area]");
@@ -878,6 +1046,7 @@
   }
 
   form.addEventListener("input", function (e) {
+    if (e.target.id === "car-search") { openSuggest(); return; }
     if (e.target.name === "area") refresh(false);
     else render();
   });
