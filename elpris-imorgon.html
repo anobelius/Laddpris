@@ -44,7 +44,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=90a0a98b">
+  <link rel="stylesheet" href="style.css?v=d72ed21d">
   <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -100,9 +100,7 @@
         <div><span>Högst</span><strong id="s-max">–</strong><small id="s-max-t"></small></div>
       </div>
       <p class="summary" id="compare-today"></p>
-      <div class="chart-scroll">
-        <div class="chart chart-day" id="chart" role="img" aria-label="Stapeldiagram med elpris per timme"></div>
-      </div>
+      <div class="pgraf" id="chart"></div>
     </article>
 
     <article class="card">
@@ -162,7 +160,8 @@
       <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
     </div>
   </footer>
-  <script src="imorgon.js?v=51fb89c0"></script>
+  <script src="prisgraf.js?v=fba3081b"></script>
+  <script src="imorgon.js?v=3b4440c0"></script>
   <script src="omrade.js?v=7aa1f566"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Elpriserna för nästa dygn bestäms på elbörsen Nord Pool och publiceras vanligtvis strax efter kl. 13 varje dag. Sidan uppdateras automatiskt när priserna har kommit."}},{"@type":"Question","name":"Varför är elpriset olika i SE1, SE2, SE3 och SE4?","acceptedAnswer":{"@type":"Answer","text":"Sverige är indelat i fyra elområden eftersom elnätet inte kan föra över obegränsat med el från norr till söder. I norr finns mycket vattenkraft och lägre förbrukning, så priset är ofta lägre i SE1 och SE2 än i SE3 och SE4."}},{"@type":"Question","name":"Är elpriset inklusive moms?","acceptedAnswer":{"@type":"Answer","text":"Priserna visas som standard inklusive 25 procent moms, men utan nätavgift, energiskatt och elhandlarens påslag. Du kan välja att visa priserna utan moms."}},{"@type":"Question","name":"Vilken timme är billigast imorgon?","acceptedAnswer":{"@type":"Answer","text":"Det varierar från dag till dag. Ofta är elen billigast på natten och dyrast på morgonen och tidig kväll. De billigaste timmarna är markerade i grönt i tabellen."}}]}</script>
 </body>

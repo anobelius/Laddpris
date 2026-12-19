@@ -404,17 +404,13 @@ function calculator(area) {
 
       <article class="card">
         <div class="card-head">
-          <h2>Elpris per timme</h2>
+          <h2>Elpriset idag och i morgon</h2>
           <div class="legend">
-            <span><i class="sw sw-low"></i>Billigt</span>
-            <span><i class="sw sw-mid"></i>Medel</span>
-            <span><i class="sw sw-high"></i>Dyrt</span>
-            <span><i class="sw sw-sel"></i>Bästa laddfönster</span>
+            <span><i class="sw sw-grad"></i>Billigt → dyrt</span>
+            <span><i class="sw sw-best"></i>Bästa laddfönster</span>
           </div>
         </div>
-        <div class="chart-scroll">
-          <div class="chart" id="chart" role="img" aria-label="Stapeldiagram med elpris per timme"></div>
-        </div>
+        <div class="pgraf" id="chart"></div>
         <p class="hint" id="chart-note"></p>
       </article>
 
@@ -495,7 +491,7 @@ function carCards(list) {
   const out = src.replace(/^  var LOGOS = \{.*\}; \/\/ märken med logga i marken\/ – skrivs av scripts\/bygg\.js$/m, line);
   if (out !== src) fs.writeFileSync(appFile, out);
 }
-const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("app.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`;
+const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("prisgraf.js")}"></script>\n  <script src="${ver("app.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`;
 const written = [];
 
 // ---------- Startsidan ----------
@@ -740,7 +736,7 @@ written.push(page({
   title: `Elpris imorgon – Timpris för SE1, SE2, SE3 och SE4 | ${NAME}`,
   description: "Se morgondagens elpris timme för timme i ditt elområde. Billigaste och dyraste timmen, snittpris och jämförelse med idag för SE1–SE4.",
   active: "",
-  scripts: `\n  <script src="${ver("imorgon.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`,
+  scripts: `\n  <script src="${ver("prisgraf.js")}"></script>\n  <script src="${ver("imorgon.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -774,9 +770,7 @@ written.push(page({
         <div><span>Högst</span><strong id="s-max">–</strong><small id="s-max-t"></small></div>
       </div>
       <p class="summary" id="compare-today"></p>
-      <div class="chart-scroll">
-        <div class="chart chart-day" id="chart" role="img" aria-label="Stapeldiagram med elpris per timme"></div>
-      </div>
+      <div class="pgraf" id="chart"></div>
     </article>
 
     <article class="card">

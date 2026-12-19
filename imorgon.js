@@ -83,14 +83,6 @@
     return h + "–" + String(next).padStart(2, "0");
   }
 
-  // Svag toning i högerkanten när diagrammet går att svepa åt höger.
-  function scrollHint(el) {
-    if (!el) return;
-    var upd = function () { el.classList.toggle("more", el.scrollLeft + el.clientWidth < el.scrollWidth - 4); };
-    if (!el._hint) { el._hint = true; el.addEventListener("scroll", upd, { passive: true }); window.addEventListener("resize", upd); }
-    upd();
-  }
-
   var shownArea = null;
   function render() {
     var area = currentArea();
@@ -145,36 +137,18 @@
         }
       }
 
-      // Diagram
-      var chart = $("chart");
-      chart.innerHTML = "";
-      var floor = Math.min(0, min.price);
-      var span = (max.price - floor) || 1;
-      var low = min.price + (max.price - min.price) / 3, high = min.price + (max.price - min.price) * 2 / 3;
-      hours.forEach(function (h, i) {
-        var bar = document.createElement("div");
-        bar.className = "bar " + (h.price <= low ? "low" : h.price >= high ? "high" : "mid");
-        bar.style.setProperty("--i", i);
-        if (h === min || h === max) bar.classList.add("minmax");
-        bar.tabIndex = 0;
-        bar.title = hourLabel(h.hour) + " · " + ore(h.price) + "/kWh";
-        var v = document.createElement("span"); v.className = "v"; v.textContent = Math.round(h.price * 100);
-        var col = document.createElement("div"); col.className = "col";
-        col.style.height = Math.max(2, (h.price - floor) / span * 100) + "%";
-        var l = document.createElement("span"); l.className = "h"; l.textContent = Number(h.hour) % 3 === 0 ? h.hour : "";
-        bar.append(v, col, l);
-        chart.appendChild(bar);
+      // Diagram: priset per kvart (eller timme) med färg efter pris.
+      var pts = rows.map(function (r) {
+        return { start: new Date(r.time_start), end: new Date(r.time_end), price: Number(r.SEK_per_kWh) * (vat ? 1.25 : 1) };
       });
-      scrollHint(chart.parentNode);
-      // Staplarna växer fram när man byter elområde.
-      if (shownArea !== area) {
-        shownArea = area;
-        chart.classList.remove("grow");
-        void chart.offsetWidth;
-        chart.classList.add("grow");
-        clearTimeout(render.t);
-        render.t = setTimeout(function () { chart.classList.remove("grow"); }, 1400);
+      if (window.Prisgraf) {
+        window.Prisgraf($("chart"), pts, {
+          now: showing === today ? Date.now() : null,
+          animate: shownArea !== area,
+          label: "Linjediagram med elpriset " + (showing === today ? "idag" : "i morgon") + ", från " + ore(min.price) + " till " + ore(max.price) + " per kWh"
+        });
       }
+      shownArea = area;
 
       // Tabell
       var tbody = $("hour-rows");

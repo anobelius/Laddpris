@@ -714,74 +714,29 @@
     });
   })();
 
-  // Svag toning i högerkanten när diagrammet går att svepa åt höger.
-  function scrollHint(el) {
-    if (!el) return;
-    var upd = function () { el.classList.toggle("more", el.scrollLeft + el.clientWidth < el.scrollWidth - 4); };
-    if (!el._hint) { el._hint = true; el.addEventListener("scroll", upd, { passive: true }); window.addEventListener("resize", upd); }
-    upd();
-  }
-
   function renderChart(slots, s, now, best, data) {
-    var hours = hourly(slots, spotOnly(s)).filter(function (h) { return h.end.getTime() > now; });
     var chart = $("chart");
-    chart.innerHTML = "";
-    if (!hours.length) return;
-
-    var prices = hours.map(function (h) { return h.price; });
-    var max = Math.max.apply(null, prices);
-    var min = Math.min.apply(null, prices);
-    var lowCut = min + (max - min) / 3;
-    var highCut = min + (max - min) * 2 / 3;
-    var floor = Math.min(0, min);
-    var span = (max - floor) || 1;
-    var minIdx = prices.indexOf(min), maxIdx = prices.indexOf(max);
-    var lastDate = null;
-
-    hours.forEach(function (h, i) {
-      var bar = document.createElement("div");
-      var cls = h.price <= lowCut ? "low" : h.price >= highCut ? "high" : "mid";
-      if (max - min < 0.005) cls = "low";
-      bar.className = "bar " + cls;
-      bar.style.setProperty("--i", i);
-      if (h.start.getTime() <= now) bar.classList.add("now");
-      if (best && h.start < best.end && h.end > best.start) bar.classList.add("sel");
-      if (i === minIdx || i === maxIdx) bar.classList.add("minmax");
-
-      var date = h.key.slice(0, 10);
-      if (date !== lastDate) {
-        bar.classList.add("day-start");
-        bar.setAttribute("data-day", date === data.today ? "Idag" : "I morgon");
-        lastDate = date;
-      }
-
-      var hour = h.key.slice(11, 13);
-      bar.tabIndex = 0;
-      bar.title = hour + ":00–" + hm(h.end) + " · " + ore(h.price) + "/kWh";
-
-      var v = document.createElement("span");
-      v.className = "v";
-      v.textContent = Math.round(h.price * 100);
-      var col = document.createElement("div");
-      col.className = "col";
-      col.style.height = Math.max(2, ((h.price - floor) / span) * 100) + "%";
-      var lbl = document.createElement("span");
-      lbl.className = "h";
-      lbl.textContent = i === 0 ? "Nu" : hour;
-      bar.append(v, col, lbl);
-      chart.appendChild(bar);
+    var sp = spotOnly(s);
+    // Hela dagen från midnatt (det som har varit tonas ned) plus morgondagen när den finns.
+    var pts = slots.map(function (sl) { return { start: sl.start, end: sl.end, price: effectivePrice(sl.spot, sp) }; });
+    if (!pts.length || !window.Prisgraf) { chart.textContent = ""; return; }
+    var prices = pts.filter(function (p) { return p.end.getTime() > now; }).map(function (p) { return p.price; });
+    var min = Math.min.apply(null, prices), max = Math.max.apply(null, prices);
+    var area = s.area;
+    window.Prisgraf(chart, pts, {
+      now: now,
+      best: best,
+      animate: chart._area !== area,
+      label: "Linjediagram med elpris" + (s.vat ? " inkl. moms" : " exkl. moms") + " idag" + (data.hasTomorrow ? " och i morgon" : "") +
+        ", från " + ore(min) + " till " + ore(max) + " per kWh resten av perioden." + (best ? " Bästa laddfönstret är markerat." : "")
     });
+    chart._area = area;
 
-    var quarter = slots.length > 1 && (slots[1].start - slots[0].start) <= 15 * 60 * 1000;
     var notes = [];
     notes.push("Pris i öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") +
-      ", utan nätavgift och påslag. Tryck på en stapel för att se priset.");
-    if (quarter) notes.push("Priserna sätts per kvart – staplarna visar timmens medelpris, men beräkningen använder kvartspriserna.");
+      ", utan nätavgift och påslag. Dra fingret över grafen för att se priset.");
     if (!data.hasTomorrow) notes.push("Morgondagens priser publiceras vanligtvis runt kl. 13.");
     $("chart-note").textContent = notes.join(" ");
-    scrollHint($("chart").parentNode);
-    $("chart").setAttribute("aria-label", "Stapeldiagram med elpris per timme, från " +
-      ore(min) + " till " + ore(max) + " per kWh");
   }
 
   function renderStats(slots, s, data) {

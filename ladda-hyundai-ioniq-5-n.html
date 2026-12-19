@@ -44,7 +44,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=90a0a98b">
+  <link rel="stylesheet" href="style.css?v=d72ed21d">
   <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -193,17 +193,13 @@
 
       <article class="card">
         <div class="card-head">
-          <h2>Elpris per timme</h2>
+          <h2>Elpriset idag och i morgon</h2>
           <div class="legend">
-            <span><i class="sw sw-low"></i>Billigt</span>
-            <span><i class="sw sw-mid"></i>Medel</span>
-            <span><i class="sw sw-high"></i>Dyrt</span>
-            <span><i class="sw sw-sel"></i>Bästa laddfönster</span>
+            <span><i class="sw sw-grad"></i>Billigt → dyrt</span>
+            <span><i class="sw sw-best"></i>Bästa laddfönster</span>
           </div>
         </div>
-        <div class="chart-scroll">
-          <div class="chart" id="chart" role="img" aria-label="Stapeldiagram med elpris per timme"></div>
-        </div>
+        <div class="pgraf" id="chart"></div>
         <p class="hint" id="chart-note"></p>
       </article>
 
@@ -335,7 +331,8 @@
     </div>
   </footer>
   <script src="cars.js?v=62d41cf5"></script>
-  <script src="app.js?v=b5e10119"></script>
+  <script src="prisgraf.js?v=fba3081b"></script>
+  <script src="app.js?v=31e80fbf"></script>
   <script src="omrade.js?v=7aa1f566"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Hyundai Ioniq 5 N?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Hyundai Ioniq 5 N från 20 till 80 procent kräver ungefär 53 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 107 kronor. En full laddning från tomt kostar cirka 178 kronor vid samma pris."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Hyundai Ioniq 5 N hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 4 h 50 min med en laddbox på 11 kW, och ungefär 23 h från ett vanligt uttag. En full laddning från tomt tar ungefär 8 h med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Hyundai Ioniq 5 N?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 20 minuter att ladda Hyundai Ioniq 5 N från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Hyundai Ioniq 5 N?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 2,10 kWh per mil kostar det cirka 4,67 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster."}}]}</script>
 </body>

@@ -836,3 +836,34 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
   .area-map { height: 200px; }
 }
 @media (prefers-reduced-motion: reduce) { .area-map path, .area-list label > span { transition: none; } }
+
+/* Prisgraf (prisgraf.js) */
+.pgraf { position: relative; margin-top: 8px; min-height: 210px; touch-action: pan-y; }
+.pgraf svg { display: block; width: 100%; height: auto; overflow: visible; outline: none; -webkit-user-select: none; user-select: none; }
+.pgraf svg:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
+.pg-grid line { stroke: var(--line); stroke-width: 1; }
+.pg-grid line.pg-zero { stroke: color-mix(in srgb, var(--muted) 45%, var(--line)); }
+.pg-grid text, .pg-axis text { fill: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.pg-unit { font-size: 11px; }
+.pg-line { fill: none; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.pg-best { fill: color-mix(in srgb, var(--brand) 13%, transparent); stroke: color-mix(in srgb, var(--brand) 55%, transparent); stroke-width: 1; stroke-dasharray: 3 3; }
+.pg-past { fill: var(--card); opacity: .55; }
+.pg-nowline { stroke: color-mix(in srgb, var(--muted) 55%, transparent); stroke-width: 1.5; }
+.pg-midnight { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; opacity: .6; }
+.pg-day { fill: var(--muted); font-size: 11px; font-weight: 600; }
+.pg-dot { fill: var(--brand); stroke: var(--card); stroke-width: 2; }
+.pg-pulse { fill: var(--brand); opacity: .25; transform-box: fill-box; transform-origin: center; animation: pg-pulse 2s ease-out infinite; }
+@keyframes pg-pulse { 0% { transform: scale(.6); opacity: .45; } 100% { transform: scale(1.9); opacity: 0; } }
+.pg-guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.pg-mark { fill: var(--card); stroke: var(--text); stroke-width: 2; }
+.pg-tip {
+  position: absolute; pointer-events: none; white-space: nowrap;
+  padding: 5px 9px; border-radius: 8px; font-size: .8rem;
+  background: var(--text); color: var(--card); box-shadow: var(--shadow);
+}
+.pg-tip strong { font-weight: 700; }
+.pg-anim, .grow .pg-plot { animation: pg-draw 1s cubic-bezier(.3, .7, .2, 1) both; }
+@keyframes pg-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.sw-grad { background: linear-gradient(90deg, var(--low), var(--mid), var(--high)); width: 22px; }
+.sw-best { background: color-mix(in srgb, var(--brand) 13%, transparent); border: 1px dashed color-mix(in srgb, var(--brand) 55%, transparent); }
+@media (prefers-reduced-motion: reduce) { .pg-pulse, .pg-anim, .grow .pg-plot { animation: none; } }
