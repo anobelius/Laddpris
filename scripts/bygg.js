@@ -213,29 +213,28 @@ function header(active, abs) {
 
 function footer(abs) {
   const p = abs ? "/" : "";
-  const areaLinks = Object.keys(AREAS)
-    .map((a) => `<a href="${p}elpris-${a.toLowerCase()}.html">Elpris ${a}</a>`)
-    .join("\n        ");
+  const groups = [
+    ["Elpris", [["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"]]],
+    ["Räkna och jämför", [["index.html", "Laddkalkylator"], ["bilar.html", "Laddkostnad per bil"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
+    ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"]]],
+    ["Voltladd", [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
+  ];
+  const cols = groups.map(([title, links], i) => `<div class="footer-col">
+          <h2 id="fot-${i}">${title}</h2>
+          <ul aria-labelledby="fot-${i}">
+            ${links.map(([href, text]) => `<li><a href="${href === "index.html" ? (abs ? "/" : "./") : p + href}">${text}</a></li>`).join("\n            ")}
+          </ul>
+        </div>`).join("\n        ");
   return `<footer class="site-footer">
     <div class="wrap">
       <nav class="footer-nav" aria-label="Sidfot">
-        <a href="${p}elpris-imorgon.html">Elpris imorgon</a>
-        ${areaLinks}
-        <a href="${p}bilar.html">Laddkostnad per bil</a>
-        <a href="${p}guide.html">Ladda billigt – guide</a>
-        <a href="${p}laddbox.html">Laddbox – guide</a>
-        <a href="${p}effektavgift.html">Effektavgift</a>
-        <a href="${p}ladda-bostadsratt.html">Ladda i bostadsrätt</a>
-        <a href="${p}laddstationer.html">Laddstationer – karta</a>
-        <a href="${p}snabbladdning.html">Vad kostar snabbladdning?</a>
-        <a href="${p}elbil-eller-bensinbil.html">Elbil eller bensinbil?</a>
-        <a href="${p}elpris-historik.html">Elpris historik</a>
-        <a href="${p}om.html">Om sajten</a>
-        <a href="${p}om.html#kontakt">Kontakt</a>
+        ${cols}
       </nav>
-      <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
-${HAS_ADS ? `      <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
-` : ""}    </div>
+      <div class="footer-fine">
+        <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
+${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
+` : ""}      </div>
+    </div>
   </footer>`;
 }
 
