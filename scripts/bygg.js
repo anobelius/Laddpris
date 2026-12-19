@@ -1627,7 +1627,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
-    <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartbilderna från OpenStreetMap. Laddstationerna kommer från OpenStreetMap och ligger sparade på ${NAME}, så om du väljer att visa din position räknas avstånden ut i din webbläsare – positionen skickas inte till ${NAME} eller någon annan. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim).</p>
+    <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från OpenFreeMap (kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap och ligger sparade på ${NAME}, så om du väljer att visa din position räknas avstånden ut i din webbläsare – positionen skickas inte till ${NAME} eller någon annan. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim).</p>
 
     <h2 id="kontakt">Kontakt</h2>
     <p>Har du frågor, hittat ett fel eller saknar en bil? Mejla <a href="mailto:kontakt@voltladd.se">kontakt@voltladd.se</a>.</p>
@@ -1664,8 +1664,8 @@ written.push(page({
   title: `Laddstationer nära dig – Karta över laddare för elbil | ${NAME}`,
   description: "Hitta närmaste laddstation för elbilen på kartan. Se snabbladdare och vanliga laddare nära dig eller på en ort, med uttag, effekt och vägbeskrivning.",
   active: "karta",
-  css: `\n  <link rel="stylesheet" href="${ver("vendor/leaflet/leaflet.css")}">`,
-  scripts: `\n  <script src="${ver("vendor/leaflet/leaflet.js")}"></script>\n  <script src="${ver("laddstationer.js")}"></script>`,
+  css: `\n  <link rel="stylesheet" href="${ver("vendor/maplibre/maplibre-gl.css")}">`,
+  scripts: `\n  <script src="${ver("vendor/maplibre/maplibre-gl.js")}"></script>\n  <script src="${ver("laddstationer.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -1692,7 +1692,7 @@ written.push(page({
         <div id="ls-map" class="ls-map"></div>
         <button type="button" class="btn ls-here" id="ls-here" hidden>Visa närmaste här</button>
       </div>
-      <p class="hint ls-legend"><span class="ls-dot fast" aria-hidden="true"></span> Snabbladdare <span class="ls-dot" aria-hidden="true"></span> Vanlig laddare. Uppgifter från OpenStreetMap, uppdateras varje vecka – nya stationer kan saknas och kartan visar inte om laddaren är ledig.</p>
+      <p class="hint ls-legend"><span class="ls-dot fast" aria-hidden="true"></span> Snabbladdare <span class="ls-dot" aria-hidden="true"></span> Vanlig laddare. Siffrorna visar flera laddare på samma ställe – tryck för att zooma in. Uppgifter från OpenStreetMap, uppdateras varje vecka – nya stationer kan saknas och kartan visar inte om laddaren är ledig.</p>
     </section>
 
     <section class="card" id="ls-results" hidden>

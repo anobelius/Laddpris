@@ -44,8 +44,8 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=36f9b7f6">
-  <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=c02c12fe">
+  <link rel="stylesheet" href="style.css?v=bd8ec196">
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=9ec5b480">
   <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -85,7 +85,7 @@
         <div id="ls-map" class="ls-map"></div>
         <button type="button" class="btn ls-here" id="ls-here" hidden>Visa närmaste här</button>
       </div>
-      <p class="hint ls-legend"><span class="ls-dot fast" aria-hidden="true"></span> Snabbladdare <span class="ls-dot" aria-hidden="true"></span> Vanlig laddare. Uppgifter från OpenStreetMap, uppdateras varje vecka – nya stationer kan saknas och kartan visar inte om laddaren är ledig.</p>
+      <p class="hint ls-legend"><span class="ls-dot fast" aria-hidden="true"></span> Snabbladdare <span class="ls-dot" aria-hidden="true"></span> Vanlig laddare. Siffrorna visar flera laddare på samma ställe – tryck för att zooma in. Uppgifter från OpenStreetMap, uppdateras varje vecka – nya stationer kan saknas och kartan visar inte om laddaren är ledig.</p>
     </section>
 
     <section class="card" id="ls-results" hidden>
@@ -127,8 +127,8 @@
       <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
     </div>
   </footer>
-  <script src="vendor/leaflet/leaflet.js?v=35b48eb9"></script>
-  <script src="laddstationer.js?v=98858260"></script>
+  <script src="vendor/maplibre/maplibre-gl.js?v=a649b394"></script>
+  <script src="laddstationer.js?v=1f894246"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Var kommer uppgifterna om laddstationerna från?","acceptedAnswer":{"@type":"Answer","text":"Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga."}},{"@type":"Question","name":"Visar kartan om laddaren är ledig?","acceptedAnswer":{"@type":"Answer","text":"Nej. Kartan visar var laddstationerna finns, inte om de är lediga eller fungerar just nu. Det ser du i operatörens app, till exempel den du betalar med."}},{"@type":"Question","name":"Vad är skillnaden mellan snabbladdare och vanlig laddare?","acceptedAnswer":{"@type":"Answer","text":"Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund."}},{"@type":"Question","name":"Sparar Voltladd min position?","acceptedAnswer":{"@type":"Answer","text":"Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Voltladd eller någon annan."}}]}</script>
 </body>
 </html>

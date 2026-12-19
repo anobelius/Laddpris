@@ -7,7 +7,7 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 - `app.js` – hämtning av priser från elprisetjustnu.se och alla beräkningar
 - `cars.js` – billistan (batteri, förbrukning, största AC-effekt `ac`, `fas: 1` för 1-fasbilar och ungefärlig snabbladdningstid 10–80 % `dc`). Alla bilar får en egen sida; `popular: true` visar bilen bland "Populära bilar" på startsidan.
 - `imorgon.js`, `effekt.js`, `brf.js`, `laddbox.js`, `snabb.js`, `elbensin.js`, `elhistorik.js` – kalkylatorerna på respektive sida
-- `laddstationer.js` – kartan på `laddstationer.html` (Leaflet i `vendor/leaflet/`, BSD-licens; kartbilder från OpenStreetMap, ortsökning via Nominatim)
+- `laddstationer.js` – kartan på `laddstationer.html` (MapLibre GL 5 i `vendor/maplibre/`, BSD-licens; kartstilar från OpenFreeMap – gratis, ingen nyckel, kommersiell användning tillåten; ortsökning via Nominatim)
 - `marken/<märke>.webp` – märkesloggor (frilagda, 72 px höga). `MONO` i `scripts/bygg.js` anger mörka loggor som ljusas upp i mörkt läge. Märken utan logga får en förkortningsbricka
 - `style.css` – design
 - `index.html`, `elpris-se1–4.html`, `elpris-imorgon.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `laddbox.html`, `effektavgift.html`, `ladda-bostadsratt.html`, `elpris-historik.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
