@@ -344,7 +344,15 @@ function calculator(area) {
                 <option value="7.4">7,4 kW (laddbox 1-fas 32 A)</option>
                 <option value="11" selected>11 kW (laddbox 3-fas)</option>
                 <option value="22">22 kW (laddbox 3-fas 32 A)</option>
+                <option value="custom">Egen effekt …</option>
               </select>
+              <div class="custom-power" id="custom-power-field" hidden>
+                <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
+                <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
+                <label class="check"><input type="checkbox" id="power-dc" name="power-dc"> Laddboxen ger likström (DC)</label>
+                <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger.</small>
+              </div>
+              <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning.html">Räkna på snabbladdning →</a></small>
             </div>
             <div class="field">
               <label class="label" for="fees">Nätavgift, skatt och påslag (öre/kWh)</label>

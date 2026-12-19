@@ -44,7 +44,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=a3ad75a0">
+  <link rel="stylesheet" href="style.css?v=ce44631b">
   <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -134,7 +134,15 @@
                 <option value="7.4">7,4 kW (laddbox 1-fas 32 A)</option>
                 <option value="11" selected>11 kW (laddbox 3-fas)</option>
                 <option value="22">22 kW (laddbox 3-fas 32 A)</option>
+                <option value="custom">Egen effekt …</option>
               </select>
+              <div class="custom-power" id="custom-power-field" hidden>
+                <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
+                <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
+                <label class="check"><input type="checkbox" id="power-dc" name="power-dc"> Laddboxen ger likström (DC)</label>
+                <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger.</small>
+              </div>
+              <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning">Räkna på snabbladdning →</a></small>
             </div>
             <div class="field">
               <label class="label" for="fees">Nätavgift, skatt och påslag (öre/kWh)</label>
@@ -351,7 +359,7 @@
   </footer>
   <script src="cars.js?v=62d41cf5"></script>
   <script src="prisgraf.js?v=fba3081b"></script>
-  <script src="app.js?v=64c3e203"></script>
+  <script src="app.js?v=04fde23f"></script>
   <script src="omrade.js?v=7aa1f566"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Audi A6 Avant e-tron?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Audi A6 Avant e-tron från 20 till 80 procent kräver ungefär 63 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 125 kronor. En full laddning från tomt kostar cirka 209 kronor vid samma pris."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Audi A6 Avant e-tron hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 5 h 40 min med en laddbox på 11 kW, och ungefär 27 h från ett vanligt uttag. En full laddning från tomt tar ungefär 9 h 30 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Audi A6 Avant e-tron?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 20 minuter att ladda Audi A6 Avant e-tron från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Audi A6 Avant e-tron?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,60 kWh per mil kostar det cirka 3,56 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster."}}]}</script>
 </body>

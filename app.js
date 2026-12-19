@@ -367,6 +367,12 @@
     var battery = carVal === "custom"
       ? Math.max(0, parseFloat(String($("battery").value).replace(",", ".")) || 0)
       : carObj ? carObj.kwh : 0;
+    var powerSel = $("power").value;
+    var customPower = powerSel === "custom";
+    var powerRaw = customPower
+      ? Math.min(400, Math.max(0.5, parseFloat(String($("power-custom").value).replace(",", ".")) || 11))
+      : Number(powerSel);
+    var dc = customPower && $("power-dc").checked;
     return {
       area: form.querySelector('input[name="area"]:checked').value,
       car: carVal,
@@ -374,9 +380,13 @@
       customBattery: $("battery").value,
       from: Number($("from").value),
       to: Number($("to").value),
-      powerRaw: Number($("power").value),
-      // Bilen kan begränsa effekten (ombordladdare, 1-fas). power är det som faktiskt används.
-      power: carPower(Number($("power").value), carObj),
+      powerSel: powerSel,
+      powerCustom: $("power-custom").value,
+      powerDc: $("power-dc").checked,
+      powerRaw: powerRaw,
+      // Bilen kan begränsa effekten (ombordladdare, 1-fas) – utom med en DC-laddbox.
+      // power är det som faktiskt används.
+      power: dc ? powerRaw : carPower(powerRaw, carObj),
       fees: Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
       feesV: 2,
       vat: $("vat").checked,
@@ -410,7 +420,9 @@
     if (s.customBattery) $("battery").value = s.customBattery;
     if (s.from != null) $("from").value = s.from;
     if (s.to != null) $("to").value = s.to;
-    var pw = s.powerRaw != null ? s.powerRaw : s.power;
+    if (s.powerCustom) $("power-custom").value = s.powerCustom;
+    if (typeof s.powerDc === "boolean") $("power-dc").checked = s.powerDc;
+    var pw = s.powerSel || (s.powerRaw != null ? s.powerRaw : s.power);
     if ($("power").querySelector('option[value="' + pw + '"]')) $("power").value = String(pw);
     // Förr var påslaget 0 som standard; nu 80 öre. Sparat 0 från den tiden byts ut.
     if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
@@ -533,6 +545,7 @@
     $("from-out").textContent = s.from + " %";
     $("to-out").textContent = s.to + " %";
     $("custom-battery-field").hidden = s.car !== "custom";
+    $("custom-power-field").hidden = s.powerSel !== "custom";
     saveSettings(s);
     var noCar = !s.car;
     $("results").classList.toggle("no-car", noCar);

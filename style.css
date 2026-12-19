@@ -889,3 +889,8 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .level::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .level-mid { --c: var(--mid-text); }
 .level-high { --c: var(--high-text); }
+
+/* Egen laddeffekt */
+.custom-power { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+.custom-power .check { margin-top: 8px; }
+.custom-power + .hint, #power ~ .hint:last-child { display: block; margin-top: 8px; }
