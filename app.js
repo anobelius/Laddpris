@@ -4,6 +4,11 @@
 (function () {
   "use strict";
 
+  // Gamla länkar till /index.html: visa bara / i adressfältet.
+  if (/\/index\.html$/.test(location.pathname) && history.replaceState) {
+    history.replaceState(null, "", location.pathname.replace(/index\.html$/, "") + location.search + location.hash);
+  }
+
   var TZ = "Europe/Stockholm";
   var API = "https://www.elprisetjustnu.se/api/v1/prices/";
   var STORAGE_KEY = "voltladd-settings-v1";

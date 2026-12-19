@@ -167,11 +167,12 @@ function head({ title, description, file, abs, ogImage }) {
 
 function header(active, abs) {
   const p = abs ? "/" : "";
+  // Startsidan länkas som ./ (eller /) så att adressfältet visar www.voltladd.se/ utan index.html.
   const link = (href, label, key) =>
-    `<a href="${p}${href}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`;
+    `<a href="${href === "index.html" ? p || "./" : p + href}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`;
   return `<header class="site-header">
     <div class="wrap header-inner">
-      <a class="logo" href="${p}index.html">${LOGO}${NAME}</a>
+      <a class="logo" href="${p || "./"}">${LOGO}${NAME}</a>
       <nav>
         ${link("index.html", "Kalkylator", "start")}
         ${link("guide.html", "Guide", "guide")}
@@ -660,7 +661,7 @@ written.push(page({
         </tbody>
       </table>
     </div>
-    <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="index.html">kalkylatorn</a>.</p>
+    <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
 
   </main>`
 }));
@@ -745,7 +746,7 @@ written.push(page({
     <section class="more">
       <h2>Ladda elbilen när det är billigast</h2>
       <p>Kalkylatorn räknar ut vilket sammanhängande laddfönster som blir billigast i natt och imorgon – och vad laddningen kostar.</p>
-      <p><a class="btn" href="index.html">Räkna ut din laddkostnad</a></p>
+      <p><a class="btn" href="./">Räkna ut din laddkostnad</a></p>
     </section>
 
     <section class="more prose">
@@ -854,7 +855,7 @@ written.push(page({
       <ul class="cmp-rows" id="brf-rows" data-needs-car></ul>
       <p class="hint">Fyll i det pris och den eventuella månadsavgift som din förening tar. Publik snabbladdning kostar ofta flera kronor per kWh – kontrollera priset hos din laddoperatör.</p>
     </div>
-    <p>Har föreningen timpris kan det löna sig att ladda på natten. Se <a href="index.html">när det är billigast idag</a>.</p>
+    <p>Har föreningen timpris kan det löna sig att ladda på natten. Se <a href="./">när det är billigast idag</a>.</p>
 
     ${adBox("laddbox", "Jämför laddboxar och installation", "Få priser på laddbox inklusive installation från flera leverantörer.")}
 
@@ -1015,7 +1016,7 @@ if (HIST) {
       <li><strong>Elområde:</strong> norra Sverige har mest produktion och oftast lägst pris. Södra Sverige påverkas mer av priserna i Europa.</li>
       <li><strong>Omvärlden:</strong> gaspriser och kärnkraft i Europa påverkar – som under energikrisen 2022.</li>
     </ul>
-    <p>För dig som laddar elbil är det ofta större skillnad mellan timmarna under ett och samma dygn än mellan månaderna. <a href="index.html">Se när det är billigast att ladda idag</a> eller <a href="elpris-imorgon.html">elpriset imorgon</a>.</p>
+    <p>För dig som laddar elbil är det ofta större skillnad mellan timmarna under ett och samma dygn än mellan månaderna. <a href="./">Se när det är billigast att ladda idag</a> eller <a href="elpris-imorgon.html">elpriset imorgon</a>.</p>
 
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ_HIST.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
@@ -1134,7 +1135,7 @@ written.push(page({
         </tbody>
       </table>
     </div>
-    <p>Elbilen sparar alltså runt 11 000–12 000 kronor om året i drivmedel i det här exemplet. Laddar du på de billigaste timmarna blir skillnaden större – se <a href="index.html">när elen är billigast idag</a>.</p>
+    <p>Elbilen sparar alltså runt 11 000–12 000 kronor om året i drivmedel i det här exemplet. Laddar du på de billigaste timmarna blir skillnaden större – se <a href="./">när elen är billigast idag</a>.</p>
 
     ${ad("Sänk elpriset för laddningen", "Med ett elavtal med timpris kan du ladda när elen är som billigast. Jämför elavtal.")}
 
@@ -1159,7 +1160,7 @@ written.push(page({
     ${FAQ_EB.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
 
     <p class="hint">Exemplen är ungefärliga och gäller priser i december 2026. Elpriset i räknaren hämtas automatiskt från dagens priser.</p>
-    <p class="cta-row"><a class="btn" href="index.html">Se dagens laddkostnad</a></p>
+    <p class="cta-row"><a class="btn" href="./">Se dagens laddkostnad</a></p>
   </main>`
 }));
 
@@ -1263,7 +1264,7 @@ written.push(page({
       <p class="hint" id="sn-note" data-needs-car></p>
       <p class="hint">Räknaren utgår från bilens ungefärliga blandade förbrukning och räknar med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning. Fyll i priserna från din egen operatör och ditt elavtal.</p>
     </div>
-    <p>Vill du veta vad elen hemma kostar just idag? <a href="index.html">Se dagens laddkostnad och billigaste timmar</a>.</p>
+    <p>Vill du veta vad elen hemma kostar just idag? <a href="./">Se dagens laddkostnad och billigaste timmar</a>.</p>
 
     <h2 id="tips">Så laddar du billigare på resan</h2>
     <ol class="steps">
@@ -1362,7 +1363,7 @@ written.push(page({
 
     <h2 id="tips">Så håller du nere effekttopparna</h2>
     <ul>
-      <li><strong>Ladda på natten.</strong> Då är resten av huset tyst, och hos vissa nätbolag räknas natten bara till hälften. Det är ofta också då elpriset är lägst – se <a href="index.html">kalkylatorn</a>.</li>
+      <li><strong>Ladda på natten.</strong> Då är resten av huset tyst, och hos vissa nätbolag räknas natten bara till hälften. Det är ofta också då elpriset är lägst – se <a href="./">kalkylatorn</a>.</li>
       <li><strong>Sänk laddeffekten.</strong> En bil som står parkerad hela natten behöver sällan 11 kW. Med 3,7 kW fyller du på en vanlig dags körning på ett par timmar.</li>
       <li><strong>Schemalägg laddningen</strong> i bilen eller laddboxen så att den inte startar direkt när du kommer hem.</li>
       <li><strong>Använd lastbalansering.</strong> Laddboxen sänker då effekten när huset drar mycket. Läs mer i <a href="laddbox.html">guiden om laddbox</a>.</li>
@@ -1373,7 +1374,7 @@ written.push(page({
     ${FAQ_EFF.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
 
     <p class="hint">Uppgifterna om regler och nätbolag gäller december 2026 och kan ändras. Kontrollera alltid ditt nätbolags aktuella prislista.</p>
-    <p class="cta-row"><a class="btn" href="index.html">Räkna ut din laddkostnad</a></p>
+    <p class="cta-row"><a class="btn" href="./">Räkna ut din laddkostnad</a></p>
   </main>`
 }));
 
@@ -1475,7 +1476,7 @@ written.push(page({
       <li><strong>Lastbalansering:</strong> sänker effekten när huset drar mycket ström, så att säkringen inte löser ut och en eventuell <a href="effektavgift.html">effektavgift</a> hålls nere.</li>
       <li><strong>App och statistik:</strong> se hur mycket du laddat och vad det kostat.</li>
     </ul>
-    <p>Vill du se när det är billigast att ladda idag? Använd <a href="index.html">kalkylatorn</a> eller se <a href="elpris-imorgon.html">elpriset imorgon</a>.</p>
+    <p>Vill du se när det är billigast att ladda idag? Använd <a href="./">kalkylatorn</a> eller se <a href="elpris-imorgon.html">elpriset imorgon</a>.</p>
 
     <h2 id="checklista">Checklista innan du köper</h2>
     <ol class="steps">
@@ -1492,7 +1493,7 @@ written.push(page({
     ${FAQ_BOX.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
 
     <p class="hint">Uppgifterna är allmänna riktlinjer, inte råd för just din installation. Priser är ungefärliga och varierar.</p>
-    <p class="cta-row"><a class="btn" href="index.html">Räkna ut din laddkostnad</a></p>
+    <p class="cta-row"><a class="btn" href="./">Räkna ut din laddkostnad</a></p>
   </main>`
 }));
 
@@ -1548,11 +1549,11 @@ written.push(page({
 
     <h2 id="ratt-tid">1. Ladda när elen är billig</h2>
     <p>Elpriset på elbörsen sätts för varje kvart och kan skilja mycket under ett dygn. Ofta är elen billigast på natten när förbrukningen är låg, och dyrast på morgonen och tidig kväll. Blåsiga eller soliga dagar kan det också vara billigt mitt på dagen.</p>
-    <p>En elbil står oftast parkerad många timmar i sträck, så du kan nästan alltid välja de billigaste timmarna. <a href="index.html">Kalkylatorn</a> visar vilket laddfönster som är billigast idag och i natt.</p>
+    <p>En elbil står oftast parkerad många timmar i sträck, så du kan nästan alltid välja de billigaste timmarna. <a href="./">Kalkylatorn</a> visar vilket laddfönster som är billigast idag och i natt.</p>
 
     <h2 id="elavtal">2. Välj ett elavtal som följer priset</h2>
     <p>För att tjäna på billiga timmar behöver du ett elavtal där du betalar det faktiska priset när du använder elen – ett så kallat tim- eller kvartsprisavtal. Med ett vanligt rörligt avtal betalar du i stället ett snittpris för hela månaden, och med fast pris samma pris hela tiden. Då spelar det ingen roll för din kostnad när du laddar.</p>
-    <p>Kör du mycket och kan ladda på natten är ett timprisavtal ofta det billigaste alternativet. Jämför avtalens påslag och månadsavgifter innan du byter. I <a href="index.html#compare-card">kalkylatorn</a> kan du räkna på om timpris lönar sig för dig jämfört med ditt nuvarande pris.</p>
+    <p>Kör du mycket och kan ladda på natten är ett timprisavtal ofta det billigaste alternativet. Jämför avtalens påslag och månadsavgifter innan du byter. I <a href="./#compare-card">kalkylatorn</a> kan du räkna på om timpris lönar sig för dig jämfört med ditt nuvarande pris.</p>
 
     ${ad("Hitta ett billigare elavtal", "Jämför elavtal med timpris och se vad du kan spara.")}
 
@@ -1574,7 +1575,7 @@ written.push(page({
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
 
-    <p class="cta-row"><a class="btn" href="index.html">Räkna ut din laddkostnad</a></p>
+    <p class="cta-row"><a class="btn" href="./">Räkna ut din laddkostnad</a></p>
   </main>`
 }));
 
@@ -1615,7 +1616,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <h2>Ansvar</h2>
     <p>Innehållet på ${NAME} är allmän information och uppskattningar, inte ekonomisk, juridisk eller skattemässig rådgivning. Vi gör vårt bästa för att uppgifterna ska stämma, men kan inte garantera att elpriser, bildata, regler eller beräkningar alltid är korrekta eller aktuella. Kontrollera viktiga beslut med ditt elbolag, ditt nätbolag, din elinstallatör eller berörd myndighet.</p>
     <p>Bilmärken och modellnamn används bara för att beskriva bilarna. ${NAME} har inget samarbete med biltillverkarna. Batteristorlek och förbrukning är ungefärliga uppgifter sammanställda från offentliga källor.</p>
-    <p class="cta-row"><a class="btn" href="index.html">Till laddkalkylatorn</a></p>
+    <p class="cta-row"><a class="btn" href="./">Till laddkalkylatorn</a></p>
   </main>
   <script>
     document.getElementById("clear-settings").addEventListener("click", function () {
