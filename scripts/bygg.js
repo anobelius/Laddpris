@@ -187,7 +187,8 @@ function header(active, abs) {
       <nav>
         ${link("index.html", "Kalkylator", "start")}
         ${link("guide.html", "Guide", "guide")}
-        ${link("om.html", "Om sajten", "om")}
+        ${link("laddstationer.html", "Karta", "karta")}
+        ${link("om.html", 'Om<span class="nav-long"> sajten</span>', "om")}
       </nav>
       <button class="theme-toggle" type="button" aria-label="Byt ljust/mörkt läge">
         <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
@@ -1663,7 +1664,7 @@ written.push(page({
   file: "laddstationer.html",
   title: `Laddstationer nära dig – Karta över laddare för elbil | ${NAME}`,
   description: "Hitta närmaste laddstation för elbilen på kartan. Se snabbladdare och vanliga laddare nära dig eller på en ort, med uttag, effekt och vägbeskrivning.",
-  active: "",
+  active: "karta",
   css: `\n  <link rel="stylesheet" href="${ver("vendor/leaflet/leaflet.css")}">`,
   scripts: `\n  <script src="${ver("vendor/leaflet/leaflet.js")}"></script>\n  <script src="${ver("laddstationer.js")}"></script>`,
   jsonld: {
