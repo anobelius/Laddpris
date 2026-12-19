@@ -13,7 +13,7 @@
     light: "https://tiles.openfreemap.org/styles/liberty",
     dark: "https://tiles.openfreemap.org/styles/dark"
   };
-  var COLOR = { fast: "#e8590c", slow: "#0f766e" };
+  var COLOR = { fast: "#1d4ed8", slow: "#0f766e" };
   var MAX_LIST = 25;
 
   var $ = function (id) { return document.getElementById(id); };

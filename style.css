@@ -744,7 +744,7 @@ html[data-theme="dark"] .ls-map { background: #1b1f22; }
 .ls-here { width: auto !important; position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 5; box-shadow: 0 6px 20px rgba(0, 0, 0, .22); }
 .ls-legend { margin-top: 10px; }
 .ls-dot { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: #0f766e; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); vertical-align: -2px; margin: 0 3px 0 8px; }
-.ls-dot.fast { background: #e8590c; }
+.ls-dot.fast { background: #1d4ed8; }
 .ls-legend .ls-dot.fast { margin-left: 0; }
 .ls-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ls-item { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
@@ -784,9 +784,9 @@ html[data-theme="dark"] .ls-map .maplibregl-popup-close-button { color: #c9d4d1;
 .ls-pop p { margin: 4px 0 6px; color: #5b6b67; }
 html[data-theme="dark"] .ls-pop p { color: #9aaba7; }
 .ls-pop-kind { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #0f766e; }
-.ls-pop-kind.fast { color: #c2410c; }
+.ls-pop-kind.fast { color: #1d4ed8; }
 html[data-theme="dark"] .ls-pop-kind { color: #2dd4bf; }
-html[data-theme="dark"] .ls-pop-kind.fast { color: #fb923c; }
+html[data-theme="dark"] .ls-pop-kind.fast { color: #93b4ff; }
 .ls-pop-dist { color: #5b6b67; font-variant-numeric: tabular-nums; }
 html[data-theme="dark"] .ls-pop-dist { color: #9aaba7; }
 .ls-pop-dir { font-weight: 600; color: #0b5952; }
