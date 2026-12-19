@@ -179,6 +179,8 @@ input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
 .car-suggest .sug-kwh { color: var(--muted); font-size: .85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .car-suggest-head { padding: 8px 10px 4px; color: var(--muted); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .car-suggest-none { padding: 10px; color: var(--muted); font-size: .9rem; }
+.car-suggest .sug-other { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; color: var(--brand-text, var(--brand)); font-weight: 600; }
+#car[hidden] { display: none; }
 
 input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px; }
 

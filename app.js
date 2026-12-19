@@ -248,9 +248,21 @@
     items[sugActive].scrollIntoView({ block: "nearest" });
   }
 
+  // Sökrutan visar vald bil. Står namnet kvar oförändrat räknas det som tom sökning.
+  function carLabel(id) {
+    if (id === "custom") return "Annan bil";
+    var c = findCar(id);
+    return c ? c.brand + " " + c.model : "";
+  }
+  function showChosen() {
+    var input = $("car-search");
+    if (input) input.value = carLabel($("car").value);
+  }
+
   function openSuggest() {
     var input = $("car-search");
     var q = input.value.trim();
+    if (q && q === carLabel($("car").value)) q = "";
     var ul = $("car-suggest");
     var status = $("car-search-status");
     sugList = suggest(q);
@@ -294,9 +306,19 @@
       var none = document.createElement("li");
       none.className = "car-suggest-none";
       none.setAttribute("role", "presentation");
-      none.textContent = "Ingen bil hittades. Välj ”Annan bil” i listan nedan och ange batteristorleken.";
+      none.textContent = "Ingen bil hittades. Välj ”Annan bil” nedan och ange batteristorleken.";
       ul.appendChild(none);
     }
+    // Sista valet: egen bil med egen batteristorlek.
+    var other = document.createElement("li");
+    other.id = "car-sug-" + sugList.length;
+    other.className = "sug-other";
+    other.setAttribute("role", "option");
+    other.setAttribute("aria-selected", "false");
+    other.setAttribute("data-id", "custom");
+    other.textContent = "Annan bil – ange batteristorlek";
+    ul.appendChild(other);
+    sugList = sugList.concat([{ id: "custom" }]);
     ul.hidden = false;
     input.setAttribute("aria-expanded", "true");
     status.textContent = !q ? "" : sugList.length ? sugList.length + " förslag. Använd pil upp och ner." : "Ingen bil hittades.";
@@ -306,10 +328,11 @@
     var sel = $("car");
     var input = $("car-search");
     sel.value = id;
-    input.value = "";
+    input.value = carLabel(id);
     closeSuggest();
-    var c = findCar(id);
-    $("car-search-status").textContent = c ? "Vald bil: " + c.brand + " " + c.model + "." : "";
+    $("car-search-status").textContent = "";
+    var vs = $("car-chosen-sr");
+    if (vs) vs.textContent = "Vald bil: " + carLabel(id) + ".";
     sel.dispatchEvent(new Event("input", { bubbles: true }));
   }
 
@@ -317,7 +340,7 @@
     var input = $("car-search");
     var ul = $("car-suggest");
     if (!input || !ul) return;
-    input.addEventListener("focus", openSuggest);
+    input.addEventListener("focus", function () { openSuggest(); try { input.select(); } catch (e) { /* ok */ } });
     input.addEventListener("click", function () { if (ul.hidden) openSuggest(); });
     input.addEventListener("keydown", function (e) {
       if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -326,7 +349,8 @@
         setActive(sugActive + (e.key === "ArrowDown" ? 1 : -1));
       } else if (e.key === "Enter") {
         e.preventDefault();
-        var i = sugActive >= 0 ? sugActive : input.value.trim() ? 0 : -1;
+        var typed = input.value.trim() && input.value.trim() !== carLabel($("car").value);
+        var i = sugActive >= 0 ? sugActive : typed && sugList.length > 1 ? 0 : -1;
         if (!ul.hidden && sugList[i]) pickCar(sugList[i].id);
       } else if (e.key === "Escape") {
         if (!ul.hidden) { e.preventDefault(); closeSuggest(); }
@@ -340,7 +364,13 @@
       var li = e.target.closest('[role="option"]');
       if (li) pickCar(li.getAttribute("data-id"));
     });
-    input.addEventListener("blur", function () { setTimeout(closeSuggest, 120); });
+    input.addEventListener("blur", function () {
+      setTimeout(function () {
+        closeSuggest();
+        // Ingen bil vald ur listan: visa den bil som gäller igen.
+        if (document.activeElement !== input) { showChosen(); $("car-search-status").textContent = ""; }
+      }, 120);
+    });
   }
 
   // Ingen bil vald än: visa en bilkontur. När en bil är vald döljs den.
@@ -1035,6 +1065,7 @@
   if (pageCar && findCar(pageCar.getAttribute("data-car"))) {
     $("car").value = pageCar.getAttribute("data-car");
   }
+  showChosen();
 
   form.addEventListener("input", function (e) {
     if (e.target.id === "car-search") { openSuggest(); return; }
