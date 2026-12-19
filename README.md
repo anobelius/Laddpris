@@ -10,6 +10,7 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 - `marken/<märke>.webp` – märkesloggor (frilagda, 72 px höga). `MONO` i `scripts/bygg.js` anger mörka loggor som ljusas upp i mörkt läge. Märken utan logga får en förkortningsbricka
 - `style.css` – design
 - `index.html`, `elpris-se1–4.html`, `elpris-imorgon.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `laddbox.html`, `effektavgift.html`, `ladda-bostadsratt.html`, `elpris-historik.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
+- Adresserna visas utan `.html` (t.ex. `www.voltladd.se/bilar`); GitHub Pages serverar `bilar.html` på `/bilar`. `bygg.js` skriver om alla interna länkar, canonical och sitemap därefter. Gamla `.html`-länkar fungerar fortfarande.
 - `robots.txt`, `site.webmanifest`, `favicon.svg`, `CNAME`, `.nojekyll` – statiska filer
 - `og.png`, `apple-touch-icon.png`, `icon-*.png` – genereras av `scripts/bilder.js`. `favicon.ico` (16/32/48 px) och `favicon-96.png` är renderade från `favicon.svg` (Google vill ha en favikon på minst 48 px)
 

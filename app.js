@@ -5,8 +5,8 @@
   "use strict";
 
   // Gamla länkar till /index.html: visa bara / i adressfältet.
-  if (/\/index\.html$/.test(location.pathname) && history.replaceState) {
-    history.replaceState(null, "", location.pathname.replace(/index\.html$/, "") + location.search + location.hash);
+  if (/\.html$/.test(location.pathname) && history.replaceState) {
+    history.replaceState(null, "", location.pathname.replace(/index\.html$/, "").replace(/\.html$/, "") + location.search + location.hash);
   }
 
   var TZ = "Europe/Stockholm";
@@ -485,7 +485,7 @@
   function updateShare(s, run, data, now) {
     var car = findCar(s.car);
     var name = car ? car.brand + " " + car.model : "min elbil";
-    share.url = car ? "https://www.voltladd.se/ladda-" + car.id + ".html" : "https://www.voltladd.se/";
+    share.url = car ? "https://www.voltladd.se/ladda-" + car.id : "https://www.voltladd.se/";
     if (run) {
       var when = run.start.getTime() <= now + 1000 ? "om jag laddar nu"
         : "om jag laddar " + dayWord(run.start, data.today) + " kl. " + hm(run.start);

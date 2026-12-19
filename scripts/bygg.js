@@ -111,9 +111,17 @@ const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, 
 
 const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>`;
 
+// Adresser utan .html: www.voltladd.se/bilar i stället för /bilar.html.
+// GitHub Pages serverar bilar.html på /bilar, så filerna heter fortfarande .html.
+const pageUrl = (file) => SITE + "/" + (file === "index.html" ? "" : file.replace(/\.html$/, ""));
+const cleanLinks = (html) =>
+  html.replace(/href="(\/?)([a-z0-9-]+)\.html(#[^"]*)?"/g, (m, slash, name, hash = "") =>
+    name === "index" ? `href="${slash || "./"}${hash}"` : `href="${slash}${name}${hash}"`
+  );
+
 function head({ title, description, file, abs, ogImage }) {
   const p = abs ? "/" : "";
-  const url = SITE + "/" + (file === "index.html" ? "" : file);
+  const url = pageUrl(file);
   return `<!DOCTYPE html>
 <html lang="sv">
 <head>
@@ -227,7 +235,7 @@ ${body}
 </body>
 </html>
 `;
-  fs.writeFileSync(path.join(ROOT, file), html);
+  fs.writeFileSync(path.join(ROOT, file), cleanLinks(html));
   return file;
 }
 
@@ -1647,7 +1655,7 @@ page({
 // ---------- sitemap.xml ----------
 
 const urls = written.map((f) => {
-  const loc = SITE + "/" + (f === "index.html" ? "" : f);
+  const loc = pageUrl(f);
   const daily = f === "index.html" || f.startsWith("elpris-");
   return `  <url>
     <loc>${loc}</loc>

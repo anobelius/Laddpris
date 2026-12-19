@@ -215,7 +215,7 @@
         var a = AREAS[i];
         var link = document.createElement("a");
         link.className = "area-card" + (a === currentArea() ? " current" : "");
-        link.href = "elpris-" + a.toLowerCase() + ".html";
+        link.href = "elpris-" + a.toLowerCase();
         var s = document.createElement("strong"); s.textContent = a;
         var c = document.createElement("span"); c.textContent = CITIES[a];
         var p = document.createElement("small");
