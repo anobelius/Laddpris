@@ -263,10 +263,31 @@ ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. 
   </footer>`;
 }
 
-function page({ file, title, description, active, body, scripts = "", abs = false, jsonld = null, ogImage = null, css = "" }) {
-  const ld = jsonld
-    ? `\n  <script type="application/ld+json">${JSON.stringify(jsonld)}</script>`
-    : "";
+// Brödsmulor för Google (BreadcrumbList). Bilsidor: Start › Alla bilar › bilen.
+const CRUMBS = {
+  "bilar.html": "Laddkostnad per bil", "elpris-imorgon.html": "Elpris imorgon", "elpris-historik.html": "Elprishistorik",
+  "elpris-se1.html": "Elpris SE1", "elpris-se2.html": "Elpris SE2", "elpris-se3.html": "Elpris SE3", "elpris-se4.html": "Elpris SE4",
+  "ladda-bostadsratt.html": "Ladda i bostadsrätt", "elbil-eller-bensinbil.html": "Elbil eller bensinbil", "snabbladdning.html": "Snabbladdning",
+  "effektavgift.html": "Effektavgift", "laddbox.html": "Laddbox", "guide.html": "Guide", "om.html": "Om sajten", "laddstationer.html": "Laddstationer"
+};
+function breadcrumbs(file, crumb) {
+  const trail = [[NAME, SITE + "/"]];
+  if (crumb) trail.push([CRUMBS["bilar.html"], pageUrl("bilar.html")], [crumb, pageUrl(file)]);
+  else if (CRUMBS[file]) trail.push([CRUMBS[file], pageUrl(file)]);
+  else return null;
+  return {
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: trail.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item }))
+  };
+}
+// Google visar ungefär 60 tecken av titeln: korta bort "| Voltladd" när titeln annars blir för lång.
+const fitTitle = (t) => (t.length > 65 && t.endsWith(` | ${NAME}`) ? t.slice(0, -(NAME.length + 3)) : t);
+const pageDates = {}; // fil -> innehållshash, för lastmod i sitemap
+
+function page({ file, title, description, active, body, scripts = "", abs = false, jsonld = null, ogImage = null, css = "", crumb = null }) {
+  title = fitTitle(title);
+  const lds = [jsonld, file === "404.html" ? null : breadcrumbs(file, crumb)].filter(Boolean);
+  const ld = lds.map((j) => `\n  <script type="application/ld+json">${JSON.stringify(j)}</script>`).join("");
   const html = `${head({ title, description, file, abs, ogImage, css })}
 <body>
   ${header(active, abs)}
@@ -277,7 +298,10 @@ ${body}
 </body>
 </html>
 `;
-  fs.writeFileSync(path.join(ROOT, file), cleanLinks(html));
+  const out = cleanLinks(html);
+  fs.writeFileSync(path.join(ROOT, file), out);
+  // Hash utan versionsnummer (?v=) så att bara riktiga innehållsändringar ger nytt datum.
+  pageDates[file] = require("crypto").createHash("md5").update(out.replace(/\?v=[0-9a-f]+/g, "")).digest("hex");
   return file;
 }
 
@@ -537,10 +561,10 @@ written.push(page({
   scripts: SCRIPT,
   jsonld: {
     "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: NAME,
-    url: SITE + "/",
-    inLanguage: "sv-SE"
+    "@graph": [
+      { "@type": "WebSite", "@id": SITE + "/#webbplats", name: NAME, url: SITE + "/", inLanguage: "sv-SE", publisher: { "@id": SITE + "/#org" } },
+      { "@type": "Organization", "@id": SITE + "/#org", name: NAME, url: SITE + "/", logo: SITE + "/icon-512.png" }
+    ]
   },
   body: `  <main class="wrap">
     <section class="intro">
@@ -582,7 +606,7 @@ for (const [area, info] of Object.entries(AREAS)) {
   const file = `elpris-${area.toLowerCase()}.html`;
   written.push(page({
     file,
-    title: `Elpris idag ${area} ${info.city} och ${info.city2} – Billigast att ladda elbilen | ${NAME}`,
+    title: `Elpris idag ${area} ${info.city} – billigast att ladda elbilen | ${NAME}`,
     description: `Dagens elpris i elområde ${area} (${info.city} och ${info.city2}) timme för timme. Se vad det kostar att ladda elbilen nu och när det är billigast idag och i natt.`,
     active: "",
     scripts: SCRIPT,
@@ -655,6 +679,7 @@ for (const c of CARS) {
   const others = [...CARS.filter((o) => o !== c && o.brand === c.brand), ...POPULAR.filter((o) => o !== c && o.brand !== c.brand)].slice(0, 6);
   written.push(page({
     file: carFile(c),
+    crumb: name,
     title: `Vad kostar det att ladda en ${name}? | ${NAME}`,
     description: `Se vad det kostar att ladda en ${name} (${c.kwh} kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.`,
     active: "",
@@ -1789,13 +1814,22 @@ page({
 });
 
 // ---------- sitemap.xml ----------
+// lastmod = dagen då sidans innehåll senast ändrades (sparas i scripts/sidor-datum.json).
+const DATES_FILE = path.join(ROOT, "scripts", "sidor-datum.json");
+const oldDates = fs.existsSync(DATES_FILE) ? JSON.parse(fs.readFileSync(DATES_FILE, "utf8")) : {};
+const newDates = {};
+for (const f of written) {
+  const o = oldDates[f];
+  newDates[f] = o && o.hash === pageDates[f] ? o : { hash: pageDates[f], date: UPDATED };
+}
+fs.writeFileSync(DATES_FILE, JSON.stringify(newDates, null, 1) + "\n");
 
 const urls = written.map((f) => {
   const loc = pageUrl(f);
   const daily = f === "index.html" || f.startsWith("elpris-");
   return `  <url>
     <loc>${loc}</loc>
-    <lastmod>${GUIDE_DATES[f] || UPDATED}</lastmod>
+    <lastmod>${newDates[f].date}</lastmod>
     <changefreq>${daily ? "daily" : "monthly"}</changefreq>
   </url>`;
 });
