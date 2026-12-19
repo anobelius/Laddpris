@@ -13,6 +13,7 @@
   --sel: #0f766e;
   --low-text: #137a4f;
   --high-text: #c4262c;
+  --mid-text: #a34d06;
   --radius: 16px;
   --shadow: 0 1px 2px rgba(16, 24, 22, .05), 0 4px 16px rgba(16, 24, 22, .06);
 }
@@ -30,6 +31,7 @@ html[data-theme="dark"] {
     --sel: #2dd4bf;
     --low-text: #3ccf8e;
     --high-text: #ff7a7e;
+    --mid-text: #fbbf24;
     --shadow: none;
   }
 
@@ -867,3 +869,18 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .sw-grad { background: linear-gradient(90deg, var(--low), var(--mid), var(--high)); width: 22px; }
 .sw-best { background: color-mix(in srgb, var(--brand) 13%, transparent); border: 1px dashed color-mix(in srgb, var(--brand) 55%, transparent); }
 @media (prefers-reduced-motion: reduce) { .pg-pulse, .pg-anim, .grow .pg-plot { animation: none; } }
+
+/* Märke vid "Ladda nu": billigt / medel / dyrt just nu */
+.stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.stat-head h2 { margin-bottom: 0; }
+.level {
+  --c: var(--low-text);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px 3px 8px; border-radius: 999px;
+  font-size: .8rem; font-weight: 700; white-space: nowrap;
+  color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+}
+.level::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.level-mid { --c: var(--mid-text); }
+.level-high { --c: var(--high-text); }

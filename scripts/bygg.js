@@ -368,7 +368,7 @@ function calculator(area) {
       </article>
       <div class="result-grid car-only">
         <article class="card stat">
-          <h2>Ladda nu</h2>
+          <div class="stat-head"><h2>Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
           <p class="big" id="cost-now">–</p>
           <p class="sub" id="cost-now-sub"></p>
         </article>

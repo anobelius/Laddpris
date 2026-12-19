@@ -595,6 +595,8 @@
     var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + "\u00a0kW" +
       (s.power < s.powerRaw ? " (bilen klarar inte mer)" : "");
 
+    renderLevel(current, slots, now, nowRun, best);
+
     if (nowRun) {
       setVal($("cost-now"), nowRun.cost, kr);
       $("cost-now-sub").textContent = "Klar kl. " + hm(nowRun.end) +
@@ -713,6 +715,23 @@
         function () { shareDone("Kunde inte kopiera"); });
     });
   })();
+
+  // Märket vid "Ladda nu": är elpriset just nu billigt, medel eller dyrt jämfört med
+  // resten av perioden? Samma tredjedelar som färgerna i prisgrafen.
+  function renderLevel(current, slots, now, nowRun, best) {
+    var el = $("now-level");
+    if (!current) { el.hidden = true; return; }
+    var rest = slots.filter(function (sl) { return sl.end.getTime() > now; }).map(function (sl) { return sl.spot; });
+    var min = Math.min.apply(null, rest), max = Math.max.apply(null, rest);
+    var lvl;
+    if (max - min < 0.005 || (nowRun && best && nowRun.cost <= best.cost * 1.02)) lvl = "low";
+    else if (current.spot <= min + (max - min) / 3) lvl = "low";
+    else if (current.spot >= min + (max - min) * 2 / 3) lvl = "high";
+    else lvl = "mid";
+    el.className = "level level-" + lvl;
+    el.textContent = { low: "Billigt just nu", mid: "Medelpris just nu", high: "Dyrt just nu" }[lvl];
+    el.hidden = false;
+  }
 
   function renderChart(slots, s, now, best, data) {
     var chart = $("chart");
