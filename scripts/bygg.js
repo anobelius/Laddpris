@@ -126,7 +126,8 @@ const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, 
 
 // ---------- Gemensamma delar ----------
 
-const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>`;
+// Loggan: rutan, ett ljussvep (syns bara under animationen) och blixten.
+const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="logo-clip"><rect width="32" height="32" rx="9"/></clipPath><linearGradient id="logo-sheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="currentColor"/><g clip-path="url(#logo-clip)"><g transform="rotate(20 16 16)"><rect class="logo-sheen" x="-14" y="-8" width="12" height="48" fill="url(#logo-sheen)"/></g></g><path class="logo-bolt" d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>`;
 
 // Adresser utan .html: www.voltladd.se/bilar i stället för /bilar.html.
 // GitHub Pages serverar bilar.html på /bilar, så filerna heter fortfarande .html.
@@ -182,6 +183,30 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         try { localStorage.setItem(K, t); } catch (err) {}
         d.classList.add("theme-anim"); apply(t);
         setTimeout(function () { d.classList.remove("theme-anim"); }, 400);
+      });
+      // Loggan "laddar": hover/fokus på dator, tryck på mobil. Startar om varje gång.
+      var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function zap(a) {
+        if (still || !a) return;
+        a.classList.remove("zap"); void a.offsetWidth; a.classList.add("zap");
+        clearTimeout(a._zt); a._zt = setTimeout(function () { a.classList.remove("zap"); }, 900);
+      }
+      function logo(e) { return e.target.closest && e.target.closest(".logo"); }
+      document.addEventListener("mouseover", function (e) {
+        var a = logo(e);
+        if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) zap(a);
+      });
+      document.addEventListener("focusin", function (e) { var a = logo(e); if (a && a.matches(":focus-visible")) zap(a); });
+      document.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") zap(logo(e)); });
+      document.addEventListener("click", function (e) {
+        var a = logo(e);
+        if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        var here = a.pathname.replace(/index([.]html)?$/, "") === location.pathname.replace(/index([.]html)?$/, "");
+        if (here) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+        // Pekskärm: låt blixten hinna synas innan sidan byts.
+        if (a.classList.contains("zap") && matchMedia("(hover: none)").matches) {
+          e.preventDefault(); setTimeout(function () { location.href = a.href; }, 280);
+        }
       });
     })();
   </script>
