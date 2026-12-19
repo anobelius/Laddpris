@@ -123,7 +123,6 @@ window.VOLTLADD_CARS = [
   { id: "jeep-avenger-electric", brand: "Jeep", model: "Avenger Electric", kwh: 51, mil: 1.65, ac: 11, dc: 30 },
   { id: "jeep-compass-electric-74-kwh", brand: "Jeep", model: "Compass Electric 74 kWh", kwh: 74, mil: 2.0, ac: 11, dc: 35 },
   { id: "jeep-compass-electric-97-kwh", brand: "Jeep", model: "Compass Electric 97 kWh", kwh: 96, mil: 2.05, ac: 11, dc: 30 },
-  { id: "kgm-torres-evx", brand: "KGM", model: "Torres EVX", kwh: 81, mil: 1.95, ac: 11, dc: 35 },
   { id: "kia-ev2-42-kwh", brand: "Kia", model: "EV2 42 kWh", kwh: 41, mil: 1.6, ac: 11, dc: 30 },
   { id: "kia-ev2-61-kwh", brand: "Kia", model: "EV2 61 kWh", kwh: 58, mil: 1.6, ac: 11, dc: 30 },
   { id: "kia-ev3-long-range", brand: "Kia", model: "EV3 Long Range", kwh: 78, mil: 1.7, ac: 11, dc: 30, popular: true },

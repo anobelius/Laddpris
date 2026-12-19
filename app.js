@@ -182,8 +182,8 @@
   function words(t) {
     return String(t).split(/[\s\/-]+/).map(norm).filter(Boolean);
   }
-  var MONO = { Kia: 1, Polestar: 1, Volkswagen: 1, Volvo: 1 };
-  var LOGOS = {"audi": 1, "bmw": 1, "ford": 1, "kia": 1, "mercedes-benz": 1, "polestar": 1, "renault": 1, "skoda": 1, "tesla": 1, "toyota": 1, "volkswagen": 1, "volvo": 1}; // märken med logga i marken/ – skrivs av scripts/bygg.js
+  var MONO = { Cadillac: 1, Cupra: 1, Dacia: 1, Ferrari: 1, Jaecoo: 1, Jeep: 1, Kia: 1, Leapmotor: 1, Lotus: 1, "Lynk & Co": 1, Polestar: 1, Volkswagen: 1, Volvo: 1 }; // mörka loggor som ljusas upp i mörkt läge – samma som MONO i scripts/bygg.js
+  var LOGOS = {"abarth": 1, "alfa-romeo": 1, "alpine": 1, "audi": 1, "bentley": 1, "bmw": 1, "byd": 1, "cadillac": 1, "citroen": 1, "cupra": 1, "dacia": 1, "denza": 1, "ferrari": 1, "fiat": 1, "ford": 1, "hyundai": 1, "jaecoo": 1, "jeep": 1, "kia": 1, "land-rover": 1, "leapmotor": 1, "lexus": 1, "lotus": 1, "lynk-co": 1, "mercedes-benz": 1, "polestar": 1, "renault": 1, "skoda": 1, "tesla": 1, "toyota": 1, "volkswagen": 1, "volvo": 1}; // märken med logga i marken/ – skrivs av scripts/bygg.js
   // Smeknamn och förkortningar som folk skriver.
   var BRAND_ALIAS = { "Volkswagen": ["vw", "folkvagn"], "Mercedes-Benz": ["mb", "merca", "mercedes"], "Škoda": ["skoda"], "BMW": [] };
   function modelAlias(c) {

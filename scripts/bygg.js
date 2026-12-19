@@ -88,7 +88,7 @@ const BRAND_TAG = {
   "Citroën": ["CIT", 0, "45%"], "Cupra": ["CUPRA", 25, "45%"], "Dacia": ["DAC", 95, "35%"],
   "Denza": ["DEN", 220, "20%"], "Ferrari": ["FER", 50, "80%"], "Fiat": ["FIAT", 355, "50%"],
   "Genesis": ["GEN", 35, "20%"], "Hyundai": ["HYU", 215, "45%"], "Jaecoo": ["JAE", 200, "15%"],
-  "Jeep": ["JEEP", 100, "25%"], "KGM": ["KGM", 200, "50%"], "Land Rover": ["LR", 150, "45%"],
+  "Jeep": ["JEEP", 100, "25%"], "Land Rover": ["LR", 150, "45%"],
   "Leapmotor": ["LEAP", 190, "40%"], "Lexus": ["LEX", 220, "10%"], "Lotus": ["LOT", 140, "45%"],
   "Lynk & Co": ["LYNK", 230, "15%"], "MG": ["MG", 355, "55%"], "Maserati": ["MAS", 225, "40%"],
   "Maxus": ["MAX", 205, "50%"], "Mazda": ["MAZ", 0, "20%"], "Mini": ["MINI", 0, "0%"],
@@ -100,7 +100,7 @@ const BRAND_TAG = {
 };
 // Märkesloggor i marken/<slug>.webp (från användaren). MONO = svart/mörk logga som ljusas upp i mörkt läge.
 const brandSlug = (brand) => brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const MONO = new Set(["Kia", "Polestar", "Volkswagen", "Volvo"]);
+const MONO = new Set(["Cadillac", "Cupra", "Dacia", "Ferrari", "Jaecoo", "Jeep", "Kia", "Leapmotor", "Lotus", "Lynk & Co", "Polestar", "Volkswagen", "Volvo"]);
 const logoSize = (brand) => {
   const f = path.join(ROOT, "marken", brandSlug(brand) + ".webp");
   if (!fs.existsSync(f)) return null;
