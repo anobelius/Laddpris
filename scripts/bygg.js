@@ -100,7 +100,7 @@ const BRAND_TAG = {
 };
 // Märkesloggor i marken/<slug>.webp (från användaren). MONO = svart/mörk logga som ljusas upp i mörkt läge.
 const brandSlug = (brand) => brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const MONO = new Set(["Cadillac", "Cupra", "Dacia", "Ferrari", "Jaecoo", "Jeep", "Kia", "Leapmotor", "Lotus", "Lynk & Co", "Polestar", "Volkswagen", "Volvo"]);
+const MONO = new Set(["Cadillac", "Cupra", "Dacia", "Ferrari", "Jaecoo", "Jeep", "Kia", "Leapmotor", "Lotus", "Lynk & Co", "Maserati", "Mini", "NIO", "Nissan", "Omoda", "Opel", "Polestar", "Smart", "Volkswagen", "Volvo", "XPeng", "Zeekr"]);
 const logoSize = (brand) => {
   const f = path.join(ROOT, "marken", brandSlug(brand) + ".webp");
   if (!fs.existsSync(f)) return null;
