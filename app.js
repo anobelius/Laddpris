@@ -63,7 +63,11 @@
   function dayWord(d, today) {
     var date = stockholmDate(d);
     var h = hourOf(d);
-    if (date === today) return h >= 18 ? "i kväll" : "idag";
+    if (date === today) {
+      if (h >= 18) return "i kväll";
+      if (h < 7 && hourOf(new Date()) < 7) return "i natt";
+      return "idag";
+    }
     if (date === addDays(today, 1)) return h < 7 ? "i natt" : "i morgon";
     return date;
   }
