@@ -150,7 +150,9 @@
       }
       shownArea = area;
 
-      // Tabell
+      // Tabell (staplarnas längd räknas från 0, eller från lägsta priset om det är negativt)
+      var floor = Math.min(0, min.price);
+      var span = (max.price - floor) || 1;
       var tbody = $("hour-rows");
       tbody.innerHTML = "";
       hours.forEach(function (h) {
