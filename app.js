@@ -476,11 +476,11 @@
   }
 
   // Delning av resultatet: Dela (mobilens delningsmeny), WhatsApp, Facebook, e-post och kopiera.
-  var share = { text: "", url: "https://voltladd.se/" };
+  var share = { text: "", url: "https://www.voltladd.se/" };
   function updateShare(s, run, data, now) {
     var car = findCar(s.car);
     var name = car ? car.brand + " " + car.model : "min elbil";
-    share.url = car ? "https://voltladd.se/ladda-" + car.id + ".html" : "https://voltladd.se/";
+    share.url = car ? "https://www.voltladd.se/ladda-" + car.id + ".html" : "https://www.voltladd.se/";
     if (run) {
       var when = run.start.getTime() <= now + 1000 ? "om jag laddar nu"
         : "om jag laddar " + dayWord(run.start, data.today) + " kl. " + hm(run.start);

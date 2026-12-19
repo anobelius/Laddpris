@@ -10,7 +10,7 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
-const SITE = "https://voltladd.se";
+const SITE = "https://www.voltladd.se";
 const NAME = "Voltladd";
 const UPDATED = new Date().toISOString().slice(0, 10);
 // Senast uppdaterad på guiderna: ändra datumet när innehållet (regler, priser, fakta) ses över.

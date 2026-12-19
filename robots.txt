@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://voltladd.se/sitemap.xml
+Sitemap: https://www.voltladd.se/sitemap.xml

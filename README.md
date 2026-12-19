@@ -1,6 +1,6 @@
 # Voltladd
 
-Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut vad det kostar att ladda elbilen – och när det är billigast idag och i natt. Publiceras med GitHub Pages på https://voltladd.se.
+Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut vad det kostar att ladda elbilen – och när det är billigast idag och i natt. Publiceras med GitHub Pages på https://www.voltladd.se (voltladd.se skickas vidare dit; huvudadressen styrs av filen CNAME).
 
 ## Filer
 
