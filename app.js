@@ -467,11 +467,76 @@
         "Morgondagens priser kommer vanligtvis runt kl. 13. " + info + ".";
     }
 
+    updateShare(s, best || nowRun, data, now);
+
     renderStats(slots, s, data);
     renderChart(slots, s, now, best, data);
     renderCheapest(slots, s, now, data);
     renderCompare(slots, s, best, energy, data);
   }
+
+  // Delning av resultatet: Dela (mobilens delningsmeny), WhatsApp, Facebook, e-post och kopiera.
+  var share = { text: "", url: "https://voltladd.se/" };
+  function updateShare(s, run, data, now) {
+    var car = findCar(s.car);
+    var name = car ? car.brand + " " + car.model : "min elbil";
+    share.url = car ? "https://voltladd.se/ladda-" + car.id + ".html" : "https://voltladd.se/";
+    if (run) {
+      var when = run.start.getTime() <= now + 1000 ? "om jag laddar nu"
+        : "om jag laddar " + dayWord(run.start, data.today) + " kl. " + hm(run.start);
+      share.text = "Att ladda " + (car ? "min " + name : name) + " från " + s.from + " till " + s.to + " % kostar " +
+        kr(run.cost).replace(/\u00a0/g, " ") + " " + when + " (elområde " + s.area + "). Räkna på din bil på Voltladd:";
+    } else {
+      share.text = "Se när det är billigast att ladda elbilen idag och i natt på Voltladd:";
+    }
+    var full = share.text + " " + share.url;
+    $("share-wa").href = "https://wa.me/?text=" + encodeURIComponent(full);
+    $("share-fb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(share.url);
+    $("share-mail").href = "mailto:?subject=" + encodeURIComponent("Laddkostnad för " + name) + "&body=" + encodeURIComponent(full);
+  }
+  function shareDone(msg) {
+    var el = $("share-done");
+    if (!el) return;
+    el.textContent = msg;
+    clearTimeout(shareDone.t);
+    shareDone.t = setTimeout(function () { el.textContent = ""; }, 2500);
+  }
+  function countShare(kind) {
+    if (window.goatcounter && window.goatcounter.count) {
+      window.goatcounter.count({ path: "dela-" + kind, title: "Delning: " + kind, event: true });
+    }
+  }
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t);
+    return new Promise(function (res, rej) {
+      var ta = document.createElement("textarea");
+      ta.value = t; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? res() : rej(); } catch (e) { rej(e); }
+      document.body.removeChild(ta);
+    });
+  }
+  (function initShare() {
+    if (!$("share")) return;
+    var nat = $("share-native");
+    if (navigator.share) {
+      // Mobilens delningsmeny har redan WhatsApp, Messenger, sms och e-post.
+      nat.hidden = false;
+      ["share-wa", "share-fb", "share-mail"].forEach(function (id) { $(id).hidden = true; });
+      nat.addEventListener("click", function () {
+        countShare("dela");
+        navigator.share({ title: "Voltladd", text: share.text, url: share.url }).catch(function () {});
+      });
+    }
+    $("share-wa").addEventListener("click", function () { countShare("whatsapp"); });
+    $("share-fb").addEventListener("click", function () { countShare("facebook"); });
+    $("share-mail").addEventListener("click", function () { countShare("epost"); });
+    $("share-copy").addEventListener("click", function () {
+      countShare("kopiera");
+      copyText(share.text + " " + share.url).then(function () { shareDone("Kopierat!"); },
+        function () { shareDone("Kunde inte kopiera"); });
+    });
+  })();
 
   // Svag toning i högerkanten när diagrammet går att svepa åt höger.
   function scrollHint(el) {

@@ -686,3 +686,19 @@ html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg);
 /* Två städer under elområdesknapparna: mindre text i smala fönster */
 @media (max-width: 400px) { .segmented small { font-size: .66rem; letter-spacing: -.01em; } .segmented span { padding-left: 2px; padding-right: 2px; } }
 @media (max-width: 340px) { .segmented small { font-size: .6rem; } }
+
+/* Delningsknappar under resultatet */
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 4px; }
+.share-label { font-size: .9rem; color: var(--muted); margin-right: 2px; }
+.share-btn {
+  display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px;
+  border: 1.5px solid var(--line); border-radius: 999px; background: var(--card);
+  color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; text-decoration: none; cursor: pointer;
+  transition: border-color .15s, color .15s;
+}
+.share-btn:hover { border-color: var(--brand); color: var(--brand-dark); }
+.share-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+#share-native { background: var(--brand); border-color: var(--brand); color: #fff; }
+#share-native:hover { background: var(--brand-dark); color: #fff; }
+.share-done { font-size: .85rem; color: var(--brand-dark); font-weight: 600; }
+html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hover { color: #06211d; }

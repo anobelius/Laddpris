@@ -338,6 +338,15 @@ function calculator(area) {
 
       <p class="summary car-only" id="summary"></p>
       <p class="hint fees-note car-only" id="fees-note"></p>
+      <div class="share car-only" id="share">
+        <span class="share-label">Dela resultatet:</span>
+        <button type="button" class="share-btn" id="share-native" hidden>Dela</button>
+        <a class="share-btn" id="share-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="share-btn" id="share-fb" href="#" target="_blank" rel="noopener">Facebook</a>
+        <a class="share-btn" id="share-mail" href="#">E-post</a>
+        <button type="button" class="share-btn" id="share-copy">Kopiera länk</button>
+        <span class="share-done" id="share-done" role="status" aria-live="polite"></span>
+      </div>
 
       ${ad("Hitta ett elavtal med timpris", "Jämför elavtal och se vad du kan spara på laddningen.")}
 
