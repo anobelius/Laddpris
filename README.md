@@ -7,6 +7,7 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 - `app.js` – hämtning av priser från elprisetjustnu.se och alla beräkningar
 - `cars.js` – billistan (batteri, förbrukning, största AC-effekt `ac`, `fas: 1` för 1-fasbilar och ungefärlig snabbladdningstid 10–80 % `dc`). Alla bilar får en egen sida; `popular: true` visar bilen bland "Populära bilar" på startsidan.
 - `imorgon.js`, `effekt.js`, `brf.js`, `laddbox.js`, `snabb.js`, `elbensin.js`, `elhistorik.js` – kalkylatorerna på respektive sida
+- `laddstationer.js` – kartan på `laddstationer.html` (Leaflet i `vendor/leaflet/`, BSD-licens; kartbilder från OpenStreetMap, ortsökning via Nominatim)
 - `marken/<märke>.webp` – märkesloggor (frilagda, 72 px höga). `MONO` i `scripts/bygg.js` anger mörka loggor som ljusas upp i mörkt läge. Märken utan logga får en förkortningsbricka
 - `style.css` – design
 - `index.html`, `elpris-se1–4.html`, `elpris-imorgon.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `laddbox.html`, `effektavgift.html`, `ladda-bostadsratt.html`, `elpris-historik.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
@@ -17,6 +18,8 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 ## Elprishistorik
 
 `data/elpris.json` har dygnets snittpris (öre/kWh exkl. moms) per elområde sedan 2022-01-01. `node scripts/historik.js` hämtar det som saknas från elprisetjustnu.se (och de tre senaste dagarna på nytt). GitHub Actions (`.github/workflows/elpris.yml`) kör det plus `bygg.js` varje dag efter kl. 13 och committar till main. Den kan också köras manuellt under fliken Actions → "Uppdatera elprishistorik" → Run workflow. Sidan `elhistorik.js` hämtar själv in dagar som saknas i filen.
+
+`data/laddstationer.json` har alla laddstationer för elbil i Sverige från OpenStreetMap (© OpenStreetMap-bidragsgivare, ODbL). `node scripts/laddstationer.js` hämtar dem via Overpass API (med reservservrar). GitHub Actions (`.github/workflows/laddstationer.yml`) kör det varje måndag och committar bara datafilen. Kan köras manuellt under Actions → "Uppdatera laddstationer" → Run workflow. Kartan räknar avstånd i webbläsaren, så besökarens position skickas aldrig någonstans.
 
 ## Ändra innehåll
 

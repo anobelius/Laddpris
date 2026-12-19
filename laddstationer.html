@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laddstationer nära dig – Karta över laddare för elbil | Voltladd</title>
+  <meta name="description" content="Hitta närmaste laddstation för elbilen på kartan. Se snabbladdare och vanliga laddare nära dig eller på en ort, med uttag, effekt och vägbeskrivning.">
+  <link rel="canonical" href="https://www.voltladd.se/laddstationer">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Voltladd">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="Laddstationer nära dig – Karta över laddare för elbil | Voltladd">
+  <meta property="og:description" content="Hitta närmaste laddstation för elbilen på kartan. Se snabbladdare och vanliga laddare nära dig eller på en ort, med uttag, effekt och vägbeskrivning.">
+  <meta property="og:url" content="https://www.voltladd.se/laddstationer">
+  <meta property="og:image" content="https://www.voltladd.se/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <script>
+    (function () {
+      var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+      function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
+      function apply(t) {
+        d.setAttribute("data-theme", t);
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0e1513" : "#0f766e";
+        var b = document.querySelector(".theme-toggle");
+        if (b) { b.setAttribute("aria-label", t === "dark" ? "Byt till ljust läge" : "Byt till mörkt läge"); b.title = b.getAttribute("aria-label"); }
+      }
+      apply(saved() || (mq && mq.matches ? "dark" : "light"));
+      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) apply(e.matches ? "dark" : "light"); });
+      document.addEventListener("DOMContentLoaded", function () { apply(d.getAttribute("data-theme")); });
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest || !e.target.closest(".theme-toggle")) return;
+        var t = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        try { localStorage.setItem(K, t); } catch (err) {}
+        d.classList.add("theme-anim"); apply(t);
+        setTimeout(function () { d.classList.remove("theme-anim"); }, 400);
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=82059a0d">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css?v=c02c12fe">
+  <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>Voltladd</a>
+      <nav>
+        <a href="./">Kalkylator</a>
+        <a href="guide">Guide</a>
+        <a href="om">Om sajten</a>
+      </nav>
+      <button class="theme-toggle" type="button" aria-label="Byt ljust/mörkt läge">
+        <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21 15.4a.6.6 0 0 0-.7-.8z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Laddstationer nära dig</h1>
+      <p class="lead">Hitta närmaste laddare för elbilen. Visa laddstationer runt dig eller sök på en ort, och välj om du bara vill se snabbladdare.</p>
+    </section>
+
+    <section class="card ls-card" aria-label="Karta över laddstationer">
+      <div class="ls-tools">
+        <button type="button" class="btn" id="ls-locate">Visa laddare nära mig</button>
+        <form id="ls-search" class="ls-search" role="search">
+          <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
+          <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
+          <button type="submit" class="btn btn-secondary">Sök</button>
+        </form>
+        <label class="ls-check"><input type="checkbox" id="ls-fast"> Bara snabbladdare (DC)</label>
+      </div>
+      <p class="status" id="ls-status" role="status" aria-live="polite">Tryck på ”Visa laddare nära mig” eller sök på en ort.</p>
+      <div class="ls-map-wrap">
+        <div id="ls-map" class="ls-map"></div>
+        <button type="button" class="btn ls-here" id="ls-here" hidden>Visa närmaste här</button>
+      </div>
+      <p class="hint ls-legend"><span class="ls-dot fast" aria-hidden="true"></span> Snabbladdare <span class="ls-dot" aria-hidden="true"></span> Vanlig laddare. Uppgifter från OpenStreetMap, uppdateras varje vecka – nya stationer kan saknas och kartan visar inte om laddaren är ledig.</p>
+    </section>
+
+    <section class="card" id="ls-results" hidden>
+      <h2>Närmaste laddstationer</h2>
+      <ol class="ls-list" id="ls-list"></ol>
+    </section>
+
+    <section class="card prose">
+      <h2>Ladda billigare</h2>
+      <p>Snabbladdning kostar ofta flera gånger mer än att ladda hemma. Läs <a href="snabbladdning">vad snabbladdning kostar</a> och när ett abonnemang lönar sig, eller räkna ut <a href="./">vad det kostar att ladda hemma</a> med dagens elpris.</p>
+      <h2 id="fragor">Vanliga frågor</h2>
+      <details class="faq"><summary>Var kommer uppgifterna om laddstationerna från?</summary><p>Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga.</p></details>
+      <details class="faq"><summary>Visar kartan om laddaren är ledig?</summary><p>Nej. Kartan visar var laddstationerna finns, inte om de är lediga eller fungerar just nu. Det ser du i operatörens app, till exempel den du betalar med.</p></details>
+      <details class="faq"><summary>Vad är skillnaden mellan snabbladdare och vanlig laddare?</summary><p>Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund.</p></details>
+      <details class="faq"><summary>Sparar Voltladd min position?</summary><p>Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Voltladd eller någon annan.</p></details>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <nav class="footer-nav" aria-label="Sidfot">
+        <a href="elpris-imorgon">Elpris imorgon</a>
+        <a href="elpris-se1">Elpris SE1</a>
+        <a href="elpris-se2">Elpris SE2</a>
+        <a href="elpris-se3">Elpris SE3</a>
+        <a href="elpris-se4">Elpris SE4</a>
+        <a href="bilar">Laddkostnad per bil</a>
+        <a href="guide">Ladda billigt – guide</a>
+        <a href="laddbox">Laddbox – guide</a>
+        <a href="effektavgift">Effektavgift</a>
+        <a href="ladda-bostadsratt">Ladda i bostadsrätt</a>
+        <a href="laddstationer">Laddstationer – karta</a>
+        <a href="snabbladdning">Vad kostar snabbladdning?</a>
+        <a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a>
+        <a href="elpris-historik">Elpris historik</a>
+        <a href="om">Om sajten</a>
+        <a href="om#kontakt">Kontakt</a>
+      </nav>
+      <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
+    </div>
+  </footer>
+  <script src="vendor/leaflet/leaflet.js?v=35b48eb9"></script>
+  <script src="laddstationer.js?v=ce46a366"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Var kommer uppgifterna om laddstationerna från?","acceptedAnswer":{"@type":"Answer","text":"Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga."}},{"@type":"Question","name":"Visar kartan om laddaren är ledig?","acceptedAnswer":{"@type":"Answer","text":"Nej. Kartan visar var laddstationerna finns, inte om de är lediga eller fungerar just nu. Det ser du i operatörens app, till exempel den du betalar med."}},{"@type":"Question","name":"Vad är skillnaden mellan snabbladdare och vanlig laddare?","acceptedAnswer":{"@type":"Answer","text":"Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund."}},{"@type":"Question","name":"Sparar Voltladd min position?","acceptedAnswer":{"@type":"Answer","text":"Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Voltladd eller någon annan."}}]}</script>
+</body>
+</html>

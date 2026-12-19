@@ -724,3 +724,31 @@ html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg);
 #share-native:hover { background: var(--brand-dark); color: #fff; }
 .share-done { font-size: .85rem; color: var(--brand-dark); font-weight: 600; }
 html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hover { color: #06211d; }
+
+/* Laddstationer – karta */
+.ls-tools { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+.ls-search { display: flex; gap: 8px; flex: 1 1 280px; min-width: 0; }
+.ls-search input { flex: 1 1 auto; min-width: 0; width: auto; }
+.ls-search .btn { flex: 0 0 auto; width: auto; padding: 0 18px; }
+.ls-check { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: .92rem; min-height: 44px; cursor: pointer; }
+.ls-check input { width: 20px; height: 20px; accent-color: var(--brand); }
+.ls-map-wrap { position: relative; margin-top: 12px; }
+.ls-map { height: min(62vh, 520px); min-height: 320px; border-radius: 12px; border: 1px solid var(--line); background: #dfe7e4; z-index: 0; }
+.ls-here { width: auto !important; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 500; box-shadow: 0 4px 14px rgba(0, 0, 0, .2); }
+.ls-legend { margin-top: 10px; }
+.ls-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #0f766e; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--line); vertical-align: -2px; margin: 0 2px 0 8px; }
+.ls-dot.fast { background: #d9480f; margin-left: 0; }
+.ls-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ls-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.ls-item-head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+.ls-name { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--text); text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; min-height: 24px; }
+.ls-name:hover { color: var(--brand-dark); }
+.ls-dist { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .92rem; }
+.ls-info { margin: 4px 0 6px; color: var(--muted); font-size: .9rem; }
+.ls-dir { font-size: .9rem; font-weight: 600; }
+.ls-pop { font: 14px/1.45 system-ui, sans-serif; }
+.ls-map .leaflet-control-attribution { background: rgba(255, 255, 255, .9); color: #222; }
+.ls-map .leaflet-control-attribution a, .ls-map .leaflet-popup-content a { color: #0b5952; text-decoration: underline; }
+html[data-theme="dark"] .ls-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.92) contrast(.9); }
+html[data-theme="dark"] .ls-map { background: #1c2523; }
+.card.prose > h2:first-child { margin-top: 0; }

@@ -22,7 +22,8 @@ const GUIDE_DATES = {
   "effektavgift.html": "2026-12-16",
   "ladda-bostadsratt.html": "2026-12-16",
   "snabbladdning.html": "2026-12-17",
-  "elbil-eller-bensinbil.html": "2026-12-18"
+  "elbil-eller-bensinbil.html": "2026-12-18",
+  "laddstationer.html": "2026-12-19"
 };
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 const updatedLine = (file) => {
@@ -121,7 +122,7 @@ const cleanLinks = (html) =>
     name === "index" ? `href="${slash || "./"}${hash}"` : `href="${slash}${name}${hash}"`
   );
 
-function head({ title, description, file, abs, ogImage }) {
+function head({ title, description, file, abs, ogImage, css = "" }) {
   const p = abs ? "/" : "";
   const url = pageUrl(file);
   return `<!DOCTYPE html>
@@ -170,7 +171,7 @@ function head({ title, description, file, abs, ogImage }) {
       });
     })();
   </script>
-  <link rel="stylesheet" href="${p}${ver("style.css")}">
+  <link rel="stylesheet" href="${p}${ver("style.css")}">${css}
   <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>`;
 }
@@ -211,6 +212,7 @@ function footer(abs) {
         <a href="${p}laddbox.html">Laddbox – guide</a>
         <a href="${p}effektavgift.html">Effektavgift</a>
         <a href="${p}ladda-bostadsratt.html">Ladda i bostadsrätt</a>
+        <a href="${p}laddstationer.html">Laddstationer – karta</a>
         <a href="${p}snabbladdning.html">Vad kostar snabbladdning?</a>
         <a href="${p}elbil-eller-bensinbil.html">Elbil eller bensinbil?</a>
         <a href="${p}elpris-historik.html">Elpris historik</a>
@@ -223,11 +225,11 @@ ${HAS_ADS ? `      <p>Sajten innehåller annonslänkar och kan få provision. <a
   </footer>`;
 }
 
-function page({ file, title, description, active, body, scripts = "", abs = false, jsonld = null, ogImage = null }) {
+function page({ file, title, description, active, body, scripts = "", abs = false, jsonld = null, ogImage = null, css = "" }) {
   const ld = jsonld
     ? `\n  <script type="application/ld+json">${JSON.stringify(jsonld)}</script>`
     : "";
-  const html = `${head({ title, description, file, abs, ogImage })}
+  const html = `${head({ title, description, file, abs, ogImage, css })}
 <body>
   ${header(active, abs)}
 
@@ -1286,7 +1288,7 @@ written.push(page({
     <ol class="steps">
       <li><strong>Ladda fullt hemma innan du åker.</strong> Varje kWh från hemmaladdningen är oftast flera kronor billigare.</li>
       <li><strong>Ladda mellan ungefär 10 och 80 procent.</strong> Då laddar bilen som snabbast, och du betalar inte för långsamma minuter.</li>
-      <li><strong>Jämför operatörerna längs vägen</strong> och skaffa deras appar i förväg. Priset kan skilja flera kronor per kWh.</li>
+      <li><strong>Jämför operatörerna längs vägen</strong> – se <a href="laddstationer.html">laddstationer på kartan</a> – och skaffa deras appar i förväg. Priset kan skilja flera kronor per kWh.</li>
       <li><strong>Utnyttja nattpris</strong> hos de operatörer som har det, om du ändå ska stanna.</li>
       <li><strong>Ladda på destinationen.</strong> Hotell och parkeringar har ofta långsammare laddare som är billigare eller ingår.</li>
       <li><strong>Ta abonnemang bara när det lönar sig</strong> – till exempel en månad med en lång semesterresa.</li>
@@ -1625,6 +1627,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
+    <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartbilderna från OpenStreetMap. Laddstationerna kommer från OpenStreetMap och ligger sparade på ${NAME}, så om du väljer att visa din position räknas avstånden ut i din webbläsare – positionen skickas inte till ${NAME} eller någon annan. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim).</p>
 
     <h2 id="kontakt">Kontakt</h2>
     <p>Har du frågor, hittat ett fel eller saknar en bil? Mejla <a href="mailto:kontakt@voltladd.se">kontakt@voltladd.se</a>.</p>
@@ -1641,6 +1644,69 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
       this.disabled = true;
     });
   </script>`
+}));
+
+// ---------- Laddstationer – karta ----------
+
+const FAQ_KARTA = [
+  ["Var kommer uppgifterna om laddstationerna från?",
+    "Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga."],
+  ["Visar kartan om laddaren är ledig?",
+    "Nej. Kartan visar var laddstationerna finns, inte om de är lediga eller fungerar just nu. Det ser du i operatörens app, till exempel den du betalar med."],
+  ["Vad är skillnaden mellan snabbladdare och vanlig laddare?",
+    "Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund."],
+  ["Sparar Voltladd min position?",
+    "Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Voltladd eller någon annan."]
+];
+
+written.push(page({
+  file: "laddstationer.html",
+  title: `Laddstationer nära dig – Karta över laddare för elbil | ${NAME}`,
+  description: "Hitta närmaste laddstation för elbilen på kartan. Se snabbladdare och vanliga laddare nära dig eller på en ort, med uttag, effekt och vägbeskrivning.",
+  active: "",
+  css: `\n  <link rel="stylesheet" href="${ver("vendor/leaflet/leaflet.css")}">`,
+  scripts: `\n  <script src="${ver("vendor/leaflet/leaflet.js")}"></script>\n  <script src="${ver("laddstationer.js")}"></script>`,
+  jsonld: {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ_KARTA.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+  },
+  body: `  <main class="wrap">
+    <section class="intro">
+      <h1>Laddstationer nära dig</h1>
+      <p class="lead">Hitta närmaste laddare för elbilen. Visa laddstationer runt dig eller sök på en ort, och välj om du bara vill se snabbladdare.</p>
+    </section>
+
+    <section class="card ls-card" aria-label="Karta över laddstationer">
+      <div class="ls-tools">
+        <button type="button" class="btn" id="ls-locate">Visa laddare nära mig</button>
+        <form id="ls-search" class="ls-search" role="search">
+          <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
+          <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
+          <button type="submit" class="btn btn-secondary">Sök</button>
+        </form>
+        <label class="ls-check"><input type="checkbox" id="ls-fast"> Bara snabbladdare (DC)</label>
+      </div>
+      <p class="status" id="ls-status" role="status" aria-live="polite">Tryck på ”Visa laddare nära mig” eller sök på en ort.</p>
+      <div class="ls-map-wrap">
+        <div id="ls-map" class="ls-map"></div>
+        <button type="button" class="btn ls-here" id="ls-here" hidden>Visa närmaste här</button>
+      </div>
+      <p class="hint ls-legend"><span class="ls-dot fast" aria-hidden="true"></span> Snabbladdare <span class="ls-dot" aria-hidden="true"></span> Vanlig laddare. Uppgifter från OpenStreetMap, uppdateras varje vecka – nya stationer kan saknas och kartan visar inte om laddaren är ledig.</p>
+    </section>
+
+    <section class="card" id="ls-results" hidden>
+      <h2>Närmaste laddstationer</h2>
+      <ol class="ls-list" id="ls-list"></ol>
+    </section>
+
+    <section class="card prose">
+      <h2>Ladda billigare</h2>
+      <p>Snabbladdning kostar ofta flera gånger mer än att ladda hemma. Läs <a href="snabbladdning.html">vad snabbladdning kostar</a> och när ett abonnemang lönar sig, eller räkna ut <a href="./">vad det kostar att ladda hemma</a> med dagens elpris.</p>
+      <h2 id="fragor">Vanliga frågor</h2>
+${FAQ_KARTA.map(([q, a]) => `      <details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n")}
+    </section>
+  </main>`
 }));
 
 // ---------- 404 ----------
