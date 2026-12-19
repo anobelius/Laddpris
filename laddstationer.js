@@ -42,8 +42,10 @@
   var meMarker = null;
   var all = [];
   var markers = [];
-  var origin = null;
-  var originLabel = "";
+  var origin = null;      // punkten listan sorteras efter (du, en sökt ort eller kartans mitt)
+  var originKind = "";    // "me", "place" eller "map"
+  var originName = "";    // ortens namn när originKind är "place"
+  var me = null;          // din position, om du delat den: avstånden räknas härifrån
   var moved = false;
   var busy = false;
 
@@ -81,8 +83,17 @@
     return info.join(" · ");
   }
 
+  // Avstånd som visas: från din position om den är känd, annars från punkten du sökte på.
+  function distText(s) {
+    if (me) return fmtKm(km(me, s.pos)) + " från dig";
+    if (!origin) return "";
+    return fmtKm(km(origin, s.pos)) + (originKind === "place" ? " från " + originName : " från kartans mitt");
+  }
+
   function popupHtml(s) {
+    var d = distText(s);
     return '<div class="ls-pop"><strong>' + esc(s.name) + "</strong>" +
+      (d ? "<br>" + esc(d) : "") +
       (infoText(s) ? "<br>" + esc(infoText(s)) : "") +
       '<br><a href="' + directions(s) + '" target="_blank" rel="noopener">Vägbeskrivning ↗</a></div>';
   }
@@ -158,7 +169,7 @@
       head.appendChild(btn);
       var dist = document.createElement("span");
       dist.className = "ls-dist";
-      dist.textContent = fmtKm(s.dist);
+      dist.textContent = distText(s);
       head.appendChild(dist);
       li.appendChild(head);
       var p = document.createElement("p");
@@ -181,8 +192,16 @@
       return;
     }
     var near = list.filter(function (s) { return s.dist <= 5; }).length;
-    setStatus("Närmaste laddstation " + originLabel + " ligger " + fmtKm(shown[0].dist) + " bort" +
-      (near > 1 ? ", och " + near + " finns inom 5 km." : "."));
+    var within = near > 1 ? " " + near + " finns inom 5 km." : "";
+    var msg;
+    if (originKind === "me") {
+      msg = "Närmaste laddstation ligger " + fmtKm(shown[0].dist) + " från dig (fågelvägen)." + within;
+    } else {
+      msg = (originKind === "place" ? "Laddstationer nära " + originName + "." : "Laddstationer runt kartans mitt.") + within +
+        (me ? " Avstånden räknas fågelvägen från din position."
+            : " Tryck på ”Visa laddare nära mig” för att se avstånden från dig.");
+    }
+    setStatus(msg);
     if (fit) {
       busy = true;
       var pts = shown.slice(0, 8).map(function (s) { return s.pos; }).concat([origin]);
@@ -193,10 +212,31 @@
     hereBtn.hidden = true;
   }
 
-  function nearestFrom(pos, label) {
+  function nearestFrom(pos, kind, name) {
     origin = pos;
-    originLabel = label;
+    originKind = kind;
+    originName = name || "";
     ready.then(function () { showNearest(true); });
+  }
+
+  function setMe(pos) {
+    me = pos;
+    if (meMarker) meMarker.remove();
+    meMarker = L.circleMarker(pos, { radius: 8, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1, pane: "markerPane" })
+      .bindPopup("Du är här").addTo(map);
+  }
+
+  // Har besökaren redan tillåtit platsåtkomst för sajten hämtas positionen tyst,
+  // så att avstånden visas från dig även när du söker på en annan ort.
+  if (navigator.permissions && navigator.geolocation) {
+    navigator.permissions.query({ name: "geolocation" }).then(function (st) {
+      if (st.state !== "granted") return;
+      navigator.geolocation.getCurrentPosition(function (p) {
+        if (me) return;
+        setMe([p.coords.latitude, p.coords.longitude]);
+        if (origin) ready.then(function () { showNearest(false); });
+      }, function () {}, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 });
+    }).catch(function () {});
   }
 
   // ---------- Min position ----------
@@ -209,10 +249,8 @@
     setStatus("Hämtar din position …");
     navigator.geolocation.getCurrentPosition(function (p) {
       var pos = [p.coords.latitude, p.coords.longitude];
-      if (meMarker) meMarker.remove();
-      meMarker = L.circleMarker(pos, { radius: 8, color: "#fff", weight: 3, fillColor: "#2563eb", fillOpacity: 1, pane: "markerPane" })
-        .bindPopup("Du är här").addTo(map);
-      nearestFrom(pos, "nära dig");
+      setMe(pos);
+      nearestFrom(pos, "me");
     }, function (err) {
       setStatus(err.code === 1
         ? "Du har inte gett sajten tillgång till din position. Sök på en ort i stället, eller tillåt platsåtkomst i webbläsaren."
@@ -236,7 +274,7 @@
         setStatus("Hittade ingen plats som heter " + q + ". Prova en annan stavning eller en större ort.", true);
         return;
       }
-      nearestFrom([parseFloat(res[0].lat), parseFloat(res[0].lon)], "nära " + (res[0].name || q));
+      nearestFrom([parseFloat(res[0].lat), parseFloat(res[0].lon)], "place", res[0].name || q);
     }).catch(function () {
       setStatus("Kunde inte söka efter platsen just nu. Försök igen om en stund.", true);
     });
@@ -266,7 +304,8 @@
   hereBtn.addEventListener("click", function () {
     var c = map.getCenter();
     origin = [c.lat, c.lng];
-    originLabel = "från kartans mittpunkt";
+    originKind = "map";
+    originName = "";
     ready.then(function () { showNearest(false); });
   });
 })();
