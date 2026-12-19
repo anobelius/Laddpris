@@ -9,10 +9,8 @@
   "use strict";
 
   var NOMINATIM = "https://nominatim.openstreetmap.org/search";
-  var STYLE = {
-    light: "https://tiles.openfreemap.org/styles/liberty",
-    dark: "https://tiles.openfreemap.org/styles/dark"
-  };
+  // Kartan är alltid ljus, även när sajten visas i mörkt läge.
+  var STYLE = "https://tiles.openfreemap.org/styles/liberty";
   var COLOR = { fast: "#1d4ed8", slow: "#0f766e" };
   var MAX_LIST = 25;
 
@@ -94,12 +92,6 @@
 
   // ---------- Kartan ----------
 
-  function theme() {
-    var t = document.documentElement.getAttribute("data-theme");
-    if (t) return t === "dark" ? "dark" : "light";
-    return window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-
   // Rund ikon med blixt, ritad i webbläsaren (skarp även på retinaskärmar).
   function boltIcon(color, size) {
     var r = 2, c = document.createElement("canvas");
@@ -143,7 +135,6 @@
 
   function addLayers() {
     if (!map || map.getSource("ls")) return;
-    var dark = theme() === "dark";
     if (!map.hasImage("ls-fast")) map.addImage("ls-fast", boltIcon(COLOR.fast, 30), { pixelRatio: 2 });
     if (!map.hasImage("ls-slow")) map.addImage("ls-slow", boltIcon(COLOR.slow, 26), { pixelRatio: 2 });
     map.addSource("ls", {
@@ -160,10 +151,10 @@
       source: "ls",
       filter: ["has", "point_count"],
       paint: {
-        "circle-color": dark ? "#2dd4bf" : COLOR.slow,
+        "circle-color": COLOR.slow,
         "circle-radius": ["step", ["get", "point_count"], 15, 10, 18, 50, 22, 200, 27],
         "circle-stroke-width": 3,
-        "circle-stroke-color": dark ? "#0e1513" : "#fff",
+        "circle-stroke-color": "#fff",
         "circle-opacity": 0.95
       }
     });
@@ -178,7 +169,7 @@
         "text-size": 13,
         "text-allow-overlap": true
       },
-      paint: { "text-color": dark ? "#06211d" : "#fff" }
+      paint: { "text-color": "#fff" }
     });
     map.addLayer({
       id: "ls-point",
@@ -197,22 +188,7 @@
   // Svenska namn på orter, länder och vatten, och färre ikoner (hållplatser, butiker)
   // så att laddstationerna syns tydligt.
   var SV_NAME = ["coalesce", ["get", "name:sv"], ["get", "name:latin"], ["get", "name"]];
-  // Mörka stilen får lite färg, som kartappar i mörkt läge: blått vatten, grönaktiga parker.
-  var DARK_PAINT = {
-    background: ["background-color", "#1c1f22"],
-    water: ["fill-color", "#15283d"],
-    waterway: ["line-color", "#15283d"],
-    landcover_wood: ["fill-color", "#1d2a24"],
-    landuse_park: ["fill-color", "#1d2a24"],
-    water_name: ["text-color", "#6f93b8"]
-  };
   function tidyStyle() {
-    if (theme() === "dark") {
-      Object.keys(DARK_PAINT).forEach(function (id) {
-        if (map.getLayer(id)) map.setPaintProperty(id, DARK_PAINT[id][0], DARK_PAINT[id][1]);
-      });
-      if (map.getLayer("water_name")) map.setPaintProperty("water_name", "text-halo-color", "#15283d");
-    }
     map.getStyle().layers.forEach(function (l) {
       if (/^poi_(r\d+|transit)$/.test(l.id)) {
         map.setLayoutProperty(l.id, "visibility", "none");
@@ -246,7 +222,7 @@
     if (!window.maplibregl) throw new Error("ingen MapLibre");
     map = new maplibregl.Map({
       container: "ls-map",
-      style: STYLE[theme()],
+      style: STYLE,
       center: [16.5, 62.3],
       zoom: 3.9,
       minZoom: 3,
@@ -303,15 +279,6 @@
     map.on("moveend", function () {
       if (!busy && moved && origin) hereBtn.hidden = map.getZoom() < 9;
     });
-
-    // Byt kartstil när sajten byter mellan ljust och mörkt läge.
-    var current = theme();
-    new MutationObserver(function () {
-      var t = theme();
-      if (t === current) return;
-      current = t;
-      map.setStyle(STYLE[t]);
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
   try {
