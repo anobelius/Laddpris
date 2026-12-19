@@ -183,6 +183,7 @@
     return String(t).split(/[\s\/-]+/).map(norm).filter(Boolean);
   }
   var MONO = { Kia: 1, Polestar: 1, Volkswagen: 1, Volvo: 1 };
+  var LOGOS = {"audi": 1, "bmw": 1, "ford": 1, "kia": 1, "mercedes-benz": 1, "polestar": 1, "renault": 1, "skoda": 1, "tesla": 1, "toyota": 1, "volkswagen": 1, "volvo": 1}; // märken med logga i marken/ – skrivs av scripts/bygg.js
   // Smeknamn och förkortningar som folk skriver.
   var BRAND_ALIAS = { "Volkswagen": ["vw", "folkvagn"], "Mercedes-Benz": ["mb", "merca", "mercedes"], "Škoda": ["skoda"], "BMW": [] };
   function modelAlias(c) {
@@ -269,13 +270,16 @@
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", "false");
       li.setAttribute("data-id", c.id);
-      var img = document.createElement("img");
-      img.className = "brand-logo" + (MONO[c.brand] ? " mono" : "");
-      img.src = "marken/" + c.brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-") + ".webp";
-      img.alt = "";
-      img.setAttribute("aria-hidden", "true");
-      img.onerror = function () { img.remove(); };
-      li.appendChild(img);
+      var slug = c.brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      if (LOGOS[slug]) {
+        var img = document.createElement("img");
+        img.className = "brand-logo" + (MONO[c.brand] ? " mono" : "");
+        img.src = "marken/" + slug + ".webp";
+        img.alt = "";
+        img.setAttribute("aria-hidden", "true");
+        img.onerror = function () { img.remove(); };
+        li.appendChild(img);
+      }
       var name = document.createElement("span");
       name.className = "sug-name";
       name.textContent = c.brand + " " + c.model;

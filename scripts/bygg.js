@@ -82,7 +82,21 @@ const BRAND_TAG = {
   "Kia": ["KIA", 250, "18%"], "Mercedes-Benz": ["MB", 200, "12%"],
   "Polestar": ["PS", 40, "25%"],
   "Renault": ["REN", 48, "80%"], "Škoda": ["ŠKODA", 140, "45%"], "Tesla": ["TESLA", 355, "60%"],
-  "Toyota": ["TOY", 0, "70%"], "Volkswagen": ["VW", 220, "60%"], "Volvo": ["VOLVO", 210, "30%"]
+  "Toyota": ["TOY", 0, "70%"], "Volkswagen": ["VW", 220, "60%"], "Volvo": ["VOLVO", 210, "30%"],
+  "Abarth": ["ABA", 0, "60%"], "Alfa Romeo": ["ALFA", 355, "55%"], "Alpine": ["ALP", 215, "60%"],
+  "BYD": ["BYD", 0, "55%"], "Bentley": ["BEN", 150, "30%"], "Cadillac": ["CAD", 30, "25%"],
+  "Citroën": ["CIT", 0, "45%"], "Cupra": ["CUPRA", 25, "45%"], "Dacia": ["DAC", 95, "35%"],
+  "Denza": ["DEN", 220, "20%"], "Ferrari": ["FER", 50, "80%"], "Fiat": ["FIAT", 355, "50%"],
+  "Genesis": ["GEN", 35, "20%"], "Hyundai": ["HYU", 215, "45%"], "Jaecoo": ["JAE", 200, "15%"],
+  "Jeep": ["JEEP", 100, "25%"], "KGM": ["KGM", 200, "50%"], "Land Rover": ["LR", 150, "45%"],
+  "Leapmotor": ["LEAP", 190, "40%"], "Lexus": ["LEX", 220, "10%"], "Lotus": ["LOT", 140, "45%"],
+  "Lynk & Co": ["LYNK", 230, "15%"], "MG": ["MG", 355, "55%"], "Maserati": ["MAS", 225, "40%"],
+  "Maxus": ["MAX", 205, "50%"], "Mazda": ["MAZ", 0, "20%"], "Mini": ["MINI", 0, "0%"],
+  "Mitsubishi": ["MIT", 355, "65%"], "NIO": ["NIO", 200, "15%"], "Nissan": ["NIS", 0, "15%"],
+  "Omoda": ["OMO", 30, "20%"], "Opel": ["OPEL", 50, "70%"], "Peugeot": ["PEU", 220, "25%"],
+  "Porsche": ["POR", 40, "40%"], "Rolls-Royce": ["RR", 260, "20%"], "Smart": ["SMART", 180, "15%"],
+  "Subaru": ["SUB", 215, "65%"], "Suzuki": ["SUZ", 355, "60%"], "XPeng": ["XP", 180, "25%"],
+  "Zeekr": ["ZEEKR", 220, "15%"]
 };
 // Märkesloggor i marken/<slug>.webp (från användaren). MONO = svart/mörk logga som ljusas upp i mörkt läge.
 const brandSlug = (brand) => brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
@@ -462,6 +476,15 @@ function carCards(list) {
       </div>`;
 }
 
+// Skriv in vilka märken som har logga i app.js (sökförslagen), så att inga loggor saknas med 404.
+{
+  const appFile = path.join(ROOT, "app.js");
+  const logos = fs.readdirSync(path.join(ROOT, "marken")).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)).sort();
+  const line = `  var LOGOS = {${logos.map((l) => `"${l}": 1`).join(", ")}}; // märken med logga i marken/ – skrivs av scripts/bygg.js`;
+  const src = fs.readFileSync(appFile, "utf8");
+  const out = src.replace(/^  var LOGOS = \{.*\}; \/\/ märken med logga i marken\/ – skrivs av scripts\/bygg\.js$/m, line);
+  if (out !== src) fs.writeFileSync(appFile, out);
+}
 const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("app.js")}"></script>`;
 const written = [];
 
@@ -659,7 +682,7 @@ for (const c of CARS) {
 written.push(page({
   file: "bilar.html",
   title: `Vad kostar det att ladda elbilen? Alla bilar | ${NAME}`,
-  description: "Laddkostnad, batteristorlek och kostnad per mil för populära elbilar i Sverige. Jämför vad det kostar att ladda olika elbilar.",
+  description: "Laddkostnad, batteristorlek och kostnad per mil för alla elbilar som säljs nya i Sverige. Jämför vad det kostar att ladda olika elbilar.",
   active: "",
   body: `  <main class="wrap">
     <section class="intro">
@@ -667,15 +690,20 @@ written.push(page({
       <p>Ungefärlig laddkostnad från 20 till 80 procent och kostnad per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Välj en bil för att räkna med dagens elpris.</p>
     </section>
 
+    <nav class="brand-jump" aria-label="Hoppa till märke">
+      ${[...new Set(CARS.map((c) => c.brand))].map((b) => `<a href="#marke-${brandSlug(b)}">${b}</a>`).join("\n      ")}
+    </nav>
+
     <div class="table-scroll card">
       <table class="price-table car-table">
         <thead><tr><th>Modeller</th><th class="col-kwh">Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
         <tbody>
-          ${CARS.map((c) => {
+          ${((seenBrand) => CARS.map((c) => {
             const nb = `<span class="visually-hidden">${c.brand} </span>${c.model.replace(/-/g, "\u2011")}`; // bryt inte rader vid bindestreck
             const label = `<a href="${carFile(c)}">${nb}</a>`;
-            return `<tr><td><span class="car-cell"><span>${brandTag(c.brand)}${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
-          }).join("\n          ")}
+            const first = !seenBrand.has(c.brand) && seenBrand.add(c.brand);
+            return `<tr${first ? ` id="marke-${brandSlug(c.brand)}"` : ""}><td><span class="car-cell"><span>${brandTag(c.brand)}${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
+          }).join("\n          "))(new Set())}
         </tbody>
       </table>
     </div>

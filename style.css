@@ -781,3 +781,12 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .ls-pop-dir { font-weight: 600; color: #0b5952; }
 .card.prose > h2:first-child { margin-top: 0; }
 @media (max-width: 335px) { .header-inner nav a:first-child { display: none; } }
+
+/* Bilar: hoppa till märke */
+.brand-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
+.brand-jump a {
+  padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--card); color: inherit; text-decoration: none; font-size: .875rem;
+}
+.brand-jump a:hover, .brand-jump a:focus-visible { border-color: currentColor; }
+.car-table tr[id] { scroll-margin-top: 72px; }
