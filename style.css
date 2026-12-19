@@ -894,3 +894,8 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .custom-power { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .custom-power .check { margin-top: 8px; }
 .custom-power + .hint, #power ~ .hint:last-child { display: block; margin-top: 8px; }
+/* Bred skärm: rutorna behåller sin bredd, kartan centreras i resten av kortet */
+@media (min-width: 700px) {
+  .area-pick { max-width: none; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); }
+  .area-map { justify-self: center; height: 250px; }
+}
