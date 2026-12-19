@@ -912,6 +912,22 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .level::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .level-mid { --c: var(--mid-text); }
 .level-high { --c: var(--high-text); }
+/* Billigt just nu: pricken lyser och pulserar, märket glöder svagt. Bara grönt. */
+.level-low { box-shadow: 0 0 10px color-mix(in srgb, var(--c) 28%, transparent); }
+.level-low::before { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--c) 70%, transparent); }
+@media (prefers-reduced-motion: no-preference) {
+  .level-low { animation: level-glow 2.4s ease-in-out infinite; }
+  .level-low::before { animation: level-dot 2.4s ease-out infinite; }
+  @keyframes level-glow {
+    0%, 100% { box-shadow: 0 0 6px color-mix(in srgb, var(--c) 18%, transparent); }
+    50% { box-shadow: 0 0 20px 3px color-mix(in srgb, var(--c) 48%, transparent); }
+  }
+  @keyframes level-dot {
+    0% { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--c) 70%, transparent), 0 0 0 0 color-mix(in srgb, var(--c) 55%, transparent); }
+    70% { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--c) 70%, transparent), 0 0 0 8px color-mix(in srgb, var(--c) 0%, transparent); }
+    100% { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--c) 70%, transparent), 0 0 0 0 color-mix(in srgb, var(--c) 0%, transparent); }
+  }
+}
 
 /* Egen laddeffekt */
 .custom-power { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
