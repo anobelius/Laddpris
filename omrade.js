@@ -1,0 +1,60 @@
+/* Voltladd – elområdesväljaren: klick på kartan väljer område, och rutorna visar
+ * spotpriset just nu i alla fyra elområden (elprisetjustnu.se, SEK/kWh exkl. moms). */
+(function () {
+  "use strict";
+  var pick = document.querySelector(".area-pick");
+  if (!pick) return;
+  var API = "https://www.elprisetjustnu.se/api/v1/prices/";
+  var AREAS = ["SE1", "SE2", "SE3", "SE4"];
+  var note = document.querySelector(".area-note");
+  var vatBox = document.getElementById("vat");
+  var now = {};
+
+  // Klick på kartan = klick på motsvarande ruta (samma händelser som ett vanligt val).
+  pick.querySelector(".area-map").addEventListener("click", function (e) {
+    var path = e.target.closest("[data-area-map]");
+    if (!path) return;
+    var radio = pick.querySelector('input[name="area"][value="' + path.getAttribute("data-area-map") + '"]');
+    if (!radio || radio.checked) return;
+    radio.checked = true;
+    radio.dispatchEvent(new Event("input", { bubbles: true }));
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+  function stockholmDate(d) {
+    return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  }
+
+  function show() {
+    var vat = !vatBox || vatBox.checked;
+    var any = false;
+    AREAS.forEach(function (a) {
+      var el = pick.querySelector('[data-now="' + a + '"]');
+      if (!el) return;
+      if (now[a] == null) { el.textContent = ""; return; }
+      any = true;
+      el.textContent = Math.round(now[a] * (vat ? 1.25 : 1) * 100).toLocaleString("sv-SE") + " öre";
+    });
+    if (note) {
+      note.hidden = !any;
+      note.textContent = "Spotpris just nu, " + (vat ? "inkl." : "exkl.") + " moms.";
+    }
+  }
+
+  var iso = stockholmDate(new Date());
+  AREAS.forEach(function (a) {
+    fetch(API + iso.slice(0, 4) + "/" + iso.slice(5) + "_" + a + ".json")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (rows) {
+        if (!rows) return;
+        var t = Date.now();
+        rows.some(function (r) {
+          if (new Date(r.time_start) <= t && t < new Date(r.time_end)) { now[a] = Number(r.SEK_per_kWh); return true; }
+          return false;
+        });
+        show();
+      })
+      .catch(function () { /* utan pris visas bara ort */ });
+  });
+  if (vatBox) vatBox.addEventListener("change", show);
+})();

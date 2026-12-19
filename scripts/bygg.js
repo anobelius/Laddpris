@@ -280,18 +280,28 @@ const ad = (title, text) => adBox("elavtal", title, text);
 // Texterna om annonslänkar (sidfot och Om sajten) visas bara när någon länk är ifylld.
 const HAS_ADS = Object.values(AFFILIATE).some(Boolean);
 
+// Elområdesväljare: fyra rutor (radioknappar) med aktuellt pris och en klickbar karta över Sverige.
+// Kartan: Natural Earth via entsoe-py (MIT), förenklad i scripts/elomraden.json. Priserna fylls i av omrade.js.
+const AREA_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, "elomraden.json"), "utf8"));
+function areaPicker(selected) {
+  const items = Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === selected ? " checked" : ""}><span><span class="area-name"><b>${a}</b><span class="area-city">${AREAS[a].city}</span></span><span class="area-now" data-now="${a}"></span></span></label>`).join("\n              ");
+  const paths = Object.keys(AREAS).map((a) => `<path data-area-map="${a}" d="${AREA_MAP.d[a]}"/>`).join("");
+  return `<div class="area-pick">
+            <div class="area-list" role="radiogroup" aria-labelledby="area-label">
+              ${items}
+            </div>
+            <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}</svg>
+          </div>
+          <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
+}
+
 function calculator(area) {
-  const radios = Object.keys(AREAS)
-    .map((a) => `<label><input type="radio" name="area" value="${a}"${a === area ? " checked" : ""}><span>${a}<small>${AREAS[a].city}<br>${AREAS[a].city2}</small></span></label>`)
-    .join("\n            ");
   return `<section class="card" aria-labelledby="settings-title">
       <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
       <form id="settings" class="settings" autocomplete="off">
         <div class="field">
           <span class="label" id="area-label">Elområde</span>
-          <div class="segmented" role="radiogroup" aria-labelledby="area-label">
-            ${radios}
-          </div>
+          ${areaPicker(area)}
         </div>
 
         <div class="field">
@@ -485,7 +495,7 @@ function carCards(list) {
   const out = src.replace(/^  var LOGOS = \{.*\}; \/\/ märken med logga i marken\/ – skrivs av scripts\/bygg\.js$/m, line);
   if (out !== src) fs.writeFileSync(appFile, out);
 }
-const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("app.js")}"></script>`;
+const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("app.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`;
 const written = [];
 
 // ---------- Startsidan ----------
@@ -730,7 +740,7 @@ written.push(page({
   title: `Elpris imorgon – Timpris för SE1, SE2, SE3 och SE4 | ${NAME}`,
   description: "Se morgondagens elpris timme för timme i ditt elområde. Billigaste och dyraste timmen, snittpris och jämförelse med idag för SE1–SE4.",
   active: "",
-  scripts: `\n  <script src="${ver("imorgon.js")}"></script>`,
+  scripts: `\n  <script src="${ver("imorgon.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -746,9 +756,7 @@ written.push(page({
       <form id="prices-form" class="settings" autocomplete="off">
         <div class="field">
           <span class="label" id="area-label">Elområde</span>
-          <div class="segmented" role="radiogroup" aria-labelledby="area-label">
-            ${Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}<br>${AREAS[a].city2}</small></span></label>`).join("\n            ")}
-          </div>
+          ${areaPicker("SE3")}
         </div>
         <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
       </form>
@@ -967,7 +975,7 @@ if (HIST) {
     title: `Elpris historik – Snittpris per månad och år, SE1–SE4 | ${NAME}`,
     description: `Elprisets historik för SE1, SE2, SE3 och SE4: snittpris per dag, månad och år sedan 2022. ${monthName(last.k)[0].toUpperCase() + monthName(last.k).slice(1)}: ${o(last.v.SE3)} öre/kWh i SE3. Uppdateras varje dag.`,
     active: "",
-    scripts: `\n  <script src="${ver("elhistorik.js")}"></script>`,
+    scripts: `\n  <script src="${ver("elhistorik.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`,
     jsonld: {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -990,9 +998,7 @@ if (HIST) {
       <form id="hist-form" class="settings" autocomplete="off">
         <div class="field">
           <span class="label" id="area-label">Elområde</span>
-          <div class="segmented" role="radiogroup" aria-labelledby="area-label">
-            ${AR.map((a) => `<label><input type="radio" name="area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}<br>${AREAS[a].city2}</small></span></label>`).join("\n            ")}
-          </div>
+          ${areaPicker("SE3")}
         </div>
         <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
       </form>
@@ -1655,6 +1661,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
+    <p>Kartan över elområdena bygger på fri kartdata från <a href="https://www.naturalearthdata.com" rel="noopener" target="_blank">Natural Earth</a>, med gränserna för elområdena från <a href="https://github.com/EnergieID/entsoe-py" rel="noopener" target="_blank">entsoe-py</a> (MIT-licens).</p>
     <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från OpenFreeMap (kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap och ligger sparade på ${NAME}, så om du väljer att visa din position räknas avstånden ut i din webbläsare – positionen skickas inte till ${NAME} eller någon annan. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim).</p>
 
     <h2 id="kontakt">Kontakt</h2>
