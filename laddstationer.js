@@ -11,8 +11,8 @@
   var NOMINATIM = "https://nominatim.openstreetmap.org/search";
   // Kartan är alltid ljus, även när sajten visas i mörkt läge.
   var STYLE = "https://tiles.openfreemap.org/styles/liberty";
-  var COLOR = { fast: "#1d4ed8", slow: "#0f766e" };
-  var MAX_LIST = 25;
+  var COLOR = { fast: "#c2410c", slow: "#0f766e" }; // snabbladdare orange, så att de inte förväxlas med din blå position
+  var MAX_LIST = 25, FIRST_LIST = 10; // de 10 närmaste visas, resten efter "Visa fler"
 
   var $ = function (id) { return document.getElementById(id); };
   var statusEl = $("ls-status");
@@ -322,9 +322,10 @@
     var shown = list.slice(0, MAX_LIST);
 
     listEl.textContent = "";
-    shown.forEach(function (s) {
+    shown.forEach(function (s, idx) {
       var li = document.createElement("li");
       li.className = "ls-item";
+      li.hidden = idx >= FIRST_LIST;
       var dot = document.createElement("span");
       dot.className = "ls-dot" + (s.fast ? " fast" : "");
       dot.setAttribute("aria-hidden", "true");
@@ -337,14 +338,15 @@
       btn.type = "button";
       btn.className = "ls-name";
       btn.textContent = s.name;
-      btn.addEventListener("click", function () {
+      var showOnMap = function () {
         if (!map) return;
         busy = true;
         map.jumpTo({ center: lngLat(s.pos), zoom: Math.max(map.getZoom(), 15) });
         busy = false;
         openPopup(s);
         $("ls-map").scrollIntoView({ behavior: "smooth", block: "center" });
-      });
+      };
+      btn.addEventListener("click", showOnMap);
       head.appendChild(btn);
       var dist = document.createElement("span");
       dist.className = "ls-dist";
@@ -353,19 +355,37 @@
       body.appendChild(head);
       var p = document.createElement("p");
       p.className = "ls-info";
-      p.textContent = (s.fast ? "Snabbladdare · " : "") + (infoText(s) || "Inga detaljer om uttag registrerade.");
+      p.textContent = (s.fast ? "Snabbladdare · " : "") + (infoText(s) || "Uppgifter om uttag saknas");
       body.appendChild(p);
+      var actions = document.createElement("div");
+      actions.className = "ls-actions";
+      if (map) {
+        var mapBtn = document.createElement("button");
+        mapBtn.type = "button";
+        mapBtn.className = "ls-dir ls-onmap";
+        mapBtn.textContent = "Visa på kartan";
+        mapBtn.addEventListener("click", showOnMap);
+        actions.appendChild(mapBtn);
+      }
       var a = document.createElement("a");
       a.href = directions(s);
       a.target = "_blank";
       a.rel = "noopener";
       a.className = "ls-dir";
       a.textContent = "Vägbeskrivning ↗";
-      body.appendChild(a);
+      actions.appendChild(a);
+      body.appendChild(actions);
       li.appendChild(body);
       listEl.appendChild(li);
     });
     $("ls-results").hidden = !shown.length;
+    var more = $("ls-more");
+    more.hidden = shown.length <= FIRST_LIST;
+    more.onclick = function () {
+      Array.prototype.forEach.call(listEl.children, function (li) { li.hidden = false; });
+      more.hidden = true;
+      if (listEl.children[FIRST_LIST]) listEl.children[FIRST_LIST].querySelector(".ls-name").focus();
+    };
 
     if (!shown.length) {
       setStatus("Inga laddstationer hittades.", true);

@@ -2112,12 +2112,13 @@ written.push(page({
         <div id="ls-map" class="ls-map"></div>
         <button type="button" class="btn ls-here" id="ls-here" hidden>Visa närmaste här</button>
       </div>
-      <p class="hint ls-legend"><span class="ls-dot fast" aria-hidden="true"></span> Snabbladdare <span class="ls-dot" aria-hidden="true"></span> Vanlig laddare. Siffrorna visar flera laddare på samma ställe – tryck för att zooma in. Uppgifter från OpenStreetMap, uppdateras varje vecka – nya stationer kan saknas och kartan visar inte om laddaren är ledig.</p>
+      <p class="hint ls-legend"><span class="ls-dot fast" aria-hidden="true"></span> Snabbladdare <span class="ls-dot" aria-hidden="true"></span> Vanlig laddare <span class="ls-dot me" aria-hidden="true"></span> Du. Siffrorna visar flera laddare på samma ställe – tryck för att zooma in. Uppgifter från OpenStreetMap, uppdateras varje vecka – nya stationer kan saknas och kartan visar inte om laddaren är ledig.</p>
     </section>
 
     <section class="card" id="ls-results" hidden>
       <h2>Närmaste laddstationer</h2>
       <ol class="ls-list" id="ls-list"></ol>
+      <button type="button" class="btn btn-secondary ls-more" id="ls-more" hidden>Visa fler</button>
     </section>
 
     <section class="card prose">

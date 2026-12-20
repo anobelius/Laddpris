@@ -861,7 +861,8 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .ls-here { width: auto !important; position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 5; box-shadow: 0 6px 20px rgba(0, 0, 0, .22); }
 .ls-legend { margin-top: 10px; }
 .ls-dot { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; background: #0f766e; border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); vertical-align: -2px; margin: 0 3px 0 8px; }
-.ls-dot.fast { background: #1d4ed8; }
+.ls-dot.fast { background: #c2410c; }
+.ls-dot.me { background: #0a84ff; }
 .ls-legend .ls-dot.fast { margin-left: 0; }
 .ls-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .ls-item { display: flex; gap: 12px; align-items: flex-start; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
@@ -873,6 +874,9 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .ls-dist { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .9rem; }
 .ls-info { margin: 3px 0 6px; color: var(--muted); font-size: .9rem; }
 .ls-dir { font-size: .9rem; font-weight: 600; }
+.ls-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.ls-onmap { padding: 0; border: 0; background: none; color: var(--brand); text-decoration: underline; cursor: pointer; font-family: inherit; }
+.ls-more { margin-top: 12px; width: 100%; }
 
 /* Din position: blå prick som pulserar, som i kartappar */
 .ls-me { width: 18px; height: 18px; border-radius: 50%; background: #0a84ff; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .35); position: relative; }
@@ -894,7 +898,7 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .ls-pop strong { font-size: 15px; }
 .ls-pop p { margin: 4px 0 6px; color: #5b6b67; }
 .ls-pop-kind { font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #0f766e; }
-.ls-pop-kind.fast { color: #1d4ed8; }
+.ls-pop-kind.fast { color: #c2410c; }
 .ls-pop-dist { color: #5b6b67; font-variant-numeric: tabular-nums; }
 .ls-pop-dir { font-weight: 600; color: #0b5952; }
 .card.prose > h2:first-child { margin-top: 0; }
