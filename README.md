@@ -39,6 +39,8 @@ Vid varje push och pull request kör GitHub Actions (`.github/workflows/kontroll
 
 Lighthouse (`.github/workflows/lighthouse.yml`, inställningar i `lighthouserc.json`) mäter prestanda, tillgänglighet, bästa praxis och SEO på sex representativa sidor vid push till main och i pull requests. Under 95 i tillgänglighet eller SEO, eller under 90 i bästa praxis, stoppar körningen. Prestanda ger bara en varning (gräns 90, kartsidan 60) eftersom GitHubs maskiner varierar i fart. Poängen syns i körningens sammanfattning och hela rapporterna kan laddas ner under "Artifacts". Lokalt: `npx @lhci/cli@0.15 autorun`.
 
+Dependabot (`.github/dependabot.yml`) kollar en gång i månaden om det finns nya versioner av de GitHub Actions som workflowerna använder och öppnar i så fall en PR. MapLibre i `vendor/` och versionen av `@lhci/cli` i `lighthouse.yml` ser den inte – de uppdateras för hand.
+
 ## Affiliatelänk
 
 Annonsrutorna med knapparna "Jämför elavtal" (`compare-btn`) och "Jämför laddboxar" (`laddbox-btn`) visas bara när länken är ifylld. Länkarna står i objektet `AFFILIATE` överst i `scripts/bygg.js` (`elavtal` och `laddbox`). Så länge de är tomma visas inga annonsrutor alls. Fyll i länken och kör byggskriptet.
