@@ -279,7 +279,7 @@ function linkGroups(abs, prefix) {
   return LINK_GROUPS.map(([title, links], i) => `<div class="footer-col">
           <h2 id="${prefix}-${i}">${title}</h2>
           <ul aria-labelledby="${prefix}-${i}">
-            ${links.map(([href, text]) => `<li><a href="${href === "index.html" ? (abs ? "/" : "./") : p + href}">${prefix === "meny" ? text.replace(/^(SE\d) .*/, "$1") : text}</a></li>`).join("\n            ")}
+            ${links.map(([href, text]) => `<li><a href="${href === "index.html" ? (abs ? "/" : "./") : p + href}">${text}</a></li>`).join("\n            ")}
           </ul>
         </div>`).join("\n        ");
 }
