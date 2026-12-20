@@ -377,8 +377,8 @@ function areaPicker(selected, ownVat, day) {
             </div>
             <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}</svg>
           </div>
-          ${ownVat ? "" : `<label class="check area-vat" hidden><input type="checkbox" id="area-vat"> Visa priserna inkl. moms</label>`}
-          <p class="area-note" hidden>Spotpris just nu, exkl. moms.</p>`;
+          ${ownVat ? "" : `<label class="check area-vat" hidden><input type="checkbox" id="area-vat" checked> Visa priserna inkl. moms</label>`}
+          <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
 }
 
 function calculator(area) {
@@ -581,7 +581,7 @@ function calculator(area) {
           </div>
           <div class="field">
             <label class="label" for="pm-lpm">Bensinbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
-            <div class="input-unit" style="--u:5"><input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.6" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
+            <div class="input-unit" style="--u:5"><input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.65" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
           </div>
         </form>
         <p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensinpriset till dagens pris vid din mack. <a href="elbil-eller-bensinbil.html">Jämför även med diesel →</a></p>
@@ -1370,12 +1370,12 @@ written.push(page({
     </div>
 
     <h2 id="exempel">Exempel: 1 500 mil om året</h2>
-    <p>Med priser från december 2026 och laddning hemma:</p>
+    <p>Med priser från december 2026 och laddning hemma. Elbilens kostnad räknas med cirka 10 procent laddförluster.</p>
     <div class="table-scroll">
       <table class="price-table sn-table">
         <thead><tr><th scope="col">Bil</th><th scope="col">Per mil</th><th scope="col">Per år</th></tr></thead>
         <tbody>
-          <tr><td>Elbil, 1,8 kWh/mil, el 2 kr/kWh</td><td>4,00 kr</td><td>6 000 kr</td></tr>
+          <tr><td>Elbil, 1,8 kWh/mil (2 kWh/mil med laddförluster), el 2 kr/kWh</td><td>4,00 kr</td><td>6 000 kr</td></tr>
           <tr><td>Bensinbil, 0,65 l/mil, 18 kr/l</td><td>11,70 kr</td><td>17 550 kr</td></tr>
           <tr><td>Dieselbil, 0,55 l/mil, 22 kr/l</td><td>12,10 kr</td><td>18 150 kr</td></tr>
         </tbody>
@@ -1950,7 +1950,7 @@ const FAQ = [
   ["När kommer morgondagens elpriser?",
     "Spotpriserna för nästa dygn publiceras vanligtvis strax efter kl. 13. Efter det kan du se och planera för nattens och morgondagens billigaste timmar."],
   ["Vad kostar det att köra en mil med elbil?",
-    "Multiplicera bilens förbrukning med vad elen kostar totalt. En elbil som drar 1,8 kWh per mil kostar ungefär 3,60 kr per mil om elen kostar 2 kr per kWh inklusive nätavgift, skatt och moms. En bensinbil som drar 0,6 liter per mil kostar cirka 10,80 kr per mil med ett literpris på 18 kronor. Jämför mer på sidan Elbil eller bensinbil."],
+    "Multiplicera bilens förbrukning med vad elen kostar totalt. En elbil som drar 1,8 kWh per mil kostar ungefär 3,60 kr per mil om elen kostar 2 kr per kWh inklusive nätavgift, skatt och moms. En bensinbil som drar 0,65 liter per mil kostar cirka 11,70 kr per mil med ett literpris på 18 kronor. Jämför mer på sidan Elbil eller bensinbil."],
   ["Hur mycket försvinner i laddförluster?",
     "En del av energin blir värme i laddaren och batteriet. Räkna med ungefär 5–15 procent, och mer vid låg laddeffekt från ett vanligt uttag eller i kyla."]
 ];
