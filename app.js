@@ -1013,7 +1013,7 @@
   })();
 
   // Märket vid "Ladda nu": är elpriset just nu billigt, medel eller dyrt jämfört med
-  // resten av perioden? Samma tredjedelar som färgerna i prisgrafen.
+  // resten av perioden? Indelat i tredjedelar.
   function renderLevel(current, slots, now, nowRun, best) {
     var el = $("now-level");
     if (!current) { el.hidden = true; return; }

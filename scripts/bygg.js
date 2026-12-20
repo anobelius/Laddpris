@@ -521,7 +521,7 @@ function calculator(area) {
         <div class="card-head">
           <h2>Elpriset idag och imorgon</h2>
           <div class="legend">
-            <span><i class="sw sw-grad"></i>Billigt → dyrt</span>
+            <span><i class="sw sw-line"></i>Elpris</span>
             <span><i class="sw sw-best"></i>Bästa laddfönster</span>
           </div>
         </div>

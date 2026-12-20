@@ -1,6 +1,6 @@
-/* Elladd – prisgraf: trappstegslinje per kvart/timme med färg efter pris
- * (grönt = billigt, gult = medel, rött = dyrt), tonad yta under, markering för
- * "nu" och bästa laddfönster. Dra fingret eller musen över grafen (eller använd
+/* Elladd – prisgraf: mjuk kurva genom timsnitten med tonad yta under, snittlinje,
+ * markering för "nu", dagens lägsta/högsta och bästa laddfönster. Exakta
+ * kvartspriser visas när man drar över grafen. Dra fingret eller musen över grafen (eller använd
  * piltangenterna) för att se pris och tid.
  *
  * Prisgraf(el, punkter, val)
@@ -48,18 +48,10 @@
     function y(v) { return T + (hi - v) / (hi - lo) * ph; }
 
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", tabindex: "0", "aria-label": opt.label || "Elpris" });
-    // Färg efter pris: grön vid lägsta, gul i mitten, röd vid högsta.
     var defs = el("defs", {}, svg);
-    var flat = max - min < 0.5;
-    var gl = el("linearGradient", { id: id + "l", gradientUnits: "userSpaceOnUse", x1: 0, x2: 0, y1: y(max), y2: y(min) }, defs);
-    var ga = el("linearGradient", { id: id + "a", gradientUnits: "userSpaceOnUse", x1: 0, x2: 0, y1: y(max), y2: y(lo) }, defs);
-    [["0", flat ? "--low" : "--high"], ["0.5", flat ? "--low" : "--mid"], ["1", "--low"]].forEach(function (s) {
-      el("stop", { offset: s[0], style: "stop-color:var(" + s[1] + ")" }, gl);
-    });
-    var midOff = (y(min) - y(max)) / ((y(lo) - y(max)) || 1);
-    [["0", flat ? "--low" : "--high", 0.32], [String(midOff / 2), flat ? "--low" : "--mid", 0.24], [String(midOff), "--low", 0.16], ["1", "--low", 0.02]].forEach(function (s) {
-      el("stop", { offset: s[0], style: "stop-color:var(" + s[1] + ");stop-opacity:" + s[2] }, ga);
-    });
+    var ga = el("linearGradient", { id: id + "a", x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
+    el("stop", { offset: "0", "class": "pg-a0" }, ga);
+    el("stop", { offset: "1", "class": "pg-a1" }, ga);
 
     // Rutnät och prisskala
     var grid = el("g", { "class": "pg-grid" }, svg);
@@ -74,7 +66,15 @@
     // Bästa laddfönster
     if (opt.best) {
       var bx0 = Math.max(L, x(opt.best.start.getTime())), bx1 = Math.min(W - R, x(opt.best.end.getTime()));
-      if (bx1 > bx0) el("rect", { x: bx0, y: T, width: Math.max(2, bx1 - bx0), height: ph, rx: 4, "class": "pg-best" }, svg);
+      if (bx1 > bx0) {
+        el("rect", { x: bx0, y: T, width: Math.max(2, bx1 - bx0), height: ph, rx: 4, "class": "pg-best" }, svg);
+        var hh = function (d) { var s = hm(d); return s.slice(3) === "00" ? s.slice(0, 2) : s; };
+        var bt = "Bäst " + hh(opt.best.start) + "–" + hh(opt.best.end);
+        if (bx1 - bx0 >= bt.length * 5.8 + 6) {
+          var btx = el("text", { x: (bx0 + bx1) / 2, y: T + 14, "text-anchor": "middle", "class": "pg-best-t" }, svg);
+          btx.textContent = bt;
+        }
+      }
     }
 
     // Tidsaxel: etikett var 3:e timme (var 6:e om grafen spänner över mer än ett dygn), streck vid midnatt.
@@ -97,27 +97,73 @@
       }
     });
 
-    // Linje och yta
-    var d = "", prevY = null;
+    // Mjuk kurva genom timsnitten (kvartspriser slås ihop per timme).
+    var hours = [], hk = null;
     pts.forEach(function (p) {
-      var py = y(p.price * 100), xs = x(p.start.getTime()), xe = x(p.end.getTime());
-      d += prevY === null ? "M" + xs.toFixed(1) + " " + py.toFixed(1) : "V" + py.toFixed(1);
-      d += "H" + xe.toFixed(1);
-      prevY = py;
+      var k = Math.floor(p.start.getTime() / 3.6e6), w = p.end - p.start;
+      if (k !== hk) { hours.push({ s: p.start.getTime(), e: p.end.getTime(), sum: 0, w: 0 }); hk = k; }
+      var h = hours[hours.length - 1];
+      h.sum += p.price * 100 * w; h.w += w; h.e = p.end.getTime();
     });
+    var cp = hours.map(function (h) { return [x((h.s + h.e) / 2), y(h.sum / h.w)]; });
+    cp.unshift([x(t0), cp[0][1]]);
+    cp.push([x(t1), cp[cp.length - 1][1]]);
+    var d = "M" + cp[0][0].toFixed(1) + " " + cp[0][1].toFixed(1);
+    for (var ci = 1; ci < cp.length; ci++) {
+      var c0 = cp[ci - 1], c1 = cp[ci], cm = ((c0[0] + c1[0]) / 2).toFixed(1);
+      d += "C" + cm + " " + c0[1].toFixed(1) + " " + cm + " " + c1[1].toFixed(1) + " " + c1[0].toFixed(1) + " " + c1[1].toFixed(1);
+    }
+    // Kurvans höjd vid en viss x-position (för punkter som ska ligga på linjen).
+    function curveY(px) {
+      for (var i = 1; i < cp.length; i++) {
+        if (px > cp[i][0] && i < cp.length - 1) continue;
+        var a = cp[i - 1], b = cp[i], m = (a[0] + b[0]) / 2, lo2 = 0, hi2 = 1, tt = .5;
+        for (var k = 0; k < 24; k++) {
+          tt = (lo2 + hi2) / 2;
+          var u = 1 - tt, xx = u * u * u * a[0] + 3 * u * u * tt * m + 3 * u * tt * tt * m + tt * tt * tt * b[0];
+          if (xx < px) lo2 = tt; else hi2 = tt;
+        }
+        var v = 1 - tt;
+        return v * v * v * a[1] + 3 * v * v * tt * a[1] + 3 * v * tt * tt * b[1] + tt * tt * tt * b[1];
+      }
+      return cp[cp.length - 1][1];
+    }
     var plot = el("g", { "class": "pg-plot" + (opt.animate ? " pg-anim" : "") }, svg);
-    el("path", { d: d + "V" + y(lo).toFixed(1) + "H" + L + "Z", fill: "url(#" + id + "a)", "class": "pg-area" }, plot);
-    el("path", { d: d, stroke: "url(#" + id + "l)", "class": "pg-line" }, plot);
+    el("path", { d: d + "L" + (W - R) + " " + y(Math.max(lo, 0)).toFixed(1) + "L" + L + " " + y(Math.max(lo, 0)).toFixed(1) + "Z", fill: "url(#" + id + "a)", "class": "pg-area" }, plot);
+    el("path", { d: d, "class": "pg-line" }, plot);
+
+    function pill(cx, cy, text, cls, align) {
+      var w = text.length * 6.2 + 14;
+      var left = align === "end" ? cx - w : align === "start" ? cx : cx - w / 2;
+      left = Math.max(L, Math.min(W - R - w, left));
+      var g = el("g", { "class": "pg-pill " + cls }, svg);
+      el("rect", { x: left, y: cy - 8, width: w, height: 16, rx: 8 }, g);
+      var tx = el("text", { x: left + w / 2, y: cy + 3.8, "text-anchor": "middle" }, g);
+      tx.textContent = text;
+      return g;
+    }
+
+    // Snittlinje för första dygnet
+    var dayEnd = t1;
+    pts.some(function (p) { if (dayFmt.format(p.start) !== firstDay) { dayEnd = p.start.getTime(); return true; } return false; });
+    var sw = 0, ss = 0;
+    pts.forEach(function (p) { if (p.start.getTime() < dayEnd) { var w = p.end - p.start; ss += p.price * 100 * w; sw += w; } });
+    if (sw) {
+      var ay = y(ss / sw);
+      el("line", { x1: L, x2: x(dayEnd), y1: ay, y2: ay, "class": "pg-avg" }, svg);
+      pill(L + 2, ay, "snitt " + Math.round(ss / sw), "pg-pill-avg", "start");
+    }
 
     // Det som redan har varit tonas ned; "nu" markeras med linje och punkt.
     var nowI = -1;
     if (opt.now && opt.now > t0 && opt.now < t1) {
       var nx = x(opt.now);
-      el("rect", { x: L, y: T - 2, width: Math.max(0, nx - L), height: ph + 2, "class": "pg-past" }, svg);
+      svg.insertBefore(el("rect", { x: L, y: T - 2, width: Math.max(0, nx - L), height: ph + 2, "class": "pg-past" }), plot.nextSibling);
       el("line", { x1: nx, x2: nx, y1: T, y2: T + ph, "class": "pg-nowline" }, svg);
       pts.some(function (p, i) { if (p.start.getTime() <= opt.now && opt.now < p.end.getTime()) { nowI = i; return true; } return false; });
       if (nowI >= 0) {
-        var ny = y(pts[nowI].price * 100);
+        var ny = curveY(nx);
+        pill(nx > L + 100 ? nx - 6 : nx + 6, 9, "Nu " + Math.round(pts[nowI].price * 100) + " öre", "pg-pill-now", nx > L + 100 ? "end" : "start");
         // Pulsen är ett HTML-element ovanpå grafen (transform/opacity sköts av grafikkretsen),
         // en animerad SVG-cirkel tvingar fram omräkning av hela sidans layout i varje bildruta.
         var pulseAt = [nx / W * 100, ny / H * 100];
@@ -133,13 +179,11 @@
         var iMin = di[0], iMax = di[0];
         di.forEach(function (i) { if (pts[i].price < pts[iMin].price) iMin = i; if (pts[i].price > pts[iMax].price) iMax = i; });
         [[iMin, "low", "Lägst"], [iMax, "high", "Högst"]].forEach(function (m) {
-          var p = pts[m[0]], mx = (x(p.start.getTime()) + x(p.end.getTime())) / 2, my = y(p.price * 100);
+          var p = pts[m[0]], mx = (x(p.start.getTime()) + x(p.end.getTime())) / 2, my = curveY(mx);
           var g = el("g", { "class": "pg-mm pg-mm-" + m[1] }, svg);
-          el("circle", { cx: mx, cy: my, r: 4, "class": "pg-mm-dot" }, g);
+          el("circle", { cx: mx, cy: my, r: 4.5, "class": "pg-mm-dot" }, g);
           var above = m[1] === "high";
-          var tx = Math.min(W - R - 4, Math.max(L + 4, mx));
-          var lbl = el("text", { x: tx, y: above ? my - 10 : my + 18, "text-anchor": mx < L + 30 ? "start" : (mx > W - R - 30 ? "end" : "middle"), "class": "pg-mm-text" }, g);
-          lbl.textContent = m[2] + " " + Math.round(p.price * 100);
+          pill(mx, above ? Math.max(T - 2, my - 15) : Math.min(T + ph - 8, my + 17), m[2] + " " + Math.round(p.price * 100), "pg-pill-" + m[1]);
         });
       }
     }
@@ -164,7 +208,7 @@
     function show(i) {
       if (i < 0 || i >= pts.length) return;
       cur = i;
-      var p = pts[i], cx = (x(p.start.getTime()) + x(p.end.getTime())) / 2, cy = y(p.price * 100);
+      var p = pts[i], cx = (x(p.start.getTime()) + x(p.end.getTime())) / 2, cy = curveY(cx);
       guide.setAttribute("x1", cx); guide.setAttribute("x2", cx); guide.setAttribute("visibility", "visible");
       mark.setAttribute("cx", cx); mark.setAttribute("cy", cy); mark.setAttribute("visibility", "visible");
       tip.textContent = "";

@@ -154,7 +154,7 @@
         bw.append("Billigast att ladda 4 timmar i följd: ", bb, ", i snitt " + ore(best.sum / 4) + "/kWh. Timmarna är markerade i tabellen.");
       }
 
-      // Diagram: priset per kvart (eller timme) med färg efter pris.
+      // Diagram: mjuk kurva genom timsnitten, exakt kvartspris när man drar över grafen.
       var pts = rows.map(function (r) {
         return { start: new Date(r.time_start), end: new Date(r.time_end), price: Number(r.SEK_per_kWh) * (vat ? 1.25 : 1) };
       });
