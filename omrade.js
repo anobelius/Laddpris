@@ -55,20 +55,37 @@
     }
   }
 
-  var iso = stockholmDate(new Date());
-  AREAS.forEach(function (a) {
-    fetch(API + iso.slice(0, 4) + "/" + iso.slice(5) + "_" + a + ".json")
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (rows) {
-        if (!rows) return;
-        var t = Date.now();
-        rows.some(function (r) {
-          if (new Date(r.time_start) <= t && t < new Date(r.time_end)) { now[a] = Number(r.SEK_per_kWh); return true; }
-          return false;
-        });
-        show();
-      })
-      .catch(function () { /* utan pris visas bara ort */ });
-  });
+  // Dagens priser hämtas en gång per dygn; priset "just nu" räknas om varje minut,
+  // så att rutorna byter pris när en ny kvart börjar.
+  var rowsBy = {}, loaded = "";
+  function current() {
+    var t = Date.now();
+    AREAS.forEach(function (a) {
+      now[a] = null;
+      (rowsBy[a] || []).some(function (r) {
+        if (new Date(r.time_start) <= t && t < new Date(r.time_end)) { now[a] = Number(r.SEK_per_kWh); return true; }
+        return false;
+      });
+    });
+    show();
+  }
+  function load() {
+    var iso = stockholmDate(new Date());
+    if (iso === loaded) { current(); return; }
+    loaded = iso;
+    AREAS.forEach(function (a) {
+      fetch(API + iso.slice(0, 4) + "/" + iso.slice(5) + "_" + a + ".json")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          if (!rows) return;
+          rowsBy[a] = rows;
+          current();
+        })
+        .catch(function () { /* utan pris visas bara ort */ });
+    });
+  }
+  load();
+  setInterval(load, 60 * 1000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
   if (vatBox) vatBox.addEventListener("change", show);
 })();

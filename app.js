@@ -532,24 +532,10 @@
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function setVal(el, value, fmt) {
-    var from = parseFloat(el.getAttribute("data-v"));
     el.setAttribute("data-v", value);
-    if (!animating || reduceMotion || isNaN(from) || from === value) {
-      el.textContent = fmt(value);
-      return;
-    }
-    var t0 = null, dur = 650;
-    el._tween = (el._tween || 0) + 1;
-    var id = el._tween;
-    function step(t) {
-      if (id !== el._tween) return;
-      if (t0 === null) t0 = t;
-      var k = Math.min(1, (t - t0) / dur);
-      var e = 1 - Math.pow(1 - k, 3);
-      el.textContent = fmt(from + (value - from) * e);
-      if (k < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
+    // Själva animationen (rulla till nya värdet, färg för dyrare/billigare) sköts av siffror.js.
+    var t = fmt(value);
+    if (el.textContent !== t) el.textContent = t;
   }
 
   function playEnter() {

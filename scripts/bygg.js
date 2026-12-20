@@ -295,7 +295,7 @@ function page({ file, title, description, active, body, scripts = "", abs = fals
 
 ${body}
 
-  ${footer(abs)}${scripts}${ld}
+  ${footer(abs)}${scripts}${scripts ? `\n  <script src="${ver("siffror.js")}"></script>` : ""}${ld}
 </body>
 </html>
 `;
