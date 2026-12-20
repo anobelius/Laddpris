@@ -1209,9 +1209,32 @@ if (HIST) {
   }));
 }
 
-// Bilkontur som visas innan någon bil är vald.
+// Bilkontur som visas innan någon bil är vald: elbil (sluten front, aerofälgar, blixt på dörren)
+// med laddkabel som slingrar sig till en laddstolpe. Pulser vandrar längs kabeln.
 function CAR_OUTLINE(id) {
-  return `<svg class="car-outline"${id ? ` id="${id}"` : ""} viewBox="0 0 300 200" aria-hidden="true" focusable="false"><path d="M45 172H18C13 172 11 168 11 163V150C11 142 14 137 22 134L96 121C112 104 126 95 144 92H232C246 92 256 96 266 104L282 114C286 117 288 122 288 128V160C288 167 285 172 280 172H253A27 27 0 0 0 199 172H99A27 27 0 0 0 45 172Z"/><path stroke-width="2" d="M106 121C117 108 129 100 143 98H170V121Z"/><path stroke-width="2" d="M177 98H228L233 121H177Z"/><path stroke-width="2" d="M239 99C247 100 254 104 260 110L267 120H242Z"/><path stroke-width="2" d="M104 124V160C104 165 102 168 99 170"/><path stroke-width="2" d="M173.5 98V170"/><path stroke-width="2" d="M237 122V141"/><path stroke-width="2" d="M46 138L284 133"/><path stroke-width="2" d="M148 131H160"/><path stroke-width="2" d="M212 130H224"/><path stroke-width="2" d="M106 117C104 111 110 108 117 109L123 111C125 115 123 119 118 120Z"/><path stroke-width="2" d="M14 141L42 136C43 139 41 142 37 143L15 146"/><path stroke-width="2" d="M12 157H31C33 157 34 159 33 161L31 165H13"/><path stroke-width="2" d="M276 113L287 121V128L273 124Z"/><path stroke-width="2" d="M262 162H287"/><path stroke-width="2" d="M152 88H228"/><path stroke-width="2" d="M158 88V92"/><path stroke-width="2" d="M222 88V92"/><path stroke-width="2" d="M246 128H256V136H246Z"/><circle cx="72" cy="168" r="23"/><circle cx="72" cy="168" r="15" stroke-width="2"/><circle cx="72" cy="168" r="3.5" stroke-width="2"/><path stroke-width="2" d="M72.0 162.5L72.0 154.0M77.2 166.3L85.3 163.7M75.2 172.4L80.2 179.3M68.8 172.4L63.8 179.3M66.8 166.3L58.7 163.7"/><circle cx="226" cy="168" r="23"/><circle cx="226" cy="168" r="15" stroke-width="2"/><circle cx="226" cy="168" r="3.5" stroke-width="2"/><path stroke-width="2" d="M226.0 162.5L226.0 154.0M231.2 166.3L239.3 163.7M229.2 172.4L234.2 179.3M222.8 172.4L217.8 179.3M220.8 166.3L212.7 163.7"/><path stroke-width="2" opacity=".45" d="M28 193H272"/></svg>`;
+  const wheel = (cx) => `<circle cx="${cx}" cy="168" r="23"/><circle cx="${cx}" cy="168" r="15" stroke-width="2"/><circle cx="${cx}" cy="168" r="4" stroke-width="2"/>` +
+    [0, 120, 240].map((r) => `<path stroke-width="2" transform="rotate(${r} ${cx} 168)" d="M${cx + 6} ${168 - 3}C${cx + 10} ${168 - 9} ${cx + 9} ${168 - 12} ${cx + 4} ${168 - 14}"/>`).join("");
+  const cable = "M262 131C276 131 280 142 276 152C272 163 262 166 262 176C262 186 274 190 284 186C296 181 288 168 298 166C308 164 306 184 318 184C330 184 330 164 338 150";
+  return `<svg class="car-outline"${id ? ` id="${id}"` : ""} viewBox="0 0 380 200" aria-hidden="true" focusable="false">` +
+    // Kaross, fönster och dörrar
+    `<path d="M45 172H18C13 172 11 168 11 163V150C11 142 14 137 22 134L96 121C112 104 126 95 144 92H232C246 92 256 96 266 104L282 114C286 117 288 122 288 128V160C288 167 285 172 280 172H253A27 27 0 0 0 199 172H99A27 27 0 0 0 45 172Z"/>` +
+    `<path stroke-width="2" d="M106 121C117 108 129 100 143 98H170V121Z"/><path stroke-width="2" d="M177 98H228L233 121H177Z"/><path stroke-width="2" d="M239 99C247 100 254 104 260 110L267 120H242Z"/>` +
+    `<path stroke-width="2" d="M104 124V160C104 165 102 168 99 170"/><path stroke-width="2" d="M173.5 98V170"/><path stroke-width="2" d="M237 122V141"/>` +
+    `<path stroke-width="2" d="M46 138L284 133"/><path stroke-width="2" d="M148 131H160"/><path stroke-width="2" d="M212 130H224"/>` +
+    // Backspegel, smal LED-list fram (ingen grill), baklykta, tröskel
+    `<path stroke-width="2" d="M106 117C104 111 110 108 117 109L123 111C125 115 123 119 118 120Z"/><path stroke-width="2" d="M16 139L44 135"/><path stroke-width="2" d="M14 160H30"/>` +
+    `<path stroke-width="2" d="M276 113L287 121V128L273 124Z"/><path stroke-width="2" d="M262 162H287"/><path stroke-width="2" d="M104 163H199"/>` +
+    // Blixt på framdörren
+    `<path class="ev-bolt" stroke-width="2" d="M141 142L134 153H140L137 162L146 150H140Z"/>` +
+    // Laddlucka (öppen) med kontakt
+    `<path stroke-width="2" d="M248 124H258V138H248Z"/><path stroke-width="2" d="M258 124L265 120V134L258 138"/><circle cx="253" cy="131" r="2.5" stroke-width="2"/>` +
+    wheel(72) + wheel(226) +
+    // Laddkabel och laddstolpe
+    `<path class="ev-cable" d="${cable}"/><path class="ev-flow" d="${cable}"/>` +
+    `<path stroke-width="2" d="M253 131H262"/>` +
+    `<rect x="336" y="104" width="30" height="88" rx="7"/><rect x="342" y="112" width="18" height="22" rx="3" stroke-width="2"/>` +
+    `<path class="ev-bolt" stroke-width="2" d="M353 115L347 124H352L349 131L356 121H351Z"/><circle cx="338" cy="150" r="3" stroke-width="2"/>` +
+    `<path stroke-width="2" opacity=".45" d="M20 193H372"/></svg>`;
 }
 // Ruta som ber besökaren välja bil (räknarna på guidesidorna).
 function pickBox(id, text) {
