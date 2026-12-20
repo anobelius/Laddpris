@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Voltladd – hämtar alla laddstationer för elbil i Sverige till data/laddstationer.json.
+/* Elladd – hämtar alla laddstationer för elbil i Sverige till data/laddstationer.json.
  *
  * Källa: OpenStreetMap via Overpass API (data under ODbL, © OpenStreetMap-bidragsgivare).
  * Körs varje vecka av .github/workflows/laddstationer.yml och kan köras för hand:
@@ -103,7 +103,7 @@ async function fetchAll() {
     try {
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Voltladd (https://www.voltladd.se)" },
+        headers: { "Content-Type": "application/x-www-form-urlencoded", "User-Agent": "Elladd (https://www.elladd.nu)" },
         body: "data=" + encodeURIComponent(QUERY),
         signal: AbortSignal.timeout(330000)
       });

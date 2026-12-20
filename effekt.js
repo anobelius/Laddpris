@@ -1,4 +1,4 @@
-/* Voltladd – räknare för effektavgift och elbilsladdning. */
+/* Elladd – räknare för effektavgift och elbilsladdning. */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };

@@ -1,4 +1,4 @@
-/* Voltladd – räknare: räckvidd och kostnad per mil för elbilen på vintern. Använder cars.js.
+/* Elladd – räknare: räckvidd och kostnad per mil för elbilen på vintern. Använder cars.js.
  * Bilens förbrukning i cars.js gäller blandad körning i milt väder. I kyla räknas den upp
  * med ungefärliga faktorer (kupévärme, kallt batteri, vinterdäck). Elpriset fylls i med
  * dagens snittpris i valt elområde (inkl. moms) plus nätavgift, energiskatt och påslag. */

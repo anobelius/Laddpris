@@ -1,4 +1,4 @@
-/* Voltladd – prisgraf: trappstegslinje per kvart/timme med färg efter pris
+/* Elladd – prisgraf: trappstegslinje per kvart/timme med färg efter pris
  * (grönt = billigt, gult = medel, rött = dyrt), tonad yta under, markering för
  * "nu" och bästa laddfönster. Dra fingret eller musen över grafen (eller använd
  * piltangenterna) för att se pris och tid.

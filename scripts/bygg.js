@@ -10,10 +10,10 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
-const SITE = "https://www.voltladd.se";
+const SITE = "https://www.elladd.nu";
 // Transportstyrelsens egen, kostnadsfria sökning på fordonsuppgifter (besökaren söker själv).
 const TS_LOOKUP = "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordons-agaruppgift/sok-fordons-och-agaruppgifter/";
-const NAME = "Voltladd";
+const NAME = "Elladd";
 const UPDATED = new Date().toISOString().slice(0, 10);
 // Senast uppdaterad på guiderna: ändra datumet när innehållet (regler, priser, fakta) ses över.
 const GUIDE_DATES = {
@@ -130,7 +130,7 @@ const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, 
 // Loggan: rutan, ett ljussvep (syns bara under animationen) och blixten.
 const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="logo-clip"><rect width="32" height="32" rx="9"/></clipPath><linearGradient id="logo-sheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="currentColor"/><g clip-path="url(#logo-clip)"><g transform="rotate(20 16 16)"><rect class="logo-sheen" x="-14" y="-8" width="12" height="48" fill="url(#logo-sheen)"/></g></g><path class="logo-bolt" d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/></svg>`;
 
-// Adresser utan .html: www.voltladd.se/bilar i stället för /bilar.html.
+// Adresser utan .html: www.elladd.nu/bilar i stället för /bilar.html.
 // GitHub Pages serverar bilar.html på /bilar, så filerna heter fortfarande .html.
 const pageUrl = (file) => SITE + "/" + (file === "index.html" ? "" : file.replace(/\.html$/, ""));
 const cleanLinks = (html) =>
@@ -218,7 +218,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
 
 function header(active, abs) {
   const p = abs ? "/" : "";
-  // Startsidan länkas som ./ (eller /) så att adressfältet visar www.voltladd.se/ utan index.html.
+  // Startsidan länkas som ./ (eller /) så att adressfältet visar www.elladd.nu/ utan index.html.
   const link = (href, label, key) =>
     `<a href="${href === "index.html" ? p || "./" : p + href}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`;
   return `<header class="site-header">
@@ -243,7 +243,7 @@ function footer(abs) {
     ["Elpris", [["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"]]],
     ["Räkna och jämför", [["index.html", "Laddkalkylator"], ["bilar.html", "Laddkostnad per bil"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
     ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"], ["elbil-vinter.html", "Elbil på vintern"]]],
-    ["Voltladd", [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
+    ["Elladd", [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
   ];
   const cols = groups.map(([title, links], i) => `<div class="footer-col">
           <h2 id="fot-${i}">${title}</h2>
@@ -281,7 +281,7 @@ function breadcrumbs(file, crumb) {
     itemListElement: trail.map(([name, item], i) => ({ "@type": "ListItem", position: i + 1, name, item }))
   };
 }
-// Google visar ungefär 60 tecken av titeln: korta bort "| Voltladd" när titeln annars blir för lång.
+// Google visar ungefär 60 tecken av titeln: korta bort "| Elladd" när titeln annars blir för lång.
 const fitTitle = (t) => (t.length > 65 && t.endsWith(` | ${NAME}`) ? t.slice(0, -(NAME.length + 3)) : t);
 const pageDates = {}; // fil -> innehållshash, för lastmod i sitemap
 
@@ -1883,7 +1883,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från OpenFreeMap (kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap och ligger sparade på ${NAME}, så om du väljer att visa din position räknas avstånden ut i din webbläsare – positionen skickas inte till ${NAME} eller någon annan. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim).</p>
 
     <h2 id="kontakt">Kontakt</h2>
-    <p>Har du frågor, hittat ett fel eller saknar en bil? Mejla <a href="mailto:kontakt@voltladd.se">kontakt@voltladd.se</a>.</p>
+    <p>Har du frågor, hittat ett fel eller saknar en bil? Mejla <a href="mailto:info@elladd.se">info@elladd.se</a>.</p>
 
     <h2>Ansvar</h2>
     <p>Innehållet på ${NAME} är allmän information och uppskattningar, inte ekonomisk, juridisk eller skattemässig rådgivning. Vi gör vårt bästa för att uppgifterna ska stämma, men kan inte garantera att elpriser, bildata, regler eller beräkningar alltid är korrekta eller aktuella. Kontrollera viktiga beslut med ditt elbolag, ditt nätbolag, din elinstallatör eller berörd myndighet.</p>
@@ -1908,8 +1908,8 @@ const FAQ_KARTA = [
     "Nej. Kartan visar var laddstationerna finns, inte om de är lediga eller fungerar just nu. Det ser du i operatörens app, till exempel den du betalar med."],
   ["Vad är skillnaden mellan snabbladdare och vanlig laddare?",
     "Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund."],
-  ["Sparar Voltladd min position?",
-    "Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Voltladd eller någon annan."]
+  ["Sparar Elladd min position?",
+    "Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Elladd eller någon annan."]
 ];
 
 written.push(page({

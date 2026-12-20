@@ -1,6 +1,6 @@
 Gränserna för elområdena i scripts/elomraden.json kommer från entsoe-py
 (https://github.com/EnergieID/entsoe-py, entsoe/geo/geojson), som bygger på
-Natural Earth (public domain). Förenklade till SVG av Voltladd. Licens för entsoe-py:
+Natural Earth (public domain). Förenklade till SVG av Elladd. Licens för entsoe-py:
 
 MIT License
 

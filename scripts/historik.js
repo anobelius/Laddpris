@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Voltladd – hämtar elprishistorik till data/elpris.json.
+/* Elladd – hämtar elprishistorik till data/elpris.json.
  *
  * Sparar dygnets snittpris (öre/kWh exkl. moms, tidsviktat) per elområde och dag
  * från 2022-01-01 till och med i morgon om morgondagens priser är publicerade.
@@ -31,7 +31,7 @@ async function fetchDay(area, iso) {
   const url = `${API}${iso.slice(0, 4)}/${iso.slice(5)}_${area}.json`;
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
-      const res = await fetch(url, { headers: { "User-Agent": "Voltladd/1.0 (https://www.voltladd.se)" } });
+      const res = await fetch(url, { headers: { "User-Agent": "Elladd/1.0 (https://www.elladd.nu)" } });
       if (res.status === 404) return null;
       if (!res.ok) throw new Error("HTTP " + res.status);
       const rows = await res.json();

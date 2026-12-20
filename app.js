@@ -1,4 +1,4 @@
-/* Voltladd – räknar ut vad det kostar att ladda elbilen och när det är billigast.
+/* Elladd – räknar ut vad det kostar att ladda elbilen och när det är billigast.
  * Elpriser: https://www.elprisetjustnu.se (öppet API, priser i SEK/kWh exkl. moms).
  * Hanterar både timpriser (24 per dygn) och kvartspriser (96 per dygn). */
 (function () {
@@ -694,18 +694,18 @@
   }
 
   // Delning av resultatet: Dela (mobilens delningsmeny), WhatsApp, Facebook, e-post och kopiera.
-  var share = { text: "", url: "https://www.voltladd.se/" };
+  var share = { text: "", url: "https://www.elladd.nu/" };
   function updateShare(s, run, data, now) {
     var car = findCar(s.car);
     var name = car ? car.brand + " " + car.model : "min elbil";
-    share.url = car ? "https://www.voltladd.se/ladda-" + car.id : "https://www.voltladd.se/";
+    share.url = car ? "https://www.elladd.nu/ladda-" + car.id : "https://www.elladd.nu/";
     if (run) {
       var when = run.start.getTime() <= now + 1000 ? "om jag laddar nu"
         : "om jag laddar " + dayWord(run.start, data.today) + " kl. " + hm(run.start);
       share.text = "Att ladda " + (car ? "min " + name : name) + " från " + s.from + " till " + s.to + " % kostar " +
-        kr(run.cost).replace(/\u00a0/g, " ") + " " + when + " (elområde " + s.area + "). Räkna på din bil på Voltladd:";
+        kr(run.cost).replace(/\u00a0/g, " ") + " " + when + " (elområde " + s.area + "). Räkna på din bil på Elladd:";
     } else {
-      share.text = "Se när det är billigast att ladda elbilen idag och i natt på Voltladd:";
+      share.text = "Se när det är billigast att ladda elbilen idag och i natt på Elladd:";
     }
     var full = share.text + " " + share.url;
     $("share-wa").href = "https://wa.me/?text=" + encodeURIComponent(full);
@@ -743,7 +743,7 @@
       ["share-wa", "share-fb", "share-mail"].forEach(function (id) { $(id).hidden = true; });
       nat.addEventListener("click", function () {
         countShare("dela");
-        navigator.share({ title: "Voltladd", text: share.text, url: share.url }).catch(function () {});
+        navigator.share({ title: "Elladd", text: share.text, url: share.url }).catch(function () {});
       });
     }
     $("share-wa").addEventListener("click", function () { countShare("whatsapp"); });

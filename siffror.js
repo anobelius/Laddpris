@@ -1,4 +1,4 @@
-/* Voltladd – siffror som ändras rullar mjukt till det nya värdet. Priser (kr/öre) blinkar
+/* Elladd – siffror som ändras rullar mjukt till det nya värdet. Priser (kr/öre) blinkar
  * kort orangeröda med ↑ när de blir dyrare och gröna med ↓ när de blir billigare.
  * Fungerar på alla sidor: bevakar resultatrutorna med MutationObserver, så att räknarnas
  * egen kod bara skriver ut slutvärdet. Inget animeras när sidan laddas eller vid "reducera rörelse". */

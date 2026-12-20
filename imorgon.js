@@ -1,4 +1,4 @@
-/* Voltladd – sidan "Elpris imorgon".
+/* Elladd – sidan "Elpris imorgon".
  * Visar morgondagens elpriser per timme för valt elområde och jämför elområdena.
  * Innan morgondagens priser är publicerade (runt kl. 13) visas dagens priser. */
 (function () {
