@@ -548,6 +548,41 @@ function carCards(list) {
   const out = src.replace(/^  var LOGOS = \{.*\}; \/\/ märken med logga i marken\/ – skrivs av scripts\/bygg\.js$/m, line);
   if (out !== src) fs.writeFileSync(appFile, out);
 }
+// Vanliga frågor: synlig lista + FAQPage för Google.
+const faqLd = (faq) => ({ "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) });
+const faqHtml = (faq, title = "Vanliga frågor") => `<section class="more prose">
+      <h2 id="fragor">${title}</h2>
+      ${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n      ")}
+    </section>`;
+
+const INDEX_FAQ = [
+  ["När är det billigast att ladda elbilen?",
+    `Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och ${NAME} visar vilken period som är billigast idag och i natt för just din laddning.`],
+  ["Vad kostar det att ladda en elbil?",
+    `Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(40 * EXPRIS)} kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris.`],
+  ["Vilket elområde bor jag i?",
+    `Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag.`],
+  ["Varför är elpriset olika i olika delar av Sverige?",
+    "Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."],
+  ["När kommer morgondagens elpris?",
+    `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar ${NAME} även de billigaste tiderna i natt och i morgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
+  ["Ingår nätavgift och skatt i priserna?",
+    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och elhandlarens påslag. Under &rdquo;Fler inställningar&rdquo; kan du ändra det till det som står på din elräkning.`]
+];
+
+const areaFaq = (area, info) => [
+  [`Vad kostar elen idag i ${area}?`,
+    `Dagens elpris i ${area} visas timme för timme i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer.`],
+  [`När är elen billigast i ${area}?`,
+    `Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. Under &rdquo;Billigaste timmarna&rdquo; ser du dagens billigaste tider i ${area}.`],
+  [`Vilka orter ligger i elområde ${area}?`,
+    `Elområde ${area} omfattar bland annat ${info.cities}. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen.`],
+  [`När kommer morgondagens elpris för ${area}?`,
+    `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och ${NAME} räknar ut den billigaste tiden att ladda i natt och i morgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
+  [`Vad kostar det att ladda elbilen i ${area}?`,
+    `Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka ${fmt(40 * EXPRIS)} kronor vid ett totalt elpris på ${EXPRIS_TXT} per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i ${area}.`]
+];
+
 const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("prisgraf.js")}"></script>\n  <script src="${ver("app.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`;
 const written = [];
 
@@ -563,7 +598,8 @@ written.push(page({
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "WebSite", "@id": SITE + "/#webbplats", name: NAME, url: SITE + "/", inLanguage: "sv-SE", publisher: { "@id": SITE + "/#org" } },
-      { "@type": "Organization", "@id": SITE + "/#org", name: NAME, url: SITE + "/", logo: SITE + "/icon-512.png" }
+      { "@type": "Organization", "@id": SITE + "/#org", name: NAME, url: SITE + "/", logo: SITE + "/icon-512.png" },
+      faqLd(INDEX_FAQ)
     ]
   },
   body: `  <main class="wrap">
@@ -597,6 +633,8 @@ written.push(page({
       </ol>
       <p><a href="guide.html">Läs hela guiden: så laddar du elbilen billigast →</a></p>
     </section>
+
+    ${faqHtml(INDEX_FAQ)}
   </main>`
 }));
 
@@ -610,6 +648,7 @@ for (const [area, info] of Object.entries(AREAS)) {
     description: `Dagens elpris i elområde ${area} (${info.city} och ${info.city2}) timme för timme. Se vad det kostar att ladda elbilen nu och när det är billigast idag och i natt.`,
     active: "",
     scripts: SCRIPT,
+    jsonld: { "@context": "https://schema.org", ...faqLd(areaFaq(area, info)) },
     body: `  <main class="wrap" data-area="${area}">
     <section class="intro">
       <p class="eyebrow">Elområde ${area} · ${info.city} och ${info.city2}</p>
@@ -626,6 +665,8 @@ for (const [area, info] of Object.entries(AREAS)) {
       <p><a href="elpris-imorgon.html">Se elpriset imorgon för ${area}, timme för timme →</a><br><a href="elpris-historik.html">Elpris historik för ${area} – per månad och år →</a></p>
       <p><a href="guide.html">Tips: så laddar du elbilen billigast →</a></p>
     </section>
+
+    ${faqHtml(areaFaq(area, info), `Vanliga frågor om elpriset i ${area}`)}
 
     <section class="more">
       <h2>Andra elområden</h2>
