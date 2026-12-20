@@ -23,6 +23,7 @@ const GUIDE_DATES = {
   "ladda-bostadsratt.html": "2026-12-16",
   "snabbladdning.html": "2026-12-17",
   "elbil-eller-bensinbil.html": "2026-12-18",
+  "elbil-vinter.html": "2026-12-20",
   "laddstationer.html": "2026-12-19"
 };
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
@@ -241,7 +242,7 @@ function footer(abs) {
   const groups = [
     ["Elpris", [["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"]]],
     ["Räkna och jämför", [["index.html", "Laddkalkylator"], ["bilar.html", "Laddkostnad per bil"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
-    ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"]]],
+    ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"], ["elbil-vinter.html", "Elbil på vintern"]]],
     ["Voltladd", [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
   ];
   const cols = groups.map(([title, links], i) => `<div class="footer-col">
@@ -267,7 +268,7 @@ ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. 
 const CRUMBS = {
   "bilar.html": "Laddkostnad per bil", "elpris-imorgon.html": "Elpris imorgon", "elpris-historik.html": "Elprishistorik",
   "elpris-se1.html": "Elpris SE1", "elpris-se2.html": "Elpris SE2", "elpris-se3.html": "Elpris SE3", "elpris-se4.html": "Elpris SE4",
-  "ladda-bostadsratt.html": "Ladda i bostadsrätt", "elbil-eller-bensinbil.html": "Elbil eller bensinbil", "snabbladdning.html": "Snabbladdning",
+  "ladda-bostadsratt.html": "Ladda i bostadsrätt", "elbil-eller-bensinbil.html": "Elbil eller bensinbil", "elbil-vinter.html": "Elbil på vintern", "snabbladdning.html": "Snabbladdning",
   "effektavgift.html": "Effektavgift", "laddbox.html": "Laddbox", "guide.html": "Guide", "om.html": "Om sajten", "laddstationer.html": "Laddstationer"
 };
 function breadcrumbs(file, crumb) {
@@ -740,7 +741,7 @@ for (const c of CARS) {
     <div class="fact-grid">
       <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} kWh</strong><small>användbar kapacitet</small></div>
       <div class="card fact"><span>Förbrukning</span><strong>ca ${fmt(c.mil, 2)} kWh/mil</strong><small>blandad körning</small></div>
-      <div class="card fact"><span>Räckvidd</span><strong>ca ${fmt(range)} mil</strong><small>kortare vintertid</small></div>
+      <div class="card fact"><span>Räckvidd</span><strong>ca ${fmt(range)} mil</strong><small><a href="elbil-vinter.html">kortare vintertid</a></small></div>
     </div>
 
     ${calculator("SE3")}
@@ -768,7 +769,7 @@ for (const c of CARS) {
           </tbody>
         </table>
       </div>
-      <p class="hint">Hemma räknat med cirka 10 procent laddförluster. Snabbladdningstiden gäller under goda förhållanden med varmt batteri – i kyla eller på en svagare laddare tar det längre tid. Över 80 procent laddar bilen långsamt. Läs om <a href="snabbladdning.html">vad snabbladdning kostar</a>.</p>
+      <p class="hint">Hemma räknat med cirka 10 procent laddförluster. Snabbladdningstiden gäller under goda förhållanden med varmt batteri – i <a href="elbil-vinter.html">kyla</a> eller på en svagare laddare tar det längre tid. Över 80 procent laddar bilen långsamt. Läs om <a href="snabbladdning.html">vad snabbladdning kostar</a>.</p>
 
       <h2>Vanliga frågor</h2>
       ${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n      ")}
@@ -1309,6 +1310,127 @@ written.push(page({
   </main>`
 }));
 
+// ---------- Elbil på vintern ----------
+
+const FAQ_VINTER = [
+  ["Hur mycket kortare blir räckvidden på vintern?",
+    "Räkna med ungefär 20–30 procent kortare räckvidd i minusgrader, och upp till 35–40 procent i sträng kyla runt −20 grader. Det beror mest på att kupén ska värmas och att ett kallt batteri är trögare. Bilar med värmepump tappar ofta mindre."],
+  ["Kan batteriet frysa sönder?",
+    "Nej, inte i svensk vinter. Bilens batterisystem håller koll på temperaturen och värmer batteriet vid behov. Kylan gör däremot att bilen kan begränsa laddeffekten och regenereringen tills batteriet blivit varmare."],
+  ["Ska jag ladda till 100 procent på vintern?",
+    "Till vardags räcker det oftast att ladda till 80–90 procent, som annars. Inför en lång resa i kyla är det bra att ladda fullt strax före avresan, så att batteriet dessutom är varmt när du åker. Undvik att låta bilen stå länge med väldigt låg laddnivå i sträng kyla."],
+  ["Vad händer om jag fastnar i en bilkö i snöstorm?",
+    "En elbil som står still drar el bara till värme och elektronik, ofta i storleksordningen 1–3 kW. Med en ordentlig laddnivå kan den därför hålla kupén varm i många timmar. Ha gärna lite marginal i batteriet när det är risk för oväder, precis som du skulle ha bensin i tanken."],
+  ["Lönar det sig att förvärma bilen?",
+    "Ja, om bilen är inkopplad. Då tas värmen från elnätet i stället för batteriet, och du startar med varm kupé och varmare batteri, vilket ger längre räckvidd. Ställ in avresetiden i bilens app så sköts det automatiskt."],
+  ["Varför laddar bilen långsammare när det är kallt?",
+    "Ett kallt batteri tål inte lika hög laddeffekt, så bilen sänker effekten för att skona det. På snabbladdare går det därför ofta långsammare i kyla. Många bilar kan förvärma batteriet om du väljer laddstationen som mål i bilens navigation."]
+];
+
+{
+  const vMil = 1.8, vF = 1.35, vMon = 125;
+  const sumKr = (vMil / LOSS) * EXPRIS, winKr = (vMil * vF / LOSS) * EXPRIS, win25 = (vMil * vF / LOSS) * 2.5;
+  written.push(page({
+    file: "elbil-vinter.html",
+    title: `Elbil på vintern – räckvidd, laddning och kostnad i kyla | ${NAME}`,
+    description: "Hur mycket kortare blir elbilens räckvidd i kyla, och vad kostar vintern extra? Räkna på din bil och få tips om förvärmning och laddning på vintern.",
+    active: "guide",
+    scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("vinter.js")}"></script>`,
+    jsonld: { "@context": "https://schema.org", ...faqLd(FAQ_VINTER) },
+    body: `  <main class="wrap prose">
+    <h1>Elbil på vintern – räckvidd, laddning och kostnad</h1>
+    <p class="lead">I kyla drar elbilen mer el och räckvidden blir kortare. Här ser du hur mycket för din bil, vad det kostar och hur du gör vintern billigare.</p>${updatedLine("elbil-vinter.html")}
+
+    <nav class="toc" aria-label="Innehåll">
+      <a href="#rackvidd">Hur mycket kortare räckvidd?</a>
+      <a href="#raknare">Räkna på din bil</a>
+      <a href="#laddning">Laddning i kyla</a>
+      <a href="#tips">Tips för vintern</a>
+      <a href="#kostnad">Vad kostar vintern?</a>
+      <a href="#fragor">Vanliga frågor</a>
+    </nav>
+
+    <h2 id="rackvidd">Hur mycket kortare blir räckvidden?</h2>
+    <p>Räkna med ungefär <strong>20–30 procent kortare räckvidd</strong> i minusgrader, och upp till 35–40 procent i sträng kyla runt −20 grader. Skillnaden mellan bilar är stor – en bil med värmepump tappar ofta mindre än en utan.</p>
+    <ul>
+      <li><strong>Kupén ska värmas.</strong> En bensinmotor ger spillvärme gratis, men elbilen måste ta värmen från batteriet.</li>
+      <li><strong>Kallt batteri är trögare.</strong> Bilen behöver ofta värma batteriet, och regenereringen när du bromsar kan vara begränsad tills det blivit varmt.</li>
+      <li><strong>Vinterdäck, snö och kall luft</strong> ger högre rullmotstånd och luftmotstånd.</li>
+      <li><strong>Korta resor drar mest.</strong> Det mesta av energin går åt till att värma upp bilen, och den hinner aldrig bli riktigt varm.</li>
+    </ul>
+
+    <h2 id="raknare">Räkna på din bil</h2>
+    <div class="card">
+      <div class="field">
+        <label class="label" for="vi-car">Elbil</label>
+        <select id="vi-car"></select>
+      </div>
+      ${pickBox("vi-pick", "så räknar vi ut räckvidden och kostnaden per mil på vintern.")}
+      <form id="vi-form" class="cmp-form sn-form" autocomplete="off">
+        <div class="field">
+          <label class="label" for="vi-temp">Temperatur</label>
+          <select id="vi-temp">
+            <option value="0">0 °C</option>
+            <option value="-10" selected>−10 °C</option>
+            <option value="-20">−20 °C</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="vi-mil">Mil/månad</label>
+          <input id="vi-mil" type="number" min="0" max="2000" step="5" value="${vMon}" inputmode="decimal">
+        </div>
+        <div class="field">
+          <label class="label" for="vi-el">El kr/kWh</label>
+          <input id="vi-el" type="number" min="0" max="20" step="0.01" value="2" inputmode="decimal">
+        </div>
+      </form>
+      <label class="check"><input type="checkbox" id="vi-short"> Mest korta resor (under ett par mil)</label>
+      <p class="hint" id="vi-el-note">Hämtar dagens elpris…</p>
+      <ul class="cmp-rows" id="vi-rows" data-needs-car></ul>
+      <p class="summary" id="vi-summary" data-needs-car></p>
+      <p class="hint">Ungefärliga värden. Förbrukningen i kyla räknas upp från bilens förbrukning vid blandad körning i milt väder: cirka 20 procent vid 0 °C, 35 procent vid −10 °C och 55 procent vid −20 °C, och ytterligare 15 procent vid korta resor. Hur mycket just din bil drar beror bland annat på värmepump, körsätt och om du förvärmer. Laddförluster på cirka 10 procent ingår.</p>
+    </div>
+
+    <h2 id="laddning">Laddning i kyla</h2>
+    <ul>
+      <li><strong>Hemma:</strong> laddningen fungerar som vanligt, men en del av elen går åt till att värma batteriet, så förlusterna blir lite större. Från ett vanligt uttag med låg effekt kan förlusterna bli märkbara. Med en <a href="laddbox.html">laddbox</a> går det snabbare och effektivare.</li>
+      <li><strong>Snabbladdning:</strong> ett kallt batteri tål inte full effekt, så laddningen går långsammare. Välj laddstationen som mål i bilens navigation – många bilar förvärmer då batteriet på vägen. Ladda gärna direkt efter en längre körning, när batteriet är varmt. <a href="snabbladdning.html">Vad kostar snabbladdning? →</a></li>
+      <li><strong>Laddnivå:</strong> ha lite mer marginal än på sommaren. Det tar längre tid att ladda och räckvidden är kortare, så vänta inte tills batteriet nästan är tomt.</li>
+    </ul>
+
+    <h2 id="tips">Tips för vintern</h2>
+    <ol class="steps">
+      <li><strong>Förvärm medan bilen är inkopplad.</strong> Då tas värmen från elnätet i stället för batteriet. Ställ in avresetiden i bilens app.</li>
+      <li><strong>Förvärm och ladda när elen är billig.</strong> Schemalägg laddningen till nattens billigaste timmar – <a href="./">kalkylatorn</a> visar när.</li>
+      <li><strong>Använd sätes- och rattvärme.</strong> De drar mycket mindre el än att värma hela kupén, så du kan ha några grader lägre i bilen.</li>
+      <li><strong>Parkera i garage om du kan.</strong> Ett varmare batteri ger längre räckvidd och snabbare laddning.</li>
+      <li><strong>Kontrollera lufttrycket.</strong> Trycket i däcken sjunker när det blir kallt, och för lågt tryck ökar förbrukningen.</li>
+      <li><strong>Kör mjukt.</strong> Lugna accelerationer och lite lägre fart gör större skillnad när det är kallt.</li>
+    </ol>
+
+    <h2 id="kostnad">Vad kostar vintern extra?</h2>
+    <p>Vintern blir dyrare av två skäl: bilen drar mer el, och elpriset är ofta högre på vintern. Ett exempel med en bil som drar ${fmt(vMil, 1)} kWh/mil i milt väder och kör ${vMon} mil i månaden:</p>
+    <div class="table-scroll">
+      <table class="price-table sn-table">
+        <thead><tr><th scope="col">Läge</th><th scope="col">Per mil</th><th scope="col">Per månad</th></tr></thead>
+        <tbody>
+          <tr><td>Milt väder, el ${fmt(EXPRIS, 2)} kr/kWh</td><td>${fmt(sumKr, 2)} kr</td><td>${fmt(sumKr * vMon)} kr</td></tr>
+          <tr><td>−10 °C, el ${fmt(EXPRIS, 2)} kr/kWh</td><td>${fmt(winKr, 2)} kr</td><td>${fmt(winKr * vMon)} kr</td></tr>
+          <tr><td>−10 °C, el 2,50 kr/kWh</td><td>${fmt(win25, 2)} kr</td><td>${fmt(win25 * vMon)} kr</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>En kall vintermånad kan alltså kosta några hundralappar mer än en sommarmånad. Elbilen är ändå oftast billigare per mil än en bensinbil – <a href="elbil-eller-bensinbil.html">jämför här</a>. Se hur elpriset brukar variera över året i <a href="elpris-historik.html">elpris historik</a>.</p>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${FAQ_VINTER.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+
+    <p class="hint">Siffrorna är ungefärliga och varierar mellan bilar, körsätt och väder. Exemplen räknas med cirka 10 procent laddförluster.</p>
+    <p class="cta-row"><a class="btn" href="./">Se när det är billigast att ladda idag</a></p>
+  </main>`
+  }));
+}
+
 // ---------- Snabbladdning ----------
 
 const FAQ_SNABB = [
@@ -1419,6 +1541,7 @@ written.push(page({
       <li><strong>Utnyttja nattpris</strong> hos de operatörer som har det, om du ändå ska stanna.</li>
       <li><strong>Ladda på destinationen.</strong> Hotell och parkeringar har ofta långsammare laddare som är billigare eller ingår.</li>
       <li><strong>Ta abonnemang bara när det lönar sig</strong> – till exempel en månad med en lång semesterresa.</li>
+      <li><strong>Förvärm batteriet på vintern.</strong> Välj laddstationen som mål i bilens navigation, så laddar bilen snabbare när du kommer fram. <a href="elbil-vinter.html">Mer om elbil på vintern →</a></li>
     </ol>
 
     ${adBox("laddbox", "Ladda billigare hemma", "Med laddbox hemma laddar du snabbare och kan välja de billigaste timmarna. Jämför priser inklusive installation.")}
@@ -1687,6 +1810,7 @@ written.push(page({
       <a href="ladda-bostadsratt.html">Ladda i bostadsrätt</a>
       <a href="snabbladdning.html">Vad kostar snabbladdning?</a>
       <a href="elbil-eller-bensinbil.html">Elbil eller bensinbil?</a>
+      <a href="elbil-vinter.html">Elbil på vintern</a>
       <a href="#laddniva">Rätt laddnivå</a>
       <a href="#effektavgift">Håll koll på effekten</a>
       <a href="#fragor">Vanliga frågor</a>
