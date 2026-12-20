@@ -489,7 +489,7 @@ function calculator(area) {
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
         </div>
-        <button type="button" class="btn btn-secondary ss-done" data-collapse hidden>Klar – fäll ihop inställningarna</button>
+        <button type="button" class="btn btn-secondary ss-done" data-collapse hidden>Spara och stäng</button>
         </div>
       </form>
     </section>
