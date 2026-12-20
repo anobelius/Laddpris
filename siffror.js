@@ -14,7 +14,7 @@
     "#vi-rows", "#vi-summary", "#eb-rows", "#eb-summary", "#brf-rows", "#sn-rows", "#lb-rows", "#ef-rows",
     "#s-min", "#s-avg", "#s-max", "#area-avg", "#hour-rows", "#d-min", "#d-avg", "#d-max"
   ];
-  var DUR = 650, FLASH = 1300;
+  var DUR = 900, FLASH = 1700;
   var NUM = /\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;
 
   function parse(t) {
