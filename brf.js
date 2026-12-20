@@ -33,6 +33,8 @@
       localStorage.setItem("voltladd-settings-v1", JSON.stringify(s));
     } catch (e) { /* privat läge */ }
   });
+  // Sökruta i stället för rullista (bilsok.js).
+  if (window.voltladdCarSearch) window.voltladdCarSearch("brf-car");
   // Visar "Välj din bil" eller resultatet. Returnerar true när en bil är vald.
   function hasCar(pickId) {
     var has = !!sel.value;

@@ -933,7 +933,7 @@ written.push(page({
   title: `Ladda elbil i bostadsrätt – Regler, bidrag och kostnad | ${NAME}`,
   description: "Så får du laddning i din bostadsrättsförening: nya rätten att begära laddpunkt från 2026, bidraget Ladda bilen, vem som betalar och vad laddningen kostar.",
   active: "guide",
-  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("brf.js")}"></script>`,
+  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("brf.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -1459,7 +1459,7 @@ written.push(page({
   title: `Vad kostar snabbladdning? Jämför med att ladda hemma | ${NAME}`,
   description: "Vad kostar det att snabbladda elbilen jämfört med att ladda hemma? Prisnivåer för snabbladdare, när ett laddabonnemang lönar sig och en räknare för din bil.",
   active: "guide",
-  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("snabb.js")}"></script>`,
+  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("snabb.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -1674,7 +1674,7 @@ written.push(page({
   title: `Laddbox – Vilken ska jag välja och vad kostar det? | ${NAME}`,
   description: "Guide till laddbox för elbil: rätt effekt, 1-fas eller 3-fas, vad laddbox och installation kostar, skattereduktion för grön teknik och smarta funktioner.",
   active: "guide",
-  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("laddbox.js")}"></script>`,
+  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("laddbox.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
