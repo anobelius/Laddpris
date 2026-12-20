@@ -418,6 +418,9 @@
       powerCustom: $("power-custom").value,
       powerDc: $("power-dc").checked,
       powerRaw: powerRaw,
+      contract: (form.querySelector('input[name="contract"]:checked') || {}).value || "hour",
+      contractFixed: Math.max(0, parseFloat(String($("contract-fixed").value).replace(",", ".")) || 0),
+      contractFixedRaw: $("contract-fixed").value,
       // Bilen kan begränsa effekten (ombordladdare, 1-fas) – utom med en DC-laddbox.
       // power är det som faktiskt används.
       power: dc ? powerRaw : carPower(powerRaw, carObj),
@@ -462,6 +465,9 @@
     if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
     if (typeof s.vat === "boolean") $("vat").checked = s.vat;
     if (typeof s.losses === "boolean") $("losses").checked = s.losses;
+    var ct = form.querySelector('input[name="contract"][value="' + s.contract + '"]');
+    if (ct) ct.checked = true;
+    if (s.contractFixedRaw) $("contract-fixed").value = s.contractFixedRaw;
     if (s.milPerMonth != null) $("cmp-mil").value = s.milPerMonth;
     if (s.kwhPerMilRaw) $("cmp-kwh").value = s.kwhPerMilRaw;
     if (s.fixedRaw) $("cmp-fixed").value = s.fixedRaw;
@@ -471,6 +477,44 @@
   }
 
   // ---------- Beräkning ----------
+
+  // Månadspris: snittet av dygnens spotpris hittills den här månaden (data/elpris.json, öre/kWh exkl. moms,
+  // uppdateras dagligen). Dagens dygn tas från de inlästa priserna om filen inte har det än.
+  var monthFile = null, monthLoading = false;
+  function loadMonthFile() {
+    if (monthFile || monthLoading) return;
+    monthLoading = true;
+    fetch("data/elpris.json", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { monthFile = d || { failed: true }; render(); })
+      .catch(function () { monthFile = { failed: true }; render(); });
+  }
+  function monthAvgSpot(area, data) {
+    if (!monthFile || !data) return null;
+    var month = data.today.slice(0, 7), vals = [], haveToday = false;
+    var arr = monthFile[area];
+    if (arr && monthFile.start) {
+      var d0 = Date.UTC(+monthFile.start.slice(0, 4), +monthFile.start.slice(5, 7) - 1, +monthFile.start.slice(8, 10));
+      var first = Date.UTC(+month.slice(0, 4), +month.slice(5, 7) - 1, 1);
+      var tday = Date.UTC(+data.today.slice(0, 4), +data.today.slice(5, 7) - 1, +data.today.slice(8, 10));
+      for (var t = first; t <= tday; t += 864e5) {
+        var v = arr[Math.round((t - d0) / 864e5)];
+        if (typeof v === "number") { vals.push(v / 100); if (t === tday) haveToday = true; }
+      }
+    }
+    if (!haveToday) {
+      var today = data.slots.filter(function (sl) { return sl.key.slice(0, 10) === data.today; });
+      if (today.length) vals.push(today.reduce(function (a, sl) { return a + sl.spot; }, 0) / today.length);
+    }
+    return vals.length ? { spot: vals.reduce(function (a, b) { return a + b; }, 0) / vals.length, days: vals.length } : null;
+  }
+  // Pris per kWh (kr) för månads- och fastprisavtal, inkl. nätavgift m.m. null om det inte går att räkna ännu.
+  function contractPrice(s, data) {
+    if (s.contract === "fixed") return s.contractFixed ? s.contractFixed / 100 + s.fees / 100 : null;
+    var m = monthAvgSpot(s.area, data);
+    return m ? effectivePrice(m.spot, s) : null;
+  }
+  var MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 
   function effectivePrice(spot, s) {
     return spot * (s.vat ? 1.25 : 1) + s.fees / 100;
@@ -568,6 +612,7 @@
     $("custom-power-field").hidden = s.powerSel !== "custom";
     var pick = form.querySelector('input[name="power-pick"][value="' + s.powerSel + '"]');
     if (pick) pick.checked = true;
+    renderContractNote(s);
     saveSettings(s);
     var noCar = !s.car;
     $("results").classList.toggle("no-car", noCar);
@@ -630,6 +675,12 @@
     var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + "\u00a0kW" +
       (s.power < s.powerRaw ? " (bilen klarar inte mer)" : "");
 
+    $("now-title").textContent = "Ladda nu";
+    $("best-title").textContent = "Billigast idag/i natt";
+    if (s.contract !== "hour") {
+      renderContract(s, data, slots, now, energy, best, info);
+      return;
+    }
     renderLevel(current, slots, now, nowRun, best);
 
     if (nowRun) {
@@ -695,13 +746,83 @@
     renderCompare(slots, s, best, energy, data);
   }
 
+  function renderContractNote(s) {
+    $("contract-fixed-field").hidden = s.contract !== "fixed";
+    var note = $("contract-note");
+    if (s.contract === "hour") {
+      note.textContent = "Priset ändras varje kvart. Kalkylatorn visar när det är billigast att ladda.";
+    } else if (s.contract === "fixed") {
+      note.textContent = "Skriv in elpriset i ditt avtal, inkl. moms. Nätavgift, skatt och påslag nedan läggs till.";
+    } else {
+      loadMonthFile();
+      var m = monthAvgSpot(s.area, currentSlots);
+      var mon = currentSlots ? MONTHS[+currentSlots.today.slice(5, 7) - 1] : "";
+      note.textContent = m
+        ? "Snitt i " + s.area + " hittills i " + mon + ": " + ore(m.spot * (s.vat ? 1.25 : 1)) + "/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") +
+          ". Elbolagen viktar snittet efter när el används, så ditt pris kan skilja några öre."
+        : (monthFile && monthFile.failed ? "Månadens snitt kunde inte hämtas just nu." : "Hämtar månadens snittpris …");
+    }
+  }
+
+  // Månads- eller fastprisavtal: samma pris dygnet runt. Visar kostnaden och vad samma laddning
+  // hade kostat med timpris vid det billigaste tillfället.
+  function renderContract(s, data, slots, now, energy, best, info) {
+    var name = s.contract === "fixed" ? "fast pris" : "månadspris";
+    var price = contractPrice(s, data);
+    $("now-level").hidden = true;
+    $("now-title").textContent = s.contract === "fixed" ? "Med ditt fasta pris" : "Med ditt månadspris";
+    var summary = $("summary");
+    if (price == null) {
+      $("cost-now").removeAttribute("data-v");
+      $("cost-now").textContent = "–";
+      $("cost-now-sub").textContent = s.contract === "fixed" ? "Fyll i ditt elpris under Laddning" : "Hämtar månadens snittpris …";
+      summary.textContent = info + ".";
+    } else {
+      var cost = energy * price;
+      setVal($("cost-now"), cost, kr);
+      $("cost-now-sub").textContent = "Ca " + ore(price) + "/kWh inkl. nätavgift m.m. · samma pris dygnet runt";
+      summary.innerHTML = "";
+      summary.append("Med " + name + " kostar laddningen ungefär lika mycket oavsett när du laddar. ");
+      if (best) {
+        var diff = cost - best.cost;
+        var b = document.createElement("strong");
+        b.textContent = kr(Math.abs(diff)) + (diff >= 0 ? " mindre" : " mer");
+        summary.append("Med timpris hade den kostat " + kr(best.cost) + " " +
+          (best.start.getTime() <= now + 1000 ? "nu" : dayWord(best.start, data.today) + " kl. " + hm(best.start)) + ", alltså ", b, ". ");
+      }
+      summary.append(info + ".");
+    }
+    $("fees-note").textContent = s.contract === "fixed"
+      ? "Kostnaden räknas på ditt fasta elpris plus " + num(s.fees, 1) + " öre/kWh för nätavgift, energiskatt och påslag."
+      : "Kostnaden räknas på månadens snittpris hittills" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
+        " öre/kWh för nätavgift, energiskatt och påslag. Det slutliga månadspriset blir klart när månaden är slut.";
+    $("best-title").textContent = "Med timpris";
+    if (best) {
+      setVal($("cost-best"), best.cost, kr);
+      $("cost-best-sub").textContent = "Om du laddar " + (best.start.getTime() <= now + 1000 ? "nu" : dayWord(best.start, data.today) + " kl. " + hm(best.start)) +
+        " · klar " + hm(best.end);
+    } else {
+      $("cost-best").removeAttribute("data-v");
+      $("cost-best").textContent = "–";
+      $("cost-best-sub").textContent = "Morgondagens priser saknas ännu";
+    }
+    updateShare(s, price == null ? null : { cost: energy * price, contract: name }, data, now);
+    renderStats(slots, s, data);
+    renderChart(slots, s, now, best, data);
+    renderCheapest(slots, s, now, data);
+    renderCompare(slots, s, best, energy, data);
+  }
+
   // Delning av resultatet: Dela (mobilens delningsmeny), WhatsApp, Facebook, e-post och kopiera.
   var share = { text: "", url: "https://www.elladd.nu/" };
   function updateShare(s, run, data, now) {
     var car = findCar(s.car);
     var name = car ? car.brand + " " + car.model : "min elbil";
     share.url = car ? "https://www.elladd.nu/ladda-" + car.id : "https://www.elladd.nu/";
-    if (run) {
+    if (run && run.contract) {
+      share.text = "Att ladda " + (car ? "min " + name : name) + " från " + s.from + " till " + s.to + " % kostar ca " +
+        kr(run.cost).replace(/\u00a0/g, " ") + " med mitt " + run.contract + " (elområde " + s.area + "). Räkna på din bil på Elladd:";
+    } else if (run) {
       var when = run.start.getTime() <= now + 1000 ? "om jag laddar nu"
         : "om jag laddar " + dayWord(run.start, data.today) + " kl. " + hm(run.start);
       share.text = "Att ladda " + (car ? "min " + name : name) + " från " + s.from + " till " + s.to + " % kostar " +
@@ -874,12 +995,14 @@
     }
 
     renderPerMil(slots, s, smart);
+    var monthAvg = monthAvgSpot(s.area, data);
+    var fixedOre = s.fixed || (s.contract === "fixed" ? s.contractFixed : 0);
 
     var monthKwh = s.milPerMonth * s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1);
     var rows = [
       { name: "Timpris + smart laddning", desc: "laddar under de billigaste timmarna", price: smart },
-      { name: "Rörligt månadspris", desc: "ungefär dygnets snittpris", price: avg },
-      { name: "Fast pris", desc: s.fixed ? "ditt pris" : "fyll i ditt pris ovan", price: s.fixed ? s.fixed / 100 : null }
+      { name: "Rörligt månadspris", desc: monthAvg ? "månadens snitt hittills" : "ungefär dygnets snittpris", price: monthAvg ? monthAvg.spot * 1.25 : avg },
+      { name: "Fast pris", desc: fixedOre ? "ditt pris" : "fyll i ditt pris ovan", price: fixedOre ? fixedOre / 100 : null }
     ];
     rows.forEach(function (r) { r.month = r.price == null ? null : r.price * monthKwh; });
     var valid = rows.filter(function (r) { return r.month != null; });

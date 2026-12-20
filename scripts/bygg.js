@@ -428,6 +428,16 @@ function calculator(area) {
         <div class="card settings-card">
         <h3 class="settings-title">Laddning</h3>
         <div class="field">
+          <span class="label" id="contract-label">Elavtal</span>
+          <div class="segmented contract-seg" role="radiogroup" aria-labelledby="contract-label">
+            <label><input type="radio" name="contract" value="hour" checked><span>Timpris<small>Pris per kvart</small></span></label>
+            <label><input type="radio" name="contract" value="month"><span>Månadspris<small>Rörligt</small></span></label>
+            <label><input type="radio" name="contract" value="fixed"><span>Fast pris<small>Bundet</small></span></label>
+          </div>
+          <div class="input-unit contract-fixed" id="contract-fixed-field" hidden><input id="contract-fixed" name="contract-fixed" type="number" min="0" max="1000" step="0.1" placeholder="t.ex. 120" inputmode="decimal" aria-label="Ditt fasta elpris i öre per kWh inkl. moms" aria-describedby="contract-note"><span aria-hidden="true">öre/kWh</span></div>
+          <small class="hint" id="contract-note">Priset ändras varje kvart. Kalkylatorn visar när det är billigast att ladda.</small>
+        </div>
+        <div class="field">
           <span class="label" id="power-label">Laddeffekt</span>
           <div class="segmented power-seg" role="radiogroup" aria-labelledby="power-label">
             <label><input type="radio" name="power-pick" value="2.3"><span>2,3 kW<small>Vanligt uttag</small></span></label>
@@ -475,12 +485,12 @@ function calculator(area) {
       </article>
       <div class="result-grid car-only">
         <article class="card stat">
-          <div class="stat-head"><h2>Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
+          <div class="stat-head"><h2 id="now-title">Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
           <p class="big" id="cost-now">–</p>
           <p class="sub" id="cost-now-sub"></p>
         </article>
         <article class="card stat stat-best">
-          <h2>Billigast idag/i natt</h2>
+          <h2 id="best-title">Billigast idag/i natt</h2>
           <p class="big" id="cost-best">–</p>
           <p class="sub" id="cost-best-sub"></p>
         </article>

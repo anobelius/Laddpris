@@ -88,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=670509df">
+  <link rel="stylesheet" href="style.css?v=d4134561">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -219,6 +219,16 @@
         <div class="card settings-card">
         <h3 class="settings-title">Laddning</h3>
         <div class="field">
+          <span class="label" id="contract-label">Elavtal</span>
+          <div class="segmented contract-seg" role="radiogroup" aria-labelledby="contract-label">
+            <label><input type="radio" name="contract" value="hour" checked><span>Timpris<small>Pris per kvart</small></span></label>
+            <label><input type="radio" name="contract" value="month"><span>Månadspris<small>Rörligt</small></span></label>
+            <label><input type="radio" name="contract" value="fixed"><span>Fast pris<small>Bundet</small></span></label>
+          </div>
+          <div class="input-unit contract-fixed" id="contract-fixed-field" hidden><input id="contract-fixed" name="contract-fixed" type="number" min="0" max="1000" step="0.1" placeholder="t.ex. 120" inputmode="decimal" aria-label="Ditt fasta elpris i öre per kWh inkl. moms" aria-describedby="contract-note"><span aria-hidden="true">öre/kWh</span></div>
+          <small class="hint" id="contract-note">Priset ändras varje kvart. Kalkylatorn visar när det är billigast att ladda.</small>
+        </div>
+        <div class="field">
           <span class="label" id="power-label">Laddeffekt</span>
           <div class="segmented power-seg" role="radiogroup" aria-labelledby="power-label">
             <label><input type="radio" name="power-pick" value="2.3"><span>2,3 kW<small>Vanligt uttag</small></span></label>
@@ -266,12 +276,12 @@
       </article>
       <div class="result-grid car-only">
         <article class="card stat">
-          <div class="stat-head"><h2>Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
+          <div class="stat-head"><h2 id="now-title">Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
           <p class="big" id="cost-now">–</p>
           <p class="sub" id="cost-now-sub"></p>
         </article>
         <article class="card stat stat-best">
-          <h2>Billigast idag/i natt</h2>
+          <h2 id="best-title">Billigast idag/i natt</h2>
           <p class="big" id="cost-best">–</p>
           <p class="sub" id="cost-best-sub"></p>
         </article>
@@ -458,7 +468,7 @@
   </footer>
   <script src="cars.js?v=a984f71b"></script>
   <script src="prisgraf.js?v=2716b999"></script>
-  <script src="app.js?v=1ec9fcac"></script>
+  <script src="app.js?v=f3788e0a"></script>
   <script src="omrade.js?v=b23c3278"></script>
   <script src="siffror.js?v=22998727"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Nissan Leaf 75 kWh?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Nissan Leaf 75 kWh från 20 till 80 procent kräver ungefär 50 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 100 kronor. En full laddning från tomt kostar cirka 167 kronor vid samma pris."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Nissan Leaf 75 kWh hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 4 h 30 min med en laddbox på 11 kW, och ungefär 21 h 30 min från ett vanligt uttag. En full laddning från tomt tar ungefär 7 h 30 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Nissan Leaf 75 kWh?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 30 minuter att ladda Nissan Leaf 75 kWh från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Nissan Leaf 75 kWh?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,65 kWh per mil kostar det cirka 3,67 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster."}}]}</script>
