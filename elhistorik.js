@@ -73,29 +73,137 @@
     return order.map(function (k) { return { k: k, v: out[k].s / out[k].n }; });
   }
 
-  function chart(el, items, label) {
-    el.innerHTML = "";
-    var vals = items.map(function (x) { return x.v; });
-    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
-    var floor = Math.min(0, min), span = (max - floor) || 1;
-    var low = min + (max - min) / 3, high = min + (max - min) * 2 / 3;
-    items.forEach(function (x, i) {
-      var bar = document.createElement("div");
-      bar.className = "bar " + (x.v <= low ? "low" : x.v >= high ? "high" : "mid");
-      if (x.v === min || x.v === max) bar.classList.add("minmax");
-      bar.tabIndex = 0;
-      bar.title = x.title + " · " + ore(x.v) + "/kWh";
-      var v = document.createElement("span"); v.className = "v"; v.textContent = Math.round(x.v);
-      var col = document.createElement("div"); col.className = "col";
-      col.style.height = Math.max(2, (x.v - floor) / span * 100) + "%";
-      var l = document.createElement("span"); l.className = "h"; l.textContent = label(x, i);
-      col.appendChild(v); // värdet precis ovanför stapeln
-      bar.append(col, l);
-      el.appendChild(bar);
-    });
-    var sc = el.parentNode;
-    sc.classList.toggle("more", sc.scrollLeft + sc.clientWidth < sc.scrollWidth - 4);
+  // Linjediagram med tonad yta (SVG, ritas i verklig pixelbredd så att texten håller storleken).
+  var NS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs, text) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
   }
+  function niceStep(span) {
+    var raw = span / 4, pow = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / pow;
+    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * pow;
+  }
+  function smooth(pts) {
+    var d = "M" + pts[0][0] + "," + pts[0][1];
+    for (var i = 1; i < pts.length; i++) {
+      var p0 = pts[i - 1], p1 = pts[i], mx = (p0[0] + p1[0]) / 2;
+      d += "C" + mx + "," + p0[1] + " " + mx + "," + p1[1] + " " + p1[0] + "," + p1[1];
+    }
+    return d;
+  }
+  var gid = 0;
+  function chart(el, items, label, opt) {
+    opt = opt || {};
+    el._draw = function () { chart(el, items, label, opt); };
+    el.innerHTML = "";
+    var W = Math.max(260, Math.round(el.clientWidth)), H = Math.round(Math.min(260, Math.max(210, W * .4)));
+    var PL = 30, PR = 8, PT = 26, PB = 40;
+    var vals = items.map(function (x) { return x.v; }), n = vals.length;
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var avg = vals.reduce(function (s, v) { return s + v; }, 0) / n;
+    var step = niceStep(Math.max(max - Math.min(0, min), 1));
+    var lo = Math.min(0, Math.floor(min / step) * step), hi = Math.ceil(max / step) * step;
+    if (hi === max) hi += step / 2;
+    var y = function (v) { return PT + (H - PT - PB) * (1 - (v - lo) / (hi - lo)); };
+    var x = function (i) { return PL + (W - PL - PR) * (n === 1 ? .5 : i / (n - 1)); };
+    var id = "g" + (++gid);
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "class": "lchart", "aria-hidden": "true" });
+    var defs = svgEl("defs", {});
+    var grad = svgEl("linearGradient", { id: id, x1: 0, y1: 0, x2: 0, y2: 1 });
+    grad.append(svgEl("stop", { offset: 0, "class": "lc-a0" }), svgEl("stop", { offset: 1, "class": "lc-a1" }));
+    defs.appendChild(grad); svg.appendChild(defs);
+
+    for (var g = lo; g <= hi + 1e-9; g += step) {
+      var gy = y(g);
+      svg.appendChild(svgEl("line", { x1: PL, x2: W - PR, y1: gy, y2: gy, "class": g === 0 ? "lc-base" : "lc-grid" }));
+      svg.appendChild(svgEl("text", { x: PL - 6, y: gy + 3.5, "class": "lc-ax", "text-anchor": "end" }, Math.round(g)));
+    }
+
+    var pts = items.map(function (it, i) { return [x(i), y(it.v)]; });
+    var base = y(Math.max(lo, 0));
+    var plot = svgEl("g", { "class": "lc-plot" });
+    plot.appendChild(svgEl("path", { d: smooth(pts) + "L" + pts[n - 1][0] + "," + base + "L" + pts[0][0] + "," + base + "Z", fill: "url(#" + id + ")" }));
+    var main = opt.future ? pts.slice(0, -1) : pts;
+    if (main.length > 1) plot.appendChild(svgEl("path", { d: smooth(main), "class": "lc-line" }));
+    if (opt.future && n > 1) {
+      plot.appendChild(svgEl("path", { d: smooth(pts.slice(-2)), "class": "lc-line lc-dash" }));
+      plot.appendChild(svgEl("circle", { cx: pts[n - 1][0], cy: pts[n - 1][1], r: 4, "class": "lc-fut" }));
+    }
+    svg.appendChild(plot);
+
+    // Snittlinje
+    var ay = y(avg);
+    svg.appendChild(svgEl("line", { x1: PL, x2: W - PR, y1: ay, y2: ay, "class": "lc-avg" }));
+    function pill(cx, cy, text, cls) {
+      var w = text.length * 6.3 + 14;
+      cx = Math.max(PL + w / 2, Math.min(W - PR - w / 2, cx));
+      var gp = svgEl("g", { "class": "lc-pill " + cls });
+      gp.append(svgEl("rect", { x: cx - w / 2, y: cy - 8, width: w, height: 16, rx: 8 }),
+        svgEl("text", { x: cx, y: cy + 3.8, "text-anchor": "middle" }, text));
+      svg.appendChild(gp);
+      return [cx - w / 2, cx + w / 2];
+    }
+    pill(PL + 30, ay, "snitt " + Math.round(avg), "avg");
+
+    var iMax = vals.indexOf(max), iMin = vals.lastIndexOf(min);
+    svg.appendChild(svgEl("circle", { cx: pts[iMax][0], cy: pts[iMax][1], r: 4.5, "class": "lc-dot high" }));
+    svg.appendChild(svgEl("circle", { cx: pts[iMin][0], cy: pts[iMin][1], r: 4.5, "class": "lc-dot low" }));
+    pill(pts[iMax][0], pts[iMax][1] - 15, Math.round(max) + " öre", "high");
+    pill(pts[iMin][0], Math.min(pts[iMin][1] + 17, H - PB + 4), Math.round(min) + " öre", "low");
+
+    var lastRight = -1e9, endLeft = W;
+    var lastLabel = label(items[n - 1], n - 1);
+    if (lastLabel) endLeft = x(n - 1) - lastLabel.length * 6.4 - 8;
+    items.forEach(function (it, i) {
+      var t = label(it, i);
+      if (!t) return;
+      var anchor = i === 0 ? "start" : i === n - 1 ? "end" : "middle";
+      var w = t.length * 6.4, left = anchor === "start" ? x(i) : anchor === "end" ? x(i) - w : x(i) - w / 2;
+      if (i < n - 1 && (left < lastRight + 8 || left + w > endLeft)) return; // krockar
+      lastRight = left + w;
+      var last = opt.future && i === n - 1;
+      svg.appendChild(svgEl("text", { x: x(i), y: H - 12, "class": "lc-x" + (last ? " fut" : ""), "text-anchor": anchor }, t));
+    });
+
+    // Markör och ruta vid tryck/hovring
+    var cursor = svgEl("line", { y1: PT - 6, y2: H - PB, "class": "lc-cur" });
+    var cdot = svgEl("circle", { r: 5, "class": "lc-cdot" });
+    cursor.style.display = cdot.style.display = "none";
+    svg.append(cursor, cdot);
+    var tip = document.createElement("div");
+    tip.className = "lc-tip"; tip.hidden = true;
+    el.style.position = "relative";
+    el.append(svg, tip);
+    function show(clientX) {
+      var r = svg.getBoundingClientRect();
+      var px = (clientX - r.left) * W / r.width;
+      var i = Math.max(0, Math.min(n - 1, Math.round((px - PL) / (W - PL - PR) * (n - 1))));
+      cursor.setAttribute("x1", pts[i][0]); cursor.setAttribute("x2", pts[i][0]);
+      cdot.setAttribute("cx", pts[i][0]); cdot.setAttribute("cy", pts[i][1]);
+      cursor.style.display = cdot.style.display = "";
+      tip.innerHTML = "";
+      var s = document.createElement("span"); s.textContent = items[i].title + (opt.future && i === n - 1 ? " (imorgon)" : "");
+      var b = document.createElement("strong"); b.textContent = ore(items[i].v) + "/kWh";
+      tip.append(s, b);
+      tip.hidden = false;
+      var left = pts[i][0] / W * r.width;
+      tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, left - tip.offsetWidth / 2)) + "px";
+    }
+    function hide() { cursor.style.display = cdot.style.display = "none"; tip.hidden = true; }
+    svg.addEventListener("pointermove", function (e) { show(e.clientX); });
+    svg.addEventListener("pointerdown", function (e) { show(e.clientX); });
+    svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hide(); });
+    if (!el._grown) { el._grown = true; el.classList.add("grow"); }
+  }
+  var resizeT;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(function () {
+      ["days-chart", "months-chart"].forEach(function (k) { var e = $(k); if (e && e._draw) e._draw(); });
+    }, 150);
+  });
 
   function pct(a, b) {
     var d = Math.round((a - b) / b * 100);
@@ -123,12 +231,15 @@
     $("d-avg").textContent = ore(sum / days.length);
     $("d-min").textContent = ore(dmin.v); $("d-min-t").textContent = dmin.title;
     $("d-max").textContent = ore(dmax.v); $("d-max-t").textContent = dmax.title;
+    var future = data.end > today();
     chart($("days-chart"), days, function (x, i) {
-      var day = Number(x.k.slice(8));
-      return (i === days.length - 1 || (days.length - 1 - i) % 5 === 0) ? String(day) : "";
-    });
+      var p = x.k.split("-"), day = Number(p[2]);
+      if (i === days.length - 1) return future ? "imorgon" : day + " " + MON[Number(p[1]) - 1];
+      if (future && i === days.length - 2) return "";
+      return (days.length - 1 - i) % 6 === 0 ? (day <= 6 ? day + " " + MON[Number(p[1]) - 1] : String(day)) : "";
+    }, { future: future });
     $("days-note").textContent = "Dygnets snittpris i öre/kWh " + (vat ? "inkl. moms" : "exkl. moms") +
-      ", utan nätavgift, energiskatt och elhandlarens påslag." + (data.end > today() ? " Sista stapeln är imorgon." : "");
+      ", utan nätavgift, energiskatt och elhandlarens påslag." + (data.end > today() ? " Streckad sista bit: imorgon." : "");
 
     // Månader
     var months = agg(area, 7, vat);
@@ -146,8 +257,9 @@
       (ly ? " och " + pct(cur.v, ly.v) + " " + monthName(ly.k) : "") + ".");
     $("months-title").textContent = "Snittpris per månad – " + area;
     var last24 = months.slice(-24).map(function (m) { m.title = monthName(m.k); return m; });
-    chart($("months-chart"), last24, function (x) {
+    chart($("months-chart"), last24, function (x, i) {
       var mo = Number(x.k.slice(5));
+      if (i === last24.length - 1) return MON[mo - 1] + " " + x.k.slice(2, 4);
       return mo === 1 ? "jan " + x.k.slice(2, 4) : (mo % 3 === 1 ? MON[mo - 1] : "");
     });
 

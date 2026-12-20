@@ -1086,3 +1086,37 @@ html[data-theme="dark"] .segmented.power-seg input:checked + span { color: var(-
 .contract-fixed { margin-top: 10px; }
 #chart-card { scroll-margin-top: 72px; }
 .chart-best { margin: 10px 0 4px; }
+
+/* Linjediagram (elprishistorik) */
+.lchart-wrap { min-height: 210px; margin: 6px 0 8px; touch-action: pan-y; }
+.lchart { display: block; width: 100%; height: auto; overflow: visible; font-family: inherit; }
+.lc-grid { stroke: var(--line); stroke-width: 1; }
+.lc-base { stroke: var(--muted); stroke-opacity: .45; stroke-width: 1; }
+.lc-ax { font-size: 10px; fill: var(--muted); }
+.lc-x { font-size: 11px; fill: var(--muted); }
+.lc-x.fut { fill: var(--brand); font-weight: 700; }
+.lc-a0 { stop-color: var(--brand); stop-opacity: .32; }
+.lc-a1 { stop-color: var(--brand); stop-opacity: 0; }
+.lc-line { fill: none; stroke: var(--brand); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.lc-dash { stroke-dasharray: 4 4; }
+.lc-fut { fill: var(--card); stroke: var(--brand); stroke-width: 2; }
+.lc-avg { stroke: var(--text); stroke-opacity: .45; stroke-width: 1; stroke-dasharray: 3 3; }
+.lc-dot { stroke: var(--card); stroke-width: 2; }
+.lc-dot.high { fill: var(--high); }
+.lc-dot.low { fill: var(--low); }
+.lc-pill text { font-size: 10.5px; font-weight: 700; }
+.lc-pill.high rect { fill: var(--high); }
+.lc-pill.low rect { fill: var(--low); }
+.lc-pill.high text, .lc-pill.low text { fill: #fff; }
+html[data-theme="dark"] .lc-pill.high text, html[data-theme="dark"] .lc-pill.low text { fill: #0e1513; }
+.lc-pill.avg rect { fill: var(--card); stroke: var(--line); }
+.lc-pill.avg text { fill: var(--muted); font-weight: 600; }
+.lc-cur { stroke: var(--muted); stroke-opacity: .6; stroke-width: 1; }
+.lc-cdot { fill: var(--brand); stroke: var(--card); stroke-width: 2; }
+.lc-tip { position: absolute; top: -6px; pointer-events: none; background: var(--text); color: var(--card); border-radius: 10px; padding: 5px 10px; font-size: .78rem; line-height: 1.3; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+.lc-tip span { display: block; opacity: .8; }
+.lc-tip strong { font-size: .9rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .lchart-wrap.grow .lc-plot { animation: lc-in .7s cubic-bezier(.2, .8, .25, 1) both; transform-origin: 50% 100%; transform-box: fill-box; }
+  @keyframes lc-in { from { opacity: 0; transform: scaleY(.6); } to { opacity: 1; transform: none; } }
+}
