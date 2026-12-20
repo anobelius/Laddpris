@@ -203,3 +203,27 @@
     show();
   };
 })();
+
+/* Körsträckan (mil/månad) delas mellan alla räknare: fält med data-mil fylls i med det
+ * sparade värdet, och en ändring sparas i samma inställningar som kalkylatorn använder. */
+(function () {
+  var KEY = "voltladd-settings-v1";
+  var els = document.querySelectorAll("input[data-mil]");
+  if (!els.length) return;
+  var s = {};
+  try { s = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { /* privat läge */ }
+  if (typeof s.milPerMonth === "number" && s.milPerMonth > 0) {
+    Array.prototype.forEach.call(els, function (el) { el.value = s.milPerMonth; });
+  }
+  Array.prototype.forEach.call(els, function (el) {
+    el.addEventListener("input", function () {
+      var v = parseFloat(String(el.value).replace(",", "."));
+      if (!(v >= 0)) return;
+      try {
+        var t = JSON.parse(localStorage.getItem(KEY) || "{}") || {};
+        t.milPerMonth = v;
+        localStorage.setItem(KEY, JSON.stringify(t));
+      } catch (e) { /* privat läge */ }
+    });
+  });
+})();

@@ -368,10 +368,10 @@ const HAS_ADS = Object.values(AFFILIATE).some(Boolean);
 // Elområdesväljare: fyra rutor (radioknappar) med aktuellt pris och en klickbar karta över Sverige.
 // Kartan: Natural Earth via entsoe-py (MIT), förenklad i scripts/elomraden.json. Priserna fylls i av omrade.js.
 const AREA_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, "elomraden.json"), "utf8"));
-function areaPicker(selected, ownVat) {
+function areaPicker(selected, ownVat, day) {
   const items = Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === selected ? " checked" : ""}><span><span class="area-name"><b>${a}</b><span class="area-city">${AREAS[a].city}</span></span><span class="area-now" data-now="${a}"></span></span></label>`).join("\n              ");
   const paths = Object.keys(AREAS).map((a) => `<path data-area-map="${a}" d="${AREA_MAP.d[a]}"/>`).join("");
-  return `<div class="area-pick">
+  return `<div class="area-pick"${day ? ` data-day="${day}"` : ""}>
             <div class="area-list" role="radiogroup" aria-labelledby="area-label">
               ${items}
             </div>
@@ -426,7 +426,7 @@ function calculator(area) {
         <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
-          <div class="input-unit"><input id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
+          <div class="input-unit"><input data-mil id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
           <small class="hint" id="mil-hint">Används för månads- och årskostnaden längre ner.</small>
         </div>
 
@@ -518,7 +518,7 @@ function calculator(area) {
 
       <article class="card" id="chart-card">
         <div class="card-head">
-          <h2>Elpriset idag och i morgon</h2>
+          <h2>Elpriset idag och imorgon</h2>
           <div class="legend">
             <span><i class="sw sw-grad"></i>Billigt → dyrt</span>
             <span><i class="sw sw-best"></i>Bästa laddfönster</span>
@@ -561,12 +561,12 @@ function calculator(area) {
         <p class="hint">Elbilen jämfört med en bensinbil, räknat på ditt elpris.</p>
         <form id="permil-form" class="cmp-form" autocomplete="off">
           <div class="field">
-            <label class="label" for="pm-petrol">Bensin kr/l</label>
-            <input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="18" inputmode="decimal">
+            <label class="label" for="pm-petrol">Bensinpris<span class="visually-hidden"> (kr/l)</span></label>
+            <div class="input-unit" style="--u:4"><input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="18" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
           </div>
           <div class="field">
-            <label class="label" for="pm-lpm">Liter/mil</label>
-            <input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.6" inputmode="decimal">
+            <label class="label" for="pm-lpm">Bensinbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
+            <div class="input-unit" style="--u:5"><input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.6" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
           </div>
         </form>
         <p class="hint">Elpriset räknas med nätavgift, skatt och påslag från Laddning ovan. Ändra bensinpriset till dagens pris vid din mack. <a href="elbil-eller-bensinbil.html">Jämför även med diesel →</a></p>
@@ -626,7 +626,7 @@ const INDEX_FAQ = [
   ["Varför är elpriset olika i olika delar av Sverige?",
     "Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."],
   ["När kommer morgondagens elpris?",
-    `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar ${NAME} även de billigaste tiderna i natt och i morgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
+    `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar ${NAME} även de billigaste tiderna i natt och imorgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
   ["Ingår nätavgift och skatt i priserna?",
     `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och elhandlarens påslag. I kortet &rdquo;Laddning&rdquo; kan du ändra det till det som står på din elräkning.`]
 ];
@@ -639,7 +639,7 @@ const areaFaq = (area, info) => [
   [`Vilka orter ligger i elområde ${area}?`,
     `Elområde ${area} omfattar bland annat ${info.cities}. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen.`],
   [`När kommer morgondagens elpris för ${area}?`,
-    `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och ${NAME} räknar ut den billigaste tiden att ladda i natt och i morgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
+    `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och ${NAME} räknar ut den billigaste tiden att ladda i natt och imorgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
   [`Vad kostar det att ladda elbilen i ${area}?`,
     `Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka ${fmt(40 * EXPRIS)} kronor vid ett totalt elpris på ${EXPRIS_TXT} per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i ${area}.`]
 ];
@@ -714,7 +714,7 @@ for (const [area, info] of Object.entries(AREAS)) {
     <section class="more prose">
       <h2>Om elområde ${area}</h2>
       <p>${info.text}</p>
-      <p>Priserna ovan är spotpriser från elbörsen. Morgondagens priser publiceras vanligtvis runt kl. 13, och då visar ${NAME} även de billigaste timmarna i natt och i morgon.</p>
+      <p>Priserna ovan är spotpriser från elbörsen. Morgondagens priser publiceras vanligtvis runt kl. 13, och då visar ${NAME} även de billigaste timmarna i natt och imorgon.</p>
       <p><a href="elpris-imorgon.html">Se elpriset imorgon för ${area}, timme för timme →</a><br><a href="elpris-historik.html">Elpris historik för ${area} – per månad och år →</a></p>
       <p><a href="guide.html">Tips: så laddar du elbilen billigast →</a></p>
     </section>
@@ -904,7 +904,7 @@ written.push(page({
       <form id="prices-form" class="settings" autocomplete="off">
         <div class="field">
           <span class="label" id="area-label">Elområde</span>
-          ${areaPicker("SE3", true)}
+          ${areaPicker("SE3", true, "tomorrow")}
         </div>
         <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
       </form>
@@ -935,11 +935,6 @@ written.push(page({
       </div>
       <p class="hint" id="table-note"></p>
     </article>
-
-    <section class="more">
-      <h2>Snittpris per elområde</h2>
-      <div class="area-grid" id="area-avg"></div>
-    </section>
 
     ${adBox("elavtal", "Vill du betala timpris?", "Med ett timprisavtal betalar du det faktiska priset – och kan flytta förbrukningen till billiga timmar.")}
 
@@ -1035,20 +1030,20 @@ written.push(page({
       </div>
       <form id="brf-form" class="cmp-form brf-form" autocomplete="off">
         <div class="field">
-          <label class="label" for="brf-mil">Mil/månad</label>
-          <input id="brf-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal">
+          <label class="label" for="brf-mil">Körsträcka<span class="visually-hidden"> (mil/mån)</span></label>
+          <div class="input-unit" style="--u:7"><input data-mil id="brf-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal"><span aria-hidden="true">mil/mån</span></div>
         </div>
         <div class="field">
-          <label class="label" for="brf-price">Förening kr/kWh</label>
-          <input id="brf-price" type="number" min="0" max="20" step="0.1" value="2.5" inputmode="decimal">
+          <label class="label" for="brf-price">Föreningens pris<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="brf-price" type="number" min="0" max="20" step="0.1" value="2.5" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
         <div class="field">
-          <label class="label" for="brf-fee">Avgift kr/mån</label>
-          <input id="brf-fee" type="number" min="0" max="5000" step="10" value="0" inputmode="decimal">
+          <label class="label" for="brf-fee">Föreningens avgift<span class="visually-hidden"> (kr/mån)</span></label>
+          <div class="input-unit" style="--u:6"><input id="brf-fee" type="number" min="0" max="5000" step="10" value="0" inputmode="decimal"><span aria-hidden="true">kr/mån</span></div>
         </div>
         <div class="field">
-          <label class="label" for="brf-public">Publik kr/kWh</label>
-          <input id="brf-public" type="number" min="0" max="20" step="0.1" value="5" inputmode="decimal">
+          <label class="label" for="brf-public">Publik laddning<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="brf-public" type="number" min="0" max="20" step="0.1" value="5" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
       </form>
       <p class="hint" id="brf-note" data-needs-car></p>
@@ -1086,7 +1081,7 @@ if (HIST) {
     return Object.keys(out).sort().reverse().map((k) => ({ k, v: Object.fromEntries(AR.map((a) => [a, out[k][a] ? out[k][a].s / out[k][a].n : null])) }));
   };
   const months = agg(7), years = agg(4);
-  const today = HIST.end; // senaste dag med data (ofta i morgon)
+  const today = HIST.end; // senaste dag med data (ofta imorgon)
   const nowIso = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm" }).format(new Date());
   const curMonth = nowIso.slice(0, 7) < today.slice(0, 7) ? nowIso.slice(0, 7) : today.slice(0, 7);
   const monthName = (k) => `${MONTHS[Number(k.slice(5)) - 1]} ${k.slice(0, 4)}`;
@@ -1306,36 +1301,36 @@ written.push(page({
       ${pickBox("eb-pick", "så jämför vi vad den kostar per mil med en bensin- och dieselbil.")}
       <form id="eb-form" class="cmp-form brf-form sn-form" autocomplete="off">
         <div class="field">
-          <label class="label" for="eb-mil">Mil/månad</label>
-          <input id="eb-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal">
+          <label class="label" for="eb-mil">Körsträcka<span class="visually-hidden"> (mil/mån)</span></label>
+          <div class="input-unit" style="--u:7"><input data-mil id="eb-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal"><span aria-hidden="true">mil/mån</span></div>
         </div>
         <div class="field">
-          <label class="label" for="eb-el">El kr/kWh</label>
-          <input id="eb-el" type="number" min="0" max="20" step="0.01" value="2" inputmode="decimal">
+          <label class="label" for="eb-el">Elpris hemma<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="eb-el" type="number" min="0" max="20" step="0.01" value="2" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
         <div class="field">
-          <label class="label" for="eb-share">Snabbladdat %</label>
-          <input id="eb-share" type="number" min="0" max="100" step="5" value="10" inputmode="decimal">
+          <label class="label" for="eb-share">Andel snabbladdning<span class="visually-hidden"> (%)</span></label>
+          <div class="input-unit" style="--u:1"><input id="eb-share" type="number" min="0" max="100" step="5" value="10" inputmode="decimal"><span aria-hidden="true">%</span></div>
         </div>
         <div class="field">
-          <label class="label" for="eb-fast">Snabb kr/kWh</label>
-          <input id="eb-fast" type="number" min="0" max="20" step="0.1" value="6.5" inputmode="decimal">
+          <label class="label" for="eb-fast">Snabbladdning<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="eb-fast" type="number" min="0" max="20" step="0.1" value="6.5" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
         <div class="field">
-          <label class="label" for="eb-petrol">Bensin kr/l</label>
-          <input id="eb-petrol" type="number" min="0" max="50" step="0.1" value="18" inputmode="decimal">
+          <label class="label" for="eb-petrol">Bensinpris<span class="visually-hidden"> (kr/l)</span></label>
+          <div class="input-unit" style="--u:4"><input id="eb-petrol" type="number" min="0" max="50" step="0.1" value="18" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
         </div>
         <div class="field">
-          <label class="label" for="eb-lpm">Bensin l/mil</label>
-          <input id="eb-lpm" type="number" min="0.1" max="3" step="0.05" value="0.65" inputmode="decimal">
+          <label class="label" for="eb-lpm">Bensinbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
+          <div class="input-unit" style="--u:5"><input id="eb-lpm" type="number" min="0.1" max="3" step="0.05" value="0.65" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
         </div>
         <div class="field">
-          <label class="label" for="eb-diesel">Diesel kr/l</label>
-          <input id="eb-diesel" type="number" min="0" max="50" step="0.1" value="22" inputmode="decimal">
+          <label class="label" for="eb-diesel">Dieselpris<span class="visually-hidden"> (kr/l)</span></label>
+          <div class="input-unit" style="--u:4"><input id="eb-diesel" type="number" min="0" max="50" step="0.1" value="22" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
         </div>
         <div class="field">
-          <label class="label" for="eb-dpm">Diesel l/mil</label>
-          <input id="eb-dpm" type="number" min="0.1" max="3" step="0.05" value="0.55" inputmode="decimal">
+          <label class="label" for="eb-dpm">Dieselbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
+          <div class="input-unit" style="--u:5"><input id="eb-dpm" type="number" min="0.1" max="3" step="0.05" value="0.55" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
         </div>
       </form>
       <p class="hint" id="eb-el-note">Hämtar dagens elpris…</p>
@@ -1451,12 +1446,12 @@ const FAQ_VINTER = [
           </select>
         </div>
         <div class="field">
-          <label class="label" for="vi-mil">Mil/månad</label>
-          <input id="vi-mil" type="number" min="0" max="2000" step="5" value="${vMon}" inputmode="decimal">
+          <label class="label" for="vi-mil">Körsträcka<span class="visually-hidden"> (mil/mån)</span></label>
+          <div class="input-unit" style="--u:7"><input data-mil id="vi-mil" type="number" min="0" max="2000" step="5" value="${vMon}" inputmode="decimal"><span aria-hidden="true">mil/mån</span></div>
         </div>
         <div class="field">
-          <label class="label" for="vi-el">El kr/kWh</label>
-          <input id="vi-el" type="number" min="0" max="20" step="0.01" value="2" inputmode="decimal">
+          <label class="label" for="vi-el">Elpris hemma<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="vi-el" type="number" min="0" max="20" step="0.01" value="2" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
       </form>
       <label class="check"><input type="checkbox" id="vi-short"> Mest korta resor (under ett par mil)</label>
@@ -1578,28 +1573,28 @@ written.push(page({
       ${pickBox("sn-pick", "så räknar vi ut vad snabbladdningen kostar per månad.")}
       <form id="sn-form" class="cmp-form brf-form sn-form" autocomplete="off">
         <div class="field">
-          <label class="label" for="sn-mil">Mil/månad</label>
-          <input id="sn-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal">
+          <label class="label" for="sn-mil">Körsträcka<span class="visually-hidden"> (mil/mån)</span></label>
+          <div class="input-unit" style="--u:7"><input data-mil id="sn-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal"><span aria-hidden="true">mil/mån</span></div>
         </div>
         <div class="field">
-          <label class="label" for="sn-share">Snabbladdat %</label>
-          <input id="sn-share" type="number" min="0" max="100" step="5" value="20" inputmode="decimal">
+          <label class="label" for="sn-share">Andel snabbladdning<span class="visually-hidden"> (%)</span></label>
+          <div class="input-unit" style="--u:1"><input id="sn-share" type="number" min="0" max="100" step="5" value="20" inputmode="decimal"><span aria-hidden="true">%</span></div>
         </div>
         <div class="field">
-          <label class="label" for="sn-home">Hemma kr/kWh</label>
-          <input id="sn-home" type="number" min="0" max="20" step="0.1" value="2" inputmode="decimal">
+          <label class="label" for="sn-home">Elpris hemma<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="sn-home" type="number" min="0" max="20" step="0.1" value="2" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
         <div class="field">
-          <label class="label" for="sn-drop">Snabb kr/kWh</label>
-          <input id="sn-drop" type="number" min="0" max="20" step="0.1" value="6.5" inputmode="decimal">
+          <label class="label" for="sn-drop">Snabbladdning utan abonnemang<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="sn-drop" type="number" min="0" max="20" step="0.1" value="6.5" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
         <div class="field">
-          <label class="label" for="sn-sub">Abonn. kr/kWh</label>
-          <input id="sn-sub" type="number" min="0" max="20" step="0.1" value="3.9" inputmode="decimal">
+          <label class="label" for="sn-sub">Snabbladdning med abonnemang<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="sn-sub" type="number" min="0" max="20" step="0.1" value="3.9" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
         <div class="field">
-          <label class="label" for="sn-fee">Abonn. kr/mån</label>
-          <input id="sn-fee" type="number" min="0" max="1000" step="1" value="135" inputmode="decimal">
+          <label class="label" for="sn-fee">Abonnemangets avgift<span class="visually-hidden"> (kr/mån)</span></label>
+          <div class="input-unit" style="--u:6"><input id="sn-fee" type="number" min="0" max="1000" step="1" value="135" inputmode="decimal"><span aria-hidden="true">kr/mån</span></div>
         </div>
       </form>
       <ul class="cmp-rows" id="sn-rows" data-needs-car></ul>
@@ -1680,12 +1675,12 @@ written.push(page({
     <div class="card">
       <form id="ef-form" class="cmp-form" autocomplete="off">
         <div class="field">
-          <label class="label" for="ef-price">kr/kW/mån</label>
-          <input id="ef-price" type="number" min="0" max="500" step="1" value="50" inputmode="decimal">
+          <label class="label" for="ef-price">Effektavgift per månad<span class="visually-hidden"> (kr/kW)</span></label>
+          <div class="input-unit" style="--u:5"><input id="ef-price" type="number" min="0" max="500" step="1" value="50" inputmode="decimal"><span aria-hidden="true">kr/kW</span></div>
         </div>
         <div class="field">
-          <label class="label" for="ef-top">Husets topp</label>
-          <input id="ef-top" type="number" min="0" max="50" step="0.5" value="5" inputmode="decimal">
+          <label class="label" for="ef-top">Husets högsta effekt<span class="visually-hidden"> (kW)</span></label>
+          <div class="input-unit" style="--u:2"><input id="ef-top" type="number" min="0" max="50" step="0.5" value="5" inputmode="decimal"><span aria-hidden="true">kW</span></div>
         </div>
         <div class="field">
           <label class="label" for="ef-power">Laddeffekt</label>

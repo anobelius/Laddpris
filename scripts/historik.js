@@ -2,7 +2,7 @@
 /* Elladd – hämtar elprishistorik till data/elpris.json.
  *
  * Sparar dygnets snittpris (öre/kWh exkl. moms, tidsviktat) per elområde och dag
- * från 2022-01-01 till och med i morgon om morgondagens priser är publicerade.
+ * från 2022-01-01 till och med imorgon om morgondagens priser är publicerade.
  * Bara saknade dagar och de senaste dygnen hämtas, så skriptet kan köras ofta.
  * Körs dagligen av .github/workflows/elpris.yml och kan också köras för hand:
  *   node scripts/historik.js
@@ -82,7 +82,7 @@ async function fetchDay(area, iso) {
   });
   await Promise.all(workers);
 
-  // Ta bort dagar i slutet som saknas (t.ex. i morgon före kl. 13).
+  // Ta bort dagar i slutet som saknas (t.ex. imorgon före kl. 13).
   for (const area of AREAS) {
     const arr = data[area];
     while (arr.length && arr[arr.length - 1] == null) arr.pop();

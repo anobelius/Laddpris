@@ -89,7 +89,7 @@
       if (h === 0 && p.start.getTime() > t0) {
         el("line", { x1: px, x2: px, y1: T - 6, y2: T + ph, "class": "pg-midnight" }, svg);
         var dl = el("text", { x: px + 4, y: T - 8, "class": "pg-day" }, svg);
-        dl.textContent = dayFmt.format(p.start) === firstDay ? "" : "I morgon";
+        dl.textContent = dayFmt.format(p.start) === firstDay ? "" : "Imorgon";
       }
       if (h % every === 0 && px - L > 6 && W - R - px > 8) {
         var at = el("text", { x: px, y: H - 6, "text-anchor": "middle" }, axis);

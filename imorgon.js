@@ -80,7 +80,7 @@
 
   function hourLabel(h) {
     var next = (Number(h) + 1) % 24;
-    return h + "–" + String(next).padStart(2, "0");
+    return h + ":00–" + String(next).padStart(2, "0") + ":00";
   }
 
   var shownArea = null;
@@ -108,7 +108,8 @@
       var min = sorted[0], max = sorted[sorted.length - 1];
       var cheap = sorted.slice(0, 3), dear = sorted.slice(-3);
 
-      $("day-title").textContent = (rowsT ? "Elpris imorgon, " : "Elpris idag, ") + longDate(showing) + " – " + area + " " + CITY[area];
+      var ld = longDate(showing);
+      $("day-title").textContent = (rowsT ? ld.charAt(0).toUpperCase() + ld.slice(1) : "Idag, " + ld) + " – " + area + " " + CITY[area];
       $("pending").hidden = !!rowsT;
       if (!rowsT) {
         var hr = +new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date());
@@ -145,7 +146,7 @@
         window.Prisgraf($("chart"), pts, {
           now: showing === today ? Date.now() : null,
           animate: shownArea !== area,
-          label: "Linjediagram med elpriset " + (showing === today ? "idag" : "i morgon") + ", från " + ore(min.price) + " till " + ore(max.price) + " per kWh"
+          label: "Linjediagram med elpriset " + (showing === today ? "idag" : "imorgon") + ", från " + ore(min.price) + " till " + ore(max.price) + " per kWh"
         });
       }
       shownArea = area;
@@ -173,32 +174,10 @@
         ", utan nätavgift och energiskatt. Grönt = dygnets 3 billigaste timmar, rött = de 3 dyraste." +
         (quarter ? " Elpriset sätts per kvart – tabellen visar timmens medelpris." : "");
 
-      renderAreas(showing, vat);
     }).catch(function (err) {
       if (token !== render.token) return;
       $("status").textContent = "Kunde inte hämta elpriserna just nu (" + err.message + "). Försök igen om en stund.";
       $("status").classList.add("error");
-    });
-  }
-
-  function renderAreas(iso, vat) {
-    var wrap = $("area-avg");
-    Promise.all(AREAS.map(function (a) {
-      return fetchDay(a, iso).catch(function () { return null; });
-    })).then(function (all) {
-      wrap.innerHTML = "";
-      all.forEach(function (rows, i) {
-        var a = AREAS[i];
-        var link = document.createElement("a");
-        link.className = "area-card" + (a === currentArea() ? " current" : "");
-        link.href = "elpris-" + a.toLowerCase();
-        var s = document.createElement("strong"); s.textContent = a;
-        var c = document.createElement("span"); c.textContent = CITIES[a];
-        var p = document.createElement("small");
-        p.textContent = rows ? "Snitt " + ore(avg(hourly(rows, vat))) : "–";
-        link.append(s, c, p);
-        wrap.appendChild(link);
-      });
     });
   }
 

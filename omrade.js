@@ -20,6 +20,9 @@
     });
   }
   var now = {};
+  // På sidan Elpris imorgon visar rutorna morgondagens snittpris när det är publicerat.
+  var dayMode = pick.getAttribute("data-day") === "tomorrow";
+  var tomorrowAvg = {};
 
   // Klick på kartan = klick på motsvarande ruta (samma händelser som ett vanligt val).
   pick.querySelector(".area-map").addEventListener("click", function (e) {
@@ -39,12 +42,14 @@
   function show() {
     var vat = !!(vatBox && vatBox.checked);
     var any = false;
+    var useT = dayMode && AREAS.every(function (a) { return tomorrowAvg[a] != null; });
     AREAS.forEach(function (a) {
       var el = pick.querySelector('[data-now="' + a + '"]');
       if (!el) return;
-      if (now[a] == null) { el.textContent = ""; return; }
+      var v = useT ? tomorrowAvg[a] : now[a];
+      if (v == null) { el.textContent = ""; return; }
       any = true;
-      el.textContent = Math.round(now[a] * (vat ? 1.25 : 1) * 100).toLocaleString("sv-SE") + "\u00a0öre";
+      el.textContent = Math.round(v * (vat ? 1.25 : 1) * 100).toLocaleString("sv-SE") + "\u00a0öre";
       var unit = document.createElement("span");
       unit.className = "area-unit";
       unit.textContent = "/kWh";
@@ -53,7 +58,7 @@
     if (vatLabel) vatLabel.hidden = !any;
     if (note) {
       note.hidden = !any;
-      note.textContent = "Spotpris just nu, " + (vat ? "inkl." : "exkl.") + " moms.";
+      note.textContent = (useT ? "Snittpris imorgon, " : "Spotpris just nu, ") + (vat ? "inkl." : "exkl.") + " moms.";
     }
   }
 
@@ -71,8 +76,29 @@
     });
     show();
   }
+  // Morgondagens priser kommer runt kl. 13: försök igen var tionde minut tills alla fyra finns.
+  var tLoaded = "", tTried = 0;
+  function loadTomorrow(iso) {
+    if (tLoaded !== iso) { tLoaded = iso; tomorrowAvg = {}; tTried = 0; }
+    if (AREAS.every(function (a) { return tomorrowAvg[a] != null; }) || Date.now() - tTried < 6e5) return;
+    tTried = Date.now();
+    var t = new Date(iso + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + 1);
+    var tIso = t.toISOString().slice(0, 10);
+    AREAS.forEach(function (a) {
+      if (tomorrowAvg[a] != null) return;
+      fetch(API + tIso.slice(0, 4) + "/" + tIso.slice(5) + "_" + a + ".json")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (rows) {
+          if (!rows || !rows.length) return;
+          tomorrowAvg[a] = rows.reduce(function (x, r) { return x + Number(r.SEK_per_kWh); }, 0) / rows.length;
+          show();
+        })
+        .catch(function () { /* morgondagens priser saknas än */ });
+    });
+  }
   function load() {
     var iso = stockholmDate(new Date());
+    if (dayMode) loadTomorrow(iso);
     if (iso === loaded) { current(); return; }
     loaded = iso;
     AREAS.forEach(function (a) {

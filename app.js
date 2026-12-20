@@ -68,7 +68,7 @@
       if (h < 7 && hourOf(new Date()) < 7) return "i natt";
       return "idag";
     }
-    if (date === addDays(today, 1)) return h < 7 ? "i natt" : "i morgon";
+    if (date === addDays(today, 1)) return h < 7 ? "i natt" : "imorgon";
     return date;
   }
 
@@ -1034,7 +1034,7 @@
       minmax: true,
       best: best,
       animate: chart._area !== area,
-      label: "Linjediagram med elpris" + (s.vat ? " inkl. moms" : " exkl. moms") + " idag" + (data.hasTomorrow ? " och i morgon" : "") +
+      label: "Linjediagram med elpris" + (s.vat ? " inkl. moms" : " exkl. moms") + " idag" + (data.hasTomorrow ? " och imorgon" : "") +
         ", från " + ore(min) + " till " + ore(max) + " per kWh resten av perioden." + (best ? " Bästa laddfönstret är markerat." : "")
     });
     chart._area = area;

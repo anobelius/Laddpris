@@ -55,7 +55,7 @@
       return Promise.all(AREAS.map(function (a) { return dayAvg(a, iso); }));
     })).then(function (res) {
       for (var j = 0; j < res.length; j++) {
-        if (res[j].every(function (v) { return v == null; })) break; // i morgon före kl. 13
+        if (res[j].every(function (v) { return v == null; })) break; // imorgon före kl. 13
         AREAS.forEach(function (a, k) { data[a].push(res[j][k]); });
         data.end = jobs[j];
       }
@@ -99,6 +99,7 @@
 
   function pct(a, b) {
     var d = Math.round((a - b) / b * 100);
+    if (d >= 100) return "ca " + (a / b).toLocaleString("sv-SE", { maximumFractionDigits: 1 }) + " gånger så högt som";
     return Math.abs(d) < 1 ? "ungefär samma som" : Math.abs(d) + " % " + (d < 0 ? "lägre än" : "högre än");
   }
 
@@ -127,7 +128,7 @@
       return (i === days.length - 1 || (days.length - 1 - i) % 5 === 0) ? String(day) : "";
     });
     $("days-note").textContent = "Dygnets snittpris i öre/kWh " + (vat ? "inkl. moms" : "exkl. moms") +
-      ", utan nätavgift, energiskatt och elhandlarens påslag." + (data.end > today() ? " Sista stapeln är i morgon." : "");
+      ", utan nätavgift, energiskatt och elhandlarens påslag." + (data.end > today() ? " Sista stapeln är imorgon." : "");
 
     // Månader
     var months = agg(area, 7, vat);
@@ -147,7 +148,7 @@
     var last24 = months.slice(-24).map(function (m) { m.title = monthName(m.k); return m; });
     chart($("months-chart"), last24, function (x) {
       var mo = Number(x.k.slice(5));
-      return mo === 1 ? x.k.slice(2, 4) : (mo % 3 === 1 ? MON[mo - 1] : "");
+      return mo === 1 ? "jan " + x.k.slice(2, 4) : (mo % 3 === 1 ? MON[mo - 1] : "");
     });
 
     // Tabeller: alla områden, markera valt område

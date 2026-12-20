@@ -12,7 +12,7 @@
     ".area-now", "#cost-now", "#cost-best", "#today-min", "#today-avg", "#today-max", "#summary",
     "#cheap-list", "#compare-rows", "#compare-summary", "#permil-rows", "#permil-summary",
     "#vi-rows", "#vi-summary", "#eb-rows", "#eb-summary", "#brf-rows", "#sn-rows", "#lb-rows", "#ef-rows",
-    "#s-min", "#s-avg", "#s-max", "#area-avg", "#hour-rows", "#d-min", "#d-avg", "#d-max"
+    "#s-min", "#s-avg", "#s-max", "#hour-rows", "#d-min", "#d-avg", "#d-max"
   ];
   var DUR = 900, FLASH = 1700;
   var NUM = /\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;

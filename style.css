@@ -318,6 +318,7 @@ html[data-theme="dark"] .stat-best .big { color: var(--brand); }
 .bar.now .col { opacity: 1; }
 .bar.past .col { opacity: .3; }
 .bar .h {
+  white-space: nowrap;
   font-size: .68rem;
   color: var(--muted);
   margin-top: 6px;
@@ -326,6 +327,8 @@ html[data-theme="dark"] .stat-best .big { color: var(--brand); }
   line-height: 1;
 }
 .bar.now .h { color: var(--text); font-weight: 700; }
+.bar:first-child .h { align-self: flex-start; }
+.bar:last-child .h { align-self: flex-end; }
 .bar .v {
   position: absolute;
   top: -16px;
@@ -420,7 +423,10 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 
 /* Jämför elavtal */
 .cmp-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 6px; }
-#permil-form { grid-template-columns: repeat(2, 1fr); }
+#permil-form, #ef-form { grid-template-columns: repeat(2, 1fr); }
+.cmp-form .field { display: flex; flex-direction: column; justify-content: flex-end; }
+.cmp-form .input-unit { max-width: none; }
+.cmp-form .input-unit input { padding-right: calc(var(--u, 6) * .58em + 22px); }
 .mil-field { margin-top: 14px; }
 .cmp-rows { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
 .cmp-rows li {

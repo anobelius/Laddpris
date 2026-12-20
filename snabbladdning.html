@@ -88,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=3869a671">
+  <link rel="stylesheet" href="style.css?v=37e71ccd">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -200,28 +200,28 @@
       </div>
       <form id="sn-form" class="cmp-form brf-form sn-form" autocomplete="off">
         <div class="field">
-          <label class="label" for="sn-mil">Mil/månad</label>
-          <input id="sn-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal">
+          <label class="label" for="sn-mil">Körsträcka<span class="visually-hidden"> (mil/mån)</span></label>
+          <div class="input-unit" style="--u:7"><input data-mil id="sn-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal"><span aria-hidden="true">mil/mån</span></div>
         </div>
         <div class="field">
-          <label class="label" for="sn-share">Snabbladdat %</label>
-          <input id="sn-share" type="number" min="0" max="100" step="5" value="20" inputmode="decimal">
+          <label class="label" for="sn-share">Andel snabbladdning<span class="visually-hidden"> (%)</span></label>
+          <div class="input-unit" style="--u:1"><input id="sn-share" type="number" min="0" max="100" step="5" value="20" inputmode="decimal"><span aria-hidden="true">%</span></div>
         </div>
         <div class="field">
-          <label class="label" for="sn-home">Hemma kr/kWh</label>
-          <input id="sn-home" type="number" min="0" max="20" step="0.1" value="2" inputmode="decimal">
+          <label class="label" for="sn-home">Elpris hemma<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="sn-home" type="number" min="0" max="20" step="0.1" value="2" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
         <div class="field">
-          <label class="label" for="sn-drop">Snabb kr/kWh</label>
-          <input id="sn-drop" type="number" min="0" max="20" step="0.1" value="6.5" inputmode="decimal">
+          <label class="label" for="sn-drop">Snabbladdning utan abonnemang<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="sn-drop" type="number" min="0" max="20" step="0.1" value="6.5" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
         <div class="field">
-          <label class="label" for="sn-sub">Abonn. kr/kWh</label>
-          <input id="sn-sub" type="number" min="0" max="20" step="0.1" value="3.9" inputmode="decimal">
+          <label class="label" for="sn-sub">Snabbladdning med abonnemang<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="sn-sub" type="number" min="0" max="20" step="0.1" value="3.9" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
         <div class="field">
-          <label class="label" for="sn-fee">Abonn. kr/mån</label>
-          <input id="sn-fee" type="number" min="0" max="1000" step="1" value="135" inputmode="decimal">
+          <label class="label" for="sn-fee">Abonnemangets avgift<span class="visually-hidden"> (kr/mån)</span></label>
+          <div class="input-unit" style="--u:6"><input id="sn-fee" type="number" min="0" max="1000" step="1" value="135" inputmode="decimal"><span aria-hidden="true">kr/mån</span></div>
         </div>
       </form>
       <ul class="cmp-rows" id="sn-rows" data-needs-car></ul>
@@ -299,9 +299,9 @@
     </div>
   </footer>
   <script src="cars.js?v=a984f71b"></script>
-  <script src="bilsok.js?v=5ee42ab9"></script>
+  <script src="bilsok.js?v=b482ad51"></script>
   <script src="snabb.js?v=5d8ca557"></script>
-  <script src="siffror.js?v=22998727"></script>
+  <script src="siffror.js?v=d94f927a"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att snabbladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Utan abonnemang kostar snabbladdning i Sverige oftast mellan 5,50 och 7,50 kr per kWh (december 2026). Med abonnemang eller medlemskap kan priset bli runt 3,40–4,20 kr per kWh, men då betalar du också en månadsavgift. Priset skiljer sig mellan operatörer, platser och ibland tid på dygnet, så kontrollera alltid priset i appen innan du laddar."}},{"@type":"Question","name":"Hur mycket dyrare är snabbladdning än att ladda hemma?","acceptedAnswer":{"@type":"Answer","text":"Ofta två till fyra gånger så dyrt. Hemma betalar du ungefär 1,50–2,50 kr per kWh inklusive nätavgift, skatt och moms. Snabbladdning utan abonnemang ligger oftast på 5,50–7,50 kr per kWh."}},{"@type":"Question","name":"Lönar sig ett laddabonnemang?","acceptedAnswer":{"@type":"Answer","text":"Det beror på hur mycket du snabbladdar. Dela månadsavgiften med hur mycket billigare varje kWh blir. Kostar abonnemanget 135 kr i månaden och sänker priset från 6,50 till 3,90 kr per kWh lönar det sig om du laddar mer än cirka 52 kWh i månaden – ungefär en laddning från 10 till 80 procent i en mellanstor elbil. Många operatörer låter dig avsluta abonnemanget månadsvis, så det kan löna sig att bara ha det de månader du åker långt."}},{"@type":"Question","name":"Varför ska man bara snabbladda till 80 procent?","acceptedAnswer":{"@type":"Answer","text":"Över ungefär 80 procent sänker bilen laddeffekten kraftigt för att skona batteriet. De sista procenten tar därför lång tid, och hos operatörer som tar betalt per minut eller har tidsavgift blir de dyra. Det går oftast snabbare att köra vidare och ladda igen."}},{"@type":"Question","name":"Är snabbladdning dåligt för batteriet?","acceptedAnswer":{"@type":"Answer","text":"Enstaka snabbladdningar på resor är inget problem för moderna elbilar. Batteriet mår bäst av att till vardags laddas långsammare hemma, men tillverkarna räknar med att bilen snabbladdas ibland."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladd","item":"https://www.elladd.nu/"},{"@type":"ListItem","position":2,"name":"Snabbladdning","item":"https://www.elladd.nu/snabbladdning"}]}</script>
 </body>

@@ -88,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=3869a671">
+  <link rel="stylesheet" href="style.css?v=37e71ccd">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -160,7 +160,7 @@
       <form id="prices-form" class="settings" autocomplete="off">
         <div class="field">
           <span class="label" id="area-label">Elområde</span>
-          <div class="area-pick">
+          <div class="area-pick" data-day="tomorrow">
             <div class="area-list" role="radiogroup" aria-labelledby="area-label">
               <label><input type="radio" name="area" value="SE1"><span><span class="area-name"><b>SE1</b><span class="area-city">Luleå</span></span><span class="area-now" data-now="SE1"></span></span></label>
               <label><input type="radio" name="area" value="SE2"><span><span class="area-name"><b>SE2</b><span class="area-city">Sundsvall</span></span><span class="area-now" data-now="SE2"></span></span></label>
@@ -201,11 +201,6 @@
       </div>
       <p class="hint" id="table-note"></p>
     </article>
-
-    <section class="more">
-      <h2>Snittpris per elområde</h2>
-      <div class="area-grid" id="area-avg"></div>
-    </section>
 
     
 
@@ -269,10 +264,10 @@
       </div>
     </div>
   </footer>
-  <script src="prisgraf.js?v=2716b999"></script>
-  <script src="imorgon.js?v=07a91086"></script>
-  <script src="omrade.js?v=b23c3278"></script>
-  <script src="siffror.js?v=22998727"></script>
+  <script src="prisgraf.js?v=cd660b9b"></script>
+  <script src="imorgon.js?v=3438e706"></script>
+  <script src="omrade.js?v=fff39a40"></script>
+  <script src="siffror.js?v=d94f927a"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Elpriserna för nästa dygn bestäms på elbörsen Nord Pool och publiceras vanligtvis strax efter kl. 13 varje dag. Sidan uppdateras automatiskt när priserna har kommit."}},{"@type":"Question","name":"Varför är elpriset olika i SE1, SE2, SE3 och SE4?","acceptedAnswer":{"@type":"Answer","text":"Sverige är indelat i fyra elområden eftersom elnätet inte kan föra över obegränsat med el från norr till söder. I norr finns mycket vattenkraft och lägre förbrukning, så priset är ofta lägre i SE1 och SE2 än i SE3 och SE4."}},{"@type":"Question","name":"Är elpriset inklusive moms?","acceptedAnswer":{"@type":"Answer","text":"Priserna visas som standard inklusive 25 procent moms, men utan nätavgift, energiskatt och elhandlarens påslag. Du kan välja att visa priserna utan moms."}},{"@type":"Question","name":"Vilken timme är billigast imorgon?","acceptedAnswer":{"@type":"Answer","text":"Det varierar från dag till dag. Ofta är elen billigast på natten och dyrast på morgonen och tidig kväll. De billigaste timmarna är markerade i grönt i tabellen."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladd","item":"https://www.elladd.nu/"},{"@type":"ListItem","position":2,"name":"Elpris imorgon","item":"https://www.elladd.nu/elpris-imorgon"}]}</script>
 </body>
