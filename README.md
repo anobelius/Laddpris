@@ -39,7 +39,7 @@ Vid varje push och pull request kör GitHub Actions (`.github/workflows/kontroll
 
 ## Affiliatelänk
 
-Knapparna "Jämför elavtal" (`compare-btn`) och laddboxknappen (`laddbox-btn`) har `href="#"` som platshållare. Byt `href` i `scripts/bygg.js` (elavtal i funktionen `ad()`, laddbox där `laddbox-btn` står) och kör byggskriptet.
+Annonsrutorna med knapparna "Jämför elavtal" (`compare-btn`) och "Jämför laddboxar" (`laddbox-btn`) visas bara när länken är ifylld. Länkarna står i objektet `AFFILIATE` överst i `scripts/bygg.js` (`elavtal` och `laddbox`). Så länge de är tomma visas inga annonsrutor alls. Fyll i länken och kör byggskriptet.
 
 ## Ljust/mörkt läge
 

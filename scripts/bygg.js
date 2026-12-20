@@ -1370,12 +1370,12 @@ written.push(page({
     </div>
 
     <h2 id="exempel">Exempel: 1 500 mil om året</h2>
-    <p>Med priser från december 2026 och laddning hemma:</p>
+    <p>Med priser från december 2026 och laddning hemma. Elbilens kostnad räknas med cirka 10 procent laddförluster.</p>
     <div class="table-scroll">
       <table class="price-table sn-table">
         <thead><tr><th scope="col">Bil</th><th scope="col">Per mil</th><th scope="col">Per år</th></tr></thead>
         <tbody>
-          <tr><td>Elbil, 1,8 kWh/mil, el 2 kr/kWh</td><td>4,00 kr</td><td>6 000 kr</td></tr>
+          <tr><td>Elbil, 1,8 kWh/mil (2 kWh/mil med laddförluster), el 2 kr/kWh</td><td>4,00 kr</td><td>6 000 kr</td></tr>
           <tr><td>Bensinbil, 0,65 l/mil, 18 kr/l</td><td>11,70 kr</td><td>17 550 kr</td></tr>
           <tr><td>Dieselbil, 0,55 l/mil, 22 kr/l</td><td>12,10 kr</td><td>18 150 kr</td></tr>
         </tbody>
