@@ -88,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=37e71ccd">
+  <link rel="stylesheet" href="style.css?v=81769b6e">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -156,6 +156,12 @@
       <p>Ungefärlig laddkostnad från 20 till 80 procent och kostnad per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Välj en bil för att räkna med dagens elpris.</p>
     </section>
 
+    <div class="field car-filter">
+      <label class="label" for="car-filter">Sök bil</label>
+      <input id="car-filter" type="search" placeholder="Skriv märke eller modell, t.ex. EX30" autocomplete="off" aria-describedby="car-filter-status">
+      <small class="hint" id="car-filter-status" role="status" aria-live="polite"></small>
+    </div>
+
     <nav class="brand-jump" aria-label="Hoppa till märke">
       <a href="#marke-abarth">Abarth</a>
       <a href="#marke-alfa-romeo">Alfa Romeo</a>
@@ -212,7 +218,7 @@
 
     <div class="table-scroll card">
       <table class="price-table car-table">
-        <thead><tr><th>Modeller</th><th class="col-kwh">Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
+        <thead><tr><th>Modell</th><th class="col-kwh">Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
         <tbody>
           <tr id="marke-abarth"><td><span class="car-cell"><span><img class="brand-logo" src="marken/abarth.webp?v=404e43a5" alt="" width="71" height="72" aria-hidden="true"><a href="ladda-abarth-500e"><span class="visually-hidden">Abarth </span>500e</a><small class="car-kwh">37 kWh</small></span></span></td><td class="col-kwh">37 kWh</td><td>49 kr</td><td>3,67 kr</td></tr>
           <tr><td><span class="car-cell"><span><img class="brand-logo" src="marken/abarth.webp?v=404e43a5" alt="" width="71" height="72" aria-hidden="true"><a href="ladda-abarth-600e"><span class="visually-hidden">Abarth </span>600e</a><small class="car-kwh">51 kWh</small></span></span></td><td class="col-kwh">51 kWh</td><td>68 kr</td><td>4,00 kr</td></tr>
@@ -580,6 +586,21 @@
       </div>
     </div>
   </footer>
+  <script>
+  (function () {
+    var input = document.getElementById("car-filter"), status = document.getElementById("car-filter-status");
+    var rows = Array.prototype.slice.call(document.querySelectorAll(".car-table tbody tr"));
+    var norm = function (t) { return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[s‑-]+/g, ""); };
+    var keys = rows.map(function (r) { return norm(r.querySelector("a").textContent); });
+    input.addEventListener("input", function () {
+      var q = norm(input.value), n = 0;
+      document.querySelector(".brand-jump").hidden = !!q;
+      rows.forEach(function (r, i) { var hit = !q || keys[i].indexOf(q) >= 0; r.hidden = !hit; if (hit) n++; });
+      status.textContent = q ? (n ? n + (n === 1 ? " bil" : " bilar") : "Ingen bil matchar – prova bara märket eller modellen.") : "";
+    });
+  })();
+  </script>
+  <script src="siffror.js?v=d94f927a"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladd","item":"https://www.elladd.nu/"},{"@type":"ListItem","position":2,"name":"Laddkostnad per bil","item":"https://www.elladd.nu/bilar"}]}</script>
 </body>
 </html>

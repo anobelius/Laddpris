@@ -762,15 +762,17 @@ for (const c of CARS) {
   ];
   const faq = [
     [`Vad kostar det att ladda en ${name}?`,
-      `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris.`],
+      `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan.`],
     [`Hur lång tid tar det att ladda en ${name} hemma?`,
       `Från 20 till 80 procent tar det ungefär ${hrs(e2080 / pBox)} med en laddbox på 11 kW${pBox < 11 ? `, eftersom bilen bara laddar på en fas med ungefär ${fmt(pBox, 1)} kW` : ""}, och ungefär ${hrs(e2080 / 2.3)} från ett vanligt uttag. En full laddning från tomt tar ungefär ${hrs(eFull / pBox)} med laddboxen.`],
     [`Hur snabbt kan man snabbladda en ${name}?`,
       `På en snabbladdare tar det ungefär ${c.dc} minuter att ladda ${name} från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.`],
     [`Vad kostar det att köra en mil med en ${name}?`,
-      `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster.`]
+      `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan.`]
   ];
-  const others = [...CARS.filter((o) => o !== c && o.brand === c.brand), ...POPULAR.filter((o) => o !== c && o.brand !== c.brand)].slice(0, 6);
+  // Tre från samma märke och resten populära bilar från andra märken.
+  const sameBrand = CARS.filter((o) => o !== c && o.brand === c.brand).slice(0, 3);
+  const others = [...sameBrand, ...POPULAR.filter((o) => o !== c && o.brand !== c.brand)].slice(0, 6);
   written.push(page({
     file: carFile(c),
     crumb: name,
@@ -785,7 +787,7 @@ for (const c of CARS) {
     },
     body: `  <main class="wrap" data-car="${c.id}">
     <section class="intro">
-      <p class="eyebrow">${brandLabel(c.brand)} · ${c.kwh} <span class="unit">kWh</span></p>
+      <p class="eyebrow">${brandLabel(c.brand)}</p>
       <h1>Vad kostar det att ladda en ${name}?</h1>
       <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. Välj elområde och laddnivå nedan så räknar ${NAME} ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
     </section>
@@ -829,7 +831,7 @@ for (const c of CARS) {
     </section>
 
     <section class="more">
-      <h2>Andra populära elbilar</h2>
+      <h2>Fler elbilar</h2>
       ${carCards(others)}
       <p><a href="bilar.html">Se alla bilar →</a></p>
     </section>
@@ -848,13 +850,19 @@ written.push(page({
       <p>Ungefärlig laddkostnad från 20 till 80 procent och kostnad per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Välj en bil för att räkna med dagens elpris.</p>
     </section>
 
+    <div class="field car-filter">
+      <label class="label" for="car-filter">Sök bil</label>
+      <input id="car-filter" type="search" placeholder="Skriv märke eller modell, t.ex. EX30" autocomplete="off" aria-describedby="car-filter-status">
+      <small class="hint" id="car-filter-status" role="status" aria-live="polite"></small>
+    </div>
+
     <nav class="brand-jump" aria-label="Hoppa till märke">
       ${[...new Set(CARS.map((c) => c.brand))].map((b) => `<a href="#marke-${brandSlug(b)}">${b}</a>`).join("\n      ")}
     </nav>
 
     <div class="table-scroll card">
       <table class="price-table car-table">
-        <thead><tr><th>Modeller</th><th class="col-kwh">Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
+        <thead><tr><th>Modell</th><th class="col-kwh">Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
         <tbody>
           ${((seenBrand) => CARS.map((c) => {
             const nb = `<span class="visually-hidden">${c.brand} </span>${c.model.replace(/-/g, "\u2011")}`; // bryt inte rader vid bindestreck
@@ -867,7 +875,22 @@ written.push(page({
     </div>
     <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
 
-  </main>`
+  </main>`,
+  scripts: `
+  <script>
+  (function () {
+    var input = document.getElementById("car-filter"), status = document.getElementById("car-filter-status");
+    var rows = Array.prototype.slice.call(document.querySelectorAll(".car-table tbody tr"));
+    var norm = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s\u2011-]+/g, ""); };
+    var keys = rows.map(function (r) { return norm(r.querySelector("a").textContent); });
+    input.addEventListener("input", function () {
+      var q = norm(input.value), n = 0;
+      document.querySelector(".brand-jump").hidden = !!q;
+      rows.forEach(function (r, i) { var hit = !q || keys[i].indexOf(q) >= 0; r.hidden = !hit; if (hit) n++; });
+      status.textContent = q ? (n ? n + (n === 1 ? " bil" : " bilar") : "Ingen bil matchar – prova bara märket eller modellen.") : "";
+    });
+  })();
+  </script>`
 }));
 
 // ---------- Elpris imorgon ----------
