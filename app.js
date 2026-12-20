@@ -804,12 +804,12 @@
     renderCompare(slots, s, best, energy, data);
   }
 
-  // Med månads- eller fastprisavtal är jämförelsen av elavtal viktigare än de billigaste timmarna:
-  // flytta upp den före diagrammet och dölj listan med billigaste timmar.
+  // Med månads- eller fastprisavtal flyttas jämförelsen av elavtal upp direkt efter grafen.
   function arrangeCards(contract) {
     var cmp = $("compare-card"), chart = $("chart-card"), month = $("month-card");
     if (contract) {
-      if (cmp.nextElementSibling !== chart) chart.parentNode.insertBefore(cmp, chart);
+      // Med månads- eller fast pris: jämförelsen direkt efter grafen.
+      if (chart.nextElementSibling !== cmp) chart.after(cmp);
     } else if (month.nextElementSibling !== cmp) {
       month.after(cmp);
     }
