@@ -829,7 +829,7 @@
     var d0 = Date.UTC(+monthFile.start.slice(0, 4), +monthFile.start.slice(5, 7) - 1, +monthFile.start.slice(8, 10));
     var y = +data.today.slice(0, 4), m = +data.today.slice(5, 7) - 1;
     var months = [];
-    for (var k = 12; k >= 0; k--) {
+    for (var k = 11; k >= 0; k--) {
       var yy = y, mm = m - k;
       while (mm < 0) { mm += 12; yy--; }
       var v = null;
@@ -844,7 +844,6 @@
       }
       months.push({ y: yy, m: mm, ore: v == null ? null : v * vatF, now: k === 0 });
     }
-    var yearAgo = months.shift();
     var shown = months.filter(function (x) { return x.ore != null; });
     if (shown.length < 2) { card.hidden = true; return; }
     card.hidden = false;
@@ -881,20 +880,15 @@
       line.setAttribute("aria-hidden", "true");
       box.appendChild(line);
     }
+    // Med fast pris: har det fasta priset lönat sig? Med månadspris säger staplarna allt.
     var out = $("month-summary");
     out.textContent = "";
-    var nowM = months[months.length - 1], prev = months[months.length - 2];
+    out.hidden = !fixed;
     if (fixed) {
       var cheaper = shown.filter(function (x) { return fixed < x.ore; }).length;
       var b = document.createElement("strong");
       b.textContent = cheaper + " av " + shown.length + " månader";
       out.append("Ditt fasta pris var lägre än månadens snittpris i ", b, ". Påslag och avgifter är inte medräknade.");
-    } else {
-      var parts = [];
-      if (nowM.ore != null) parts.push(cap(MONTHS[nowM.m]) + " hittills: " + Math.round(nowM.ore) + " öre");
-      if (prev.ore != null) parts.push(MONTHS[prev.m] + ": " + Math.round(prev.ore) + " öre");
-      if (yearAgo.ore != null) parts.push(MONTHS[yearAgo.m] + " " + yearAgo.y + ": " + Math.round(yearAgo.ore) + " öre");
-      out.textContent = parts.join(" · ") + ".";
     }
   }
   function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }

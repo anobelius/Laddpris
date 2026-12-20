@@ -578,7 +578,7 @@ function calculator(area) {
             <div class="input-unit" style="--u:5"><input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.6" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
           </div>
         </form>
-        <p class="hint">Elpriset räknas med nätavgift, skatt och påslag från Laddning ovan. Ändra bensinpriset till dagens pris vid din mack. <a href="elbil-eller-bensinbil.html">Jämför även med diesel →</a></p>
+        <p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensinpriset till dagens pris vid din mack. <a href="elbil-eller-bensinbil.html">Jämför även med diesel →</a></p>
         <ul class="cmp-rows" id="permil-rows"></ul>
         <p class="summary" id="permil-summary"></p>
         <p class="hint" id="permil-note"></p>
