@@ -173,7 +173,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         d.setAttribute("data-theme", t);
         var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0e1513" : "#0f766e";
         var b = document.querySelector(".theme-toggle");
-        if (b) { b.setAttribute("aria-label", t === "dark" ? "Byt till ljust läge" : "Byt till mörkt läge"); b.title = b.getAttribute("aria-label"); }
+        if (b) b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
       }
       apply(saved() || (mq && mq.matches ? "dark" : "light"));
       if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) apply(e.matches ? "dark" : "light"); });
@@ -184,6 +184,26 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         try { localStorage.setItem(K, t); } catch (err) {}
         d.classList.add("theme-anim"); apply(t);
         setTimeout(function () { d.classList.remove("theme-anim"); }, 400);
+      });
+      // Menyn (tre streck): öppna/stäng, stäng med Esc, klick utanför eller val av länk.
+      function menu(open) {
+        var btn = document.querySelector(".menu-toggle"), m = document.getElementById("site-menu");
+        if (!btn || !m) return;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
+        m.hidden = !open;
+      }
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest) return;
+        var btn = document.querySelector(".menu-toggle");
+        if (!btn) return;
+        var isOpen = btn.getAttribute("aria-expanded") === "true";
+        if (e.target.closest(".menu-toggle")) { menu(!isOpen); return; }
+        if (isOpen && (!e.target.closest(".site-menu") || e.target.closest(".site-menu a"))) menu(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        var btn = document.querySelector(".menu-toggle");
+        if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { menu(false); btn.focus(); }
       });
       // Loggan "laddar": hover/fokus på dator, tryck på mobil. Startar om varje gång.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -229,28 +249,44 @@ function header(active, abs) {
         ${link("laddstationer.html", "Karta", "karta")}
         ${link("guide.html", "Guide", "guide")}
       </nav>
-      <button class="theme-toggle" type="button" aria-label="Byt ljust/mörkt läge">
-        <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
-        <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21 15.4a.6.6 0 0 0-.7-.8z"/></svg>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
+        <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
+      <div class="site-menu" id="site-menu" hidden>
+        <nav class="menu-nav" aria-label="Meny">
+          ${linkGroups(abs, "meny")}
+        </nav>
+        <button class="theme-toggle" type="button" aria-pressed="false">
+          <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21 15.4a.6.6 0 0 0-.7-.8z"/></svg>
+          <span>Mörkt läge</span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
   </header>`;
 }
 
-function footer(abs) {
+const LINK_GROUPS = [
+  ["Elpris", [["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"]]],
+  ["Räkna och jämför", [["index.html", "Laddkalkylator"], ["bilar.html", "Laddkostnad per bil"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
+  ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"], ["elbil-vinter.html", "Elbil på vintern"]]],
+  ["Elladd", [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
+];
+// Samma länkar i sidfoten och i menyn (id-prefixet skiljer dem åt).
+function linkGroups(abs, prefix) {
   const p = abs ? "/" : "";
-  const groups = [
-    ["Elpris", [["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"]]],
-    ["Räkna och jämför", [["index.html", "Laddkalkylator"], ["bilar.html", "Laddkostnad per bil"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
-    ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"], ["elbil-vinter.html", "Elbil på vintern"]]],
-    ["Elladd", [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
-  ];
-  const cols = groups.map(([title, links], i) => `<div class="footer-col">
-          <h2 id="fot-${i}">${title}</h2>
-          <ul aria-labelledby="fot-${i}">
+  return LINK_GROUPS.map(([title, links], i) => `<div class="footer-col">
+          <h2 id="${prefix}-${i}">${title}</h2>
+          <ul aria-labelledby="${prefix}-${i}">
             ${links.map(([href, text]) => `<li><a href="${href === "index.html" ? (abs ? "/" : "./") : p + href}">${text}</a></li>`).join("\n            ")}
           </ul>
         </div>`).join("\n        ");
+}
+
+function footer(abs) {
+  const p = abs ? "/" : "";
+  const cols = linkGroups(abs, "fot");
   return `<footer class="site-footer">
     <div class="wrap">
       <nav class="footer-nav" aria-label="Sidfot">

@@ -30,7 +30,7 @@
         d.setAttribute("data-theme", t);
         var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0e1513" : "#0f766e";
         var b = document.querySelector(".theme-toggle");
-        if (b) { b.setAttribute("aria-label", t === "dark" ? "Byt till ljust läge" : "Byt till mörkt läge"); b.title = b.getAttribute("aria-label"); }
+        if (b) b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
       }
       apply(saved() || (mq && mq.matches ? "dark" : "light"));
       if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) apply(e.matches ? "dark" : "light"); });
@@ -41,6 +41,26 @@
         try { localStorage.setItem(K, t); } catch (err) {}
         d.classList.add("theme-anim"); apply(t);
         setTimeout(function () { d.classList.remove("theme-anim"); }, 400);
+      });
+      // Menyn (tre streck): öppna/stäng, stäng med Esc, klick utanför eller val av länk.
+      function menu(open) {
+        var btn = document.querySelector(".menu-toggle"), m = document.getElementById("site-menu");
+        if (!btn || !m) return;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
+        m.hidden = !open;
+      }
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest) return;
+        var btn = document.querySelector(".menu-toggle");
+        if (!btn) return;
+        var isOpen = btn.getAttribute("aria-expanded") === "true";
+        if (e.target.closest(".menu-toggle")) { menu(!isOpen); return; }
+        if (isOpen && (!e.target.closest(".site-menu") || e.target.closest(".site-menu a"))) menu(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        var btn = document.querySelector(".menu-toggle");
+        if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { menu(false); btn.focus(); }
       });
       // Loggan "laddar": hover/fokus på dator, tryck på mobil. Startar om varje gång.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -68,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=01399030">
+  <link rel="stylesheet" href="style.css?v=01d7b912">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=9ec5b480">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -81,10 +101,53 @@
         <a href="laddstationer" aria-current="page">Karta</a>
         <a href="guide">Guide</a>
       </nav>
-      <button class="theme-toggle" type="button" aria-label="Byt ljust/mörkt läge">
-        <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
-        <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21 15.4a.6.6 0 0 0-.7-.8z"/></svg>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
+        <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
+      <div class="site-menu" id="site-menu" hidden>
+        <nav class="menu-nav" aria-label="Meny">
+          <div class="footer-col">
+          <h2 id="meny-0">Elpris</h2>
+          <ul aria-labelledby="meny-0">
+            <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="elpris-historik">Elprishistorik</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-1">Räkna och jämför</h2>
+          <ul aria-labelledby="meny-1">
+            <li><a href="./">Laddkalkylator</a></li>
+            <li><a href="bilar">Laddkostnad per bil</a></li>
+            <li><a href="snabbladdning">Snabbladdning</a></li>
+            <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
+            <li><a href="laddstationer">Laddstationer – karta</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-2">Guider</h2>
+          <ul aria-labelledby="meny-2">
+            <li><a href="guide">Ladda billigt</a></li>
+            <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="effektavgift">Effektavgift</a></li>
+            <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
+            <li><a href="elbil-vinter">Elbil på vintern</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-3">Elladd</h2>
+          <ul aria-labelledby="meny-3">
+            <li><a href="om">Om sajten</a></li>
+            <li><a href="om#kontakt">Kontakt</a></li>
+          </ul>
+        </div>
+        </nav>
+        <button class="theme-toggle" type="button" aria-pressed="false">
+          <svg class="i-sun" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
+          <svg class="i-moon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21 15.4a.6.6 0 0 0-.7-.8z"/></svg>
+          <span>Mörkt läge</span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+      </div>
     </div>
   </header>
 
