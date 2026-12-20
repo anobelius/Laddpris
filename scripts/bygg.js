@@ -1883,7 +1883,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från OpenFreeMap (kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap och ligger sparade på ${NAME}, så om du väljer att visa din position räknas avstånden ut i din webbläsare – positionen skickas inte till ${NAME} eller någon annan. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim).</p>
 
     <h2 id="kontakt">Kontakt</h2>
-    <p>Har du frågor, hittat ett fel eller saknar en bil? Mejla <a href="mailto:info@elladd.se">info@elladd.se</a>.</p>
+    <p>Har du frågor, hittat ett fel eller saknar en bil? Mejla <a href="mailto:info@elladd.nu">info@elladd.nu</a>.</p>
 
     <h2>Ansvar</h2>
     <p>Innehållet på ${NAME} är allmän information och uppskattningar, inte ekonomisk, juridisk eller skattemässig rådgivning. Vi gör vårt bästa för att uppgifterna ska stämma, men kan inte garantera att elpriser, bildata, regler eller beräkningar alltid är korrekta eller aktuella. Kontrollera viktiga beslut med ditt elbolag, ditt nätbolag, din elinstallatör eller berörd myndighet.</p>
