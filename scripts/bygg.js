@@ -402,7 +402,10 @@ function calculator(area) {
 
         <div class="card settings-card collapsible" id="car-card" tabindex="-1">
         <div class="field">
-          <label class="label" for="car-search">Bilmodell</label>
+          <div class="car-head">
+            <label class="label" for="car-search">Bilmodell</label>
+            <button type="button" class="ss-collapse" data-collapse hidden>Fäll ihop <span aria-hidden="true">▴</span></button>
+          </div>
           <div class="car-search-wrap">
             <input id="car-search" class="car-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="car-suggest" aria-describedby="car-search-status" placeholder="Skriv märke eller modell, t.ex. EX30" autocomplete="off" enterkeyhint="search" spellcheck="false">
             <ul id="car-suggest" class="car-suggest" role="listbox" aria-label="Förslag på bilar" hidden></ul>
@@ -486,6 +489,7 @@ function calculator(area) {
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
         </div>
+        <button type="button" class="btn btn-secondary ss-done" data-collapse hidden>Klar – fäll ihop inställningarna</button>
         </div>
       </form>
     </section>

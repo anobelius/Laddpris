@@ -668,6 +668,7 @@
     renderSettingsSummary(s);
     saveSettings(s);
     var noCar = !s.car;
+    form.querySelectorAll("[data-collapse]").forEach(function (b) { b.hidden = noCar; });
     $("results").classList.toggle("no-car", noCar);
     $("pick-card").hidden = !noCar;
 
@@ -1391,6 +1392,15 @@
     setCollapsed(false);
     $("car-card").focus({ preventScroll: true });
     $("car-card").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
+
+  form.querySelectorAll("[data-collapse]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      setCollapsed(true);
+      $("settings-edit").focus({ preventScroll: true });
+      var top = $("settings-summary").getBoundingClientRect().top;
+      if (top < 64 || top > innerHeight - 80) $("settings-summary").scrollIntoView({ block: "center" });
+    });
   });
 
   // Knapparna för laddeffekt styr den dolda listan som resten av koden läser.

@@ -1144,3 +1144,8 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .settings-summary .ss-edit { flex: 0 0 auto; width: auto; min-height: 40px; padding: 0 18px; }
 #car-card { scroll-margin-top: 72px; }
 #car-card:focus { outline: none; }
+.car-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.ss-collapse { border: 0; background: none; font: inherit; font-size: .85rem; font-weight: 600; color: var(--brand-dark); cursor: pointer; padding: 6px 2px; min-height: 32px; }
+.ss-collapse:hover { text-decoration: underline; }
+.ss-done { width: 100%; }
+#settings-summary { scroll-margin-top: 72px; }
