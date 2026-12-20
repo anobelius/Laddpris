@@ -473,7 +473,7 @@
     if (s.contractFixedRaw) $("contract-fixed").value = s.contractFixedRaw;
     if (s.milPerMonth != null) $("cmp-mil").value = s.milPerMonth;
     if (s.petrolRaw && s.petrolRaw !== "17") $("pm-petrol").value = s.petrolRaw; // 17 var standard före dec 2026
-    if (s.lpmRaw) $("pm-lpm").value = s.lpmRaw;
+    if (s.lpmRaw && s.lpmRaw !== "0.6") $("pm-lpm").value = s.lpmRaw; // 0,6 var standard före 2026-12-20
   }
 
   // ---------- Beräkning ----------
@@ -737,6 +737,10 @@
       return;
     }
     renderLevel(current, slots, now, nowRun, best);
+    // Rubriken följer förslaget: ligger billigaste starten imorgon dag/kväll står det imorgon.
+    if (best && best.start.getTime() > now + 1000 && dayWord(best.start, data.today) === "imorgon") {
+      $("best-title").textContent = "Billigast imorgon";
+    }
 
     if (nowRun) {
       setVal($("cost-now"), nowRun.cost, kr);
@@ -1053,6 +1057,8 @@
     else if (current.spot <= min + (max - min) / 3) lvl = "low";
     else if (current.spot >= min + (max - min) * 2 / 3) lvl = "high";
     else lvl = "mid";
+    // Sparar man minst 5 % på att vänta ska märket inte säga "billigt" (samma gräns som i texten).
+    if (lvl === "low" && nowRun && best && nowRun.cost > 0 && (nowRun.cost - best.cost) / nowRun.cost >= 0.05) lvl = "mid";
     el.className = "level level-" + lvl;
     el.textContent = { low: "Billigt just nu", mid: "Medelpris just nu", high: "Dyrt just nu" }[lvl];
     el.hidden = false;

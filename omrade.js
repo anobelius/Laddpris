@@ -1,6 +1,6 @@
 /* Elladd – elområdesväljaren: klick på kartan väljer område, och rutorna visar
  * spotpriset just nu i alla fyra elområden (elprisetjustnu.se, SEK/kWh exkl. moms).
- * Priserna visas utan moms; rutan "Visa priserna inkl. moms" lägger till 25 % (valet sparas). */
+ * Priserna visas inkl. moms som standard; rutan "Visa priserna inkl. moms" kan bockas ur (valet sparas). */
 (function () {
   "use strict";
   var pick = document.querySelector(".area-pick");
@@ -14,7 +14,9 @@
   var vatLabel = document.querySelector(".area-vat");
   var VAT_KEY = "voltladd-area-vat";
   if (vatBox && !ownVat) {
-    try { vatBox.checked = localStorage.getItem(VAT_KEY) === "1"; } catch (e) { /* privat läge */ }
+    // Inkl. moms som standard, som resten av sajten. Bara ett aktivt val ("0") visar exkl. moms.
+    vatBox.checked = true;
+    try { vatBox.checked = localStorage.getItem(VAT_KEY) !== "0"; } catch (e) { /* privat läge */ }
     vatBox.addEventListener("change", function () {
       try { localStorage.setItem(VAT_KEY, vatBox.checked ? "1" : "0"); } catch (e) { /* privat läge */ }
     });
