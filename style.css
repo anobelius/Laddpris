@@ -663,6 +663,7 @@ nav a { white-space: nowrap; }
 html[data-theme="dark"] .brand-tag { background: hsl(var(--h) calc(var(--s) * .55) 17%); color: hsl(var(--h) var(--s) 82%); border-color: hsl(var(--h) calc(var(--s) * .55) 30%); }
 .card-brand { display: flex; align-items: center; }
 .eyebrow .brand-tag { font-size: .7rem; }
+.eyebrow .unit { text-transform: none; }
 .car-table .brand-tag { margin-right: 5px; }
 .area-card .brand-tag { font-size: .66rem; color: hsl(var(--h) var(--s) 27%); }
 html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%); }

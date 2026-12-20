@@ -332,7 +332,7 @@ const HAS_ADS = Object.values(AFFILIATE).some(Boolean);
 // Elområdesväljare: fyra rutor (radioknappar) med aktuellt pris och en klickbar karta över Sverige.
 // Kartan: Natural Earth via entsoe-py (MIT), förenklad i scripts/elomraden.json. Priserna fylls i av omrade.js.
 const AREA_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, "elomraden.json"), "utf8"));
-function areaPicker(selected) {
+function areaPicker(selected, ownVat) {
   const items = Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === selected ? " checked" : ""}><span><span class="area-name"><b>${a}</b><span class="area-city">${AREAS[a].city}</span></span><span class="area-now" data-now="${a}"></span></span></label>`).join("\n              ");
   const paths = Object.keys(AREAS).map((a) => `<path data-area-map="${a}" d="${AREA_MAP.d[a]}"/>`).join("");
   return `<div class="area-pick">
@@ -341,7 +341,7 @@ function areaPicker(selected) {
             </div>
             <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}</svg>
           </div>
-          <label class="check area-vat" hidden><input type="checkbox" id="area-vat"> Visa priserna inkl. moms</label>
+          ${ownVat ? "" : `<label class="check area-vat" hidden><input type="checkbox" id="area-vat"> Visa priserna inkl. moms</label>`}
           <p class="area-note" hidden>Spotpris just nu, exkl. moms.</p>`;
 }
 
@@ -582,7 +582,7 @@ const INDEX_FAQ = [
 
 const areaFaq = (area, info) => [
   [`Vad kostar elen idag i ${area}?`,
-    `Dagens elpris i ${area} visas timme för timme i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer.`],
+    `Dagens elpris i ${area} visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer.`],
   [`När är elen billigast i ${area}?`,
     `Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. Under &rdquo;Billigaste timmarna&rdquo; ser du dagens billigaste tider i ${area}.`],
   [`Vilka orter ligger i elområde ${area}?`,
@@ -734,7 +734,7 @@ for (const c of CARS) {
     },
     body: `  <main class="wrap" data-car="${c.id}">
     <section class="intro">
-      <p class="eyebrow">${brandLabel(c.brand)} · ${c.kwh} kWh</p>
+      <p class="eyebrow">${brandLabel(c.brand)} · ${c.kwh} <span class="unit">kWh</span></p>
       <h1>Vad kostar det att ladda en ${name}?</h1>
       <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. Välj elområde och laddnivå nedan så räknar ${NAME} ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
     </section>
@@ -853,7 +853,7 @@ written.push(page({
       <form id="prices-form" class="settings" autocomplete="off">
         <div class="field">
           <span class="label" id="area-label">Elområde</span>
-          ${areaPicker("SE3")}
+          ${areaPicker("SE3", true)}
         </div>
         <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
       </form>
@@ -1093,7 +1093,7 @@ if (HIST) {
       <form id="hist-form" class="settings" autocomplete="off">
         <div class="field">
           <span class="label" id="area-label">Elområde</span>
-          ${areaPicker("SE3")}
+          ${areaPicker("SE3", true)}
         </div>
         <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
       </form>

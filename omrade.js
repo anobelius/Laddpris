@@ -8,10 +8,12 @@
   var API = "https://www.elprisetjustnu.se/api/v1/prices/";
   var AREAS = ["SE1", "SE2", "SE3", "SE4"];
   var note = document.querySelector(".area-note");
-  var vatBox = document.getElementById("area-vat");
+  // Sidor med en egen momsruta (imorgon, historik) styr rutorna med den i stället.
+  var ownVat = !document.getElementById("area-vat") && document.getElementById("vat");
+  var vatBox = document.getElementById("area-vat") || ownVat;
   var vatLabel = document.querySelector(".area-vat");
   var VAT_KEY = "voltladd-area-vat";
-  if (vatBox) {
+  if (vatBox && !ownVat) {
     try { vatBox.checked = localStorage.getItem(VAT_KEY) === "1"; } catch (e) { /* privat läge */ }
     vatBox.addEventListener("change", function () {
       try { localStorage.setItem(VAT_KEY, vatBox.checked ? "1" : "0"); } catch (e) { /* privat läge */ }
