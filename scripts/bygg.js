@@ -268,7 +268,7 @@ function header(active, abs) {
 }
 
 const LINK_GROUPS = [
-  ["Elpris", [["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"]]],
+  ["Elpris", [["elpris-se1.html", "SE1 Luleå"], ["elpris-se2.html", "SE2 Sundsvall"], ["elpris-se3.html", "SE3 Stockholm"], ["elpris-se4.html", "SE4 Malmö"], ["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"]]],
   ["Räkna och jämför", [["index.html", "Laddkalkylator"], ["bilar.html", "Laddkostnad per bil"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
   ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["elavtal-elbil.html", "Välja elavtal"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"], ["elbil-vinter.html", "Elbil på vintern"]]],
   ["Elladd", [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
@@ -679,12 +679,6 @@ written.push(page({
     </section>
 
     ${calculator("SE3")}
-
-    <section class="more">
-      <h2>Fler priser och bilar</h2>
-      <p>Elpris idag: ${Object.keys(AREAS).map((a) => `<a href="elpris-${a.toLowerCase()}.html">${a}&nbsp;${AREAS[a].city}</a>`).join(" · ")}</p>
-      <p><a href="elpris-imorgon.html">Se elpriset imorgon, timme för timme →</a><br><a href="elpris-historik.html">Elprishistorik – snittpris per månad och år →</a><br><a href="bilar.html">Se alla bilar – laddkostnad och laddtid →</a></p>
-    </section>
 
     <section class="more">
       <h2>Så laddar du billigare</h2>
