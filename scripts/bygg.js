@@ -212,7 +212,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
     })();
   </script>
   <link rel="stylesheet" href="${p}${ver("style.css")}">${css}
-  <script data-goatcounter="https://voltladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>`;
 }
 
