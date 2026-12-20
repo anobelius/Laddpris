@@ -123,7 +123,10 @@
 
     var pts = items.map(function (it, i) { return [x(i), y(it.v)]; });
     var base = y(Math.max(lo, 0));
-    var plot = svgEl("g", { "class": "lc-plot" });
+    // Tona bara in vid första visningen eller nytt elområde – inte när grafen ritas om.
+    var anim = el._key !== opt.key;
+    el._key = opt.key;
+    var plot = svgEl("g", { "class": "lc-plot" + (anim ? " lc-anim" : "") });
     plot.appendChild(svgEl("path", { d: smooth(pts) + "L" + pts[n - 1][0] + "," + base + "L" + pts[0][0] + "," + base + "Z", fill: "url(#" + id + ")" }));
     var main = opt.future ? pts.slice(0, -1) : pts;
     if (main.length > 1) plot.appendChild(svgEl("path", { d: smooth(main), "class": "lc-line" }));
@@ -195,13 +198,17 @@
     svg.addEventListener("pointermove", function (e) { show(e.clientX); });
     svg.addEventListener("pointerdown", function (e) { show(e.clientX); });
     svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hide(); });
-    if (!el._grown) { el._grown = true; el.classList.add("grow"); }
+    el._w = el.clientWidth;
   }
   var resizeT;
   window.addEventListener("resize", function () {
     clearTimeout(resizeT);
     resizeT = setTimeout(function () {
-      ["days-chart", "months-chart"].forEach(function (k) { var e = $(k); if (e && e._draw) e._draw(); });
+      // I mobilen skickas resize när adressfältet visas/döljs vid scroll – rita bara om när bredden ändrats.
+      ["days-chart", "months-chart"].forEach(function (k) {
+        var e = $(k);
+        if (e && e._draw && Math.abs(e.clientWidth - e._w) > 2) e._draw();
+      });
     }, 150);
   });
 
@@ -237,7 +244,7 @@
       if (i === days.length - 1) return future ? "imorgon" : day + " " + MON[Number(p[1]) - 1];
       if (future && i === days.length - 2) return "";
       return (days.length - 1 - i) % 6 === 0 ? (day <= 6 ? day + " " + MON[Number(p[1]) - 1] : String(day)) : "";
-    }, { future: future });
+    }, { future: future, key: area });
     $("days-note").textContent = "Dygnets snittpris i öre/kWh " + (vat ? "inkl. moms" : "exkl. moms") +
       ", utan nätavgift, energiskatt och elhandlarens påslag." + (data.end > today() ? " Streckad sista bit: imorgon." : "");
 
@@ -261,7 +268,7 @@
       var mo = Number(x.k.slice(5));
       if (i === last24.length - 1) return MON[mo - 1] + " " + x.k.slice(2, 4);
       return mo === 1 ? "jan " + x.k.slice(2, 4) : (mo % 3 === 1 ? MON[mo - 1] : "");
-    });
+    }, { key: area });
 
     // Tabeller: alla områden, markera valt område
     var t = today();

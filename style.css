@@ -1117,8 +1117,8 @@ html[data-theme="dark"] .lc-pill.high text, html[data-theme="dark"] .lc-pill.low
 .lc-tip span { display: block; opacity: .8; }
 .lc-tip strong { font-size: .9rem; }
 @media (prefers-reduced-motion: no-preference) {
-  .lchart-wrap.grow .lc-plot { animation: lc-in .7s cubic-bezier(.2, .8, .25, 1) both; transform-origin: 50% 100%; transform-box: fill-box; }
-  @keyframes lc-in { from { opacity: 0; transform: scaleY(.6); } to { opacity: 1; transform: none; } }
+  .lc-plot.lc-anim { animation: lc-in .6s ease-out both; }
+  @keyframes lc-in { from { opacity: 0; } to { opacity: 1; } }
 }
 
 /* Prisgraf: mjuk kurva */
