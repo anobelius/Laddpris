@@ -514,6 +514,41 @@
     var m = monthAvgSpot(s.area, data);
     return m ? effectivePrice(m.spot, s) : null;
   }
+  // De senaste 30 dygnens priser (per kvart), för jämförelsen av elavtal. Hämtas en gång per elområde och dag.
+  var last30 = {};
+  function loadLast30(area, today) {
+    var key = area + today;
+    if (last30[key]) return last30[key].days;
+    last30[key] = { days: null };
+    var dates = [];
+    for (var i = 30; i >= 1; i--) dates.push(addDays(today, -i));
+    Promise.all(dates.map(function (d) { return fetchDay(area, d).catch(function () { return null; }); }))
+      .then(function (days) {
+        last30[key].days = days.filter(function (d) { return d && d.length; });
+        render();
+      });
+    return null;
+  }
+  // Snittpris (kr/kWh exkl. moms) över dygnen: dygnets snitt och priset om bilen laddar under
+  // dygnets billigaste perioder med den effekt och mängd som behövs varje dag.
+  function contractStats(days, kwhPerDay, power) {
+    if (!days || !days.length || !kwhPerDay || !power) return null;
+    var need = kwhPerDay / power, sumAvg = 0, sumSmart = 0;
+    days.forEach(function (day) {
+      var w = 0, a = 0;
+      day.forEach(function (sl) { var h = (sl.end - sl.start) / 3.6e6; a += sl.spot * h; w += h; });
+      sumAvg += w ? a / w : 0;
+      var got = 0, cost = 0, n = Math.min(need, w);
+      day.slice().sort(function (x, y) { return x.spot - y.spot; }).some(function (sl) {
+        var h = Math.min((sl.end - sl.start) / 3.6e6, n - got);
+        cost += sl.spot * h; got += h;
+        return got >= n - 1e-9;
+      });
+      sumSmart += got ? cost / got : 0;
+    });
+    return { avg: sumAvg / days.length, smart: sumSmart / days.length, n: days.length };
+  }
+
   var MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 
   function effectivePrice(spot, s) {
@@ -622,6 +657,9 @@
     var data = currentSlots;
     var now = Date.now();
     var slots = data.slots;
+    arrangeCards(s.contract !== "hour");
+    loadMonthFile();
+    renderMonths(s, data);
     animating = animateNext;
     animateNext = false;
     if (animating) playEnter();
@@ -745,6 +783,100 @@
     renderCheapest(slots, s, now, data);
     renderCompare(slots, s, best, energy, data);
   }
+
+  // Med månads- eller fastprisavtal är jämförelsen av elavtal viktigare än de billigaste timmarna:
+  // flytta upp den före diagrammet och dölj listan med billigaste timmar.
+  function arrangeCards(contract) {
+    var cmp = $("compare-card"), chart = $("chart-card"), month = $("month-card");
+    if (contract) {
+      if (cmp.nextElementSibling !== chart) chart.parentNode.insertBefore(cmp, chart);
+    } else if (month.nextElementSibling !== cmp) {
+      month.after(cmp);
+    }
+    $("cheap-card").hidden = contract;
+    $("compare-tip").hidden = !contract;
+  }
+
+  // Elpriset per månad, de senaste 12 månaderna (snitt av dygnens spotpris). För fast pris visas
+  // avtalets pris som en linje.
+  var MON_SHORT = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
+  function renderMonths(s, data) {
+    var card = $("month-card");
+    var arr = monthFile && monthFile[s.area];
+    if (!arr || !monthFile.start) { card.hidden = true; return; }
+    var vatF = s.vat ? 1.25 : 1;
+    var d0 = Date.UTC(+monthFile.start.slice(0, 4), +monthFile.start.slice(5, 7) - 1, +monthFile.start.slice(8, 10));
+    var y = +data.today.slice(0, 4), m = +data.today.slice(5, 7) - 1;
+    var months = [];
+    for (var k = 12; k >= 0; k--) {
+      var yy = y, mm = m - k;
+      while (mm < 0) { mm += 12; yy--; }
+      var v = null;
+      if (k === 0) {
+        var cur = monthAvgSpot(s.area, data);
+        v = cur ? cur.spot * 100 : null;
+      } else {
+        var a = Math.round((Date.UTC(yy, mm, 1) - d0) / 864e5), b = Math.round((Date.UTC(yy, mm + 1, 1) - d0) / 864e5);
+        var sum = 0, n = 0;
+        for (var i = Math.max(a, 0); i < b && i < arr.length; i++) if (typeof arr[i] === "number") { sum += arr[i]; n++; }
+        v = n >= 20 ? sum / n : null;
+      }
+      months.push({ y: yy, m: mm, ore: v == null ? null : v * vatF, now: k === 0 });
+    }
+    var yearAgo = months.shift();
+    var shown = months.filter(function (x) { return x.ore != null; });
+    if (shown.length < 2) { card.hidden = true; return; }
+    card.hidden = false;
+    var fixed = s.contract === "fixed" && s.contractFixed ? s.contractFixed / (s.vat ? 1 : 1.25) : null;
+    var max = Math.max.apply(null, shown.map(function (x) { return x.ore; }).concat([fixed || 0, 1]));
+    var unit = s.vat ? " inkl. moms" : " exkl. moms";
+    $("month-hint").textContent = "Snittpriset i " + s.area + " de senaste 12 månaderna, öre/kWh" + unit + ". " +
+      cap(MONTHS[m]) + " gäller hittills i månaden." + (fixed ? " Streckad linje: ditt fasta pris, " + Math.round(fixed) + " öre." : "");
+    var box = $("month-bars");
+    box.innerHTML = "";
+    box.setAttribute("role", "list");
+    months.forEach(function (x) {
+      var col = document.createElement("div");
+      col.className = "mb" + (x.now ? " mb-now" : "");
+      col.setAttribute("role", "listitem");
+      var val = document.createElement("b");
+      val.textContent = x.ore == null ? "–" : Math.round(x.ore);
+      var bar = document.createElement("i");
+      bar.style.height = x.ore == null ? "0" : "calc(var(--mb-h) * " + Math.max(.02, x.ore / max).toFixed(4) + ")";
+      var lab = document.createElement("span");
+      lab.textContent = MON_SHORT[x.m];
+      var sr = document.createElement("span");
+      sr.className = "visually-hidden";
+      sr.textContent = MONTHS[x.m] + " " + x.y + (x.now ? " hittills" : "") + ": " + (x.ore == null ? "uppgift saknas" : Math.round(x.ore) + " öre/kWh");
+      col.append(val, bar, lab, sr);
+      val.setAttribute("aria-hidden", "true");
+      lab.setAttribute("aria-hidden", "true");
+      box.appendChild(col);
+    });
+    if (fixed) {
+      var line = document.createElement("div");
+      line.className = "mb-fixed";
+      line.style.bottom = "calc(" + (fixed / max) + " * var(--mb-h) + var(--mb-lab))";
+      line.setAttribute("aria-hidden", "true");
+      box.appendChild(line);
+    }
+    var out = $("month-summary");
+    out.textContent = "";
+    var nowM = months[months.length - 1], prev = months[months.length - 2];
+    if (fixed) {
+      var cheaper = shown.filter(function (x) { return fixed < x.ore; }).length;
+      var b = document.createElement("strong");
+      b.textContent = cheaper + " av " + shown.length + " månader";
+      out.append("Ditt fasta pris var lägre än månadens snittpris i ", b, ". Påslag och avgifter är inte medräknade.");
+    } else {
+      var parts = [];
+      if (nowM.ore != null) parts.push(cap(MONTHS[nowM.m]) + " hittills: " + Math.round(nowM.ore) + " öre");
+      if (prev.ore != null) parts.push(MONTHS[prev.m] + ": " + Math.round(prev.ore) + " öre");
+      if (yearAgo.ore != null) parts.push(MONTHS[yearAgo.m] + " " + yearAgo.y + ": " + Math.round(yearAgo.ore) + " öre");
+      out.textContent = parts.join(" · ") + ".";
+    }
+  }
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
   function renderContractNote(s) {
     $("contract-fixed-field").hidden = s.contract !== "fixed";
@@ -967,6 +1099,7 @@
   // Jämför månadskostnaden för laddning med olika elavtal. Alla priser
   // inkl. moms men exkl. nätavgift och energiskatt, som är samma oavsett avtal.
   function renderCompare(slots, s, best, energy, data) {
+    $("cmp-fixed").placeholder = s.contract === "fixed" && s.contractFixed ? num(s.contractFixed, 0) : "öre";
     $("cmp-kwh").placeholder = num(findCar(s.car) ? findCar(s.car).mil : DEFAULT_KWH_PER_MIL, 2);
     var withVat = { power: s.power, vat: true, fees: 0 };
 
@@ -999,11 +1132,16 @@
     var fixedOre = s.fixed || (s.contract === "fixed" ? s.contractFixed : 0);
 
     var monthKwh = s.milPerMonth * s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1);
+    // Helst de senaste 30 dygnens riktiga priser; annars dagens priser tills de är hämtade.
+    var st = contractStats(loadLast30(s.area, data.today), monthKwh / 30, s.power);
+    if (st) { smart = st.smart * 1.25; avg = st.avg * 1.25; }
+    var mine = s.contract === "fixed" ? 2 : s.contract === "month" ? 1 : 0;
     var rows = [
-      { name: "Timpris + smart laddning", desc: "laddar under de billigaste timmarna", price: smart },
-      { name: "Rörligt månadspris", desc: monthAvg ? "månadens snitt hittills" : "ungefär dygnets snittpris", price: monthAvg ? monthAvg.spot * 1.25 : avg },
+      { name: "Timpris + smart laddning", desc: "laddar under dygnets billigaste timmar", price: smart },
+      { name: "Rörligt månadspris", desc: st ? "snittet de senaste 30 dagarna" : "ungefär dygnets snittpris", price: avg },
       { name: "Fast pris", desc: fixedOre ? "ditt pris" : "fyll i ditt pris ovan", price: fixedOre ? fixedOre / 100 : null }
     ];
+    rows[mine].mine = true;
     rows.forEach(function (r) { r.month = r.price == null ? null : r.price * monthKwh; });
     var valid = rows.filter(function (r) { return r.month != null; });
     var maxMonth = Math.max.apply(null, valid.map(function (r) { return Math.max(r.month, 0); }).concat([1]));
@@ -1019,6 +1157,12 @@
       var name = document.createElement("span");
       name.className = "cmp-name";
       name.textContent = r.name;
+      if (r.mine) {
+        var tag = document.createElement("em");
+        tag.className = "cmp-mine";
+        tag.textContent = "Ditt avtal";
+        name.append(" ", tag);
+      }
       var cost = document.createElement("strong");
       cost.textContent = r.month == null ? "–" : krHel(r.month) + "/mån";
       top.append(name, cost);
@@ -1040,24 +1184,25 @@
     } else if (smart == null) {
       out.textContent = "Dagens priser behövs för jämförelsen. Försök igen om en stund.";
     } else {
-      // Jämför med ditt fasta pris om det är ifyllt, annars med rörligt månadspris.
-      var worst = s.fixed ? rows[2] : rows[1];
+      // Jämför timpris med ditt avtal (månadspris eller fast pris). Med timpris: med månadspris eller ifyllt fast pris.
+      var other = rows[mine === 0 ? (s.fixed ? 2 : 1) : mine];
+      var otherName = other === rows[2] ? "ditt fasta pris" : mine === 1 ? "ditt månadspris" : "rörligt månadspris";
+      var when = st ? "De senaste 30 dagarna" : "Med dagens priser";
       var b1 = document.createElement("strong");
-      if (worst.month != null && rows[0].month <= worst.month) {
-        var diff = worst.month - rows[0].month;
-        b1.textContent = krHel(diff) + " i månaden";
-        out.append("Med dagens priser sparar du ungefär ", b1,
-          " (" + krHel(diff * 12) + " per år) med timpris och smart laddning jämfört med " +
-          (s.fixed ? "ditt fasta pris" : "rörligt månadspris") + ".");
-      } else if (cheapest) {
-        var d2 = rows[0].month - cheapest.month;
-        b1.textContent = cheapest.name.toLowerCase();
-        out.append("Med dagens priser är ", b1, " billigast, ungefär " + krHel(d2) +
-          " i månaden billigare än timpris. Priserna varierar mycket, så jämför gärna en annan dag också.");
+      if (other.month != null && rows[0].month <= other.month) {
+        var diff = other.month - rows[0].month;
+        b1.textContent = "ca " + krHel(diff) + " mindre i månaden";
+        out.append(when + " hade timpris med smart laddning kostat ", b1, " (" + krHel(diff * 12) + " per år) än " + otherName + ".");
+      } else if (other.month != null) {
+        b1.textContent = "ca " + krHel(rows[0].month - other.month) + " mer i månaden";
+        out.append(when + " hade timpris med smart laddning kostat ", b1, " än " + otherName + ".");
+      } else {
+        out.textContent = "Fyll i ditt fasta pris för att jämföra.";
       }
     }
     $("compare-note").textContent = "Uppskattning för " + num(monthKwh, 0) + " kWh i månaden" +
-      (s.losses ? " inkl. laddförluster" : "") + ", som om varje dag hade samma priser som idag. " +
+      (s.losses ? " inkl. laddförluster" : "") + (st ? ", räknat på elpriserna i " + s.area + " de senaste " + st.n + " dagarna. " : ", som om varje dag hade samma priser som idag. ") +
+      "Smart laddning betyder att bilen laddar när det är billigast – laddar du direkt när du kommer hem blir timpris dyrare. " +
       "Priserna är inkl. moms men utan nätavgift, energiskatt och elhandlarens påslag och månadsavgift, " +
       "som skiljer sig mellan elbolag.";
   }
@@ -1075,11 +1220,21 @@
     })[0];
     var kwhPerMil = s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1);
     var grid = s.grid / 100;
-    var rows = [
-      { name: "Elbil, smart laddning", spot: smartSpot },
-      { name: "Elbil, laddar nu", spot: current ? effectivePrice(current.spot, withVat) : null },
-      { name: "Bensinbil", petrol: true }
-    ];
+    var rows;
+    if (s.contract === "hour") {
+      rows = [
+        { name: "Elbil, smart laddning", spot: smartSpot },
+        { name: "Elbil, laddar nu", spot: current ? effectivePrice(current.spot, withVat) : null },
+        { name: "Bensinbil", petrol: true }
+      ];
+    } else {
+      var mAvg = monthAvgSpot(s.area, currentSlots);
+      rows = [
+        { name: s.contract === "fixed" ? "Elbil, ditt fasta pris" : "Elbil, ditt månadspris",
+          spot: s.contract === "fixed" ? (s.contractFixed ? s.contractFixed / 100 : null) : (mAvg ? mAvg.spot * 1.25 : null) },
+        { name: "Bensinbil", petrol: true }
+      ];
+    }
     rows.forEach(function (r) {
       if (r.petrol) {
         r.perMil = s.petrol && s.lpm ? s.petrol * s.lpm : null;
@@ -1119,8 +1274,8 @@
 
     var out = $("permil-summary");
     out.textContent = "";
-    var ev = rows[0].perMil != null ? rows[0] : rows[1];
-    var petrol = rows[2];
+    var ev = rows[0].perMil != null || rows[1].petrol ? rows[0] : rows[1];
+    var petrol = rows[rows.length - 1];
     if (ev.perMil != null && petrol.perMil != null) {
       var diff = petrol.perMil - ev.perMil;
       var year = diff * s.milPerMonth * 12;

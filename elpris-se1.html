@@ -88,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=d4134561">
+  <link rel="stylesheet" href="style.css?v=8c33ac3a">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -126,6 +126,7 @@
           <ul aria-labelledby="meny-2">
             <li><a href="guide">Ladda billigt</a></li>
             <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
             <li><a href="effektavgift">Effektavgift</a></li>
             <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
             <li><a href="elbil-vinter">Elbil på vintern</a></li>
@@ -295,7 +296,7 @@
 
       
 
-      <article class="card">
+      <article class="card" id="chart-card">
         <div class="card-head">
           <h2>Elpriset idag och i morgon</h2>
           <div class="legend">
@@ -313,14 +314,22 @@
         </div>
       </article>
 
-      <article class="card">
+      <article class="card" id="cheap-card">
         <h2>Billigaste timmarna</h2>
         <ol class="cheap-list" id="cheap-list"></ol>
       </article>
 
+      <article class="card" id="month-card" hidden>
+        <h2>Elpriset per månad</h2>
+        <p class="hint" id="month-hint"></p>
+        <div class="mbars" id="month-bars"></div>
+        <p class="summary" id="month-summary"></p>
+        <p class="hint">Spotpris inkl. moms, utan nätavgift och påslag. <a href="elpris-historik">Se hela elprishistoriken →</a></p>
+      </article>
+
       <article class="card car-only" id="compare-card">
         <h2>Lönar sig timpris för dig?</h2>
-        <p class="hint">Jämför vad laddningen kostar per månad med olika elavtal, räknat på dagens priser.</p>
+        <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna.</p>
         <form id="compare-form" class="cmp-form" autocomplete="off">
           <div class="field">
             <label class="label" for="cmp-mil">Mil/månad</label>
@@ -339,11 +348,12 @@
         <ul class="cmp-rows" id="compare-rows"></ul>
         <p class="summary" id="compare-summary"></p>
         <p class="hint" id="compare-note"></p>
+        <p class="hint" id="compare-tip" hidden>Har ditt nätbolag effektavgift eller tidstariff kan det löna sig att ladda på natten även med ditt avtal. <a href="effektavgift">Läs om effektavgift</a> · <a href="elavtal-elbil">Vilket elavtal passar elbilen?</a></p>
       </article>
 
       <article class="card car-only" id="permil-card">
         <h2>Vad kostar en mil?</h2>
-        <p class="hint">Elbilen jämfört med en bensinbil, räknat på dagens elpriser.</p>
+        <p class="hint">Elbilen jämfört med en bensinbil, räknat på ditt elpris.</p>
         <form id="permil-form" class="cmp-form" autocomplete="off">
           <div class="field">
             <label class="label" for="pm-grid">Nät + skatt</label>
@@ -417,6 +427,7 @@
           <ul aria-labelledby="fot-2">
             <li><a href="guide">Ladda billigt</a></li>
             <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
             <li><a href="effektavgift">Effektavgift</a></li>
             <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
             <li><a href="elbil-vinter">Elbil på vintern</a></li>
@@ -437,7 +448,7 @@
   </footer>
   <script src="cars.js?v=a984f71b"></script>
   <script src="prisgraf.js?v=2716b999"></script>
-  <script src="app.js?v=f3788e0a"></script>
+  <script src="app.js?v=f7a99c25"></script>
   <script src="omrade.js?v=b23c3278"></script>
   <script src="siffror.js?v=22998727"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar elen idag i SE1?","acceptedAnswer":{"@type":"Answer","text":"Dagens elpris i SE1 visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer."}},{"@type":"Question","name":"När är elen billigast i SE1?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. Under &rdquo;Billigaste timmarna&rdquo; ser du dagens billigaste tider i SE1."}},{"@type":"Question","name":"Vilka orter ligger i elområde SE1?","acceptedAnswer":{"@type":"Answer","text":"Elområde SE1 omfattar bland annat Luleå, Kiruna och Gällivare. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen."}},{"@type":"Question","name":"När kommer morgondagens elpris för SE1?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och Elladd räknar ut den billigaste tiden att ladda i natt och i morgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Vad kostar det att ladda elbilen i SE1?","acceptedAnswer":{"@type":"Answer","text":"Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka 80 kronor vid ett totalt elpris på 2 kr per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i SE1."}}]}</script>

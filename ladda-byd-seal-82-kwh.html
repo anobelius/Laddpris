@@ -88,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=d4134561">
+  <link rel="stylesheet" href="style.css?v=8c33ac3a">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -126,6 +126,7 @@
           <ul aria-labelledby="meny-2">
             <li><a href="guide">Ladda billigt</a></li>
             <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
             <li><a href="effektavgift">Effektavgift</a></li>
             <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
             <li><a href="elbil-vinter">Elbil på vintern</a></li>
@@ -301,7 +302,7 @@
 
       
 
-      <article class="card">
+      <article class="card" id="chart-card">
         <div class="card-head">
           <h2>Elpriset idag och i morgon</h2>
           <div class="legend">
@@ -319,14 +320,22 @@
         </div>
       </article>
 
-      <article class="card">
+      <article class="card" id="cheap-card">
         <h2>Billigaste timmarna</h2>
         <ol class="cheap-list" id="cheap-list"></ol>
       </article>
 
+      <article class="card" id="month-card" hidden>
+        <h2>Elpriset per månad</h2>
+        <p class="hint" id="month-hint"></p>
+        <div class="mbars" id="month-bars"></div>
+        <p class="summary" id="month-summary"></p>
+        <p class="hint">Spotpris inkl. moms, utan nätavgift och påslag. <a href="elpris-historik">Se hela elprishistoriken →</a></p>
+      </article>
+
       <article class="card car-only" id="compare-card">
         <h2>Lönar sig timpris för dig?</h2>
-        <p class="hint">Jämför vad laddningen kostar per månad med olika elavtal, räknat på dagens priser.</p>
+        <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna.</p>
         <form id="compare-form" class="cmp-form" autocomplete="off">
           <div class="field">
             <label class="label" for="cmp-mil">Mil/månad</label>
@@ -345,11 +354,12 @@
         <ul class="cmp-rows" id="compare-rows"></ul>
         <p class="summary" id="compare-summary"></p>
         <p class="hint" id="compare-note"></p>
+        <p class="hint" id="compare-tip" hidden>Har ditt nätbolag effektavgift eller tidstariff kan det löna sig att ladda på natten även med ditt avtal. <a href="effektavgift">Läs om effektavgift</a> · <a href="elavtal-elbil">Vilket elavtal passar elbilen?</a></p>
       </article>
 
       <article class="card car-only" id="permil-card">
         <h2>Vad kostar en mil?</h2>
-        <p class="hint">Elbilen jämfört med en bensinbil, räknat på dagens elpriser.</p>
+        <p class="hint">Elbilen jämfört med en bensinbil, räknat på ditt elpris.</p>
         <form id="permil-form" class="cmp-form" autocomplete="off">
           <div class="field">
             <label class="label" for="pm-grid">Nät + skatt</label>
@@ -448,6 +458,7 @@
           <ul aria-labelledby="fot-2">
             <li><a href="guide">Ladda billigt</a></li>
             <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
             <li><a href="effektavgift">Effektavgift</a></li>
             <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
             <li><a href="elbil-vinter">Elbil på vintern</a></li>
@@ -468,7 +479,7 @@
   </footer>
   <script src="cars.js?v=a984f71b"></script>
   <script src="prisgraf.js?v=2716b999"></script>
-  <script src="app.js?v=f3788e0a"></script>
+  <script src="app.js?v=f7a99c25"></script>
   <script src="omrade.js?v=b23c3278"></script>
   <script src="siffror.js?v=22998727"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en BYD Seal 82 kWh?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en BYD Seal 82 kWh från 20 till 80 procent kräver ungefär 55 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 109 kronor. En full laddning från tomt kostar cirka 182 kronor vid samma pris."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en BYD Seal 82 kWh hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 5 h med en laddbox på 11 kW, och ungefär 24 h från ett vanligt uttag. En full laddning från tomt tar ungefär 8 h 20 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en BYD Seal 82 kWh?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 35 minuter att ladda BYD Seal 82 kWh från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en BYD Seal 82 kWh?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,70 kWh per mil kostar det cirka 3,78 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster."}}]}</script>
