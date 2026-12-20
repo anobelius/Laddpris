@@ -776,7 +776,9 @@ for (const c of CARS) {
     [`Hur lång tid tar det att ladda en ${name} hemma?`,
       `Från 20 till 80 procent tar det ungefär ${hrs(e2080 / pBox)} med en laddbox på 11 kW${pBox < 11 ? `, eftersom bilen bara laddar på en fas med ungefär ${fmt(pBox, 1)} kW` : ""}, och ungefär ${hrs(e2080 / 2.3)} från ett vanligt uttag. En full laddning från tomt tar ungefär ${hrs(eFull / pBox)} med laddboxen.`],
     [`Hur snabbt kan man snabbladda en ${name}?`,
-      `På en snabbladdare tar det ungefär ${c.dc} minuter att ladda ${name} från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.`],
+      c.dc
+        ? `På en snabbladdare tar det ungefär ${c.dc} minuter att ladda ${name} från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.`
+        : `${name} kan inte snabbladda med likström (CCS). Den laddar med växelström, upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW, så från 20 till 80 procent tar det ungefär ${hrs(e2080 / c.ac)} på en publik laddare på ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW eller mer.`],
     [`Vad kostar det att köra en mil med en ${name}?`,
       `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan.`]
   ];
@@ -829,7 +831,7 @@ for (const c of CARS) {
           <thead><tr><th>Laddning</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
           <tbody class="time-rows">
             ${timeRows.map(([label, box, kw]) => `<tr><td>${label}<small class="lb-limit">${kwTxt(box)}${kw < box ? ` – bilen tar ${kwTxt(kw)}` : ""}</small></td><td>${hrs(e2080 / kw)}</td><td>${hrs(eFull / kw)}</td></tr>`).join("\n            ")}
-            <tr><td>Snabbladdare<small class="lb-limit">10–80 %</small></td><td colspan="2">${c.dc} min</td></tr>
+            <tr><td>Snabbladdare<small class="lb-limit">10–80 %</small></td><td colspan="2">${c.dc ? `${c.dc} min` : "Kan inte snabbladda"}</td></tr>
           </tbody>
         </table>
       </div>
