@@ -774,7 +774,7 @@ for (const c of CARS) {
     [`Vad kostar det att ladda en ${name}?`,
       `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan.`],
     [`Hur lång tid tar det att ladda en ${name} hemma?`,
-      `Från 20 till 80 procent tar det ungefär ${hrs(e2080 / pBox)} med en laddbox på 11 kW${pBox < 11 ? `, eftersom bilen bara laddar på en fas med ungefär ${fmt(pBox, 1)} kW` : ""}, och ungefär ${hrs(e2080 / 2.3)} från ett vanligt uttag. En full laddning från tomt tar ungefär ${hrs(eFull / pBox)} med laddboxen.`],
+      `Från 20 till 80 procent tar det ungefär ${hrs(e2080 / pBox)} med en laddbox på 11 kW${pBox < 11 ? (c.fas === 1 ? `, eftersom bilen bara laddar på en fas med ungefär ${fmt(pBox, 1)} kW` : `, eftersom bilen tar emot högst ungefär ${fmt(pBox, 1)} kW växelström`) : ""}, och ungefär ${hrs(e2080 / 2.3)} från ett vanligt uttag. En full laddning från tomt tar ungefär ${hrs(eFull / pBox)} med laddboxen.`],
     [`Hur snabbt kan man snabbladda en ${name}?`,
       `På en snabbladdare tar det ungefär ${c.dc} minuter att ladda ${name} från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.`],
     [`Vad kostar det att köra en mil med en ${name}?`,
@@ -1290,7 +1290,7 @@ const FAQ_EB = [
   ["Är det billigare att köra elbil än bensinbil?",
     "Ja, räknat på drivmedel nästan alltid. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil med ett totalt elpris på 2 kr per kWh, inklusive laddförluster. En bensinbil som drar 0,65 liter per mil kostar runt 11,70 kr per mil med bensin för 18 kr litern (december 2026). Skillnaden minskar om du snabbladdar mycket."],
   ["Hur mycket sparar man per år med elbil?",
-    "Kör du 1 500 mil om året och laddar hemma sparar du ofta 10 000–12 000 kronor om året i drivmedel jämfört med en bensinbil, med priserna i december 2026. Använd räknaren på sidan för att räkna med din bil, din körsträcka och dagens elpris."],
+    "Kör du 1 500 mil om året och laddar hemma sparar du ofta runt 11 000–12 000 kronor om året i drivmedel jämfört med en bensinbil, med priserna i december 2026. Använd räknaren på sidan för att räkna med din bil, din körsträcka och dagens elpris."],
   ["Vad händer om man snabbladdar mycket?",
     "Snabbladdning kostar ofta 5,50–7,50 kr per kWh utan abonnemang. Laddar du bara på snabbladdare kan elbilen kosta ungefär lika mycket per mil som en bensinbil. Läs mer i guiden om vad snabbladdning kostar."],
   ["Vilka andra kostnader skiljer sig?",
@@ -1944,13 +1944,13 @@ const FAQ = [
   ["Vad kostar det att ladda en elbil hemma?",
     "Det beror på hur mycket du laddar och vad elen kostar. Ett exempel: laddar du 45 kWh (ungefär från 20 till 80 procent i en bil med 75 kWh batteri) och betalar totalt 2 kr per kWh inklusive nätavgift, skatt och moms blir det cirka 90 kronor. Med kalkylatorn på startsidan kan du räkna med dagens priser."],
   ["Hur lång tid tar det att ladda en elbil?",
-    "Dela energin du behöver med laddeffekten. 45 kWh tar ungefär 4 timmar med en laddbox på 11 kW, drygt 6 timmar med 7,4 kW och nästan ett dygn från ett vanligt uttag på 2,3 kW."],
+    "Dela energin du behöver med laddeffekten. 45 kWh tar ungefär 4 timmar med en laddbox på 11 kW, drygt 6 timmar med 7,4 kW och runt 20 timmar från ett vanligt uttag på 2,3 kW."],
   ["Är det alltid billigast att ladda på natten?",
     "Ofta, men inte alltid. Blåsiga dagar eller soliga mitt på dagen kan priset vara lägre än på natten. Därför är det bra att titta på dagens faktiska priser innan du bestämmer när du ska ladda."],
   ["När kommer morgondagens elpriser?",
     "Spotpriserna för nästa dygn publiceras vanligtvis strax efter kl. 13. Efter det kan du se och planera för nattens och morgondagens billigaste timmar."],
   ["Vad kostar det att köra en mil med elbil?",
-    "Multiplicera bilens förbrukning med vad elen kostar totalt. En elbil som drar 1,8 kWh per mil kostar ungefär 3,60 kr per mil om elen kostar 2 kr per kWh inklusive nätavgift, skatt och moms. En bensinbil som drar 0,65 liter per mil kostar cirka 11,70 kr per mil med ett literpris på 18 kronor. Jämför mer på sidan Elbil eller bensinbil."],
+    "Multiplicera bilens förbrukning med vad elen kostar totalt. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil om elen kostar 2 kr per kWh inklusive nätavgift, skatt och moms, räknat med cirka 10 procent laddförluster. En bensinbil som drar 0,65 liter per mil kostar cirka 11,70 kr per mil med ett literpris på 18 kronor. Jämför mer på sidan Elbil eller bensinbil."],
   ["Hur mycket försvinner i laddförluster?",
     "En del av energin blir värme i laddaren och batteriet. Räkna med ungefär 5–15 procent, och mer vid låg laddeffekt från ett vanligt uttag eller i kyla."]
 ];
@@ -2070,7 +2070,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
   </main>
   <script>
     document.getElementById("clear-settings").addEventListener("click", function () {
-      try { localStorage.removeItem("voltladd-settings-v1"); localStorage.removeItem("voltladd-theme"); } catch (e) {}
+      try { localStorage.removeItem("voltladd-settings-v1"); localStorage.removeItem("voltladd-theme"); localStorage.removeItem("voltladd-area-vat"); } catch (e) {}
       this.textContent = "Dina sparade val är borttagna";
       this.disabled = true;
     });
