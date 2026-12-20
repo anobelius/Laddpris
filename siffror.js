@@ -57,11 +57,27 @@
 
   function flash(el, up) {
     if (!el || el.textContent.length > 30 || !/kr|öre/.test(el.textContent)) return;
-    el.classList.remove("num-up", "num-down");
+    el.classList.remove("num-up", "num-down", "num-noarrow");
     void el.offsetWidth; // starta om animationen
+    if (!el.classList.contains("area-now")) placeArrow(el);
     el.classList.add(up ? "num-up" : "num-down");
     clearTimeout(el._numT);
-    el._numT = setTimeout(function () { el.classList.remove("num-up", "num-down"); }, FLASH);
+    el._numT = setTimeout(function () { el.classList.remove("num-up", "num-down", "num-noarrow"); }, FLASH);
+  }
+
+  // Pilen placeras direkt efter texten (eller före den om det inte finns plats), aldrig
+  // utanför rutan. Mitt i en mening finns ingen plats utan att krocka: där blinkar bara färgen.
+  function placeArrow(el) {
+    if (getComputedStyle(el).display === "inline") { el.classList.add("num-noarrow"); return; }
+    var r = document.createRange();
+    r.selectNodeContents(el);
+    var tb = r.getBoundingClientRect(), eb = el.getBoundingClientRect();
+    var w = parseFloat(getComputedStyle(el).fontSize) * 0.6 + 4;
+    var x = null;
+    if (eb.right - tb.right >= w) x = tb.right - eb.left + 3;
+    else if (tb.left - eb.left >= w) x = tb.left - eb.left - w;
+    if (x === null) el.classList.add("num-noarrow");
+    else el.style.setProperty("--num-x", Math.round(x) + "px");
   }
 
   function changed(root) {
