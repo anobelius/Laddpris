@@ -88,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=3faf5986">
+  <link rel="stylesheet" href="style.css?v=f64bcf2b">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -310,6 +310,7 @@
           </div>
         </div>
         <div class="pgraf" id="chart"></div>
+        <p class="summary chart-best" id="chart-best" hidden></p>
         <p class="hint" id="chart-note"></p>
         <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
         <div class="stats3">
@@ -317,11 +318,6 @@
           <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
           <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
         </div>
-      </article>
-
-      <article class="card" id="cheap-card">
-        <h2>Billigaste timmarna</h2>
-        <ol class="cheap-list" id="cheap-list"></ol>
       </article>
 
       <article class="card" id="month-card" hidden>
@@ -434,9 +430,9 @@
   </footer>
   <script src="cars.js?v=a984f71b"></script>
   <script src="prisgraf.js?v=cd660b9b"></script>
-  <script src="app.js?v=314755ec"></script>
+  <script src="app.js?v=f13a23e0"></script>
   <script src="omrade.js?v=fff39a40"></script>
-  <script src="siffror.js?v=d94f927a"></script>
+  <script src="siffror.js?v=32f553c4"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladd.nu/#webbplats","name":"Elladd","url":"https://www.elladd.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladd.nu/#org"}},{"@type":"Organization","@id":"https://www.elladd.nu/#org","name":"Elladd","url":"https://www.elladd.nu/","logo":"https://www.elladd.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"När är det billigast att ladda elbilen?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladd visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladd även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och elhandlarens påslag. I kortet &rdquo;Laddning&rdquo; kan du ändra det till det som står på din elräkning."}}]}]}</script>
 </body>
 </html>

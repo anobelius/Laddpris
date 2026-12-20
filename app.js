@@ -665,12 +665,13 @@
     if (animating) playEnter();
 
     if (noCar) {
-      // Utan bil visas bara dagens priser, diagrammet och de billigaste timmarna.
+      // Utan bil visas bara dagens priser, diagrammet och billigaste laddtiden.
       setStatus("");
       $("results").hidden = false;
       renderStats(slots, s, data);
-      renderChart(slots, s, now, null, data);
-      renderCheapest(slots, s, now, data);
+      var win = bestWindow(slots, s, now);
+      renderChart(slots, s, now, win, data);
+      renderBestWindow(win, data, now);
       return;
     }
 
@@ -780,7 +781,7 @@
 
     renderStats(slots, s, data);
     renderChart(slots, s, now, best, data);
-    renderCheapest(slots, s, now, data);
+    $("chart-best").hidden = true;
     renderCompare(slots, s, best, energy, data);
   }
 
@@ -793,7 +794,6 @@
     } else if (month.nextElementSibling !== cmp) {
       month.after(cmp);
     }
-    $("cheap-card").hidden = contract;
     $("compare-tip").hidden = !contract;
   }
 
@@ -941,7 +941,7 @@
     updateShare(s, price == null ? null : { cost: energy * price, contract: name }, data, now);
     renderStats(slots, s, data);
     renderChart(slots, s, now, best, data);
-    renderCheapest(slots, s, now, data);
+    $("chart-best").hidden = true;
     renderCompare(slots, s, best, energy, data);
   }
 
@@ -1069,10 +1069,10 @@
     });
     $("stats-title").textContent = "Dagens elpris i " + s.area + (s.vat ? " (inkl. moms)" : " (exkl. moms)");
     setVal($("today-min"), effectivePrice(min.spot, sp), ore);
-    $("today-min-t").textContent = "kl. " + hm(min.start) + "–" + hm(min.end);
+    $("today-min-t").textContent = hm(min.start) + "–" + hm(min.end);
     setVal($("today-avg"), sum / weight, ore);
     setVal($("today-max"), effectivePrice(max.spot, sp), ore);
-    $("today-max-t").textContent = "kl. " + hm(max.start) + "–" + hm(max.end);
+    $("today-max-t").textContent = hm(max.start) + "–" + hm(max.end);
     // Elområdessidorna: kort sammanfattning direkt under rubriken.
     var top = $("area-today");
     if (top) {
@@ -1091,25 +1091,29 @@
     }
   }
 
-  function renderCheapest(slots, s, now, data) {
+  // Utan vald bil: billigaste 4 timmarna i följd (räcker ofta för en vanlig dags körning),
+  // som en rad under diagrammet och markerat i diagrammet. Med bil visar resultatet laddfönstret.
+  function bestWindow(slots, s, now) {
     var hours = hourly(slots, spotOnly(s)).filter(function (h) { return h.end.getTime() > now; });
-    var list = $("cheap-list");
-    list.innerHTML = "";
-    hours.slice().sort(function (a, b) { return a.price - b.price; }).slice(0, 6)
-      .forEach(function (h) {
-        var li = document.createElement("li");
-        var t = document.createElement("span");
-        t.className = "t";
-        t.textContent = h.key.slice(11, 13) + ":00–" + hm(h.end);
-        var small = document.createElement("small");
-        small.textContent = h.start.getTime() <= now ? "pågår nu" : dayWord(h.start, data.today);
-        t.appendChild(small);
-        var p = document.createElement("span");
-        p.className = "p";
-        p.textContent = ore(h.price);
-        li.append(t, p);
-        list.appendChild(li);
-      });
+    var best = null;
+    for (var k = 0; k + 4 <= hours.length; k++) {
+      var ok = true, sum = 0;
+      for (var j = 0; j < 4; j++) {
+        if (j && hours[k + j].start.getTime() !== hours[k + j - 1].end.getTime()) { ok = false; break; }
+        sum += hours[k + j].price;
+      }
+      if (ok && (!best || sum < best.sum)) best = { sum: sum, start: new Date(Math.max(hours[k].start.getTime(), now)), end: hours[k + 3].end };
+    }
+    return best;
+  }
+  function renderBestWindow(win, data, now) {
+    var el = $("chart-best");
+    el.textContent = "";
+    el.hidden = !win;
+    if (!win) return;
+    var b = document.createElement("strong");
+    b.textContent = (win.start.getTime() <= now + 1000 ? "nu" : dayWord(win.start, data.today) + " kl. " + hm(win.start)) + "–" + hm(win.end);
+    el.append("Billigast att ladda 4 timmar i följd: ", b, ", i snitt " + ore(win.sum / 4) + "/kWh. Välj din bil ovan för att räkna på just din laddning.");
   }
 
   // Jämför månadskostnaden för laddning med olika elavtal. Alla priser

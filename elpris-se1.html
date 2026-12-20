@@ -88,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=3faf5986">
+  <link rel="stylesheet" href="style.css?v=f64bcf2b">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -312,6 +312,7 @@
           </div>
         </div>
         <div class="pgraf" id="chart"></div>
+        <p class="summary chart-best" id="chart-best" hidden></p>
         <p class="hint" id="chart-note"></p>
         <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
         <div class="stats3">
@@ -319,11 +320,6 @@
           <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
           <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
         </div>
-      </article>
-
-      <article class="card" id="cheap-card">
-        <h2>Billigaste timmarna</h2>
-        <ol class="cheap-list" id="cheap-list"></ol>
       </article>
 
       <article class="card" id="month-card" hidden>
@@ -374,7 +370,7 @@
     <section class="more prose">
       <h2 id="fragor">Vanliga frågor om elpriset i SE1</h2>
       <details class="faq"><summary>Vad kostar elen idag i SE1?</summary><p>Dagens elpris i SE1 visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer.</p></details>
-      <details class="faq"><summary>När är elen billigast i SE1?</summary><p>Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. Under &rdquo;Billigaste timmarna&rdquo; ser du dagens billigaste tider i SE1.</p></details>
+      <details class="faq"><summary>När är elen billigast i SE1?</summary><p>Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. I diagrammet ovan ser du när det är billigast i SE1, och väljer du bil räknar Elladd ut den billigaste tiden att ladda.</p></details>
       <details class="faq"><summary>Vilka orter ligger i elområde SE1?</summary><p>Elområde SE1 omfattar bland annat Luleå, Kiruna och Gällivare. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen.</p></details>
       <details class="faq"><summary>När kommer morgondagens elpris för SE1?</summary><p>Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och Elladd räknar ut den billigaste tiden att ladda i natt och imorgon. <a href="elpris-imorgon">Se elpriset imorgon →</a></p></details>
       <details class="faq"><summary>Vad kostar det att ladda elbilen i SE1?</summary><p>Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka 80 kronor vid ett totalt elpris på 2 kr per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i SE1.</p></details>
@@ -436,10 +432,10 @@
   </footer>
   <script src="cars.js?v=a984f71b"></script>
   <script src="prisgraf.js?v=cd660b9b"></script>
-  <script src="app.js?v=314755ec"></script>
+  <script src="app.js?v=f13a23e0"></script>
   <script src="omrade.js?v=fff39a40"></script>
-  <script src="siffror.js?v=d94f927a"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar elen idag i SE1?","acceptedAnswer":{"@type":"Answer","text":"Dagens elpris i SE1 visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer."}},{"@type":"Question","name":"När är elen billigast i SE1?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. Under &rdquo;Billigaste timmarna&rdquo; ser du dagens billigaste tider i SE1."}},{"@type":"Question","name":"Vilka orter ligger i elområde SE1?","acceptedAnswer":{"@type":"Answer","text":"Elområde SE1 omfattar bland annat Luleå, Kiruna och Gällivare. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen."}},{"@type":"Question","name":"När kommer morgondagens elpris för SE1?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och Elladd räknar ut den billigaste tiden att ladda i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Vad kostar det att ladda elbilen i SE1?","acceptedAnswer":{"@type":"Answer","text":"Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka 80 kronor vid ett totalt elpris på 2 kr per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i SE1."}}]}</script>
+  <script src="siffror.js?v=32f553c4"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar elen idag i SE1?","acceptedAnswer":{"@type":"Answer","text":"Dagens elpris i SE1 visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer."}},{"@type":"Question","name":"När är elen billigast i SE1?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. I diagrammet ovan ser du när det är billigast i SE1, och väljer du bil räknar Elladd ut den billigaste tiden att ladda."}},{"@type":"Question","name":"Vilka orter ligger i elområde SE1?","acceptedAnswer":{"@type":"Answer","text":"Elområde SE1 omfattar bland annat Luleå, Kiruna och Gällivare. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen."}},{"@type":"Question","name":"När kommer morgondagens elpris för SE1?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och Elladd räknar ut den billigaste tiden att ladda i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Vad kostar det att ladda elbilen i SE1?","acceptedAnswer":{"@type":"Answer","text":"Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka 80 kronor vid ett totalt elpris på 2 kr per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i SE1."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladd","item":"https://www.elladd.nu/"},{"@type":"ListItem","position":2,"name":"Elpris SE1","item":"https://www.elladd.nu/elpris-se1"}]}</script>
 </body>
 </html>

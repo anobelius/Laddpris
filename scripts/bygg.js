@@ -526,6 +526,7 @@ function calculator(area) {
           </div>
         </div>
         <div class="pgraf" id="chart"></div>
+        <p class="summary chart-best" id="chart-best" hidden></p>
         <p class="hint" id="chart-note"></p>
         <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
         <div class="stats3">
@@ -533,11 +534,6 @@ function calculator(area) {
           <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
           <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
         </div>
-      </article>
-
-      <article class="card" id="cheap-card">
-        <h2>Billigaste timmarna</h2>
-        <ol class="cheap-list" id="cheap-list"></ol>
       </article>
 
       <article class="card" id="month-card" hidden>
@@ -636,7 +632,7 @@ const areaFaq = (area, info) => [
   [`Vad kostar elen idag i ${area}?`,
     `Dagens elpris i ${area} visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer.`],
   [`När är elen billigast i ${area}?`,
-    `Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. Under &rdquo;Billigaste timmarna&rdquo; ser du dagens billigaste tider i ${area}.`],
+    `Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. I diagrammet ovan ser du när det är billigast i ${area}, och väljer du bil räknar ${NAME} ut den billigaste tiden att ladda.`],
   [`Vilka orter ligger i elområde ${area}?`,
     `Elområde ${area} omfattar bland annat ${info.cities}. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen.`],
   [`När kommer morgondagens elpris för ${area}?`,
@@ -1626,7 +1622,7 @@ written.push(page({
       <p class="hint" id="sn-note" data-needs-car></p>
       <p class="hint">Räknaren utgår från bilens ungefärliga blandade förbrukning och räknar med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning. Fyll i priserna från din egen operatör och ditt elavtal.</p>
     </div>
-    <p>Vill du veta vad elen hemma kostar just idag? <a href="./">Se dagens laddkostnad och billigaste timmar</a>.</p>
+    <p>Vill du veta vad elen hemma kostar just idag? <a href="./">Se dagens laddkostnad och billigaste laddtid</a>.</p>
 
     <h2 id="tips">Så laddar du billigare på resan</h2>
     <ol class="steps">

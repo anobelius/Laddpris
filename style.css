@@ -353,27 +353,6 @@ html[data-theme="dark"] .stat-best .big { color: var(--brand); }
 #chart-note { margin-top: 4px; }
 
 /* Cheap list */
-.cheap-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 8px;
-}
-.cheap-list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  font-variant-numeric: tabular-nums;
-}
-.cheap-list .t { font-weight: 700; }
-.cheap-list .t small { display: block; font-weight: 400; color: var(--muted); font-size: .75rem; }
-.cheap-list .p { color: var(--low-text); font-weight: 700; }
 
 /* Ad */
 .ad {
@@ -610,8 +589,6 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 /* Finjusteringar */
 .bar:first-child .v { left: 0; }
 .bar:last-child .v { right: 0; }
-.cheap-list li { flex-wrap: wrap; gap: 2px 8px; }
-.cheap-list .t, .cheap-list .p { white-space: nowrap; }
 .car-kwh { display: none; }
 @media (max-width: 560px) {
   .car-table .col-kwh { display: none; }
@@ -1108,3 +1085,4 @@ html[data-theme="dark"] .segmented.power-seg input:checked + span { color: var(-
 .contract-seg { --n: 3; }
 .contract-fixed { margin-top: 10px; }
 #chart-card { scroll-margin-top: 72px; }
+.chart-best { margin: 10px 0 4px; }

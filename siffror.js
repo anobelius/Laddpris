@@ -10,7 +10,7 @@
 
   var SELECTORS = [
     ".area-now", "#cost-now", "#cost-best", "#today-min", "#today-avg", "#today-max", "#summary",
-    "#cheap-list", "#compare-rows", "#compare-summary", "#permil-rows", "#permil-summary",
+    "#compare-rows", "#compare-summary", "#permil-rows", "#permil-summary",
     "#vi-rows", "#vi-summary", "#eb-rows", "#eb-summary", "#brf-rows", "#sn-rows", "#lb-rows", "#ef-rows",
     "#s-min", "#s-avg", "#s-max", "#hour-rows", "#d-min", "#d-avg", "#d-max"
   ];
