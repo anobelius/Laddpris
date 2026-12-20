@@ -643,6 +643,8 @@
     var s = readSettings();
     $("from-out").textContent = s.from + " %";
     $("to-out").textContent = s.to + " %";
+    $("soc-hint").textContent = "Batteriets laddnivå i procent, som bilen visar." +
+      (s.car && s.battery && s.to > s.from ? " Från " + s.from + " till " + s.to + " % är " + num(s.battery * (s.to - s.from) / 100) + " kWh av " + num(s.battery) + " kWh." : "");
     $("custom-battery-field").hidden = s.car !== "custom";
     $("custom-power-field").hidden = s.powerSel !== "custom";
     var pick = form.querySelector('input[name="power-pick"][value="' + s.powerSel + '"]');
@@ -676,7 +678,7 @@
 
     if (s.to <= s.from) {
       $("results").hidden = true;
-      setStatus("Välj en högre till-nivå än från-nivå för att räkna ut laddningen.");
+      setStatus("Ladda till måste vara högre än Batteri nu för att räkna ut laddningen.");
       return;
     }
     if (!s.battery) {

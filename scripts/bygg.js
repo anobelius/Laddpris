@@ -415,14 +415,15 @@ function calculator(area) {
 
         <div class="field-row">
           <div class="field">
-            <label class="label" for="from">Från <output id="from-out" for="from">20 %</output></label>
+            <label class="label" for="from">Batteri nu <output id="from-out" for="from">20 %</output></label>
             <input id="from" name="from" type="range" min="0" max="100" step="5" value="20">
           </div>
           <div class="field">
-            <label class="label" for="to">Till <output id="to-out" for="to">80 %</output></label>
+            <label class="label" for="to">Ladda till <output id="to-out" for="to">80 %</output></label>
             <input id="to" name="to" type="range" min="0" max="100" step="5" value="80">
           </div>
         </div>
+        <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
 
         </div>
 
