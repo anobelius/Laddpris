@@ -1,0 +1,15 @@
+# Dependabot håller versionerna av GitHub Actions i .github/workflows
+# uppdaterade. En gång i månaden öppnar den en PR om det finns nya
+# versioner (alla samlade i en PR). Kontroll och Lighthouse körs på den
+# innan den slås ihop.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Uppdatera Actions"
