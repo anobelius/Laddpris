@@ -1160,3 +1160,9 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .ss-collapse:hover { text-decoration: underline; }
 .ss-done { width: 100%; }
 #settings-summary { scroll-margin-top: 72px; }
+
+/* Nästan gratis el / minuspris */
+.cheap-alert { margin: 0 0 14px; padding: 14px 16px 14px 46px; position: relative; border-radius: var(--radius); background: color-mix(in srgb, var(--low) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--low) 45%, transparent); line-height: 1.45; }
+.cheap-alert::before { content: ""; position: absolute; left: 16px; top: 16px; width: 20px; height: 20px; background: var(--low); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.cheap-alert strong { color: var(--low-text); }
+.price-stamp { margin-top: 4px; }

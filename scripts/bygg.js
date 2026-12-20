@@ -497,6 +497,7 @@ function calculator(area) {
     <div id="status" class="status" role="status" aria-live="polite"></div>
 
     <section id="results" class="results" hidden>
+      <p class="cheap-alert" id="cheap-alert" role="status" hidden></p>
       <article class="card pick-card" id="pick-card" hidden>
         <h2>Välj din bil</h2>
         <p>Välj bilmodell ovan, så räknar vi ut vad laddningen kostar och när det är billigast att ladda.</p>
@@ -527,6 +528,7 @@ function calculator(area) {
         <div class="pgraf" id="chart"></div>
         <p class="summary chart-best" id="chart-best" hidden></p>
         <p class="hint" id="chart-note"></p>
+        <p class="hint price-stamp" id="price-stamp"></p>
         <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
         <div class="stats3">
           <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>

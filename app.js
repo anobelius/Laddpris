@@ -114,7 +114,7 @@
         })
         .then(function (rows) {
           if (!rows) return null;
-          return rows.map(function (r) {
+          var out = rows.map(function (r) {
             return {
               key: r.time_start,
               start: new Date(r.time_start),
@@ -122,6 +122,8 @@
               spot: Number(r.SEK_per_kWh)
             };
           });
+          out.fetched = Date.now();
+          return out;
         })
         .catch(function (err) {
           delete cache[url]; // försök igen nästa gång
@@ -143,7 +145,7 @@
       if (!days[0]) throw new Error("Inga priser för idag");
       var slots = days[0].concat(days[1] || []);
       slots.sort(function (a, b) { return a.start - b.start; });
-      return { slots: slots, hasTomorrow: !!days[1], today: today };
+      return { slots: slots, hasTomorrow: !!days[1], today: today, fetched: Math.max(days[0].fetched, days[1] ? days[1].fetched : 0) };
     });
   }
 
@@ -1065,8 +1067,47 @@
     var notes = [];
     notes.push("Pris i öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") +
       ", utan nätavgift, energiskatt och påslag. Dra fingret över grafen för att se priset.");
-    if (!data.hasTomorrow) notes.push("Morgondagens priser publiceras vanligtvis runt kl. 13.");
     $("chart-note").textContent = notes.join(" ");
+    renderStamp(data);
+    renderCheapAlert(slots, now, data);
+  }
+
+  // När priserna hämtades, och om morgondagens priser finns ännu.
+  function renderStamp(data) {
+    var el = $("price-stamp");
+    if (!el) return;
+    el.textContent = "Priser hämtade kl. " + hm(new Date(data.fetched || Date.now())) + " från elprisetjustnu.se. " +
+      (data.hasTomorrow ? "Morgondagens priser är med." : "Morgondagens priser kommer vanligtvis runt kl. 13.");
+  }
+
+  // Extremt billig el (spotpris inkl. moms under 5 öre/kWh, eller minuspris) under resten av perioden.
+  var CHEAP_ORE = 5;
+  function renderCheapAlert(slots, now, data) {
+    var box = $("cheap-alert");
+    if (!box) return;
+    var ore = function (sl) { return sl.spot * 125; }; // öre/kWh inkl. moms
+    var run = null;
+    for (var i = 0; i < slots.length; i++) {
+      var sl = slots[i];
+      if (sl.end.getTime() <= now) continue;
+      if (ore(sl) <= CHEAP_ORE) {
+        if (!run) run = { start: sl.start, end: sl.end, min: ore(sl) };
+        else if (sl.start.getTime() === run.end.getTime()) { run.end = sl.end; run.min = Math.min(run.min, ore(sl)); }
+        else break;
+      } else if (run) break;
+    }
+    if (!run) { box.hidden = true; return; }
+    var when = (run.start.getTime() <= now ? "Just nu och fram till kl. " + hm(run.end) : dayWord(run.start, data.today) + " kl. " + hm(run.start) + "\u2060–\u2060" + hm(run.end));
+    var neg = run.min < 0;
+    box.textContent = "";
+    var h = document.createElement("strong");
+    h.textContent = neg ? "Minuspris på elen!" : "Nästan gratis el!";
+    var lowest = Math.round(run.min).toLocaleString("sv-SE");
+    var txt = " " + when.charAt(0).toUpperCase() + when.slice(1) + " är elpriset " +
+      (neg ? "under noll (lägst " + lowest + " öre/kWh)" : "under " + CHEAP_ORE + " öre/kWh (lägst " + lowest + " öre)") +
+      ". Du betalar i princip bara nätavgift, skatt och påslag – ett bra tillfälle att ladda.";
+    box.append(h, txt);
+    box.hidden = false;
   }
 
   function renderStats(slots, s, data) {
