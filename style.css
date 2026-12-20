@@ -1033,3 +1033,9 @@ html[data-theme="dark"] .num-down { animation-name: num-down-dark; }
 
 /* Dagens lägsta/snitt/högsta under diagrammet, i samma kort */
 .stats-sub { margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .95rem; }
+.pg-mm-dot { stroke: var(--card); stroke-width: 2; }
+.pg-mm-low .pg-mm-dot { fill: var(--low); }
+.pg-mm-high .pg-mm-dot { fill: var(--high); }
+.pg-mm-text { font-size: 11px; font-weight: 700; paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
+.pg-mm-low .pg-mm-text { fill: var(--low-text); }
+.pg-mm-high .pg-mm-text { fill: var(--high-text); }

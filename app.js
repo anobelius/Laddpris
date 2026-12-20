@@ -784,6 +784,7 @@
     var area = s.area;
     window.Prisgraf(chart, pts, {
       now: now,
+      minmax: true,
       best: best,
       animate: chart._area !== area,
       label: "Linjediagram med elpris" + (s.vat ? " inkl. moms" : " exkl. moms") + " idag" + (data.hasTomorrow ? " och i morgon" : "") +

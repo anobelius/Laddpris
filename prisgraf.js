@@ -123,6 +123,25 @@
       }
     }
 
+    // Dagens lägsta och högsta pris: liten prick med etikett (lägst under, högst över linjen).
+    if (opt.minmax) {
+      var di = [];
+      pts.forEach(function (p, i) { if (dayFmt.format(p.start) === firstDay) di.push(i); });
+      if (di.length > 1) {
+        var iMin = di[0], iMax = di[0];
+        di.forEach(function (i) { if (pts[i].price < pts[iMin].price) iMin = i; if (pts[i].price > pts[iMax].price) iMax = i; });
+        [[iMin, "low", "Lägst"], [iMax, "high", "Högst"]].forEach(function (m) {
+          var p = pts[m[0]], mx = (x(p.start.getTime()) + x(p.end.getTime())) / 2, my = y(p.price * 100);
+          var g = el("g", { "class": "pg-mm pg-mm-" + m[1] }, svg);
+          el("circle", { cx: mx, cy: my, r: 4, "class": "pg-mm-dot" }, g);
+          var above = m[1] === "high";
+          var tx = Math.min(W - R - 4, Math.max(L + 4, mx));
+          var lbl = el("text", { x: tx, y: above ? my - 10 : my + 18, "text-anchor": mx < L + 30 ? "start" : (mx > W - R - 30 ? "end" : "middle"), "class": "pg-mm-text" }, g);
+          lbl.textContent = m[2] + " " + Math.round(p.price * 100);
+        });
+      }
+    }
+
     // Visare som följer fingret/musen
     var guide = el("line", { y1: T, y2: T + ph, "class": "pg-guide", visibility: "hidden" }, svg);
     var mark = el("circle", { r: 5, "class": "pg-mark", visibility: "hidden" }, svg);
