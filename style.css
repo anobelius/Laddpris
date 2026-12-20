@@ -938,7 +938,7 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 
 /* Prisgraf (prisgraf.js) */
 .pgraf { position: relative; margin-top: 8px; min-height: 210px; touch-action: pan-y; }
-.pgraf svg { display: block; width: 100%; height: auto; overflow: visible; outline: none; -webkit-user-select: none; user-select: none; }
+.pgraf svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; outline: none; -webkit-user-select: none; user-select: none; }
 .pgraf svg:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
 .pg-grid line { stroke: var(--line); stroke-width: 1; }
 .pg-grid line.pg-zero { stroke: color-mix(in srgb, var(--muted) 45%, var(--line)); }
@@ -951,7 +951,7 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .pg-midnight { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 3; opacity: .6; }
 .pg-day { fill: var(--muted); font-size: 11px; font-weight: 600; }
 .pg-dot { fill: var(--brand); stroke: var(--card); stroke-width: 2; }
-.pg-pulse { fill: var(--brand); opacity: .25; transform-box: fill-box; transform-origin: center; animation: pg-pulse 2s ease-out infinite; }
+.pg-pulse { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--brand); opacity: .25; pointer-events: none; will-change: transform, opacity; animation: pg-pulse 2s ease-out infinite; }
 @keyframes pg-pulse { 0% { transform: scale(.6); opacity: .45; } 100% { transform: scale(1.9); opacity: 0; } }
 .pg-guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
 .pg-mark { fill: var(--card); stroke: var(--text); stroke-width: 2; }
@@ -981,21 +981,19 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .level::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .level-mid { --c: var(--mid-text); }
 .level-high { --c: var(--high-text); }
-/* Märket: pricken lyser och pulserar och märket glöder svagt, i sin egen färg (grön, gul eller röd). */
-.level { box-shadow: 0 0 10px color-mix(in srgb, var(--c) 28%, transparent); }
+/* Märket: pricken lyser och märket glöder och pulserar i sin egen färg (grön, gul eller röd).
+   Bara opacity och transform animeras, så att telefonen inte behöver rita om sidan i varje bildruta. */
+.level { position: relative; }
 .level::before { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--c) 70%, transparent); }
+.level::after {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 20px 3px color-mix(in srgb, var(--c) 48%, transparent); opacity: .35;
+}
 @media (prefers-reduced-motion: no-preference) {
-  .level { animation: level-glow 2.4s ease-in-out infinite; }
-  .level::before { animation: level-dot 2.4s ease-out infinite; }
-  @keyframes level-glow {
-    0%, 100% { box-shadow: 0 0 6px color-mix(in srgb, var(--c) 18%, transparent); }
-    50% { box-shadow: 0 0 20px 3px color-mix(in srgb, var(--c) 48%, transparent); }
-  }
-  @keyframes level-dot {
-    0% { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--c) 70%, transparent), 0 0 0 0 color-mix(in srgb, var(--c) 55%, transparent); }
-    70% { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--c) 70%, transparent), 0 0 0 8px color-mix(in srgb, var(--c) 0%, transparent); }
-    100% { box-shadow: 0 0 6px 1px color-mix(in srgb, var(--c) 70%, transparent), 0 0 0 0 color-mix(in srgb, var(--c) 0%, transparent); }
-  }
+  .level::after { will-change: opacity; animation: level-glow 2.4s ease-in-out infinite; }
+  .level::before { will-change: transform; animation: level-dot 2.4s ease-in-out infinite; }
+  @keyframes level-glow { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+  @keyframes level-dot { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
 }
 
 /* Egen laddeffekt */

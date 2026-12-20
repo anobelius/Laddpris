@@ -118,7 +118,9 @@
       pts.some(function (p, i) { if (p.start.getTime() <= opt.now && opt.now < p.end.getTime()) { nowI = i; return true; } return false; });
       if (nowI >= 0) {
         var ny = y(pts[nowI].price * 100);
-        el("circle", { cx: nx, cy: ny, r: 9, "class": "pg-pulse" }, svg);
+        // Pulsen är ett HTML-element ovanpå grafen (transform/opacity sköts av grafikkretsen),
+        // en animerad SVG-cirkel tvingar fram omräkning av hela sidans layout i varje bildruta.
+        var pulseAt = [nx / W * 100, ny / H * 100];
         el("circle", { cx: nx, cy: ny, r: 4.5, "class": "pg-dot" }, svg);
       }
     }
@@ -146,6 +148,13 @@
     var guide = el("line", { y1: T, y2: T + ph, "class": "pg-guide", visibility: "hidden" }, svg);
     var mark = el("circle", { r: 5, "class": "pg-mark", visibility: "hidden" }, svg);
     box.appendChild(svg);
+    if (typeof pulseAt !== "undefined" && pulseAt) {
+      var pulse = document.createElement("span");
+      pulse.className = "pg-pulse";
+      pulse.style.left = pulseAt[0] + "%";
+      pulse.style.top = pulseAt[1] + "%";
+      box.insertBefore(pulse, svg);
+    }
     var tip = document.createElement("div");
     tip.className = "pg-tip";
     tip.hidden = true;
