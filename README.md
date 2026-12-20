@@ -7,7 +7,7 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 - `app.js` – hämtning av priser från elprisetjustnu.se och alla beräkningar
 - `cars.js` – billistan (batteri, förbrukning, största AC-effekt `ac`, `fas: 1` för 1-fasbilar och ungefärlig snabbladdningstid 10–80 % `dc`). Alla bilar får en egen sida; `popular: true` visar bilen bland "Populära bilar" på startsidan.
 - `imorgon.js`, `effekt.js`, `brf.js`, `laddbox.js`, `snabb.js`, `elbensin.js`, `elhistorik.js` – kalkylatorerna på respektive sida
-- `laddstationer.js` – kartan på `laddstationer.html` (MapLibre GL 5 i `vendor/maplibre/`, BSD-licens; kartstilar från OpenFreeMap – gratis, ingen nyckel, kommersiell användning tillåten; ortsökning via Nominatim)
+- `laddstationer.js` – kartan på `laddstationer.html` (MapLibre GL 5 i `vendor/maplibre/`, BSD-licens, laddas först när kartan syns eller besökaren söker – sökvägen står i `data-lib` på `#ls-map`; kartstilar från OpenFreeMap – gratis, ingen nyckel, kommersiell användning tillåten; ortsökning via Nominatim)
 - `omrade.js` – elområdesväljaren (kalkylatorn, elpris imorgon och elprishistorik): klickbar Sverigekarta och spotpriset just nu i alla elområden. Kartan ligger i `scripts/elomraden.json` (Natural Earth via entsoe-py, MIT – se `scripts/elomraden-LICENSE.txt`) och ritas in av `scripts/bygg.js`
 - `prisgraf.js` – prisgrafen i kalkylatorn och på elpris imorgon: SVG-linje per kvart med färg efter pris, markering för nu och bästa laddfönster, visare med pris och tid
 - `marken/<märke>.webp` – märkesloggor (frilagda, 72 px höga). `MONO` i `scripts/bygg.js` anger mörka loggor som ljusas upp i mörkt läge. Märken utan logga får en förkortningsbricka

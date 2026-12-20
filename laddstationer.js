@@ -31,6 +31,7 @@
   var originName = "";    // ortens namn när originKind är "place"
   var me = null;          // besökarens position, om den delats: avstånden räknas härifrån
   var map = null;
+  var mapReady = null;    // löfte som blir klart när kartan skapats (laddas först när den behövs)
   var meMarker = null;
   var popup = null;
 
@@ -186,19 +187,20 @@
   }
 
   // Svenska namn på orter, länder och vatten, och färre ikoner (hållplatser, butiker)
-  // så att laddstationerna syns tydligt.
+  // så att laddstationerna syns tydligt. Reliefskuggningen (ett extra bildlager)
+  // tas bort – den kostade mest att rita på mobiler. Stilen ändras innan kartan ritas första
+  // gången – att ändra lagren efteråt får kartan att räkna om alla rutor en gång till.
   var SV_NAME = ["coalesce", ["get", "name:sv"], ["get", "name:latin"], ["get", "name"]];
-  function tidyStyle() {
-    map.getStyle().layers.forEach(function (l) {
-      if (/^poi_(r\d+|transit)$/.test(l.id)) {
-        map.setLayoutProperty(l.id, "visibility", "none");
-        return;
-      }
+  function tidyStyle(prev, style) {
+    style.layers = style.layers.filter(function (l) { return !/^poi_(r\d+|transit)$/.test(l.id) && l.type !== "raster"; });
+    delete style.sources.ne2_shaded;
+    style.layers.forEach(function (l) {
       var tf = l.layout && l.layout["text-field"];
       if (tf && JSON.stringify(tf).indexOf("name") !== -1 && JSON.stringify(tf).indexOf("\"ref\"") === -1) {
-        map.setLayoutProperty(l.id, "text-field", SV_NAME);
+        l.layout["text-field"] = SV_NAME;
       }
     });
+    return style;
   }
 
   function refreshMapData() {
@@ -222,7 +224,8 @@
     if (!window.maplibregl) throw new Error("ingen MapLibre");
     map = new maplibregl.Map({
       container: "ls-map",
-      style: STYLE,
+      // Skärmar med tät pixeltäthet (3x) får 2x: knappt synlig skillnad men mycket mindre att rita.
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       center: [16.5, 62.3],
       zoom: 3.9,
       minZoom: 3,
@@ -241,6 +244,7 @@
         "Popup.Close": "Stäng"
       }
     });
+    map.setStyle(STYLE, { transformStyle: tidyStyle });
     map.touchZoomRotate.disableRotation();
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     map.scrollZoom.disable();
@@ -249,7 +253,6 @@
     map.getContainer().addEventListener("mouseleave", function () { map.scrollZoom.disable(); });
 
     map.on("style.load", function () {
-      tidyStyle();
       if (all.length) addLayers();
     });
     // Källrutan visas hopfälld som en (i)-knapp, som i kartappar.
@@ -279,15 +282,49 @@
     map.on("moveend", function () {
       if (!busy && moved && origin) hereBtn.hidden = map.getZoom() < 9;
     });
+    if (me) placeMe();
   }
 
-  try {
-    initMap();
-  } catch (e) {
-    map = null;
-    $("ls-map").classList.add("ls-map-off");
-    $("ls-map").textContent = "Kartan kan inte visas i den här webbläsaren, men listan med närmaste laddstationer fungerar.";
+  // Kartbiblioteket (ca 1 MB) och kartan laddas först när kartan syns på skärmen
+  // eller när besökaren söker. Då går sidan snabbt att använda även på enklare
+  // mobiler, och listan med närmaste laddare fungerar utan att vänta på kartan.
+  function ensureMap() {
+    if (mapReady) return mapReady;
+    var el = $("ls-map");
+    el.textContent = "Laddar kartan …";
+    mapReady = new Promise(function (resolve, reject) {
+      if (window.maplibregl) return resolve();
+      var sc = document.createElement("script");
+      sc.src = el.getAttribute("data-lib");
+      sc.onload = resolve;
+      sc.onerror = reject;
+      document.body.appendChild(sc);
+    }).then(function () {
+      el.textContent = "";
+      el.classList.remove("ls-map-off");
+      initMap(); // lagren läggs till i "style.load" när stilen är klar
+      return map;
+    }).catch(function (e) {
+      map = null;
+      el.classList.add("ls-map-off");
+      el.textContent = "Kartan kan inte visas just nu, men listan med närmaste laddstationer fungerar.";
+      throw e;
+    });
+    mapReady.catch(function () {});
+    return mapReady;
   }
+
+  (function watchMap() {
+    var el = $("ls-map");
+    if (!("IntersectionObserver" in window)) { ensureMap(); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries.some(function (e) { return e.isIntersecting; })) {
+        io.disconnect();
+        ensureMap();
+      }
+    }, { threshold: 0.5 });
+    io.observe(el);
+  })();
 
   // ---------- Data ----------
 
@@ -339,12 +376,13 @@
       btn.className = "ls-name";
       btn.textContent = s.name;
       var showOnMap = function () {
-        if (!map) return;
-        busy = true;
-        map.jumpTo({ center: lngLat(s.pos), zoom: Math.max(map.getZoom(), 15) });
-        busy = false;
-        openPopup(s);
-        $("ls-map").scrollIntoView({ behavior: "smooth", block: "center" });
+        ensureMap().then(function () {
+          busy = true;
+          map.jumpTo({ center: lngLat(s.pos), zoom: Math.max(map.getZoom(), 15) });
+          busy = false;
+          openPopup(s);
+          $("ls-map").scrollIntoView({ behavior: "smooth", block: "center" });
+        }, function () {});
       };
       btn.addEventListener("click", showOnMap);
       head.appendChild(btn);
@@ -359,7 +397,7 @@
       body.appendChild(p);
       var actions = document.createElement("div");
       actions.className = "ls-actions";
-      if (map) {
+      if (!mapReady || map) {
         var mapBtn = document.createElement("button");
         mapBtn.type = "button";
         mapBtn.className = "ls-dir ls-onmap";
@@ -402,12 +440,16 @@
             : " Tryck på ”Visa laddare nära mig” för att se avstånden från dig.");
     }
     setStatus(msg);
-    if (fit && map) {
-      var b = new maplibregl.LngLatBounds(lngLat(origin), lngLat(origin));
-      shown.slice(0, 8).forEach(function (s) { b.extend(lngLat(s.pos)); });
-      busy = true;
-      map.fitBounds(b, { padding: 50, maxZoom: 15, duration: 900 });
-      map.once("moveend", function () { busy = false; });
+    if (fit) {
+      var from = origin;
+      ensureMap().then(function () {
+        if (origin !== from) return;
+        var b = new maplibregl.LngLatBounds(lngLat(from), lngLat(from));
+        shown.slice(0, 8).forEach(function (s) { b.extend(lngLat(s.pos)); });
+        busy = true;
+        map.fitBounds(b, { padding: 50, maxZoom: 15, duration: 900 });
+        map.once("moveend", function () { busy = false; });
+      }, function () {});
     }
     moved = false;
     hereBtn.hidden = true;
@@ -422,7 +464,10 @@
 
   function setMe(pos) {
     me = pos;
-    if (!map) return;
+    if (map) placeMe();
+  }
+
+  function placeMe() {
     if (!meMarker) {
       var el = document.createElement("div");
       el.className = "ls-me";
@@ -430,7 +475,7 @@
       el.setAttribute("role", "img");
       meMarker = new maplibregl.Marker({ element: el });
     }
-    meMarker.setLngLat(lngLat(pos)).addTo(map);
+    meMarker.setLngLat(lngLat(me)).addTo(map);
   }
 
   // Har besökaren redan tillåtit platsåtkomst för sajten hämtas positionen tyst,

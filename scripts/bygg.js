@@ -2096,7 +2096,8 @@ written.push(page({
   description: "Hitta närmaste laddstation för elbilen på kartan. Se snabbladdare och vanliga laddare nära dig eller på en ort, med uttag, effekt och vägbeskrivning.",
   active: "karta",
   css: `\n  <link rel="stylesheet" href="${ver("vendor/maplibre/maplibre-gl.css")}">`,
-  scripts: `\n  <script src="${ver("vendor/maplibre/maplibre-gl.js")}"></script>\n  <script src="${ver("laddstationer.js")}"></script>`,
+  // MapLibre laddas av laddstationer.js först när kartan behövs (data-lib).
+  scripts: `\n  <script src="${ver("laddstationer.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -2120,7 +2121,7 @@ written.push(page({
       </div>
       <p class="status" id="ls-status" role="status" aria-live="polite">Tryck på ”Visa laddare nära mig” eller sök på en ort.</p>
       <div class="ls-map-wrap">
-        <div id="ls-map" class="ls-map"></div>
+        <div id="ls-map" class="ls-map ls-map-off" data-lib="${ver("vendor/maplibre/maplibre-gl.js")}">Kartan visas här</div>
         <button type="button" class="btn ls-here" id="ls-here" hidden>Visa närmaste här</button>
       </div>
       <p class="hint ls-legend"><span class="ls-dot fast" aria-hidden="true"></span> Snabbladdare <span class="ls-dot" aria-hidden="true"></span> Vanlig laddare <span class="ls-dot me" aria-hidden="true"></span> Du. Siffrorna visar flera laddare på samma ställe – tryck för att zooma in. Uppgifter från OpenStreetMap, uppdateras varje vecka – nya stationer kan saknas och kartan visar inte om laddaren är ledig.</p>
