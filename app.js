@@ -786,6 +786,9 @@
       } else {
         summary.textContent = "Just nu är det billigaste tillfället – ladda direkt! " + info + ".";
       }
+      setRemind(best.start.getTime() > now + 1000
+        ? "Ladda bilen " + dayWord(best.start, data.today) + " kl. " + hm(best.start) + " (klar " + hm(best.end) + ")"
+        : null);
       // Morgondagens priser saknas: natten kan bli billigare än något som syns nu.
       if (!data.hasTomorrow) {
         summary.append(" Morgondagens priser kommer " + (hourOf(new Date(now)) < 13 ? "runt kl. 13" : "snart") +
@@ -795,6 +798,7 @@
       $("cost-best").removeAttribute("data-v");
       $("cost-best").textContent = "–";
       $("cost-best-sub").textContent = "Morgondagens priser saknas ännu";
+      setRemind(null);
       summary.textContent = "Laddningen sträcker sig längre än de priser som är publicerade. " +
         "Morgondagens priser kommer vanligtvis runt kl. 13. " + info + ".";
     }
@@ -946,6 +950,7 @@
       : "Kostnaden räknas på månadens snittpris hittills" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
         " öre/kWh för nätavgift, energiskatt och påslag. Det slutliga månadspriset blir klart när månaden är slut.";
     $("best-title").textContent = "Med timpris";
+    setRemind(null);
     if (best) {
       setVal($("cost-best"), best.cost, kr);
       $("cost-best-sub").textContent = "Om du laddar " + (best.start.getTime() <= now + 1000 ? "nu" : dayWord(best.start, data.today) + " kl. " + hm(best.start)) +
@@ -1006,6 +1011,19 @@
       document.body.removeChild(ta);
     });
   }
+  // "Påminn mig": öppnar mobilens delningsmeny, där Påminnelser finns. En webbsida kan inte
+  // själv skapa en påminnelse med tid, så tiden står i texten och läggs till i appen.
+  var remindText = null;
+  function setRemind(text) {
+    remindText = text;
+    if ($("remind")) $("remind").hidden = !text || !navigator.share;
+  }
+  if ($("remind-btn")) $("remind-btn").addEventListener("click", function () {
+    if (!remindText || !navigator.share) return;
+    countShare("paminnelse");
+    navigator.share({ text: remindText }).catch(function () {});
+  });
+
   (function initShare() {
     if (!$("share")) return;
     var nat = $("share-native");

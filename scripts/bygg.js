@@ -516,6 +516,10 @@ function calculator(area) {
       </div>
 
       <p class="summary car-only" id="summary"></p>
+      <div class="remind car-only" id="remind" hidden>
+        <button type="button" class="btn btn-secondary remind-btn" id="remind-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>Påminn mig</button>
+        <small class="hint">Välj Påminnelser i menyn och lägg till tiden.</small>
+      </div>
       <p class="hint fees-note car-only" id="fees-note"></p>
       <article class="card" id="chart-card">
         <div class="card-head">
