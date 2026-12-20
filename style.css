@@ -1047,3 +1047,32 @@ html[data-theme="dark"] .num-down { animation-name: num-down-dark; }
   .car-outline .ev-flow { opacity: .9; animation: ev-flow 1.6s linear infinite; }
   @keyframes ev-flow { to { stroke-dashoffset: 28; } }
 }
+
+/* Kortet "Laddning": knappar för laddeffekt, fält med enhet och reglage */
+.settings-title { margin: 0; font-size: 1.05rem; }
+.power-seg { --n: 3; }
+@media (min-width: 640px) { .power-seg { --n: 6; } }
+.power-seg span { padding: 9px 4px; font-size: .95rem; }
+.input-unit { position: relative; max-width: 220px; }
+.input-unit input { width: 100%; padding-right: 76px; }
+.input-unit span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .9rem; pointer-events: none; }
+.toggles { display: grid; border-top: 1px solid var(--line); }
+.toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 600; cursor: pointer; }
+.toggle:last-child { border-bottom: 0; padding-bottom: 0; }
+.toggle small { margin-left: 4px; color: var(--muted); font-weight: 400; font-size: .85rem; }
+.toggle input {
+  appearance: none; -webkit-appearance: none; flex: none; position: relative; margin: 0;
+  width: 44px; height: 26px; border-radius: 13px; background: var(--line); cursor: pointer;
+  transition: background .25s;
+}
+.toggle input::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .25s ease;
+}
+.toggle input:checked { background: var(--brand); }
+.toggle input:checked::after { transform: translateX(18px); }
+.toggle input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* Laddeffekt-knapparna ligger i två rader: ingen glidande markering, bara den valda knappen markeras */
+.power-seg::before { display: none; }
+.segmented.power-seg input:checked + span { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); box-shadow: 0 4px 14px color-mix(in srgb, var(--brand) 22%, transparent); }
+html[data-theme="dark"] .segmented.power-seg input:checked + span { color: var(--brand); }

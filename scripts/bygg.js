@@ -423,36 +423,45 @@ function calculator(area) {
           </div>
         </div>
 
-        <details class="advanced">
-          <summary>Fler inställningar</summary>
-          <div class="field-row">
-            <div class="field">
-              <label class="label" for="power">Laddeffekt</label>
-              <select id="power" name="power">
-                <option value="2.3">2,3 kW (vanligt uttag)</option>
-                <option value="3.7">3,7 kW (laddbox 1-fas)</option>
-                <option value="7.4">7,4 kW (laddbox 1-fas 32 A)</option>
-                <option value="11" selected>11 kW (laddbox 3-fas)</option>
-                <option value="22">22 kW (laddbox 3-fas 32 A)</option>
-                <option value="custom">Egen effekt …</option>
-              </select>
-              <div class="custom-power" id="custom-power-field" hidden>
-                <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
-                <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
-                <label class="check"><input type="checkbox" id="power-dc" name="power-dc"> Laddboxen ger likström (DC)</label>
-                <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger.</small>
-              </div>
-              <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning.html">Räkna på snabbladdning →</a></small>
-            </div>
-            <div class="field">
-              <label class="label" for="fees">Nätavgift, skatt och påslag (öre/kWh)</label>
-              <input id="fees" name="fees" type="number" min="0" max="500" step="1" value="80" inputmode="decimal">
-              <small class="hint">Inkl. moms: nätbolagets överföringsavgift, energiskatt och elhandlarens påslag. 80 öre är ett ungefärligt snitt – se din elräkning.</small>
-            </div>
+        </div>
+
+        <div class="card settings-card">
+        <h3 class="settings-title">Laddning</h3>
+        <div class="field">
+          <span class="label" id="power-label">Laddeffekt</span>
+          <div class="segmented power-seg" role="radiogroup" aria-labelledby="power-label">
+            <label><input type="radio" name="power-pick" value="2.3"><span>2,3 kW<small>Vanligt uttag</small></span></label>
+            <label><input type="radio" name="power-pick" value="3.7"><span>3,7 kW<small>Laddbox 1-fas</small></span></label>
+            <label><input type="radio" name="power-pick" value="7.4"><span>7,4 kW<small>1-fas 32 A</small></span></label>
+            <label><input type="radio" name="power-pick" value="11" checked><span>11 kW<small>Laddbox 3-fas</small></span></label>
+            <label><input type="radio" name="power-pick" value="22"><span>22 kW<small>3-fas 32 A</small></span></label>
+            <label><input type="radio" name="power-pick" value="custom"><span>Egen<small>Annan effekt</small></span></label>
           </div>
-          <label class="check"><input type="checkbox" id="vat" name="vat" checked> Räkna med moms (25 %)</label>
-          <label class="check"><input type="checkbox" id="losses" name="losses" checked> Räkna med laddförluster (ca 10 %)</label>
-        </details>
+          <select id="power" name="power" hidden aria-hidden="true" tabindex="-1">
+            <option value="2.3">2,3 kW</option>
+            <option value="3.7">3,7 kW</option>
+            <option value="7.4">7,4 kW</option>
+            <option value="11" selected>11 kW</option>
+            <option value="22">22 kW</option>
+            <option value="custom">Egen effekt</option>
+          </select>
+          <div class="custom-power" id="custom-power-field" hidden>
+            <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
+            <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
+            <label class="check"><input type="checkbox" id="power-dc" name="power-dc"> Laddboxen ger likström (DC)</label>
+            <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger.</small>
+          </div>
+          <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning.html">Räkna på snabbladdning →</a></small>
+        </div>
+        <div class="field">
+          <label class="label" for="fees">Nätavgift, skatt och påslag</label>
+          <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="1" value="80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
+          <small class="hint" id="fees-hint">Inkl. moms. Ungefärligt snitt – se din elräkning.</small>
+        </div>
+        <div class="toggles">
+          <label class="toggle"><span>Räkna med moms <small>25 %</small></span><input type="checkbox" role="switch" id="vat" name="vat" checked></label>
+          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+        </div>
         </div>
       </form>
     </section>
@@ -613,7 +622,7 @@ const INDEX_FAQ = [
   ["När kommer morgondagens elpris?",
     `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar ${NAME} även de billigaste tiderna i natt och i morgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
   ["Ingår nätavgift och skatt i priserna?",
-    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och elhandlarens påslag. Under &rdquo;Fler inställningar&rdquo; kan du ändra det till det som står på din elräkning.`]
+    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och elhandlarens påslag. I kortet &rdquo;Laddning&rdquo; kan du ändra det till det som står på din elräkning.`]
 ];
 
 const areaFaq = (area, info) => [
@@ -1924,7 +1933,7 @@ written.push(page({
     <p>Elpriserna sätts numera per kvart. ${NAME} använder kvartspriserna i beräkningen när de finns, och timpriser annars.</p>
 
     <h2>Var kommer elpriserna ifrån?</h2>
-    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och påslag. Under &rdquo;Fler inställningar&rdquo; kan du ändra det till det som står på din elräkning.</p>
+    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och påslag. I kortet &rdquo;Laddning&rdquo; kan du ändra det till det som står på din elräkning.</p>
 
     <h2>Hur exakt är det?</h2>
     <p>Beräkningarna är uppskattningar. Batteristorlekarna är ungefärliga, laddförlusterna varierar och bilen laddar ofta långsammare när batteriet närmar sig fullt. Se resultatet som en vägledning, inte som en exakt kostnad.</p>

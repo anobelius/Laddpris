@@ -566,6 +566,8 @@
     $("to-out").textContent = s.to + " %";
     $("custom-battery-field").hidden = s.car !== "custom";
     $("custom-power-field").hidden = s.powerSel !== "custom";
+    var pick = form.querySelector('input[name="power-pick"][value="' + s.powerSel + '"]');
+    if (pick) pick.checked = true;
     saveSettings(s);
     var noCar = !s.car;
     $("results").classList.toggle("no-car", noCar);
@@ -647,8 +649,8 @@
 
     $("fees-note").textContent = s.fees
       ? "Kostnaden räknas på elpriset" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
-        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ändra under Fler inställningar."
-      : "Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") + "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – lägg in dem under Fler inställningar för att se hela kostnaden.";
+        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ändra under Laddning ovan."
+      : "Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") + "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – lägg in dem under Laddning ovan för att se hela kostnaden.";
     var summary = $("summary");
     if (best) {
       var startTxt = best.start.getTime() <= now + 1000 ? "nu" : hm(best.start);
@@ -1065,6 +1067,10 @@
   }
   showChosen();
 
+  // Knapparna för laddeffekt styr den dolda listan som resten av koden läser.
+  form.querySelectorAll('input[name="power-pick"]').forEach(function (r) {
+    r.addEventListener("input", function () { $("power").value = r.value; });
+  });
   form.addEventListener("input", function (e) {
     if (e.target.id === "car-search") { openSuggest(); return; }
     if (e.target.name === "area") refresh(false);
