@@ -674,7 +674,7 @@ written.push(page({
     <section class="more">
       <h2>Fler priser och bilar</h2>
       <p>Elpris idag: ${Object.keys(AREAS).map((a) => `<a href="elpris-${a.toLowerCase()}.html">${a}&nbsp;${AREAS[a].city}</a>`).join(" · ")}</p>
-      <p><a href="elpris-imorgon.html">Se elpriset imorgon, timme för timme →</a><br><a href="elpris-historik.html">Elpris historik – snittpris per månad och år →</a><br><a href="bilar.html">Se alla bilar – laddkostnad och laddtid →</a></p>
+      <p><a href="elpris-imorgon.html">Se elpriset imorgon, timme för timme →</a><br><a href="elpris-historik.html">Elprishistorik – snittpris per månad och år →</a><br><a href="bilar.html">Se alla bilar – laddkostnad och laddtid →</a></p>
     </section>
 
     <section class="more">
@@ -715,7 +715,7 @@ for (const [area, info] of Object.entries(AREAS)) {
       <h2>Om elområde ${area}</h2>
       <p>${info.text}</p>
       <p>Priserna ovan är spotpriser från elbörsen. Morgondagens priser publiceras vanligtvis runt kl. 13, och då visar ${NAME} även de billigaste timmarna i natt och imorgon.</p>
-      <p><a href="elpris-imorgon.html">Se elpriset imorgon för ${area}, timme för timme →</a><br><a href="elpris-historik.html">Elpris historik för ${area} – per månad och år →</a></p>
+      <p><a href="elpris-imorgon.html">Se elpriset imorgon för ${area}, timme för timme →</a><br><a href="elpris-historik.html">Elprishistorik för ${area} – per månad och år →</a></p>
       <p><a href="guide.html">Tips: så laddar du elbilen billigast →</a></p>
     </section>
 
@@ -956,7 +956,7 @@ written.push(page({
 
 const FAQ_BRF = [
   ["Kan föreningen säga nej till att jag installerar en laddbox?",
-    "Sedan den 29 maj 2026 har bostadsrättshavare och hyresgäster i vissa fall rätt att begära att en laddningspunkt installeras på den egna parkeringsplatsen, på egen bekostnad. Föreningen får bara vägra om det finns befogad anledning. Det är föreningen som låter utföra installationen – du får inte göra den på egen hand."],
+    "Sedan den 29 maj 2026 har bostadsrättshavare och hyresgäster i vissa fall rätt att begära att en laddpunkt installeras på den egna parkeringsplatsen, på egen bekostnad. Föreningen får bara vägra om det finns befogad anledning. Det är föreningen som låter utföra installationen – du får inte göra den på egen hand."],
   ["Vem betalar laddningen i en bostadsrättsförening?",
     "Vanligast är att föreningen mäter hur mycket varje laddplats använder och tar betalt per kWh, ibland med en fast månadsavgift för platsen. Begär du en egen laddpunkt enligt den nya lagen betalar du själv installationen."],
   ["Kan föreningen få bidrag för laddplatser?",
@@ -1001,7 +1001,7 @@ written.push(page({
     <h2 id="lagen">Nya rätten att begära laddpunkt</h2>
     <p>Den 29 maj 2026 trädde nya regler i kraft som ska göra det lättare att ladda hemma i flerbostadshus. I korthet:</p>
     <ul>
-      <li>Har du en parkeringsplats i eller nära huset kan du som bostadsrättshavare eller hyresgäst begära att en laddningspunkt installeras där.</li>
+      <li>Har du en parkeringsplats i eller nära huset kan du som bostadsrättshavare eller hyresgäst begära att en laddpunkt installeras där.</li>
       <li>Föreningen eller hyresvärden får bara säga nej om det finns <strong>befogad anledning</strong>.</li>
       <li>Det är föreningen eller hyresvärden som låter utföra installationen, men <strong>du betalar</strong> kostnaden.</li>
     </ul>
@@ -1123,7 +1123,7 @@ if (HIST) {
       mainEntity: FAQ_HIST.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
     },
     body: `  <main class="wrap prose" data-start="${HIST.start}">
-    <h1>Elpris historik</h1>
+    <h1>Elprishistorik</h1>
     <p class="lead">Snittpriset på el per dag, månad och år i SE1–SE4 sedan 2022. Se hur elpriset har förändrats och hur det här året står sig mot tidigare år.</p>
     <p class="updated">Uppdateras varje dag · senaste data <time datetime="${today}" id="hist-end">${todayTxt}</time></p>
 
@@ -1490,7 +1490,7 @@ const FAQ_VINTER = [
         </tbody>
       </table>
     </div>
-    <p>En kall vintermånad kan alltså kosta några hundralappar mer än en sommarmånad. Elbilen är ändå oftast billigare per mil än en bensinbil – <a href="elbil-eller-bensinbil.html">jämför här</a>. Se hur elpriset brukar variera över året i <a href="elpris-historik.html">elpris historik</a>.</p>
+    <p>En kall vintermånad kan alltså kosta några hundralappar mer än en sommarmånad. Elbilen är ändå oftast billigare per mil än en bensinbil – <a href="elbil-eller-bensinbil.html">jämför här</a>. Se hur elpriset brukar variera över året i <a href="elpris-historik.html">elprishistoriken</a>.</p>
 
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ_VINTER.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
@@ -1560,9 +1560,8 @@ written.push(page({
     <p>Priserna ändras ofta. <strong>Kontrollera alltid priset i operatörens app eller på laddaren</strong> innan du börjar ladda.</p>
 
     <h2 id="abonnemang">När lönar sig ett abonnemang?</h2>
-    <p>Ett abonnemang sänker priset per kWh mot en fast månadsavgift. Det lönar sig när du snabbladdar så mycket att rabatten blir större än avgiften:</p>
-    <p><strong>Månadsavgift ÷ (pris utan abonnemang − pris med abonnemang) = antal kWh per månad</strong> som du behöver snabbladda för att abonnemanget ska löna sig.</p>
-    <p>Exempel: 135 kr ÷ (6,50 − 3,90 kr) ≈ 52 kWh i månaden. Det är ungefär en laddning från 10 till 80 procent i en mellanstor elbil. Snabbladdar du sällan är det billigare att betala per tillfälle. Kan du avsluta abonnemanget månadsvis kan du ha det bara de månader du åker långt.</p>
+    <p>Ett abonnemang sänker priset per kWh mot en fast månadsavgift. <strong>Tumregel: det lönar sig om du snabbladdar mer än ungefär 50 kWh i månaden</strong> – ungefär en laddning från 10 till 80 procent i en mellanstor elbil. Snabbladdar du sällan är det billigare att betala per tillfälle. Kan du avsluta abonnemanget månadsvis kan du ha det bara de månader du åker långt.</p>
+    <p>Vill du räkna exakt: dela månadsavgiften med hur mycket billigare varje kWh blir. Exempel: 135 kr ÷ (6,50 − 3,90 kr) ≈ 52 kWh i månaden. Räknaren nedan gör det åt dig.</p>
 
     <h2 id="raknare">Räkna på din bil</h2>
     <div class="card">
@@ -1878,7 +1877,7 @@ written.push(page({
     ${adBox("laddbox", "Jämför laddboxar och installation", "Få priser på laddbox inklusive installation från flera leverantörer.")}
 
     <h2 id="skattereduktion">Skattereduktion för grön teknik</h2>
-    <p>Installerar du en laddbox i din bostad kan du få skattereduktion för grön teknik. Den har gällt 50 procent av kostnaden för arbete och material, upp till 50 000 kronor per person och år. Avdraget görs oftast direkt på fakturan av installatören, på samma sätt som rot-avdraget. Skattereduktionen gäller själva laddpunkten med kabeldragning, men inte en ny eller utökad elcentral. Köper du laddboxen själv från någon annan än installatören gäller den bara arbetet.</p>
+    <p>Installerar du en laddbox i din bostad kan du få skattereduktion för grön teknik. Avdraget är 50 procent av kostnaden för arbete och material, upp till 50 000 kronor per person och år. Avdraget görs oftast direkt på fakturan av installatören, på samma sätt som rot-avdraget. Skattereduktionen gäller själva laddpunkten med kabeldragning, men inte en ny eller utökad elcentral. Köper du laddboxen själv från någon annan än installatören gäller den bara arbetet.</p>
     <p>Regler och nivåer kan ändras – kontrollera vad som gäller just nu hos <a href="https://www.skatteverket.se" rel="noopener" target="_blank">Skatteverket</a> innan du beställer.</p>
 
     <h2 id="smart">Smarta funktioner som sparar pengar</h2>
@@ -2005,7 +2004,7 @@ written.push(page({
     <p class="lead">${NAME} är ett gratis verktyg som hjälper dig att ladda elbilen när elen är som billigast.</p>
 
     <h2>Så fungerar det</h2>
-    <p>Varje dag hämtar sajten dagens spotpriser för ditt elområde (SE1–SE4) och, när de har publicerats runt kl. 13, även morgondagens priser. Utifrån bilens batteristorlek, laddnivåerna du väljer och laddeffekten räknar ${NAME} ut hur mycket energi som behövs, vad det kostar att börja ladda direkt och vilket sammanhängande laddfönster som blir billigast idag och i natt.</p>
+    <p>Varje dag hämtar sajten dagens spotpriser för ditt elområde (SE1–SE4) och, när de har publicerats runt kl. 13, även morgondagens priser. Utifrån bilens batteristorlek, laddnivåerna du väljer och laddeffekten räknar ${NAME} ut hur mycket energi som behövs, vad det kostar att börja ladda direkt och vilket sammanhängande laddfönster som blir billigast idag och i natt. Har du månadspris eller fast pris i stället för timpris kan du välja det, så räknar kalkylatorn med ditt pris och visar vad samma laddning hade kostat med timpris.</p>
     <p>Elpriserna sätts numera per kvart. ${NAME} använder kvartspriserna i beräkningen när de finns, och timpriser annars.</p>
 
     <h2>Var kommer elpriserna ifrån?</h2>
@@ -2019,7 +2018,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Annonslänkar är alltid märkta med <strong>&rdquo;Annonslänk&rdquo;</strong>. Provisionen påverkar inte hur elpriserna eller laddkostnaderna räknas ut.</p>
 
 ` : ""}    <h2>Integritet</h2>
-    <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (elområde, bil, laddnivåer och ljust eller mörkt läge) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
+    <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bil, laddnivåer, körsträcka, elavtal, priser du fyllt i och ljust eller mörkt läge) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
