@@ -705,8 +705,9 @@ for (const [area, info] of Object.entries(AREAS)) {
     jsonld: { "@context": "https://schema.org", ...faqLd(areaFaq(area, info)) },
     body: `  <main class="wrap" data-area="${area}">
     <section class="intro">
-      <p class="eyebrow">Elområde ${area} · ${info.city} och ${info.city2}</p>
+      <p class="eyebrow">Elområde ${area}</p>
       <h1>Elpris idag i ${area} – när är det billigast att ladda?</h1>
+      <p class="area-today" id="area-today" hidden></p>
       <p>Dagens elpriser för elområde ${area}, som bland annat omfattar ${info.cities}. Välj bil och laddnivå så räknar ${NAME} ut vad laddningen kostar och när det är billigast.</p>
     </section>
 

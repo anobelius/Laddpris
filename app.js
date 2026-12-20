@@ -438,7 +438,15 @@
   }
 
   function saveSettings(s) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) { /* privat läge */ }
+    try {
+      // Elområdessidorna (elpris-se1 m.fl.) ändrar inte det sparade elområdet.
+      if (document.querySelector("[data-area]")) {
+        var old = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+        s = Object.assign({}, s);
+        if (old.area) s.area = old.area; else delete s.area;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+    } catch (e) { /* privat läge */ }
   }
 
   function restoreSettings() {
@@ -1065,6 +1073,22 @@
     setVal($("today-avg"), sum / weight, ore);
     setVal($("today-max"), effectivePrice(max.spot, sp), ore);
     $("today-max-t").textContent = "kl. " + hm(max.start) + "–" + hm(max.end);
+    // Elområdessidorna: kort sammanfattning direkt under rubriken.
+    var top = $("area-today");
+    if (top) {
+      var t = Date.now();
+      var cur = today.filter(function (sl) { return sl.start.getTime() <= t && sl.end.getTime() > t; })[0];
+      top.textContent = "";
+      var b = document.createElement("strong");
+      var vatTxt = s.vat ? " inkl. moms" : " exkl. moms";
+      b.textContent = (cur ? "Just nu " + ore(effectivePrice(cur.spot, sp)) : "Snitt idag " + ore(sum / weight)) + "/kWh" + vatTxt;
+      var link = document.createElement("a");
+      link.href = "#chart-card";
+      link.textContent = "Se diagrammet ↓";
+      top.append(b, " · idag lägst " + ore(effectivePrice(min.spot, sp)) + " kl. " + hm(min.start) + ", högst " +
+        ore(effectivePrice(max.spot, sp)) + " kl. " + hm(max.start) + ". ", link);
+      top.hidden = false;
+    }
   }
 
   function renderCheapest(slots, s, now, data) {
@@ -1343,6 +1367,11 @@
   });
   form.addEventListener("input", function (e) {
     if (e.target.id === "car-search") { openSuggest(); return; }
+    // På en elområdessida öppnar ett annat elområde det områdets sida.
+    if (pageArea && e.target.name === "area" && e.target.value !== pageArea.getAttribute("data-area")) {
+      location.href = "elpris-" + e.target.value.toLowerCase();
+      return;
+    }
     if (e.target.name === "area") refresh(false);
     else render();
   });

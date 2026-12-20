@@ -138,6 +138,7 @@ nav a[aria-current="page"] { color: var(--text); background: var(--brand-soft); 
   letter-spacing: -.02em;
 }
 .intro p { margin: 0; color: var(--muted); }
+.intro .area-today { margin: 6px 0 10px; color: var(--text); }
 
 /* Cards */
 .card {
@@ -1104,3 +1105,4 @@ html[data-theme="dark"] .num-down { animation-name: num-down-dark; }
 html[data-theme="dark"] .segmented.power-seg input:checked + span { color: var(--brand); }
 .contract-seg { --n: 3; }
 .contract-fixed { margin-top: 10px; }
+#chart-card { scroll-margin-top: 72px; }
