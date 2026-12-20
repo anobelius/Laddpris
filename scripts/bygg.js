@@ -17,8 +17,8 @@ const NAME = "Elladd";
 const UPDATED = new Date().toISOString().slice(0, 10);
 // Senast uppdaterad på guiderna: ändra datumet när innehållet (regler, priser, fakta) ses över.
 const GUIDE_DATES = {
-  "guide.html": "2026-12-17",
-  "laddbox.html": "2026-12-16",
+  "guide.html": "2026-12-20",
+  "laddbox.html": "2026-12-20",
   "effektavgift.html": "2026-12-16",
   "elavtal-elbil.html": "2026-12-20",
   "ladda-bostadsratt.html": "2026-12-16",
@@ -1503,7 +1503,7 @@ const FAQ_VINTER = [
     </ol>
 
     <h2 id="kostnad">Vad kostar vintern extra?</h2>
-    <p>Vintern blir dyrare av två skäl: bilen drar mer el, och elpriset är ofta högre på vintern. Ett exempel med en bil som drar ${fmt(vMil, 1)} kWh/mil i milt väder och kör ${vMon} mil i månaden:</p>
+    <p>Vintern blir dyrare av två skäl: bilen drar mer el, och elpriset är ofta högre på vintern. Ett exempel med en bil som drar ${fmt(vMil, 1)} kWh/mil i milt väder (ca ${fmt(vMil / LOSS, 1)} kWh med laddförluster) och kör ${vMon} mil i månaden:</p>
     <div class="table-scroll">
       <table class="price-table sn-table">
         <thead><tr><th scope="col">Läge</th><th scope="col">Per mil</th><th scope="col">Per månad</th></tr></thead>
@@ -1802,7 +1802,7 @@ written.push(page({
     <p>Har ditt nätbolag något av detta kan det löna sig att ladda på natten även med fast pris eller månadspris.</p>
 
     <h2 id="rakna">Räkna på ditt avtal</h2>
-    <p>Välj ditt elavtal under <strong>Laddning</strong> i <a href="./">kalkylatorn</a>. Med månadspris hämtar vi månadens snittpris hittills, och med fast pris skriver du in priset i ditt avtal. Kalkylatorn visar då vad laddningen kostar och vad den hade kostat med timpris.</p>
+    <p>Välj ditt elavtal i <a href="./">kalkylatorns</a> inställningar – har du redan valt bil trycker du på <strong>Ändra</strong>. Med månadspris hämtar vi månadens snittpris hittills, och med fast pris skriver du in priset i ditt avtal. Kalkylatorn visar då vad laddningen kostar och vad den hade kostat med timpris.</p>
     <p>Vill du se hur priset har varierat över tid finns <a href="elpris-historik.html">elprishistoriken</a>.</p>
 
     <h2 id="fragor">Vanliga frågor</h2>
@@ -1868,7 +1868,7 @@ written.push(page({
         <thead><tr><th>Typ</th><th>Effekt</th><th>Passar för</th></tr></thead>
         <tbody>
           <tr><td>1-fas 16 A</td><td>3,7 kW</td><td>Kortare pendling, mindre batteri</td></tr>
-          <tr><td>1-fas 32 A</td><td>7,4 kW</td><td>Vanligt i vissa bilar och äldre hus</td></tr>
+          <tr><td>1-fas 32 A</td><td>7,4 kW</td><td>För bilar som bara laddar på en fas</td></tr>
           <tr><td>3-fas 16 A</td><td>11 kW</td><td>Det vanligaste valet i villa</td></tr>
           <tr><td>3-fas 32 A</td><td>22 kW</td><td>Sällan nödvändigt – få bilar klarar det</td></tr>
         </tbody>
@@ -1972,16 +1972,10 @@ written.push(page({
       <a href="#elavtal">Välj rätt elavtal</a>
       <a href="#schemalagg">Schemalägg laddningen</a>
       <a href="#laddbox">Laddbox eller uttag</a>
-      <a href="laddbox.html">Guide: välja laddbox</a>
-      <a href="effektavgift.html">Guide: effektavgift</a>
-      <a href="elavtal-elbil.html">Guide: välja elavtal</a>
-      <a href="ladda-bostadsratt.html">Ladda i bostadsrätt</a>
-      <a href="snabbladdning.html">Vad kostar snabbladdning?</a>
-      <a href="elbil-eller-bensinbil.html">Elbil eller bensinbil?</a>
-      <a href="elbil-vinter.html">Elbil på vintern</a>
       <a href="#laddniva">Rätt laddnivå</a>
       <a href="#effektavgift">Håll koll på effekten</a>
       <a href="#fragor">Vanliga frågor</a>
+      <a href="#fler-guider">Fler guider</a>
     </nav>
 
     <h2 id="ratt-tid">1. Ladda när elen är billig</h2>
@@ -2011,6 +2005,17 @@ written.push(page({
 
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+
+    <h2 id="fler-guider">Fler guider</h2>
+    <ul class="guide-list">
+      <li><a href="laddbox.html">Laddbox – vilken ska du välja?</a></li>
+      <li><a href="elavtal-elbil.html">Timpris, månadspris eller fast pris?</a></li>
+      <li><a href="effektavgift.html">Effektavgift och elbil</a></li>
+      <li><a href="ladda-bostadsratt.html">Ladda elbil i bostadsrätt</a></li>
+      <li><a href="elbil-vinter.html">Elbil på vintern</a></li>
+      <li><a href="snabbladdning.html">Vad kostar snabbladdning?</a></li>
+      <li><a href="elbil-eller-bensinbil.html">Elbil eller bensinbil?</a></li>
+    </ul>
 
     <p class="cta-row"><a class="btn" href="./">Räkna ut din laddkostnad</a></p>
   </main>`
