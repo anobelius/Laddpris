@@ -803,8 +803,8 @@
   function renderMonths(s, data) {
     var card = $("month-card");
     var arr = monthFile && monthFile[s.area];
-    // Visas bara för den som valt månadspris – för andra blir det dubbel information.
-    if (s.contract !== "month" || !arr || !monthFile.start) { card.hidden = true; return; }
+    // Visas för månadspris och fast pris – för timpris blir det dubbel information.
+    if (s.contract === "hour" || !arr || !monthFile.start) { card.hidden = true; return; }
     var vatF = s.vat ? 1.25 : 1;
     var d0 = Date.UTC(+monthFile.start.slice(0, 4), +monthFile.start.slice(5, 7) - 1, +monthFile.start.slice(8, 10));
     var y = +data.today.slice(0, 4), m = +data.today.slice(5, 7) - 1;
