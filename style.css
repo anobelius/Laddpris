@@ -67,19 +67,30 @@ a { color: var(--brand); }
 }
 
 /* Header */
+/* Svävande header: en rundad list med luft runt om som ligger kvar överst vid scroll.
+   Heltäckande bakgrund (ingen oskärpa bakom) så att scrollningen förblir lätt i mobilen. */
 .site-header {
-  background: var(--card);
-  border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
   z-index: 10;
+  padding: 8px 10px 0;
+  pointer-events: none;
 }
 .header-inner {
+  pointer-events: auto;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   height: 56px;
+  max-width: 748px;
+  padding: 0 8px 0 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 6px 24px rgba(16, 24, 22, .10), 0 1px 3px rgba(16, 24, 22, .06);
 }
+html[data-theme="dark"] .header-inner { box-shadow: 0 8px 28px rgba(0, 0, 0, .45); }
 .logo {
   display: flex;
   align-items: center;
