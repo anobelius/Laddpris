@@ -1139,9 +1139,9 @@
     if (st) { smart = st.smart * 1.25; avg = st.avg * 1.25; }
     var mine = s.contract === "fixed" ? 2 : s.contract === "month" ? 1 : 0;
     var rows = [
-      { name: "Timpris + smart laddning", desc: "laddar under dygnets billigaste timmar", price: smart },
-      { name: "Rörligt månadspris", desc: st ? "snittet de senaste 30 dagarna" : "ungefär dygnets snittpris", price: avg },
-      { name: "Fast pris", desc: fixedOre ? "ditt pris" : "fyll i ditt pris ovan", price: fixedOre ? fixedOre / 100 : null }
+      { name: "Timpris + smart laddning", desc: "Laddar under dygnets billigaste timmar", price: smart },
+      { name: "Rörligt månadspris", desc: st ? "Snittet de senaste 30 dagarna" : "Ungefär dygnets snittpris", price: avg },
+      { name: "Fast pris", desc: fixedOre ? "Ditt pris" : "Fyll i ditt pris ovan", price: fixedOre ? fixedOre / 100 : null }
     ];
     rows[mine].mine = true;
     rows.forEach(function (r) { r.month = r.price == null ? null : r.price * monthKwh; });
