@@ -35,6 +35,8 @@ node scripts/bilder.js   # bara om ikoner/delningsbild ändrats (kräver Playwri
 
 Inget byggsteg behövs på servern – de genererade filerna committas.
 
+Vid varje push och pull request kör GitHub Actions (`.github/workflows/kontroll.yml`) `bygg.js`, kontrollerar att de committade filerna är exakt det bygget skriver (alltså att ingen glömt köra bygget eller redigerat HTML direkt) och letar efter trasiga interna länkar och #ankare med `node scripts/kolla-lankar.js`. Länkkollen kan också köras lokalt innan du committar.
+
 ## Affiliatelänk
 
 Knapparna "Jämför elavtal" (`compare-btn`) och laddboxknappen (`laddbox-btn`) har `href="#"` som platshållare. Byt `href` i `scripts/bygg.js` (elavtal i funktionen `ad()`, laddbox där `laddbox-btn` står) och kör byggskriptet.
