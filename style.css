@@ -1135,3 +1135,12 @@ html[data-theme="dark"] .lc-pill.high text, html[data-theme="dark"] .lc-pill.low
 .pg-pill-low rect { fill: var(--low); }
 .pg-pill-high text, .pg-pill-low text { fill: #fff; }
 html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low text { fill: #0e1513; }
+
+/* Ihopfällda inställningar */
+.settings.collapsed .collapsible { display: none; }
+.settings-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.settings-summary .ss-text { display: grid; gap: 4px; min-width: 0; }
+.settings-summary p { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.settings-summary .ss-edit { flex: 0 0 auto; width: auto; min-height: 40px; padding: 0 18px; }
+#car-card { scroll-margin-top: 72px; }
+#car-card:focus { outline: none; }

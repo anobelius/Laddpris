@@ -636,6 +636,23 @@
     el.classList.toggle("error", !!isError);
   }
 
+  // Ihopfällda inställningar: för den som redan har valt bil visas bil och laddning som en rad.
+  function renderSettingsSummary(s) {
+    var out = $("settings-summary-text");
+    if (!out) return;
+    var name = s.car === "custom" ? "Annan bil, " + num(s.battery) + " kWh" : carLabel(s.car);
+    var ct = s.contract === "fixed" ? "Fast pris" + (s.contractFixed ? " " + num(s.contractFixed) + " öre" : "")
+      : s.contract === "month" ? "Månadspris" : "Timpris";
+    out.textContent = [name, s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", num(s.powerRaw) + "\u00a0kW", ct.replace(/ (?=\d|öre)/g, "\u00a0")].join(" · ");
+  }
+  function setCollapsed(c) {
+    if (!$("settings-summary")) return;
+    form.classList.toggle("collapsed", c);
+    $("settings-summary").hidden = !c;
+    $("settings-edit").setAttribute("aria-expanded", String(!c));
+    if (currentSlots) render();
+  }
+
   function render() {
     renderPhoto();
     var s = readSettings();
@@ -648,6 +665,7 @@
     var pick = form.querySelector('input[name="power-pick"][value="' + s.powerSel + '"]');
     if (pick) pick.checked = true;
     renderContractNote(s);
+    renderSettingsSummary(s);
     saveSettings(s);
     var noCar = !s.car;
     $("results").classList.toggle("no-car", noCar);
@@ -737,10 +755,11 @@
       $("cost-now-sub").textContent = "Inget pris för just nu";
     }
 
+    var where = form.classList.contains("collapsed") ? "via knappen Ändra ovan" : "under Laddning ovan";
     $("fees-note").textContent = s.fees
       ? "Kostnaden räknas på elpriset" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
-        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ändra under Laddning ovan."
-      : "Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") + "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – lägg in dem under Laddning ovan för att se hela kostnaden.";
+        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ändra " + where + "."
+      : "Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") + "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – lägg in dem " + where + " för att se hela kostnaden.";
     var summary = $("summary");
     if (best) {
       var startTxt = best.start.getTime() <= now + 1000 ? "nu" : hm(best.start);
@@ -1312,7 +1331,7 @@
     }
     $("permil-note").textContent = "Endast drivmedel – inte skatt, försäkring eller service. " +
       "Elpriset är inkl. moms" + (s.losses ? " och laddförluster" : "") +
-      ". Körsträckan hämtas från Körsträcka ovan.";
+      ". Körsträckan hämtas från " + (form.classList.contains("collapsed") ? "dina inställningar ovan." : "Körsträcka ovan.");
   }
 
   // ---------- Uppstart ----------
@@ -1353,6 +1372,8 @@
   populateCars();
   initCarSearch();
   restoreSettings();
+  // Har besökaren redan valt bil fälls bil- och laddningsinställningarna ihop.
+  var startCollapsed = !!$("car").value;
   // Elområdessidor (t.ex. elpris-se3.html) startar alltid i sitt eget område.
   var pageArea = document.querySelector("[data-area]");
   if (pageArea) {
@@ -1365,6 +1386,12 @@
     $("car").value = pageCar.getAttribute("data-car");
   }
   showChosen();
+  setCollapsed(startCollapsed);
+  if ($("settings-edit")) $("settings-edit").addEventListener("click", function () {
+    setCollapsed(false);
+    $("car-card").focus({ preventScroll: true });
+    $("car-card").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  });
 
   // Knapparna för laddeffekt styr den dolda listan som resten av koden läser.
   form.querySelectorAll('input[name="power-pick"]').forEach(function (r) {

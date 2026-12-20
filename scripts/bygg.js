@@ -392,7 +392,15 @@ function calculator(area) {
         </div>
         </div>
 
-        <div class="card settings-card">
+        <div class="card settings-summary" id="settings-summary" hidden>
+          <div class="ss-text">
+            <span class="label">Dina inställningar</span>
+            <p id="settings-summary-text"></p>
+          </div>
+          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="car-card charge-card">Ändra</button>
+        </div>
+
+        <div class="card settings-card collapsible" id="car-card" tabindex="-1">
         <div class="field">
           <label class="label" for="car-search">Bilmodell</label>
           <div class="car-search-wrap">
@@ -432,7 +440,7 @@ function calculator(area) {
 
         </div>
 
-        <div class="card settings-card">
+        <div class="card settings-card collapsible" id="charge-card">
         <h3 class="settings-title">Laddning</h3>
         <div class="field">
           <span class="label" id="contract-label">Elavtal</span>
@@ -504,19 +512,6 @@ function calculator(area) {
 
       <p class="summary car-only" id="summary"></p>
       <p class="hint fees-note car-only" id="fees-note"></p>
-      <div class="share car-only" id="share">
-        <span class="share-label">Dela resultatet:</span>
-        <button type="button" class="share-btn" id="share-native" hidden>Dela</button>
-        <a class="share-btn" id="share-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
-        <a class="share-btn" id="share-fb" href="#" target="_blank" rel="noopener">Facebook</a>
-        <a class="share-btn" id="share-mail" href="#">E-post</a>
-        <button type="button" class="share-btn" id="share-copy">Kopiera länk</button>
-        <span class="share-done" id="share-done" role="status" aria-live="polite"></span>
-      </div>
-      <p class="hint save-tip car-only">Dina val sparas i den här webbläsaren. Spara sidan som bokmärke eller lägg den på hemskärmen (via Dela-menyn i mobilen) – nästa gång ser du direkt när det är billigast att ladda.</p>
-
-      ${ad("Hitta ett elavtal med timpris", "Jämför elavtal och se vad du kan spara på laddningen.")}
-
       <article class="card" id="chart-card">
         <div class="card-head">
           <h2>Elpriset idag och imorgon</h2>
@@ -535,6 +530,19 @@ function calculator(area) {
           <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
         </div>
       </article>
+
+      <div class="share car-only" id="share">
+        <span class="share-label">Dela resultatet:</span>
+        <button type="button" class="share-btn" id="share-native" hidden>Dela</button>
+        <a class="share-btn" id="share-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="share-btn" id="share-fb" href="#" target="_blank" rel="noopener">Facebook</a>
+        <a class="share-btn" id="share-mail" href="#">E-post</a>
+        <button type="button" class="share-btn" id="share-copy">Kopiera länk</button>
+        <span class="share-done" id="share-done" role="status" aria-live="polite"></span>
+      </div>
+      <p class="hint save-tip car-only">Dina val sparas i den här webbläsaren. Spara sidan som bokmärke eller lägg den på hemskärmen (via Dela-menyn i mobilen) – nästa gång ser du direkt när det är billigast att ladda.</p>
+
+      ${ad("Hitta ett elavtal med timpris", "Jämför elavtal och se vad du kan spara på laddningen.")}
 
       <article class="card" id="month-card" hidden>
         <h2>Elpriset per månad</h2>
