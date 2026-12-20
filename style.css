@@ -420,6 +420,8 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 
 /* Jämför elavtal */
 .cmp-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 6px; }
+#permil-form { grid-template-columns: repeat(2, 1fr); }
+.mil-field { margin-top: 14px; }
 .cmp-rows { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
 .cmp-rows li {
   padding: 10px 12px;

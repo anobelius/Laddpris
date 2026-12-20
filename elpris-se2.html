@@ -88,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=8c33ac3a">
+  <link rel="stylesheet" href="style.css?v=3869a671">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -209,6 +209,11 @@
           </div>
         </div>
         <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
+        <div class="field mil-field">
+          <label class="label" for="cmp-mil">Körsträcka</label>
+          <div class="input-unit"><input id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
+          <small class="hint" id="mil-hint">Används för månads- och årskostnaden längre ner.</small>
+        </div>
 
         </div>
 
@@ -228,9 +233,9 @@
           <span class="label" id="power-label">Laddeffekt</span>
           <div class="segmented power-seg" role="radiogroup" aria-labelledby="power-label">
             <label><input type="radio" name="power-pick" value="2.3"><span>2,3 kW<small>Vanligt uttag</small></span></label>
-            <label><input type="radio" name="power-pick" value="3.7"><span>3,7 kW<small>Laddbox 1-fas</small></span></label>
-            <label><input type="radio" name="power-pick" value="7.4"><span>7,4 kW<small>1-fas 32 A</small></span></label>
-            <label><input type="radio" name="power-pick" value="11" checked><span>11 kW<small>Laddbox 3-fas</small></span></label>
+            <label><input type="radio" name="power-pick" value="3.7"><span>3,7 kW<small>Laddbox 16 A</small></span></label>
+            <label><input type="radio" name="power-pick" value="7.4"><span>7,4 kW<small>Laddbox 32 A</small></span></label>
+            <label><input type="radio" name="power-pick" value="11" checked><span>11 kW<small>Vanligast laddbox</small></span></label>
             <label><input type="radio" name="power-pick" value="22"><span>22 kW<small>3-fas 32 A</small></span></label>
             <label><input type="radio" name="power-pick" value="custom"><span>Egen<small>Annan effekt</small></span></label>
           </div>
@@ -256,7 +261,6 @@
           <small class="hint" id="fees-hint">Inkl. moms. Ungefärligt snitt – se din elräkning.</small>
         </div>
         <div class="toggles">
-          <label class="toggle"><span>Räkna med moms <small>25 %</small></span><input type="checkbox" role="switch" id="vat" name="vat" checked></label>
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
         </div>
         </div>
@@ -330,22 +334,7 @@
 
       <article class="card car-only" id="compare-card">
         <h2>Lönar sig timpris för dig?</h2>
-        <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna.</p>
-        <form id="compare-form" class="cmp-form" autocomplete="off">
-          <div class="field">
-            <label class="label" for="cmp-mil">Mil/månad</label>
-            <input id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal">
-          </div>
-          <div class="field">
-            <label class="label" for="cmp-kwh">kWh/mil</label>
-            <input id="cmp-kwh" name="cmp-kwh" type="number" min="0.5" max="5" step="0.05" placeholder="1,6" inputmode="decimal">
-          </div>
-          <div class="field">
-            <label class="label" for="cmp-fixed">Fast pris</label>
-            <input id="cmp-fixed" name="cmp-fixed" type="number" min="0" max="1000" step="1" placeholder="öre" inputmode="decimal">
-          </div>
-        </form>
-        <p class="hint">Fast pris i öre/kWh inkl. moms, som det står i avtalet. Förbrukningen fylls i efter vald bil om du lämnar fältet tomt.</p>
+        <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna och körsträckan du angett ovan.</p>
         <ul class="cmp-rows" id="compare-rows"></ul>
         <p class="summary" id="compare-summary"></p>
         <p class="hint" id="compare-note"></p>
@@ -357,10 +346,6 @@
         <p class="hint">Elbilen jämfört med en bensinbil, räknat på ditt elpris.</p>
         <form id="permil-form" class="cmp-form" autocomplete="off">
           <div class="field">
-            <label class="label" for="pm-grid">Nät + skatt</label>
-            <input id="pm-grid" name="pm-grid" type="number" min="0" max="500" step="1" value="80" inputmode="decimal">
-          </div>
-          <div class="field">
             <label class="label" for="pm-petrol">Bensin kr/l</label>
             <input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="18" inputmode="decimal">
           </div>
@@ -369,7 +354,7 @@
             <input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.6" inputmode="decimal">
           </div>
         </form>
-        <p class="hint">Nätavgift och energiskatt i öre/kWh inkl. moms – se din elräkning. Ändra bensinpriset till dagens pris vid din mack. <a href="elbil-eller-bensinbil">Jämför även med diesel →</a></p>
+        <p class="hint">Elpriset räknas med nätavgift, skatt och påslag från Laddning ovan. Ändra bensinpriset till dagens pris vid din mack. <a href="elbil-eller-bensinbil">Jämför även med diesel →</a></p>
         <ul class="cmp-rows" id="permil-rows"></ul>
         <p class="summary" id="permil-summary"></p>
         <p class="hint" id="permil-note"></p>
@@ -449,7 +434,7 @@
   </footer>
   <script src="cars.js?v=a984f71b"></script>
   <script src="prisgraf.js?v=2716b999"></script>
-  <script src="app.js?v=b118c99b"></script>
+  <script src="app.js?v=779430c8"></script>
   <script src="omrade.js?v=b23c3278"></script>
   <script src="siffror.js?v=22998727"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar elen idag i SE2?","acceptedAnswer":{"@type":"Answer","text":"Dagens elpris i SE2 visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer."}},{"@type":"Question","name":"När är elen billigast i SE2?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. Under &rdquo;Billigaste timmarna&rdquo; ser du dagens billigaste tider i SE2."}},{"@type":"Question","name":"Vilka orter ligger i elområde SE2?","acceptedAnswer":{"@type":"Answer","text":"Elområde SE2 omfattar bland annat Sundsvall, Umeå och Östersund. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen."}},{"@type":"Question","name":"När kommer morgondagens elpris för SE2?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och Elladd räknar ut den billigaste tiden att ladda i natt och i morgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Vad kostar det att ladda elbilen i SE2?","acceptedAnswer":{"@type":"Answer","text":"Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka 80 kronor vid ett totalt elpris på 2 kr per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i SE2."}}]}</script>

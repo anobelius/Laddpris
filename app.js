@@ -426,16 +426,10 @@
       power: dc ? powerRaw : carPower(powerRaw, carObj),
       fees: Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
       feesV: 2,
-      vat: $("vat").checked,
+      vat: true, // momsvalet är borttaget: privatpersoner betalar alltid moms
       losses: $("losses").checked,
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
-      kwhPerMil: Math.max(0, parseFloat(String($("cmp-kwh").value).replace(",", ".")) || 0) ||
-        (carObj ? carObj.mil : DEFAULT_KWH_PER_MIL),
-      kwhPerMilRaw: $("cmp-kwh").value,
-      fixed: Math.max(0, parseFloat(String($("cmp-fixed").value).replace(",", ".")) || 0),
-      fixedRaw: $("cmp-fixed").value,
-      grid: Math.max(0, parseFloat(String($("pm-grid").value).replace(",", ".")) || 0),
-      gridRaw: $("pm-grid").value,
+      kwhPerMil: carObj ? carObj.mil : DEFAULT_KWH_PER_MIL,
       petrol: Math.max(0, parseFloat(String($("pm-petrol").value).replace(",", ".")) || 0),
       petrolRaw: $("pm-petrol").value,
       lpm: Math.max(0, parseFloat(String($("pm-lpm").value).replace(",", ".")) || 0),
@@ -463,15 +457,11 @@
     if ($("power").querySelector('option[value="' + pw + '"]')) $("power").value = String(pw);
     // Förr var påslaget 0 som standard; nu 80 öre. Sparat 0 från den tiden byts ut.
     if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
-    if (typeof s.vat === "boolean") $("vat").checked = s.vat;
     if (typeof s.losses === "boolean") $("losses").checked = s.losses;
     var ct = form.querySelector('input[name="contract"][value="' + s.contract + '"]');
     if (ct) ct.checked = true;
     if (s.contractFixedRaw) $("contract-fixed").value = s.contractFixedRaw;
     if (s.milPerMonth != null) $("cmp-mil").value = s.milPerMonth;
-    if (s.kwhPerMilRaw) $("cmp-kwh").value = s.kwhPerMilRaw;
-    if (s.fixedRaw) $("cmp-fixed").value = s.fixedRaw;
-    if (s.gridRaw) $("pm-grid").value = s.gridRaw;
     if (s.petrolRaw && s.petrolRaw !== "17") $("pm-petrol").value = s.petrolRaw; // 17 var standard före dec 2026
     if (s.lpmRaw) $("pm-lpm").value = s.lpmRaw;
   }
@@ -725,8 +715,8 @@
 
     if (nowRun) {
       setVal($("cost-now"), nowRun.cost, kr);
-      $("cost-now-sub").textContent = "Klar kl. " + hm(nowRun.end) +
-        (current ? " · elpris nu " + ore(effectivePrice(current.spot, spotOnly(s))) + "/kWh" : "");
+      // Snittet av elpriset under hela laddningen (det kostnaden räknas på), inte bara priset just nu.
+      $("cost-now-sub").textContent = "Klar kl. " + hm(nowRun.end) + " · elpris i snitt " + ore(nowRun.cost / energy - s.fees / 100) + "/kWh under laddningen";
     } else if (current) {
       $("cost-now").removeAttribute("data-v");
       $("cost-now").textContent = "ca " + kr(energy * effectivePrice(current.spot, s));
@@ -1086,7 +1076,7 @@
         var li = document.createElement("li");
         var t = document.createElement("span");
         t.className = "t";
-        t.textContent = h.key.slice(11, 13) + "–" + hm(h.end);
+        t.textContent = h.key.slice(11, 13) + ":00–" + hm(h.end);
         var small = document.createElement("small");
         small.textContent = h.start.getTime() <= now ? "pågår nu" : dayWord(h.start, data.today);
         t.appendChild(small);
@@ -1101,8 +1091,6 @@
   // Jämför månadskostnaden för laddning med olika elavtal. Alla priser
   // inkl. moms men exkl. nätavgift och energiskatt, som är samma oavsett avtal.
   function renderCompare(slots, s, best, energy, data) {
-    $("cmp-fixed").placeholder = s.contract === "fixed" && s.contractFixed ? num(s.contractFixed, 0) : "öre";
-    $("cmp-kwh").placeholder = num(findCar(s.car) ? findCar(s.car).mil : DEFAULT_KWH_PER_MIL, 2);
     var withVat = { power: s.power, vat: true, fees: 0 };
 
     var today = slots.filter(function (sl) { return sl.key.slice(0, 10) === data.today; });
@@ -1131,7 +1119,7 @@
 
     renderPerMil(slots, s, smart);
     var monthAvg = monthAvgSpot(s.area, data);
-    var fixedOre = s.fixed || (s.contract === "fixed" ? s.contractFixed : 0);
+    var fixedOre = s.contractFixed;
 
     var monthKwh = s.milPerMonth * s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1);
     // Helst de senaste 30 dygnens riktiga priser; annars dagens priser tills de är hämtade.
@@ -1141,7 +1129,8 @@
     var rows = [
       { name: "Timpris + smart laddning", desc: "Laddar under dygnets billigaste timmar", price: smart },
       { name: "Rörligt månadspris", desc: st ? "Snittet de senaste 30 dagarna" : "Ungefär dygnets snittpris", price: avg },
-      { name: "Fast pris", desc: fixedOre ? "Ditt pris" : "Fyll i ditt pris ovan", price: fixedOre ? fixedOre / 100 : null }
+      { name: "Fast pris", desc: !fixedOre ? "Välj Fast pris under Elavtal och fyll i ett pris för att jämföra" : mine === 2 ? "Ditt pris" : "Priset du fyllt i under Elavtal",
+        price: fixedOre ? fixedOre / 100 : null }
     ];
     rows[mine].mine = true;
     rows.forEach(function (r) { r.month = r.price == null ? null : r.price * monthKwh; });
@@ -1187,7 +1176,7 @@
       out.textContent = "Dagens priser behövs för jämförelsen. Försök igen om en stund.";
     } else {
       // Jämför timpris med ditt avtal (månadspris eller fast pris). Med timpris: med månadspris eller ifyllt fast pris.
-      var other = rows[mine === 0 ? (s.fixed ? 2 : 1) : mine];
+      var other = rows[mine === 0 ? (fixedOre ? 2 : 1) : mine];
       var otherName = other === rows[2] ? "ditt fasta pris" : mine === 1 ? "ditt månadspris" : "rörligt månadspris";
       var when = st ? "De senaste 30 dagarna" : "Med dagens priser";
       var b1 = document.createElement("strong");
@@ -1221,7 +1210,7 @@
       return sl.start.getTime() <= now && sl.end.getTime() > now;
     })[0];
     var kwhPerMil = s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1);
-    var grid = s.grid / 100;
+    var grid = s.fees / 100;
     var rows;
     if (s.contract === "hour") {
       rows = [
@@ -1243,7 +1232,8 @@
         r.desc = num(s.lpm, 2) + " l/mil · " + kr2(s.petrol) + "/l";
       } else {
         r.perMil = r.spot == null ? null : (r.spot + grid) * kwhPerMil;
-        r.desc = num(kwhPerMil, 2) + " kWh/mil · " + (r.spot == null ? "–" : ore(r.spot + grid) + "/kWh totalt");
+        r.desc = kwhPerMil.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+          " kWh/mil" + (s.losses ? " inkl. laddförluster" : "") + " · " + (r.spot == null ? "–" : ore(r.spot + grid) + "/kWh totalt");
       }
     });
     var valid = rows.filter(function (r) { return r.perMil != null; });
@@ -1293,7 +1283,7 @@
     }
     $("permil-note").textContent = "Endast drivmedel – inte skatt, försäkring eller service. " +
       "Elpriset är inkl. moms" + (s.losses ? " och laddförluster" : "") +
-      ". Körsträckan per år hämtas från Mil/månad i jämförelsen ovan.";
+      ". Körsträckan hämtas från Körsträcka ovan.";
   }
 
   // ---------- Uppstart ----------
@@ -1360,8 +1350,6 @@
     if (e.target.name === "area") refresh(false);
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); });
-  $("compare-form").addEventListener("input", function () { render(); });
-  $("compare-form").addEventListener("submit", function (e) { e.preventDefault(); });
   $("permil-form").addEventListener("input", function () { render(); });
   $("permil-form").addEventListener("submit", function (e) { e.preventDefault(); });
 
