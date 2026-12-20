@@ -37,6 +37,8 @@ Inget byggsteg behövs på servern – de genererade filerna committas.
 
 Vid varje push och pull request kör GitHub Actions (`.github/workflows/kontroll.yml`) `bygg.js`, kontrollerar att de committade filerna är exakt det bygget skriver (alltså att ingen glömt köra bygget eller redigerat HTML direkt) och letar efter trasiga interna länkar och #ankare med `node scripts/kolla-lankar.js`. Länkkollen kan också köras lokalt innan du committar.
 
+Lighthouse (`.github/workflows/lighthouse.yml`, inställningar i `lighthouserc.json`) mäter prestanda, tillgänglighet, bästa praxis och SEO på sex representativa sidor vid push till main och i pull requests. Under 95 i tillgänglighet eller SEO, eller under 90 i bästa praxis, stoppar körningen. Prestanda ger bara en varning (gräns 90, kartsidan 60) eftersom GitHubs maskiner varierar i fart. Poängen syns i körningens sammanfattning och hela rapporterna kan laddas ner under "Artifacts". Lokalt: `npx @lhci/cli@0.15 autorun`.
+
 ## Affiliatelänk
 
 Annonsrutorna med knapparna "Jämför elavtal" (`compare-btn`) och "Jämför laddboxar" (`laddbox-btn`) visas bara när länken är ifylld. Länkarna står i objektet `AFFILIATE` överst i `scripts/bygg.js` (`elavtal` och `laddbox`). Så länge de är tomma visas inga annonsrutor alls. Fyll i länken och kör byggskriptet.

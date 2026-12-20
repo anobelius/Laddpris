@@ -1,0 +1,56 @@
+name: Lighthouse
+
+# Mäter prestanda, tillgänglighet, bästa praxis och SEO på några
+# representativa sidor (som mobil). Tillgänglighet, SEO och bästa praxis
+# under gränsen i lighthouserc.json stoppar körningen; prestanda ger bara en
+# varning eftersom GitHubs maskiner varierar i fart. Rapporterna (HTML) går
+# att ladda ner under körningens "Artifacts".
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['data/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Kör Lighthouse
+        run: npx --yes @lhci/cli@0.15 autorun --config=lighthouserc.json
+
+      - name: Sammanfattning
+        if: always()
+        run: |
+          [ -f lighthouse-rapporter/manifest.json ] || exit 0
+          node -e '
+            const m = require("./lighthouse-rapporter/manifest.json");
+            const p = s => s == null ? "–" : Math.round(s * 100);
+            let t = "| Sida | Prestanda | Tillgänglighet | Bästa praxis | SEO |\n|---|---|---|---|---|\n";
+            for (const r of m) {
+              const s = r.summary;
+              t += `| ${r.url.replace(/^https?:\/\/[^/]+/, "")} | ${p(s.performance)} | ${p(s.accessibility)} | ${p(s["best-practices"])} | ${p(s.seo)} |\n`;
+            }
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, "## Lighthouse\n\n" + t);
+          '
+
+      - name: Spara rapporter
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-rapporter
+          path: lighthouse-rapporter/
+          retention-days: 14
