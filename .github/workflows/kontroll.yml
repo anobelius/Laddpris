@@ -1,0 +1,43 @@
+name: Kontroll
+
+# Fångar fel innan de når besökarna: bygget ska gå igenom, de committade
+# HTML-filerna ska vara exakt det som scripts/bygg.js skriver, och inga
+# interna länkar får vara trasiga.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kontroll-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kontroll:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Bygg sidor
+        run: node scripts/bygg.js
+
+      - name: Genererade filer stämmer med de committade
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            echo "::error::Filerna som scripts/bygg.js skriver skiljer sig från de committade. Kör 'node scripts/bygg.js' och committa resultatet."
+            git status --short
+            git --no-pager diff --stat
+            git --no-pager diff | head -200
+            exit 1
+          fi
+          echo "Allt stämmer."
+
+      - name: Leta efter trasiga interna länkar
+        run: node scripts/kolla-lankar.js
