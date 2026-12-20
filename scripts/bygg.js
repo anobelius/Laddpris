@@ -674,7 +674,7 @@ written.push(page({
   },
   body: `  <main class="wrap">
     <section class="intro">
-      <h1>Vad kostar det att ladda bilen?</h1>
+      <h1>Vad kostar det att ladda elbilen?</h1>
       <p>Välj elområde, bil och laddnivå – ${NAME} räknar ut vad laddningen kostar just nu och när det är billigast idag och i natt.</p>
     </section>
 
