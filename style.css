@@ -486,6 +486,8 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .hour-table .row-low .bar-cell i { background: var(--low); }
 .hour-table .row-high td:first-child, .hour-table .row-high td:nth-child(2) { color: var(--high-text); }
 .hour-table .row-high .bar-cell i { background: var(--high); }
+.hour-table .row-best td { background: var(--brand-soft); }
+.hour-table .row-best td:first-child { font-weight: 700; box-shadow: inset 3px 0 0 var(--brand); }
 .hour-table td { padding: 6px 8px; }
 .area-card.current { border-color: var(--brand); background: var(--brand-soft); }
 

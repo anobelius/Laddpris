@@ -1049,7 +1049,7 @@
 
     var notes = [];
     notes.push("Pris i öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") +
-      ", utan nätavgift och påslag. Dra fingret över grafen för att se priset.");
+      ", utan nätavgift, energiskatt och påslag. Dra fingret över grafen för att se priset.");
     if (!data.hasTomorrow) notes.push("Morgondagens priser publiceras vanligtvis runt kl. 13.");
     $("chart-note").textContent = notes.join(" ");
   }

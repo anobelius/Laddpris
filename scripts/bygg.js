@@ -545,7 +545,7 @@ function calculator(area) {
         <p class="hint" id="month-hint"></p>
         <div class="mbars" id="month-bars"></div>
         <p class="summary" id="month-summary"></p>
-        <p class="hint">Spotpris inkl. moms, utan nätavgift och påslag. <a href="elpris-historik.html">Se hela elprishistoriken →</a></p>
+        <p class="hint">Spotpris inkl. moms, utan nätavgift, energiskatt och påslag. <a href="elpris-historik.html">Se hela elprishistoriken →</a></p>
       </article>
 
       <article class="card car-only" id="compare-card">
@@ -931,7 +931,7 @@ written.push(page({
           <span class="label" id="area-label">Elområde</span>
           ${areaPicker("SE3", true, "tomorrow")}
         </div>
-        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
+        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priserna inkl. moms</label>
       </form>
     </section>
 
@@ -947,6 +947,7 @@ written.push(page({
         <div><span>Högst</span><strong id="s-max">–</strong><small id="s-max-t"></small></div>
       </div>
       <p class="summary" id="compare-today"></p>
+      <p class="summary best-window" id="best-window" hidden></p>
       <div class="pgraf" id="chart"></div>
     </article>
 
@@ -1166,7 +1167,7 @@ if (HIST) {
           <span class="label" id="area-label">Elområde</span>
           ${areaPicker("SE3", true)}
         </div>
-        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priser inkl. moms (25 %)</label>
+        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priserna inkl. moms</label>
       </form>
     </section>
 
