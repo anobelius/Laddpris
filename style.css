@@ -1030,3 +1030,6 @@ html[data-theme="dark"] .num-up { animation-name: num-up-dark; }
 html[data-theme="dark"] .num-down { animation-name: num-down-dark; }
 .area-now.num-up::after, .area-now.num-down::after { left: auto; right: 100%; padding: 0 .15em 0 0; }
 .num-noarrow::after { content: none !important; }
+
+/* Dagens lägsta/snitt/högsta under diagrammet, i samma kort */
+.stats-sub { margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .95rem; }

@@ -492,15 +492,6 @@ function calculator(area) {
       ${ad("Hitta ett elavtal med timpris", "Jämför elavtal och se vad du kan spara på laddningen.")}
 
       <article class="card">
-        <h2 id="stats-title">Dagens elpris</h2>
-        <div class="stats3">
-          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
-          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
-          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
-        </div>
-      </article>
-
-      <article class="card">
         <div class="card-head">
           <h2>Elpriset idag och i morgon</h2>
           <div class="legend">
@@ -510,6 +501,12 @@ function calculator(area) {
         </div>
         <div class="pgraf" id="chart"></div>
         <p class="hint" id="chart-note"></p>
+        <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
+        <div class="stats3">
+          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
+          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
+          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
+        </div>
       </article>
 
       <article class="card">
