@@ -49,7 +49,7 @@
       });
       tw.node.nodeValue = s;
       tw.last = s;
-      placeArrow(tw.node.parentElement, true); // flytta pilen om siffran blir bredare under rullningen
+      placeArrow(tw.node.parentElement, true); // pilen följer siffrans slut under rullningen
       return k < 1;
     });
     obs.takeRecords(); // våra egna skrivningar ska inte räknas som nya ändringar
@@ -82,7 +82,7 @@
     if (widen) {
       var prev = parseFloat(el.style.getPropertyValue("--num-x"));
       if (x === null || isNaN(prev)) return;
-      if (x > prev && eb.width - x >= w) el.style.setProperty("--num-x", Math.round(x) + "px");
+      if (eb.width - x >= w) el.style.setProperty("--num-x", Math.round(x) + "px"); // följ textens slut
       return;
     }
     if (x === null) el.classList.add("num-noarrow");
@@ -105,11 +105,21 @@
       if (first < 0) return;
       tweens = tweens.filter(function (tw) { return tw.node !== node; });
       var start = b.tpl.replace(/#/g, (function () { var j = 0; return function () { return av[j++].s; }; })());
-      // Pilen mäts mot både slutvärdet och startvärdet, så att den aldrig hamnar ovanpå siffrorna.
+      // Pilen placeras efter slutvärdet och följer sedan siffran medan den rullar.
       flash(node.parentElement, bv[first].v > av[first].v);
       node.nodeValue = start;
       placeArrow(node.parentElement, true);
       tweens.push({ node: node, tpl: b.tpl, a: av, b: bv, to: newT, last: start, t0: null });
+    });
+    // En siffra som byter text utan att rulla (t.ex. "98,65 kr" -> "111 kr") och som fortfarande
+    // blinkar: flytta pilen till rätt plats efter den nya texten.
+    var lit = [].slice.call(root.querySelectorAll(".num-up, .num-down"));
+    if (root.classList.contains("num-up") || root.classList.contains("num-down")) lit.push(root);
+    lit.forEach(function (el) {
+      if (tweens.some(function (tw) { return el.contains(tw.node); })) return;
+      el.classList.remove("num-noarrow");
+      el.style.removeProperty("--num-x");
+      placeArrow(el);
     });
     if (tweens.length && !running) { running = true; requestAnimationFrame(loop); }
     obs.takeRecords();
