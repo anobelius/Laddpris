@@ -1,5 +1,6 @@
 /* Voltladd – elområdesväljaren: klick på kartan väljer område, och rutorna visar
- * spotpriset just nu i alla fyra elområden (elprisetjustnu.se, SEK/kWh exkl. moms). */
+ * spotpriset just nu i alla fyra elområden (elprisetjustnu.se, SEK/kWh exkl. moms).
+ * Priserna visas utan moms; rutan "Visa priserna inkl. moms" lägger till 25 % (valet sparas). */
 (function () {
   "use strict";
   var pick = document.querySelector(".area-pick");
@@ -7,7 +8,15 @@
   var API = "https://www.elprisetjustnu.se/api/v1/prices/";
   var AREAS = ["SE1", "SE2", "SE3", "SE4"];
   var note = document.querySelector(".area-note");
-  var vatBox = document.getElementById("vat");
+  var vatBox = document.getElementById("area-vat");
+  var vatLabel = document.querySelector(".area-vat");
+  var VAT_KEY = "voltladd-area-vat";
+  if (vatBox) {
+    try { vatBox.checked = localStorage.getItem(VAT_KEY) === "1"; } catch (e) { /* privat läge */ }
+    vatBox.addEventListener("change", function () {
+      try { localStorage.setItem(VAT_KEY, vatBox.checked ? "1" : "0"); } catch (e) { /* privat läge */ }
+    });
+  }
   var now = {};
 
   // Klick på kartan = klick på motsvarande ruta (samma händelser som ett vanligt val).
@@ -26,7 +35,7 @@
   }
 
   function show() {
-    var vat = !vatBox || vatBox.checked;
+    var vat = !!(vatBox && vatBox.checked);
     var any = false;
     AREAS.forEach(function (a) {
       var el = pick.querySelector('[data-now="' + a + '"]');
@@ -39,6 +48,7 @@
       unit.textContent = "/kWh";
       el.appendChild(unit);
     });
+    if (vatLabel) vatLabel.hidden = !any;
     if (note) {
       note.hidden = !any;
       note.textContent = "Spotpris just nu, " + (vat ? "inkl." : "exkl.") + " moms.";

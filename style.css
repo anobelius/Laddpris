@@ -861,7 +861,8 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .area-pick:has(input[value="SE2"]:checked) [data-area-map="SE2"],
 .area-pick:has(input[value="SE3"]:checked) [data-area-map="SE3"],
 .area-pick:has(input[value="SE4"]:checked) [data-area-map="SE4"] { fill: var(--brand); }
-.area-note { margin: 6px 0 0; font-size: .8rem; color: var(--muted); }
+.area-vat { margin-top: 12px; font-size: .9rem; }
+.area-note { margin: 4px 0 0; font-size: .8rem; color: var(--muted); }
 @media (max-width: 370px) {
   .area-pick { gap: 10px; }
   .area-list label > span { padding: 7px 9px; gap: 6px; }

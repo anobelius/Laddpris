@@ -341,7 +341,8 @@ function areaPicker(selected) {
             </div>
             <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}</svg>
           </div>
-          <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
+          <label class="check area-vat" hidden><input type="checkbox" id="area-vat"> Visa priserna inkl. moms</label>
+          <p class="area-note" hidden>Spotpris just nu, exkl. moms.</p>`;
 }
 
 function calculator(area) {
