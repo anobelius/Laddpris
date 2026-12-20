@@ -841,6 +841,8 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .area-list b { font-weight: 700; }
 .area-city { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .area-now { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.area-unit { font-size: .78em; font-weight: 600; color: var(--muted); }
+@media (max-width: 359px) { .area-unit { display: none; } }
 .area-list input:checked + span {
   background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark);
   box-shadow: 0 4px 14px color-mix(in srgb, var(--brand) 18%, transparent);

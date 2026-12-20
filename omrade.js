@@ -33,7 +33,11 @@
       if (!el) return;
       if (now[a] == null) { el.textContent = ""; return; }
       any = true;
-      el.textContent = Math.round(now[a] * (vat ? 1.25 : 1) * 100).toLocaleString("sv-SE") + " öre";
+      el.textContent = Math.round(now[a] * (vat ? 1.25 : 1) * 100).toLocaleString("sv-SE") + "\u00a0öre";
+      var unit = document.createElement("span");
+      unit.className = "area-unit";
+      unit.textContent = "/kWh";
+      el.appendChild(unit);
     });
     if (note) {
       note.hidden = !any;
