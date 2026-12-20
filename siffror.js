@@ -67,7 +67,9 @@
 
   // Pilen placeras direkt efter texten (eller före den om det inte finns plats), aldrig
   // utanför rutan. Mitt i en mening finns ingen plats utan att krocka: där blinkar bara färgen.
-  function placeArrow(el) {
+  function placeArrow(el, widen) {
+    if (!el || el.classList.contains("area-now") || el.classList.contains("num-noarrow")) return;
+    if (!el.classList.contains("num-up") && !el.classList.contains("num-down") && widen) return;
     if (getComputedStyle(el).display === "inline") { el.classList.add("num-noarrow"); return; }
     var r = document.createRange();
     r.selectNodeContents(el);
@@ -76,6 +78,12 @@
     var x = null;
     if (eb.right - tb.right >= w) x = tb.right - eb.left + 3;
     else if (tb.left - eb.left >= w) x = tb.left - eb.left - w;
+    if (widen) {
+      var prev = parseFloat(el.style.getPropertyValue("--num-x"));
+      if (x === null || isNaN(prev)) return;
+      if (x > prev && eb.width - x >= w) el.style.setProperty("--num-x", Math.round(x) + "px");
+      return;
+    }
     if (x === null) el.classList.add("num-noarrow");
     else el.style.setProperty("--num-x", Math.round(x) + "px");
   }
@@ -96,9 +104,11 @@
       if (first < 0) return;
       tweens = tweens.filter(function (tw) { return tw.node !== node; });
       var start = b.tpl.replace(/#/g, (function () { var j = 0; return function () { return av[j++].s; }; })());
-      node.nodeValue = start;
-      tweens.push({ node: node, tpl: b.tpl, a: av, b: bv, to: newT, last: start, t0: null });
+      // Pilen mäts mot både slutvärdet och startvärdet, så att den aldrig hamnar ovanpå siffrorna.
       flash(node.parentElement, bv[first].v > av[first].v);
+      node.nodeValue = start;
+      placeArrow(node.parentElement, true);
+      tweens.push({ node: node, tpl: b.tpl, a: av, b: bv, to: newT, last: start, t0: null });
     });
     if (tweens.length && !running) { running = true; requestAnimationFrame(loop); }
     obs.takeRecords();
