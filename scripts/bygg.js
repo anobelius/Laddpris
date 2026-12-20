@@ -247,7 +247,6 @@ function header(active, abs) {
       <nav>
         ${link("index.html", "Kalkylator", "start")}
         ${link("laddstationer.html", "Karta", "karta")}
-        ${link("guide.html", "Guide", "guide")}
       </nav>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
         <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>

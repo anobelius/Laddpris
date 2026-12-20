@@ -877,7 +877,6 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .ls-pop-dist { color: #5b6b67; font-variant-numeric: tabular-nums; }
 .ls-pop-dir { font-weight: 600; color: #0b5952; }
 .card.prose > h2:first-child { margin-top: 0; }
-@media (max-width: 335px) { .header-inner > nav a:first-child { display: none; } }
 
 /* Bilar: hoppa till märke */
 .brand-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
