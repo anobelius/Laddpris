@@ -620,17 +620,9 @@ written.push(page({
     ${calculator("SE3")}
 
     <section class="more">
-      <h2>Elpris idag per elområde</h2>
-      <p>Sverige är indelat i fyra elområden med olika elpriser. Välj ditt område för att se dagens priser och när det är billigast att ladda.</p>
-      ${areaCards()}
-      <p><a href="elpris-imorgon.html">Se elpriset imorgon, timme för timme →</a><br><a href="elpris-historik.html">Elpris historik – snittpris per månad och år →</a></p>
-    </section>
-
-    <section class="more">
-      <h2>Vad kostar det att ladda din bil?</h2>
-      <p>Laddkostnad, laddtid och kostnad per mil för populära elbilar.</p>
-      ${carCards(POPULAR.slice(0, 8))}
-      <p><a href="bilar.html">Se alla bilar →</a></p>
+      <h2>Fler priser och bilar</h2>
+      <p>Elpris idag: ${Object.keys(AREAS).map((a) => `<a href="elpris-${a.toLowerCase()}.html">${a}&nbsp;${AREAS[a].city}</a>`).join(" · ")}</p>
+      <p><a href="elpris-imorgon.html">Se elpriset imorgon, timme för timme →</a><br><a href="elpris-historik.html">Elpris historik – snittpris per månad och år →</a><br><a href="bilar.html">Se alla bilar – laddkostnad och laddtid →</a></p>
     </section>
 
     <section class="more">
