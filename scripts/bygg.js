@@ -513,6 +513,7 @@ function calculator(area) {
         <button type="button" class="share-btn" id="share-copy">Kopiera länk</button>
         <span class="share-done" id="share-done" role="status" aria-live="polite"></span>
       </div>
+      <p class="hint save-tip car-only">Dina val sparas i den här webbläsaren. Spara sidan som bokmärke eller lägg den på hemskärmen (via Dela-menyn i mobilen) – nästa gång ser du direkt när det är billigast att ladda.</p>
 
       ${ad("Hitta ett elavtal med timpris", "Jämför elavtal och se vad du kan spara på laddningen.")}
 

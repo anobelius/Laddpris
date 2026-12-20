@@ -833,6 +833,7 @@ html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg);
 
 /* Delningsknappar under resultatet */
 .share { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 2px 0 4px; }
+.save-tip { margin: 6px 0 2px; }
 .share-label { font-size: .9rem; color: var(--muted); margin-right: 2px; }
 .share-btn {
   display: inline-flex; align-items: center; min-height: 36px; padding: 6px 14px;
