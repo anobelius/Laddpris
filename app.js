@@ -680,9 +680,16 @@
         summary.append(b, " så sparar du ");
         var b2 = document.createElement("strong");
         b2.textContent = kr(save) + (pct !== null && pct > 0 && pct <= 100 ? " (" + pct + " %)" : "");
-        summary.append(b2, ". " + info + ".");
+        summary.append(b2, ".");
+        if (pct !== null && pct < 5) summary.append(" Skillnaden är liten, så det går nästan lika bra att ladda nu.");
+        summary.append(" " + info + ".");
       } else {
         summary.textContent = "Just nu är det billigaste tillfället – ladda direkt! " + info + ".";
+      }
+      // Morgondagens priser saknas: natten kan bli billigare än något som syns nu.
+      if (!data.hasTomorrow) {
+        summary.append(" Morgondagens priser kommer " + (hourOf(new Date(now)) < 13 ? "runt kl. 13" : "snart") +
+          " – titta igen då, för natten kan bli billigare.");
       }
     } else {
       $("cost-best").removeAttribute("data-v");
