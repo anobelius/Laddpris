@@ -706,11 +706,6 @@
       setStatus("Ange bilens batteristorlek i kWh för att räkna ut laddningen.");
       return;
     }
-    if (!s.battery) {
-      $("results").hidden = true;
-      setStatus("Ange batteriets storlek i kWh.");
-      return;
-    }
     setStatus("");
     $("results").hidden = false;
 

@@ -96,21 +96,27 @@
         .catch(function () { /* morgondagens priser saknas än */ });
     });
   }
+  // Ett område som inte gick att hämta försöks igen vid nästa körning (varje minut).
+  var pending = {};
   function load() {
     var iso = stockholmDate(new Date());
     if (dayMode) loadTomorrow(iso);
-    if (iso === loaded) { current(); return; }
-    loaded = iso;
+    if (iso !== loaded) { loaded = iso; rowsBy = {}; pending = {}; }
     AREAS.forEach(function (a) {
+      if (rowsBy[a] || pending[a]) return;
+      pending[a] = true;
       fetch(API + iso.slice(0, 4) + "/" + iso.slice(5) + "_" + a + ".json")
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (rows) {
+          if (iso !== loaded) return; // dygnet hann bytas
+          pending[a] = false;
           if (!rows) return;
           rowsBy[a] = rows;
           current();
         })
-        .catch(function () { /* utan pris visas bara ort */ });
+        .catch(function () { if (iso === loaded) pending[a] = false; /* utan pris visas bara ort */ });
     });
+    current();
   }
   load();
   setInterval(load, 60 * 1000);
