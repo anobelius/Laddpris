@@ -49,6 +49,7 @@
       });
       tw.node.nodeValue = s;
       tw.last = s;
+      placeArrow(tw.node.parentElement, true); // flytta pilen om siffran blir bredare under rullningen
       return k < 1;
     });
     obs.takeRecords(); // våra egna skrivningar ska inte räknas som nya ändringar
@@ -76,7 +77,7 @@
     var tb = r.getBoundingClientRect(), eb = el.getBoundingClientRect();
     var w = parseFloat(getComputedStyle(el).fontSize) * 0.6 + 4;
     var x = null;
-    if (eb.right - tb.right >= w) x = tb.right - eb.left + 3;
+    if (eb.right - tb.right >= w) x = tb.right - eb.left + 5;
     else if (tb.left - eb.left >= w) x = tb.left - eb.left - w;
     if (widen) {
       var prev = parseFloat(el.style.getPropertyValue("--num-x"));
