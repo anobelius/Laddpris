@@ -382,14 +382,17 @@ function areaPicker(selected, ownVat) {
 }
 
 function calculator(area) {
-  return `<section class="card" aria-labelledby="settings-title">
+  return `<section class="calc-settings" aria-labelledby="settings-title">
       <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
-      <form id="settings" class="settings" autocomplete="off">
+      <form id="settings" class="settings settings-split" autocomplete="off">
+        <div class="card settings-card">
         <div class="field">
           <span class="label" id="area-label">Elområde</span>
           ${areaPicker(area)}
         </div>
+        </div>
 
+        <div class="card settings-card">
         <div class="field">
           <label class="label" for="car-search">Bilmodell</label>
           <div class="car-search-wrap">
@@ -451,6 +454,7 @@ function calculator(area) {
           <label class="check"><input type="checkbox" id="vat" name="vat" checked> Räkna med moms (25 %)</label>
           <label class="check"><input type="checkbox" id="losses" name="losses" checked> Räkna med laddförluster (ca 10 %)</label>
         </details>
+        </div>
       </form>
     </section>
 

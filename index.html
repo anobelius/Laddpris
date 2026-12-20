@@ -88,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=01d7b912">
+  <link rel="stylesheet" href="style.css?v=81299133">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -156,9 +156,10 @@
       <p>Välj elområde, bil och laddnivå – Elladd räknar ut vad laddningen kostar just nu och när det är billigast idag och i natt.</p>
     </section>
 
-    <section class="card" aria-labelledby="settings-title">
+    <section class="calc-settings" aria-labelledby="settings-title">
       <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
-      <form id="settings" class="settings" autocomplete="off">
+      <form id="settings" class="settings settings-split" autocomplete="off">
+        <div class="card settings-card">
         <div class="field">
           <span class="label" id="area-label">Elområde</span>
           <div class="area-pick">
@@ -173,7 +174,9 @@
           <label class="check area-vat" hidden><input type="checkbox" id="area-vat"> Visa priserna inkl. moms</label>
           <p class="area-note" hidden>Spotpris just nu, exkl. moms.</p>
         </div>
+        </div>
 
+        <div class="card settings-card">
         <div class="field">
           <label class="label" for="car-search">Bilmodell</label>
           <div class="car-search-wrap">
@@ -235,6 +238,7 @@
           <label class="check"><input type="checkbox" id="vat" name="vat" checked> Räkna med moms (25 %)</label>
           <label class="check"><input type="checkbox" id="losses" name="losses" checked> Räkna med laddförluster (ca 10 %)</label>
         </details>
+        </div>
       </form>
     </section>
 

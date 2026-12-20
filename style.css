@@ -161,6 +161,10 @@ nav a[aria-current="page"] { color: var(--text); background: var(--brand-soft); 
 
 /* Form */
 .settings { display: grid; gap: 16px; }
+.calc-settings { margin: 16px 0; }
+.settings-split { gap: 16px; }
+.settings-split > .card { margin: 0; }
+.settings-card { display: grid; gap: 16px; }
 .field { display: grid; gap: 6px; min-width: 0; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .label { font-weight: 600; font-size: .92rem; }
