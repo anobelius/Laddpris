@@ -1,0 +1,205 @@
+/* Voltladd – sökruta för bil på räknarsidorna (samma sökning som i kalkylatorn på startsidan).
+ * Gör om en <select> med bilar till en sökruta med förslag. Valet sätts på selecten och
+ * ett "change"-event skickas, så att räknarens egen kod fungerar som förut.
+ * Användning: voltladdCarSearch("eb-car"). Kräver cars.js. */
+(function () {
+  "use strict";
+  var CARS = window.VOLTLADD_CARS || [];
+  var MONO = {Cadillac: 1, Cupra: 1, Dacia: 1, Ferrari: 1, Genesis: 1, Jaecoo: 1, Jeep: 1, Kia: 1, Leapmotor: 1, Lotus: 1, "Lynk & Co": 1, Maserati: 1, Mini: 1, NIO: 1, Nissan: 1, Omoda: 1, Opel: 1, Polestar: 1, Smart: 1, Volkswagen: 1, Volvo: 1, XPeng: 1, Zeekr: 1}; // mörka loggor som ljusas upp i mörkt läge – skrivs av scripts/bygg.js
+  var LOGOS = {"abarth": 1, "alfa-romeo": 1, "alpine": 1, "audi": 1, "bentley": 1, "bmw": 1, "byd": 1, "cadillac": 1, "citroen": 1, "cupra": 1, "dacia": 1, "denza": 1, "ferrari": 1, "fiat": 1, "ford": 1, "genesis": 1, "hyundai": 1, "jaecoo": 1, "jeep": 1, "kia": 1, "land-rover": 1, "leapmotor": 1, "lexus": 1, "lotus": 1, "lynk-co": 1, "maserati": 1, "maxus": 1, "mazda": 1, "mercedes-benz": 1, "mg": 1, "mini": 1, "mitsubishi": 1, "nio": 1, "nissan": 1, "omoda": 1, "opel": 1, "peugeot": 1, "polestar": 1, "porsche": 1, "renault": 1, "rolls-royce": 1, "skoda": 1, "smart": 1, "subaru": 1, "suzuki": 1, "tesla": 1, "toyota": 1, "volkswagen": 1, "volvo": 1, "xpeng": 1, "zeekr": 1}; // märken med logga i marken/ – skrivs av scripts/bygg.js
+  var BRAND_ALIAS = { "Volkswagen": ["vw", "folkvagn"], "Mercedes-Benz": ["mb", "merca", "mercedes"], "Škoda": ["skoda"] };
+
+  function norm(t) {
+    return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+  function words(t) {
+    return String(t).split(/[\s\/-]+/).map(norm).filter(Boolean);
+  }
+  function modelAlias(c) {
+    var a = [];
+    var m = /^Model ([3YSX])\b/.exec(c.model);
+    if (c.brand === "Tesla" && m) a.push("m" + m[1].toLowerCase(), "model" + m[1].toLowerCase());
+    if (/e-tron/i.test(c.model)) a.push("etron");
+    if (/ID\.\d/.test(c.model)) a.push(norm(c.model.match(/ID\.\d/)[0]));
+    return a;
+  }
+  var SEARCH = CARS.map(function (c, i) {
+    return {
+      car: c, i: i,
+      brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
+      modelWords: words(c.model).concat(modelAlias(c)),
+      all: norm(c.brand + c.model),
+      model: norm(c.model)
+    };
+  });
+  function suggest(q) {
+    var qw = words(q);
+    if (!qw.length) return SEARCH.filter(function (s) { return s.car.popular; }).map(function (s) { return s.car; });
+    var qj = qw.join("");
+    var hits = [];
+    SEARCH.forEach(function (s) {
+      var score = 0;
+      var tokens = s.brandWords.concat(s.modelWords);
+      if (qw.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); })) score = 2;
+      if (s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0) score = Math.max(score, 2);
+      if (!score && qj.length >= 3 && s.all.indexOf(qj) !== -1) score = 1;
+      if (!score) return;
+      if (s.brandWords.some(function (t) { return t.indexOf(qw[0]) === 0; })) score += 2;
+      if (s.car.popular) score += 1;
+      hits.push({ car: s.car, score: score, i: s.i });
+    });
+    hits.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+    return hits.map(function (h) { return h.car; });
+  }
+  function label(id) {
+    for (var i = 0; i < CARS.length; i++) if (CARS[i].id === id) return CARS[i].brand + " " + CARS[i].model;
+    return "";
+  }
+
+  window.voltladdCarSearch = function (selectId) {
+    var sel = document.getElementById(selectId);
+    if (!sel) return;
+    var id = selectId;
+    var lbl = document.querySelector('label[for="' + id + '"]');
+
+    var wrap = document.createElement("div");
+    wrap.className = "car-search-wrap";
+    var input = document.createElement("input");
+    input.id = id + "-search";
+    input.className = "car-search";
+    input.type = "search";
+    input.setAttribute("role", "combobox");
+    input.setAttribute("aria-autocomplete", "list");
+    input.setAttribute("aria-expanded", "false");
+    input.setAttribute("aria-controls", id + "-suggest");
+    input.setAttribute("aria-describedby", id + "-status");
+    input.placeholder = "Skriv märke eller modell, t.ex. EX30";
+    input.autocomplete = "off";
+    input.setAttribute("enterkeyhint", "search");
+    input.spellcheck = false;
+    var ul = document.createElement("ul");
+    ul.id = id + "-suggest";
+    ul.className = "car-suggest";
+    ul.setAttribute("role", "listbox");
+    ul.setAttribute("aria-label", "Förslag på bilar");
+    ul.hidden = true;
+    wrap.append(input, ul);
+    var status = document.createElement("p");
+    status.className = "hint car-search-status";
+    status.id = id + "-status";
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    sel.parentNode.insertBefore(wrap, sel);
+    sel.parentNode.insertBefore(status, sel.nextSibling);
+    sel.hidden = true;
+    sel.setAttribute("aria-hidden", "true");
+    sel.tabIndex = -1;
+    if (lbl) { lbl.htmlFor = input.id; lbl.textContent = "Bilmodell"; }
+
+    var list = [], active = -1;
+    function show() { input.value = label(sel.value); }
+    function close() {
+      ul.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      input.removeAttribute("aria-activedescendant");
+      active = -1;
+    }
+    function setActive(i) {
+      var items = ul.querySelectorAll('[role="option"]');
+      if (!items.length) return;
+      active = (i + items.length) % items.length;
+      for (var k = 0; k < items.length; k++) items[k].setAttribute("aria-selected", k === active ? "true" : "false");
+      input.setAttribute("aria-activedescendant", items[active].id);
+      items[active].scrollIntoView({ block: "nearest" });
+    }
+    function open() {
+      var q = input.value.trim();
+      if (q && q === label(sel.value)) q = "";
+      list = suggest(q);
+      ul.textContent = "";
+      active = -1;
+      input.removeAttribute("aria-activedescendant");
+      if (!q) {
+        var head = document.createElement("li");
+        head.className = "car-suggest-head";
+        head.setAttribute("role", "presentation");
+        head.textContent = "Vanliga elbilar";
+        ul.appendChild(head);
+      }
+      list.forEach(function (c, i) {
+        var li = document.createElement("li");
+        li.id = id + "-sug-" + i;
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", "false");
+        li.setAttribute("data-id", c.id);
+        var slug = c.brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+        if (LOGOS[slug]) {
+          var img = document.createElement("img");
+          img.className = "brand-logo" + (MONO[c.brand] ? " mono" : "");
+          img.src = "marken/" + slug + ".webp";
+          img.alt = "";
+          img.setAttribute("aria-hidden", "true");
+          img.onerror = function () { img.remove(); };
+          li.appendChild(img);
+        }
+        var name = document.createElement("span");
+        name.className = "sug-name";
+        name.textContent = c.brand + " " + c.model;
+        var kwh = document.createElement("span");
+        kwh.className = "sug-kwh";
+        kwh.textContent = c.kwh + " kWh";
+        li.append(name, kwh);
+        ul.appendChild(li);
+      });
+      if (q && !list.length) {
+        var none = document.createElement("li");
+        none.className = "car-suggest-none";
+        none.setAttribute("role", "presentation");
+        none.textContent = "Ingen bil hittades. Prova att bara skriva märket eller modellen.";
+        ul.appendChild(none);
+      }
+      ul.hidden = false;
+      input.setAttribute("aria-expanded", "true");
+      status.textContent = !q ? "" : list.length ? list.length + " förslag. Använd pil upp och ner." : "Ingen bil hittades.";
+    }
+    function pick(carId) {
+      sel.value = carId;
+      input.value = label(carId);
+      close();
+      status.textContent = "";
+      sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
+    input.addEventListener("focus", function () { open(); try { input.select(); } catch (e) { /* ok */ } });
+    input.addEventListener("click", function () { if (ul.hidden) open(); });
+    input.addEventListener("input", function (e) { e.stopPropagation(); open(); });
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        if (ul.hidden) open();
+        setActive(active + (e.key === "ArrowDown" ? 1 : -1));
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        var typed = input.value.trim() && input.value.trim() !== label(sel.value);
+        var i = active >= 0 ? active : typed && list.length ? 0 : -1;
+        if (!ul.hidden && list[i]) pick(list[i].id);
+      } else if (e.key === "Escape") {
+        if (!ul.hidden) { e.preventDefault(); close(); }
+      } else if (e.key === "Tab") {
+        close();
+      }
+    });
+    ul.addEventListener("mousedown", function (e) { e.preventDefault(); });
+    ul.addEventListener("click", function (e) {
+      var li = e.target.closest('[role="option"]');
+      if (li) pick(li.getAttribute("data-id"));
+    });
+    input.addEventListener("blur", function () {
+      setTimeout(function () {
+        close();
+        if (document.activeElement !== input) { show(); status.textContent = ""; }
+      }, 120);
+    });
+    show();
+  };
+})();

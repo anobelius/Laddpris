@@ -40,6 +40,8 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
     } catch (e) { /* privat läge */ }
   });
+  // Sökruta i stället för rullista (bilsok.js).
+  if (window.voltladdCarSearch) window.voltladdCarSearch("vi-car");
   function hasCar() {
     var has = !!sel.value;
     $("vi-pick").hidden = has;

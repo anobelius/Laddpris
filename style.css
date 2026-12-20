@@ -180,7 +180,7 @@ select, input[type="number"], input[type="search"] {
 select:focus, input:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 input[type="search"] { -webkit-appearance: none; appearance: none; }
 input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
-#car-search-status:empty { display: none; }
+#car-search-status:empty, .car-search-status:empty { display: none; }
 .car-search-wrap { position: relative; }
 .car-suggest {
   position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30;

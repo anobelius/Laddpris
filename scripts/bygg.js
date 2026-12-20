@@ -548,6 +548,14 @@ function carCards(list) {
   const src = fs.readFileSync(appFile, "utf8");
   const out = src.replace(/^  var LOGOS = \{.*\}; \/\/ märken med logga i marken\/ – skrivs av scripts\/bygg\.js$/m, line);
   if (out !== src) fs.writeFileSync(appFile, out);
+  // Sökrutan på räknarsidorna (bilsok.js) har samma listor.
+  const sokFile = path.join(ROOT, "bilsok.js");
+  const sok = fs.readFileSync(sokFile, "utf8");
+  const monoLine = `  var MONO = {${[...MONO].map((b) => (/^[A-Za-z]+$/.test(b) ? b : JSON.stringify(b)) + ": 1").join(", ")}}; // mörka loggor som ljusas upp i mörkt läge – skrivs av scripts/bygg.js`;
+  const sokOut = sok
+    .replace(/^  var LOGOS = \{.*\}; \/\/ märken med logga i marken\/ – skrivs av scripts\/bygg\.js$/m, line)
+    .replace(/^  var MONO = \{.*\}; \/\/ mörka loggor som ljusas upp i mörkt läge – skrivs av scripts\/bygg\.js$/m, monoLine);
+  if (sokOut !== sok) fs.writeFileSync(sokFile, sokOut);
 }
 // Vanliga frågor: synlig lista + FAQPage för Google.
 const faqLd = (faq) => ({ "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) });
@@ -1204,7 +1212,7 @@ written.push(page({
   title: `Elbil eller bensinbil – Vad kostar det per mil? | ${NAME}`,
   description: "Räkna ut vad det kostar att köra elbil jämfört med bensinbil och dieselbil per mil, månad och år – med dagens elpris för din bil.",
   active: "guide",
-  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("elbensin.js")}"></script>`,
+  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("elbensin.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -1335,7 +1343,7 @@ const FAQ_VINTER = [
     title: `Elbil på vintern – räckvidd, laddning och kostnad i kyla | ${NAME}`,
     description: "Hur mycket kortare blir elbilens räckvidd i kyla, och vad kostar vintern extra? Räkna på din bil och få tips om förvärmning och laddning på vintern.",
     active: "guide",
-    scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("vinter.js")}"></script>`,
+    scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("vinter.js")}"></script>`,
     jsonld: { "@context": "https://schema.org", ...faqLd(FAQ_VINTER) },
     body: `  <main class="wrap prose">
     <h1>Elbil på vintern – räckvidd, laddning och kostnad</h1>
