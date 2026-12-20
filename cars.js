@@ -17,8 +17,7 @@
  * är dc uträknad från ev-databases snitteffekt 10–80 % (0,7 × kWh / kW, +5 %).
  * Äldre begagnade elbilar (tillagda 2026-12-20, årtal i modellnamnet) har kwh, mil, ac och
  * dc från ev-database.org. ac avser standardutförandet; vissa exemplar har ombordladdare
- * med högre effekt (t.ex. Kona/e-Niro med 11 kW på tre faser från ca 2021). Bilar utan dc
- * kan inte snabbladda med likström (Zoe ZE40). */
+ * med högre effekt (t.ex. Kona/e-Niro med 11 kW på tre faser från ca 2021). */
 window.VOLTLADD_CARS = [
   { id: "abarth-500e", brand: "Abarth", model: "500e", kwh: 37, mil: 1.65, ac: 11, dc: 25 },
   { id: "abarth-600e", brand: "Abarth", model: "600e", kwh: 51, mil: 1.8, ac: 11, dc: 30 },
@@ -272,7 +271,6 @@ window.VOLTLADD_CARS = [
   { id: "renault-scenic-e-tech-67-kwh", brand: "Renault", model: "Scenic E-Tech 67 kWh", kwh: 67, mil: 1.8, ac: 11, dc: 25 },
   { id: "renault-scenic-e-tech-89-kwh", brand: "Renault", model: "Scenic E-Tech 89 kWh", kwh: 89, mil: 1.8, ac: 11, dc: 30 },
   { id: "renault-twingo-e-tech", brand: "Renault", model: "Twingo E-Tech", kwh: 28, mil: 1.5, ac: 6.6, fas: 1, dc: 30 },
-  { id: "renault-zoe-ze40", brand: "Renault", model: "Zoe ZE40 41 kWh (2017–2019)", kwh: 41, mil: 1.65, ac: 22 },
   { id: "renault-zoe-ze50", brand: "Renault", model: "Zoe ZE50 52 kWh (2019–2024)", kwh: 52, mil: 1.65, ac: 22, dc: 55 },
   { id: "rolls-royce-spectre", brand: "Rolls-Royce", model: "Spectre", kwh: 112, mil: 2.2, ac: 22, dc: 30 },
   { id: "skoda-elroq-50", brand: "Škoda", model: "Elroq 50", kwh: 52, mil: 1.6, ac: 11, dc: 25 },
