@@ -486,6 +486,16 @@ function calculator(area) {
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+          <label class="toggle"><span>Räkna med vinter <small>mer el i kyla</small></span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="winter-field"></label>
+        </div>
+        <div class="field winter-field" id="winter-field" hidden>
+          <span class="label" id="winter-label">Hur kallt?</span>
+          <div class="segmented winter-seg" role="radiogroup" aria-labelledby="winter-label">
+            <label><input type="radio" name="winter-level" value="mild"><span>Mild<small>runt 0 °C</small></span></label>
+            <label><input type="radio" name="winter-level" value="cold" checked><span>Kall<small>runt −10 °C</small></span></label>
+            <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>runt −20 °C</small></span></label>
+          </div>
+          <small class="hint" id="winter-note"></small>
         </div>
         <button type="button" class="btn btn-secondary ss-done" data-collapse hidden>Spara och stäng</button>
         </div>

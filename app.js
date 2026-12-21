@@ -14,6 +14,24 @@
   var STORAGE_KEY = "voltladd-settings-v1";
   var LOSS_FACTOR = 0.9; // ca 10 % laddförluster
   var DEFAULT_KWH_PER_MIL = 1.8; // för "Annan bil"
+  // Vinter: bilen drar mer el (kupévärme, kallt batteri, vinterdäck) och laddförlusterna ökar
+  // eftersom batteriet värms under laddningen. Samma påslag som räknaren på elbil-vinter.html.
+  var WINTER = {
+    mild: { use: 1.2, loss: 0.87, name: "mild" },
+    cold: { use: 1.35, loss: 0.85, name: "kall" },
+    harsh: { use: 1.55, loss: 0.82, name: "sträng" }
+  };
+  function winterOf(s) { return s.winter ? WINTER[s.winterLevel] || WINTER.cold : null; }
+  // Andel av elen från nätet som hamnar i batteriet.
+  function lossFactor(s) { var w = winterOf(s); return s.losses ? (w ? w.loss : LOSS_FACTOR) : 1; }
+  // Förbrukningen i förhållande till blandad körning i milt väder.
+  function useFactor(s) { var w = winterOf(s); return w ? w.use : 1; }
+  function extrasText(s, and) {
+    var parts = [];
+    if (s.losses) parts.push("laddförluster");
+    if (s.winter) parts.push(winterOf(s).name + " vinter");
+    return parts.length ? (and ? " och " : " inkl. ") + parts.join(" och ") : "";
+  }
 
   var CARS = window.VOLTLADD_CARS; // från cars.js
 
@@ -435,6 +453,8 @@
       feesV: 2,
       vat: true, // momsvalet är borttaget: privatpersoner betalar alltid moms
       losses: $("losses").checked,
+      winter: $("winter").checked,
+      winterLevel: (form.querySelector('input[name="winter-level"]:checked') || {}).value || "cold",
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
       kwhPerMil: carObj ? carObj.mil : DEFAULT_KWH_PER_MIL,
       petrol: Math.max(0, parseFloat(String($("pm-petrol").value).replace(",", ".")) || 0),
@@ -473,6 +493,9 @@
     // Förr var påslaget 0 som standard; nu 80 öre. Sparat 0 från den tiden byts ut.
     if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
     if (typeof s.losses === "boolean") $("losses").checked = s.losses;
+    if (typeof s.winter === "boolean") $("winter").checked = s.winter;
+    var wl = form.querySelector('input[name="winter-level"][value="' + s.winterLevel + '"]');
+    if (wl) wl.checked = true;
     var ct = form.querySelector('input[name="contract"][value="' + s.contract + '"]');
     if (ct) ct.checked = true;
     if (s.contractFixedRaw) $("contract-fixed").value = s.contractFixedRaw;
@@ -643,6 +666,19 @@
     el.classList.toggle("error", !!isError);
   }
 
+  function renderWinterNote(s) {
+    $("winter-field").hidden = !s.winter;
+    var w = winterOf(s);
+    if (!w) return;
+    var more = Math.round((w.use - 1) * 100), range = Math.round((1 - 1 / w.use) * 100);
+    var car = findCar(s.car);
+    $("winter-note").textContent = "Bilen drar ca " + more + " % mer el" +
+      (car ? " (ca " + num(car.mil * w.use, 1) + " i stället för " + num(car.mil, 1) + " kWh/mil)" : "") +
+      " och räckvidden blir ca " + range + " % kortare." +
+      (s.losses ? " Laddförlusterna ökar till ca " + Math.round((1 - w.loss) * 100) + " %, eftersom batteriet värms under laddningen." : "") +
+      " Förvärmer du bilen medan den laddar blir skillnaden mindre.";
+  }
+
   // Ihopfällda inställningar: för den som redan har valt bil visas bil och laddning som en rad.
   function renderSettingsSummary(s) {
     var out = $("settings-summary-text");
@@ -650,7 +686,7 @@
     var name = s.car === "custom" ? "Annan bil, " + num(s.battery) + " kWh" : carLabel(s.car);
     var ct = s.contract === "fixed" ? "Fast pris" + (s.contractFixed ? " " + num(s.contractFixed) + " öre" : "")
       : s.contract === "month" ? "Månadspris" : "Timpris";
-    out.textContent = [name, s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", num(s.powerRaw) + "\u00a0kW", ct.replace(/ (?=\d|öre)/g, "\u00a0")].join(" · ");
+    out.textContent = [name, s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", num(s.powerRaw) + "\u00a0kW", ct.replace(/ (?=\d|öre)/g, "\u00a0")].concat(s.winter ? ["Vinter (" + winterOf(s).name + ")"] : []).join(" · ");
   }
   function setCollapsed(c) {
     if (!$("settings-summary")) return;
@@ -672,6 +708,7 @@
     var pick = form.querySelector('input[name="power-pick"][value="' + s.powerSel + '"]');
     if (pick) pick.checked = true;
     renderContractNote(s);
+    renderWinterNote(s);
     renderSettingsSummary(s);
     saveSettings(s);
     var noCar = !s.car;
@@ -715,7 +752,7 @@
     $("results").hidden = false;
 
     var batteryEnergy = s.battery * (s.to - s.from) / 100;
-    var energy = s.losses ? batteryEnergy / LOSS_FACTOR : batteryEnergy;
+    var energy = batteryEnergy / lossFactor(s);
     var chargeHours = energy / s.power;
 
     var current = slots.filter(function (sl) {
@@ -1229,7 +1266,7 @@
     var monthAvg = monthAvgSpot(s.area, data);
     var fixedOre = s.contractFixed;
 
-    var monthKwh = s.milPerMonth * s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1);
+    var monthKwh = s.milPerMonth * s.kwhPerMil * useFactor(s) / lossFactor(s);
     // Helst de senaste 30 dygnens riktiga priser; annars dagens priser tills de är hämtade.
     var st = contractStats(loadLast30(s.area, data.today), monthKwh / 30, s.power);
     if (st) { smart = st.smart * 1.25; avg = st.avg * 1.25; }
@@ -1309,7 +1346,7 @@
       }
     }
     $("compare-note").textContent = "Uppskattning för " + num(monthKwh, 0) + " kWh i månaden" +
-      (s.losses ? " inkl. laddförluster" : "") + (st ? ", räknat på elpriserna i " + s.area + " de senaste " + st.n + " dagarna. " : ", som om varje dag hade samma priser som idag. ") +
+      extrasText(s) + (st ? ", räknat på elpriserna i " + s.area + " de senaste " + st.n + " dagarna. " : ", som om varje dag hade samma priser som idag. ") +
       "Smart laddning betyder att bilen laddar när det är billigast – laddar du direkt när du kommer hem blir timpris dyrare. " +
       "Priserna är inkl. moms men utan nätavgift, energiskatt och elhandlarens påslag och månadsavgift, " +
       "som skiljer sig mellan elbolag.";
@@ -1326,7 +1363,7 @@
     var current = slots.filter(function (sl) {
       return sl.start.getTime() <= now && sl.end.getTime() > now;
     })[0];
-    var kwhPerMil = s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1);
+    var kwhPerMil = s.kwhPerMil * useFactor(s) / lossFactor(s);
     var grid = s.fees / 100;
     var rows;
     if (s.contract === "hour") {
@@ -1350,7 +1387,7 @@
       } else {
         r.perMil = r.spot == null ? null : (r.spot + grid) * kwhPerMil;
         r.desc = kwhPerMil.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
-          " kWh/mil" + (s.losses ? " inkl. laddförluster" : "") + " · " + (r.spot == null ? "–" : ore(r.spot + grid) + "/kWh totalt");
+          " kWh/mil" + extrasText(s) + " · " + (r.spot == null ? "–" : ore(r.spot + grid) + "/kWh totalt");
       }
     });
     var valid = rows.filter(function (r) { return r.perMil != null; });
@@ -1399,7 +1436,7 @@
       }
     }
     $("permil-note").textContent = "Endast drivmedel – inte skatt, försäkring eller service. " +
-      "Elpriset är inkl. moms" + (s.losses ? " och laddförluster" : "") +
+      "Elpriset är inkl. moms" + extrasText(s, true) +
       ". Körsträckan hämtas från " + (form.classList.contains("collapsed") ? "dina inställningar ovan." : "Körsträcka ovan.");
   }
 

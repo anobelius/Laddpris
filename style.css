@@ -1088,6 +1088,8 @@ html[data-theme="dark"] .num-down { animation-name: num-down-dark; }
 .segmented.power-seg input:checked + span { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); box-shadow: 0 4px 14px color-mix(in srgb, var(--brand) 22%, transparent); }
 html[data-theme="dark"] .segmented.power-seg input:checked + span { color: var(--brand); }
 .contract-seg { --n: 3; }
+.winter-seg { --n: 3; }
+.winter-field { margin-top: 12px; }
 .contract-fixed { margin-top: 10px; }
 #chart-card { scroll-margin-top: 72px; }
 .chart-best { margin: 10px 0 4px; }
