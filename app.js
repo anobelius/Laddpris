@@ -719,7 +719,10 @@
       b.type = "button";
       b.className = "ss-chip";
       b.setAttribute("data-goto", GOTO[c[0]]);
-      b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' + ICONS[c[0]] + "</svg>";
+      // Elområdet får en liten svensk flagga i stället för en ikon.
+      b.innerHTML = c[0] === "area"
+        ? '<svg class="ss-flag" viewBox="0 0 16 10" width="21" height="13" aria-hidden="true"><rect width="16" height="10" rx="1.5" fill="#006aa7"/><path d="M5 0h2v10H5zM0 4h16v2H0z" fill="#fecc02"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' + ICONS[c[0]] + "</svg>";
       var t = document.createElement("span");
       t.textContent = c[1];
       b.appendChild(t);
