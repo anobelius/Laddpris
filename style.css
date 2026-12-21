@@ -1226,10 +1226,13 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 #settings:not(.collapsed) #area-card:not([hidden]) ~ #car-card .step-n,
 #settings:not(.collapsed) #area-card .step-n {
   display: inline-block; position: absolute; left: 14px; top: 0; transform: translateY(-50%);
-  padding: 4px 12px; border-radius: 999px; background: var(--brand); color: #fff;
-  font-size: .8rem; font-weight: 700; letter-spacing: .01em; white-space: nowrap;
+  padding: 5px 14px; border-radius: 999px; background: var(--brand); color: var(--step-ink);
+  font-size: .85rem; font-weight: 700; letter-spacing: .01em; line-height: 1.3; white-space: nowrap;
+  box-shadow: 0 1px 3px rgb(0 0 0 / .15);
 }
-html[data-theme="dark"] .step-n { color: #06211d; }
+/* Mörk text på den ljusa turkosa färgen i mörkt läge, så att märket går att läsa. */
+.step-n { --step-ink: #fff; }
+html[data-theme="dark"] .step-n { --step-ink: #06211d; }
 #settings:not(.collapsed) #area-card, #settings:not(.collapsed) #car-card { position: relative; }
 #settings:not(.collapsed) { gap: 30px; }
 #settings:not(.collapsed) #area-card { padding-top: 26px; }
