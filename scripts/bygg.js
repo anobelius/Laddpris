@@ -233,6 +233,10 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
     })();
   </script>
   <link rel="stylesheet" href="${p}${ver("style.css")}">${css}
+  <script>
+    // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
+    window.goatcounter = { path: function (p) { return p.replace(/(^|\\/)index\\.html(?=$|\\?)/, "$1").replace(/\\.html(?=$|\\?)/, ""); } };
+  </script>
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>`;
 }
