@@ -1160,10 +1160,28 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 
 /* Ihopfällda inställningar */
 .settings.collapsed .collapsible { display: none; }
-.settings-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.settings-summary .ss-text { display: grid; gap: 4px; min-width: 0; }
-.settings-summary p { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.settings-summary { display: grid; gap: 12px; }
+.ss-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .settings-summary .ss-edit { flex: 0 0 auto; width: auto; min-height: 40px; padding: 0 18px; }
+.ss-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ss-chip {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 12px; max-width: 100%;
+  border: 1px solid var(--panel-line, var(--line)); border-radius: 999px; background: var(--card);
+  color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; text-align: left; cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+.ss-chip svg { flex: none; color: var(--brand); }
+.ss-body { display: flex; align-items: center; gap: 14px; }
+.ss-body .ss-chips { flex: 1; min-width: 0; }
+.ss-mapbtn { order: 2; flex: none; padding: 4px; margin: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; }
+.ss-mapbtn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.ss-map { display: block; height: 128px; width: auto; }
+.ss-map path { fill: color-mix(in srgb, var(--muted) 30%, transparent); stroke: var(--panel-bg, var(--card)); stroke-width: 2; transition: fill .3s; }
+.ss-map path.on { fill: var(--brand); }
+.ss-mapbtn:hover .ss-map path:not(.on) { fill: color-mix(in srgb, var(--brand) 30%, transparent); }
+.ss-chip small { color: var(--muted); font-weight: 500; font-size: .82rem; white-space: nowrap; }
+.ss-chip:hover { border-color: var(--brand); }
+.ss-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 #car-card { scroll-margin-top: 72px; }
 #car-card:focus { outline: none; }
 .car-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
