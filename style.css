@@ -1244,6 +1244,8 @@ html[data-theme="dark"] .step-n { --step-ink: #06211d; }
 #settings:not(.collapsed) .area-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Inställningarna öppnas och stängs mjukt (app.js setCollapsed). */
-@keyframes ss-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.ss-in { animation: ss-in .38s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .ss-in { animation: none; } }
+@keyframes ss-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes ss-out { from { opacity: 1; } to { opacity: 0; transform: translateY(-6px); } }
+.ss-in { animation: ss-in .45s .06s cubic-bezier(.3,.7,.2,1) both; }
+.settings > .ss-ghost { display: block !important; position: absolute; margin: 0; z-index: 1; pointer-events: none; animation: ss-out .22s ease-in both; }
+@media (prefers-reduced-motion: reduce) { .ss-in, .settings > .ss-ghost { animation: none; } }
