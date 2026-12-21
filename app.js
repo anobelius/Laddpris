@@ -722,11 +722,14 @@
     var cur = currentSlots && currentSlots.slots.filter(function (sl) {
       return sl.start.getTime() <= Date.now() && sl.end.getTime() > Date.now();
     })[0];
+    var areaVatBox = $("area-vat");
+    var areaVat = !areaVatBox || areaVatBox.checked;
     var name = s.car === "custom" ? "Annan bil, " + num(s.battery) + "\u00a0kWh" : carLabel(s.car).replace(/ \(\d{4}[^)]*\)$/, "");
     var ct = s.contract === "fixed" ? "Fast pris" + (s.contractFixed ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : "")
       : s.contract === "month" ? "Månadspris" : "Timpris";
     var chips = [
-      ["area", s.area + (city ? " " + city.textContent : ""), cur ? ore(cur.spot * 1.25) + " nu" : ""],
+      // Följer rutan "Visa priserna inkl. moms" under elområdena, som rutorna där gör.
+      ["area", s.area + (city ? " " + city.textContent : ""), cur ? ore(cur.spot * (areaVat ? 1.25 : 1)) + (areaVat ? " nu" : " nu exkl. moms") : ""],
       ["car", name, ""],
       ["soc", s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", ""],
       ["power", num(s.powerRaw) + "\u00a0kW", ""],
