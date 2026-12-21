@@ -826,7 +826,7 @@ for (const c of CARS) {
 
     <div class="fact-grid">
       <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} kWh</strong><small>användbar kapacitet</small></div>
-      <div class="card fact"><span>Förbrukning</span><strong>ca ${fmt(c.mil, 2)} kWh/mil</strong><small>blandad körning</small></div>
+      <div class="card fact"><span>Förbrukning</span><strong>ca ${c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} kWh/mil</strong><small>blandad körning</small></div>
       <div class="card fact"><span>Räckvidd</span><strong>ca ${fmt(range)} mil</strong><small><a href="elbil-vinter.html">kortare vintertid</a></small></div>
     </div>
 
