@@ -1250,7 +1250,10 @@
     list.innerHTML = "";
     rows.forEach(function (r) {
       var li = document.createElement("li");
-      if (r === cheapest && valid.length > 1) li.className = "best";
+      // Rutan markerar avtalet du valt under Elavtal; det billigaste får bara etiketten "Billigast"
+      // och grön stapel – annars ser ett billigare avtal ut att vara valt.
+      var isCheapest = r === cheapest && valid.length > 1;
+      li.className = (r.mine ? "mine" : "") + (isCheapest ? " cheapest" : "");
       var top = document.createElement("div");
       top.className = "cmp-top";
       var name = document.createElement("span");
@@ -1261,6 +1264,12 @@
         tag.className = "cmp-mine";
         tag.textContent = "Ditt avtal";
         name.append(" ", tag);
+      }
+      if (isCheapest) {
+        var low = document.createElement("em");
+        low.className = "cmp-mine cmp-cheap";
+        low.textContent = "Billigast";
+        name.append(" ", low);
       }
       var cost = document.createElement("strong");
       cost.textContent = r.month == null ? "–" : krHel(r.month) + "/mån";
@@ -1285,7 +1294,7 @@
     } else {
       // Jämför timpris med ditt avtal (månadspris eller fast pris). Med timpris: med månadspris eller ifyllt fast pris.
       var other = rows[mine === 0 ? (fixedOre ? 2 : 1) : mine];
-      var otherName = other === rows[2] ? "ditt fasta pris" : mine === 1 ? "ditt månadspris" : "rörligt månadspris";
+      var otherName = other === rows[2] ? (mine === 2 ? "ditt fasta pris" : "det fasta pris du fyllt i") : mine === 1 ? "ditt månadspris" : "rörligt månadspris";
       var when = st ? "De senaste 30 dagarna" : "Med dagens priser";
       var b1 = document.createElement("strong");
       if (other.month != null && rows[0].month <= other.month) {
