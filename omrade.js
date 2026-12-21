@@ -83,6 +83,8 @@
   function loadTomorrow(iso) {
     if (tLoaded !== iso) { tLoaded = iso; tomorrowAvg = {}; tTried = 0; }
     if (AREAS.every(function (a) { return tomorrowAvg[a] != null; }) || Date.now() - tTried < 6e5) return;
+    // Morgondagens priser publiceras runt kl. 13 – fråga inte innan kl. 12.
+    if (+new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit", hourCycle: "h23" }).format(new Date()) < 12) return;
     tTried = Date.now();
     var t = new Date(iso + "T12:00:00Z"); t.setUTCDate(t.getUTCDate() + 1);
     var tIso = t.toISOString().slice(0, 10);

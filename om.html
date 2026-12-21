@@ -186,7 +186,7 @@
   </main>
   <script>
     document.getElementById("clear-settings").addEventListener("click", function () {
-      try { localStorage.removeItem("voltladd-settings-v1"); localStorage.removeItem("voltladd-theme"); } catch (e) {}
+      try { localStorage.removeItem("voltladd-settings-v1"); localStorage.removeItem("voltladd-theme"); localStorage.removeItem("voltladd-area-vat"); } catch (e) {}
       this.textContent = "Dina sparade val är borttagna";
       this.disabled = true;
     });

@@ -94,7 +94,10 @@
     $("status").classList.remove("error");
 
     var token = render.token = (render.token || 0) + 1;
-    Promise.all([fetchDay(area, tomorrow), fetchDay(area, today)]).then(function (res) {
+    // Morgondagens priser publiceras runt kl. 13: fråga inte innan kl. 12 (det ger bara 404-fel).
+    var hourNow = +new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date());
+    var askTomorrow = hourNow >= 12 ? fetchDay(area, tomorrow) : Promise.resolve(null);
+    Promise.all([askTomorrow, fetchDay(area, today)]).then(function (res) {
       if (token !== render.token) return; // ett nyare val hann före
       var rowsT = res[0], rowsI = res[1];
       var showing = rowsT ? tomorrow : today;
