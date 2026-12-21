@@ -467,7 +467,11 @@
       petrol: Math.max(0, parseFloat(String($("pm-petrol").value).replace(",", ".")) || 0),
       petrolRaw: $("pm-petrol").value,
       lpm: Math.max(0, parseFloat(String($("pm-lpm").value).replace(",", ".")) || 0),
-      lpmRaw: $("pm-lpm").value
+      lpmRaw: $("pm-lpm").value,
+      diesel: Math.max(0, parseFloat(String($("pm-diesel").value).replace(",", ".")) || 0),
+      dieselRaw: $("pm-diesel").value,
+      dpm: Math.max(0, parseFloat(String($("pm-dpm").value).replace(",", ".")) || 0),
+      dpmRaw: $("pm-dpm").value
     };
   }
 
@@ -509,6 +513,8 @@
     if (s.milPerMonth != null) $("cmp-mil").value = s.milPerMonth;
     if (s.petrolRaw && s.petrolRaw !== "17") $("pm-petrol").value = s.petrolRaw; // 17 var standard före dec 2026
     if (s.lpmRaw && s.lpmRaw !== "0.6") $("pm-lpm").value = s.lpmRaw; // 0,6 var standard före 2026-12-20
+    if (s.dieselRaw) $("pm-diesel").value = s.dieselRaw;
+    if (s.dpmRaw) $("pm-dpm").value = s.dpmRaw;
   }
 
   // ---------- Beräkning ----------
@@ -1472,20 +1478,23 @@
       rows = [
         { name: "Elbil, smart laddning", spot: smartSpot },
         { name: "Elbil, laddar nu", spot: current ? effectivePrice(current.spot, withVat) : null },
-        { name: "Bensinbil", petrol: true }
+        { name: "Bensinbil", petrol: true },
+        { name: "Dieselbil", diesel: true }
       ];
     } else {
       var mAvg = monthAvgSpot(s.area, currentSlots);
       rows = [
         { name: s.contract === "fixed" ? "Elbil, ditt fasta pris" : "Elbil, ditt månadspris",
           spot: s.contract === "fixed" ? (s.contractFixed ? s.contractFixed / 100 : null) : (mAvg ? mAvg.spot * 1.25 : null) },
-        { name: "Bensinbil", petrol: true }
+        { name: "Bensinbil", petrol: true },
+        { name: "Dieselbil", diesel: true }
       ];
     }
     rows.forEach(function (r) {
-      if (r.petrol) {
-        r.perMil = s.petrol && s.lpm ? s.petrol * s.lpm : null;
-        r.desc = num(s.lpm, 2) + " l/mil · " + kr2(s.petrol) + "/l";
+      if (r.petrol || r.diesel) {
+        var pr = r.petrol ? s.petrol : s.diesel, use = r.petrol ? s.lpm : s.dpm;
+        r.perMil = pr && use ? pr * use : null;
+        r.desc = num(use, 2) + " l/mil · " + kr2(pr) + "/l";
       } else {
         r.perMil = r.spot == null ? null : (r.spot + grid) * kwhPerMil;
         r.desc = kwhPerMil.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
@@ -1522,20 +1531,25 @@
 
     var out = $("permil-summary");
     out.textContent = "";
-    var ev = rows[0].perMil != null || rows[1].petrol ? rows[0] : rows[1];
-    var petrol = rows[rows.length - 1];
-    if (ev.perMil != null && petrol.perMil != null) {
-      var diff = petrol.perMil - ev.perMil;
-      var year = diff * s.milPerMonth * 12;
-      var b = document.createElement("strong");
-      if (diff > 0) {
-        b.textContent = kr2(diff) + " billigare per mil";
-        out.append("Elbilen är ", b, " än bensinbilen" +
-          (s.milPerMonth ? " – ungefär " + krHel(year) + " per år med " + num(s.milPerMonth * 12, 0) + " mil om året." : "."));
-      } else {
-        b.textContent = kr2(-diff) + " dyrare per mil";
-        out.append("Med dagens priser är elbilen ", b, " än bensinbilen.");
-      }
+    var ev = rows[0];
+    var fuels = rows.filter(function (r) { return (r.petrol || r.diesel) && r.perMil != null; });
+    if (ev.perMil != null && fuels.length) {
+      var parts = fuels.map(function (f) {
+        var d = f.perMil - ev.perMil, b = document.createElement("strong");
+        b.textContent = kr2(Math.abs(d)) + (d >= 0 ? " billigare" : " dyrare");
+        return { d: d, b: b, what: f.petrol ? "bensinbilen" : "dieselbilen" };
+      });
+      out.append("Per mil är elbilen ");
+      parts.forEach(function (x, k) {
+        if (k) out.append(" och ");
+        out.append(x.b, " än " + x.what);
+      });
+      var saved = parts.filter(function (x) { return x.d > 0; }).map(function (x) { return x.d * s.milPerMonth * 12; });
+      if (s.milPerMonth && saved.length === parts.length) {
+        var lo = Math.min.apply(null, saved), hi = Math.max.apply(null, saved);
+        out.append(" – ungefär " + (Math.round(lo / 100) === Math.round(hi / 100) ? krHel(lo) : krHel(lo).replace(/\u00a0kr$/, "") + "–" + krHel(hi)) +
+          " per år med " + num(s.milPerMonth * 12, 0) + " mil om året.");
+      } else out.append(".");
     }
     $("permil-note").textContent = "Endast drivmedel – inte skatt, försäkring eller service. " +
       "Elpriset är inkl. moms" + extrasText(s, true) +
