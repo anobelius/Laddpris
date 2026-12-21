@@ -467,6 +467,7 @@ function calculator(area) {
           </div>
           <div class="input-unit contract-fixed" id="contract-fixed-field" hidden><input id="contract-fixed" name="contract-fixed" type="number" min="0" max="1000" step="0.1" placeholder="t.ex. 120" inputmode="decimal" aria-label="Ditt fasta elpris i öre per kWh inkl. moms" aria-describedby="contract-note"><span aria-hidden="true">öre/kWh</span></div>
           <small class="hint" id="contract-note">Priset ändras varje kvart. Kalkylatorn visar när det är billigast att ladda.</small>
+          <small class="hint">Betalar du en fast månadsavgift för laddning, t.ex. i föreningen? <a href="ladda-bostadsratt.html#kostnad">Räkna på det här →</a></small>
         </div>
         <div class="field">
           <span class="label" id="power-label">Laddeffekt</span>
@@ -1096,7 +1097,7 @@ written.push(page({
           <div class="input-unit" style="--u:6"><input id="brf-price" type="number" min="0" max="20" step="0.1" value="2.5" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
         <div class="field">
-          <label class="label" for="brf-fee">Föreningens avgift<span class="visually-hidden"> (kr/mån)</span></label>
+          <label class="label" for="brf-fee">Månadsavgift<span class="visually-hidden"> (kr/mån)</span></label>
           <div class="input-unit" style="--u:6"><input id="brf-fee" type="number" min="0" max="5000" step="10" value="0" inputmode="decimal"><span aria-hidden="true">kr/mån</span></div>
         </div>
         <div class="field">
@@ -1106,7 +1107,7 @@ written.push(page({
       </form>
       <p class="hint" id="brf-note" data-needs-car></p>
       <ul class="cmp-rows" id="brf-rows" data-needs-car></ul>
-      <p class="hint">Fyll i det pris och den eventuella månadsavgift som din förening tar. Publik snabbladdning kostar ofta flera kronor per kWh – kontrollera priset hos din laddoperatör.</p>
+      <p class="hint">Fyll i det pris och den eventuella månadsavgift som din förening eller laddoperatör tar. Betalar du bara en fast månadsavgift, sätt priset till 0. Publik snabbladdning kostar ofta flera kronor per kWh – kontrollera priset hos din laddoperatör.</p>
     </div>
     <p>Har föreningen timpris kan det löna sig att ladda på natten. Se <a href="./">när det är billigast idag</a>.</p>
 
