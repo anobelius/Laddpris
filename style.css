@@ -1239,3 +1239,8 @@ html[data-theme="dark"] .step-n { color: #06211d; }
 }
 /* Märket "1 · Elområde" ersätter rubriken i rutan (den finns kvar för skärmläsare) */
 #settings:not(.collapsed) .area-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Inställningarna öppnas och stängs mjukt (app.js setCollapsed). */
+@keyframes ss-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ss-in { animation: ss-in .38s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .ss-in { animation: none; } }
