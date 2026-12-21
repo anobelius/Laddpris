@@ -686,12 +686,14 @@
     var name = s.car === "custom" ? "Annan bil, " + num(s.battery) + " kWh" : carLabel(s.car);
     var ct = s.contract === "fixed" ? "Fast pris" + (s.contractFixed ? " " + num(s.contractFixed) + " öre" : "")
       : s.contract === "month" ? "Månadspris" : "Timpris";
-    out.textContent = [name, s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", num(s.powerRaw) + "\u00a0kW", ct.replace(/ (?=\d|öre)/g, "\u00a0")].concat(s.winter ? ["Vinter (" + winterOf(s).name + ")"] : []).join(" · ");
+    out.textContent = [s.area, name, s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", num(s.powerRaw) + "\u00a0kW", ct.replace(/ (?=\d|öre)/g, "\u00a0")].concat(s.winter ? ["Vinter (" + winterOf(s).name + ")"] : []).join(" · ");
   }
   function setCollapsed(c) {
     if (!$("settings-summary")) return;
     form.classList.toggle("collapsed", c);
     $("settings-summary").hidden = !c;
+    // Elområdet fälls ihop tillsammans med bilen – utom på elområdessidorna, som handlar om området.
+    $("area-card").hidden = c && !document.querySelector("[data-area]");
     $("settings-edit").setAttribute("aria-expanded", String(!c));
     if (currentSlots) render();
   }
@@ -774,6 +776,7 @@
 
     $("now-title").textContent = "Ladda nu";
     $("best-title").textContent = "Billigast idag/i natt";
+    setSingle(false);
     if (s.contract !== "hour") {
       renderContract(s, data, slots, now, energy, best, info);
       return;
@@ -825,7 +828,10 @@
         if (pct !== null && pct < 5) summary.append(" Skillnaden är liten, så det går nästan lika bra att ladda nu.");
         summary.append(" " + info + ".");
       } else {
-        summary.textContent = "Just nu är det billigaste tillfället – ladda direkt! " + info + ".";
+        // Billigast att ladda direkt: ett kort i stället för två med samma belopp.
+        setSingle(true);
+        $("best-title").textContent = "Ladda nu – billigast just nu";
+        summary.textContent = info + ".";
       }
       setRemind(best.start.getTime() > now + 1000
         ? "Ladda bilen " + dayWord(best.start, data.today) + " kl. " + hm(best.start) + " (klar " + endAt(best.end, best.start, data.today) + ")"
@@ -850,6 +856,11 @@
     renderChart(slots, s, now, best, data);
     $("chart-best").hidden = true;
     renderCompare(slots, s, best, energy, data);
+  }
+
+  function setSingle(on) {
+    $("now-card").hidden = on;
+    $("now-card").parentNode.classList.toggle("single", on);
   }
 
   // Med månads- eller fastprisavtal flyttas jämförelsen av elavtal upp direkt efter grafen.
@@ -1068,15 +1079,18 @@
   (function initShare() {
     if (!$("share")) return;
     var nat = $("share-native");
-    if (navigator.share) {
-      // Mobilens delningsmeny har redan WhatsApp, Messenger, sms och e-post.
-      nat.hidden = false;
-      ["share-wa", "share-fb", "share-mail"].forEach(function (id) { $(id).hidden = true; });
-      nat.addEventListener("click", function () {
+    // En knapp: mobilens delningsmeny (har redan WhatsApp, Messenger, sms, e-post och kopiera),
+    // annars fälls valen ut under knappen.
+    nat.addEventListener("click", function () {
+      if (navigator.share) {
         countShare("dela");
         navigator.share({ title: "Elladd", text: share.text, url: share.url }).catch(function () {});
-      });
-    }
+        return;
+      }
+      var open = $("share-more").hidden;
+      $("share-more").hidden = !open;
+      nat.setAttribute("aria-expanded", String(open));
+    });
     $("share-wa").addEventListener("click", function () { countShare("whatsapp"); });
     $("share-fb").addEventListener("click", function () { countShare("facebook"); });
     $("share-mail").addEventListener("click", function () { countShare("epost"); });
@@ -1504,7 +1518,7 @@
   if ($("settings-edit")) $("settings-edit").addEventListener("click", function () {
     setCollapsed(false);
     $("car-card").focus({ preventScroll: true });
-    $("car-card").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    ($("area-card").hidden ? $("car-card") : $("area-card")).scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   });
 
   form.querySelectorAll("[data-collapse]").forEach(function (b) {
