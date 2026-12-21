@@ -356,6 +356,7 @@
   function pickCar(id) {
     var sel = $("car");
     var input = $("car-search");
+    var first = !sel.value;
     sel.value = id;
     input.value = carLabel(id);
     closeSuggest();
@@ -363,6 +364,12 @@
     var vs = $("car-chosen-sr");
     if (vs) vs.textContent = "Vald bil: " + carLabel(id) + ".";
     sel.dispatchEvent(new Event("input", { bubbles: true }));
+    // Första bilvalet: fäll ihop inställningarna och visa svaret. "Annan bil" behöver batteristorlek först.
+    if (first && id !== "custom" && $("settings-summary")) {
+      setCollapsed(true);
+      $("settings-edit").focus({ preventScroll: true });
+      $("settings-summary").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
   }
 
   function initCarSearch() {
@@ -1547,7 +1554,11 @@
   var pageCar = document.querySelector("[data-car]");
   if (pageCar && findCar(pageCar.getAttribute("data-car"))) {
     $("car").value = pageCar.getAttribute("data-car");
+    // Bilen är redan vald: börja med de ihopfällda inställningarna så att priset syns direkt.
+    startCollapsed = true;
   }
+  // På elområdessidorna syns den stora elområdesrutan alltid – ingen extra karta i raden.
+  if (pageArea && document.querySelector(".ss-mapbtn")) document.querySelector(".ss-mapbtn").hidden = true;
   showChosen();
   // Länken "Räkna med vinter" (./#vinter) från vintersidan: slå på vinterläget och visa valet.
   var askWinter = location.hash === "#vinter";
