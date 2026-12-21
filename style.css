@@ -1158,3 +1158,21 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .remind { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; }
 .remind-btn { display: inline-flex; align-items: center; gap: 8px; width: auto; min-height: 42px; padding: 0 18px; }
 .remind .hint { flex: 1 1 160px; }
+
+/* Inställningsrutan: bil och laddning i en gemensam ruta som skiljer sig från resultatrutorna
+   (tonad bakgrund, tydligare kant, rubrik med kugghjul). Fälten får kortets färg så att de syns mot tonen. */
+.settings-panel, .settings-summary {
+  --panel-bg: var(--brand-soft);
+  --panel-line: var(--brand);
+  --panel-bg: color-mix(in srgb, var(--brand-soft) 55%, var(--card));
+  --panel-line: color-mix(in srgb, var(--brand) 35%, var(--line));
+  background: var(--panel-bg);
+  border: 1.5px solid var(--panel-line);
+  box-shadow: none;
+}
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--panel-line); }
+.panel-title { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; color: var(--brand-dark); }
+.panel-title svg { flex: 0 0 auto; color: var(--brand); }
+.panel-sub { margin: 4px 0 -4px; padding-top: 16px; border-top: 1px solid var(--panel-line); font-size: 1rem; }
+.settings-panel select, .settings-panel input[type="number"], .settings-panel input[type="search"], .settings-panel .segmented span { background: var(--card); }
+.settings-panel .segmented input:checked + span { background: var(--brand-soft); }
