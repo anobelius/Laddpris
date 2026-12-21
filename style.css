@@ -1179,5 +1179,9 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .panel-title { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; color: var(--brand-dark); }
 .panel-title svg { flex: 0 0 auto; color: var(--brand); }
 .panel-sub { margin: 4px 0 -4px; padding-top: 16px; border-top: 1px solid var(--panel-line); font-size: 1rem; }
-.settings-panel select, .settings-panel input[type="number"], .settings-panel input[type="search"], .settings-panel .segmented span { background: var(--card); }
-.settings-panel .segmented input:checked + span { background: var(--brand-soft); }
+.settings-panel select, .settings-panel input[type="number"], .settings-panel input[type="search"] { background: var(--card); }
+/* Knapparna: halvgenomskinliga så att den glidande markeringen (.segmented::before) syns igenom,
+   och den valda knappen genomskinlig så att markeringen inte täcks och hamnar snett. */
+.settings-panel .segmented span { background: var(--card); background: color-mix(in srgb, var(--card) 65%, transparent); }
+@supports selector(:has(a)) { .settings-panel .segmented input:checked + span { background: transparent; } }
+.settings-panel .segmented.power-seg input:checked + span { background: var(--brand-soft); }
