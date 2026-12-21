@@ -685,7 +685,7 @@ written.push(page({
   jsonld: {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebSite", "@id": SITE + "/#webbplats", name: NAME, url: SITE + "/", inLanguage: "sv-SE", publisher: { "@id": SITE + "/#org" } },
+      { "@type": "WebSite", "@id": SITE + "/#webbplats", name: NAME, alternateName: ["Elladd.nu", "elladd.nu"], url: SITE + "/", inLanguage: "sv-SE", publisher: { "@id": SITE + "/#org" } },
       { "@type": "Organization", "@id": SITE + "/#org", name: NAME, url: SITE + "/", logo: SITE + "/icon-512.png" },
       faqLd(INDEX_FAQ)
     ]
@@ -799,7 +799,7 @@ for (const c of CARS) {
     file: carFile(c),
     crumb: name,
     title: `Vad kostar det att ladda en ${name}? | ${NAME}`,
-    description: `Se vad det kostar att ladda en ${name} (${c.kwh} kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.`,
+    description: `Se vad det kostar att ladda en ${name}${/kWh/.test(name) ? "" : ` (${c.kwh.toLocaleString("sv-SE")} kWh)`} med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.`,
     active: "",
     scripts: SCRIPT,
     jsonld: {
