@@ -757,28 +757,59 @@
   }
   // Öppna och stäng inställningarna mjukt: höjden glider och det som dyker upp tonas in.
   var settingsReady = false, settingsAnimEnd = null;
+  var SS_MS = 560;
   function setCollapsed(c) {
     if (!$("settings-summary")) return;
     var calm = settingsReady && !matchMedia("(prefers-reduced-motion: reduce)").matches && form.classList.contains("collapsed") !== c;
     settingsReady = true;
     if (!calm) return applyCollapsed(c);
     if (settingsAnimEnd) settingsAnimEnd();
+    var oldPos = form.style.position;
+    if (getComputedStyle(form).position === "static") form.style.position = "relative";
     var kids = Array.prototype.slice.call(form.children);
-    var shown = kids.map(function (k) { return k.offsetParent !== null; });
+    var before = kids.map(function (k) {
+      return k.offsetParent === null ? null : { top: k.offsetTop, left: k.offsetLeft, width: k.offsetWidth };
+    });
     var h0 = form.offsetHeight;
     applyCollapsed(c);
     var h1 = form.offsetHeight;
-    kids.forEach(function (k, i) { if (!shown[i] && k.offsetParent !== null) k.classList.add("ss-in"); });
+    // Det som försvinner lämnar en kopia som tonas ut, det som dyker upp tonas in.
+    var ghosts = [];
+    kids.forEach(function (k, i) {
+      var now = k.offsetParent !== null, was = before[i];
+      if (!was && now) k.classList.add("ss-in");
+      if (was && !now) {
+        var g = k.cloneNode(true);
+        g.removeAttribute("id");
+        g.removeAttribute("hidden");
+        g.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); });
+        // Kopians fält får inga namn, så att de inte blandas ihop med de riktiga radioknapparna.
+        g.querySelectorAll("[name]").forEach(function (e) { e.removeAttribute("name"); });
+        g.querySelectorAll("[for]").forEach(function (e) { e.removeAttribute("for"); });
+        g.setAttribute("aria-hidden", "true");
+        g.setAttribute("inert", "");
+        g.classList.add("ss-ghost");
+        g.style.top = was.top + "px"; g.style.left = was.left + "px"; g.style.width = was.width + "px";
+        form.appendChild(g);
+        ghosts.push(g);
+      }
+    });
+    // Låt inte webbläsaren flytta sidan efter innehållet nedanför medan höjden glider.
+    document.documentElement.style.overflowAnchor = "none";
+    form.style.alignContent = "start"; // annars sträcks rutan ut till den gamla höjden
     form.style.height = h0 + "px";
     form.style.clipPath = "inset(-40px -40px 0 -40px)";
     form.offsetHeight; // starta övergången från den gamla höjden
-    form.style.transition = "height .42s cubic-bezier(.25,.8,.25,1)";
+    form.style.transition = "height " + SS_MS + "ms cubic-bezier(.3,.7,.2,1)";
     form.style.height = h1 + "px";
-    var t = setTimeout(done, 500);
+    var t = setTimeout(done, SS_MS + 80);
     function done() {
       clearTimeout(t);
       settingsAnimEnd = null;
-      form.style.height = form.style.clipPath = form.style.transition = "";
+      form.style.height = form.style.clipPath = form.style.transition = form.style.alignContent = "";
+      form.style.position = oldPos;
+      document.documentElement.style.overflowAnchor = "";
+      ghosts.forEach(function (g) { g.remove(); });
       kids.forEach(function (k) { k.classList.remove("ss-in"); });
     }
     settingsAnimEnd = done;
