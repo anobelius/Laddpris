@@ -598,7 +598,7 @@ function calculator(area) {
 
       <article class="card car-only" id="permil-card">
         <h2>Vad kostar en mil?</h2>
-        <p class="hint">Elbilen jämfört med en bensinbil, räknat på ditt elpris.</p>
+        <p class="hint">Elbilen jämfört med en bensin- och dieselbil, räknat på ditt elpris.</p>
         <form id="permil-form" class="cmp-form" autocomplete="off">
           <div class="field">
             <label class="label" for="pm-petrol">Bensinpris<span class="visually-hidden"> (kr/l)</span></label>
@@ -608,11 +608,19 @@ function calculator(area) {
             <label class="label" for="pm-lpm">Bensinbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
             <div class="input-unit" style="--u:5"><input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.65" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
           </div>
+          <div class="field">
+            <label class="label" for="pm-diesel">Dieselpris<span class="visually-hidden"> (kr/l)</span></label>
+            <div class="input-unit" style="--u:4"><input id="pm-diesel" name="pm-diesel" type="number" min="0" max="50" step="0.1" value="22" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+          </div>
+          <div class="field">
+            <label class="label" for="pm-dpm">Dieselbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
+            <div class="input-unit" style="--u:5"><input id="pm-dpm" name="pm-dpm" type="number" min="0.1" max="3" step="0.05" value="0.55" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
+          </div>
         </form>
         <ul class="cmp-rows" id="permil-rows"></ul>
         <p class="summary" id="permil-summary"></p>
-        <p class="hint"><a href="elbil-eller-bensinbil.html">Jämför även med diesel →</a></p>
-        <details class="calc-info"><summary>Så räknar vi</summary><p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensinpriset till dagens pris vid din mack.</p><p class="hint" id="permil-note"></p></details>
+        <p class="hint"><a href="elbil-eller-bensinbil.html">Se hela jämförelsen per månad och år →</a></p>
+        <details class="calc-info"><summary>Så räknar vi</summary><p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensin- och dieselpriset till dagens pris vid din mack.</p><p class="hint" id="permil-note"></p></details>
       </article>
     </section>`;
 }

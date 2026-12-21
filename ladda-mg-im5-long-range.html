@@ -387,7 +387,7 @@
 
       <article class="card car-only" id="permil-card">
         <h2>Vad kostar en mil?</h2>
-        <p class="hint">Elbilen jämfört med en bensinbil, räknat på ditt elpris.</p>
+        <p class="hint">Elbilen jämfört med en bensin- och dieselbil, räknat på ditt elpris.</p>
         <form id="permil-form" class="cmp-form" autocomplete="off">
           <div class="field">
             <label class="label" for="pm-petrol">Bensinpris<span class="visually-hidden"> (kr/l)</span></label>
@@ -397,11 +397,19 @@
             <label class="label" for="pm-lpm">Bensinbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
             <div class="input-unit" style="--u:5"><input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.65" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
           </div>
+          <div class="field">
+            <label class="label" for="pm-diesel">Dieselpris<span class="visually-hidden"> (kr/l)</span></label>
+            <div class="input-unit" style="--u:4"><input id="pm-diesel" name="pm-diesel" type="number" min="0" max="50" step="0.1" value="22" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+          </div>
+          <div class="field">
+            <label class="label" for="pm-dpm">Dieselbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
+            <div class="input-unit" style="--u:5"><input id="pm-dpm" name="pm-dpm" type="number" min="0.1" max="3" step="0.05" value="0.55" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
+          </div>
         </form>
         <ul class="cmp-rows" id="permil-rows"></ul>
         <p class="summary" id="permil-summary"></p>
-        <p class="hint"><a href="elbil-eller-bensinbil">Jämför även med diesel →</a></p>
-        <details class="calc-info"><summary>Så räknar vi</summary><p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensinpriset till dagens pris vid din mack.</p><p class="hint" id="permil-note"></p></details>
+        <p class="hint"><a href="elbil-eller-bensinbil">Se hela jämförelsen per månad och år →</a></p>
+        <details class="calc-info"><summary>Så räknar vi</summary><p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensin- och dieselpriset till dagens pris vid din mack.</p><p class="hint" id="permil-note"></p></details>
       </article>
     </section>
 
@@ -507,7 +515,7 @@
   </footer>
   <script src="cars.js?v=b1321875"></script>
   <script src="prisgraf.js?v=3505b268"></script>
-  <script src="app.js?v=8cb1a9a0"></script>
+  <script src="app.js?v=9dbdf3a6"></script>
   <script src="omrade.js?v=2bc1fc34"></script>
   <script src="siffror.js?v=32f553c4"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en MG IM5 Long Range?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en MG IM5 Long Range från 20 till 80 procent kräver ungefär 64 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 128 kronor. En full laddning från tomt kostar cirka 213 kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en MG IM5 Long Range hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 5 h 50 min med en laddbox på 11 kW, och ungefär 28 h från ett vanligt uttag. En full laddning från tomt tar ungefär 9 h 40 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en MG IM5 Long Range?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 15 minuter att ladda MG IM5 Long Range från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en MG IM5 Long Range?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,85 kWh per mil kostar det cirka 4,11 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}}]}</script>
