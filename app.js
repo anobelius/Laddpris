@@ -688,14 +688,25 @@
 
   // Ihopfällda inställningar: för den som redan har valt bil visas valen som knappar.
   // Varje knapp öppnar inställningarna vid just det valet.
+  // Ikonerna ritas som kontur med ljus fyllning, i samma stil som batteriet.
+  var LINE = ' fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
+  function duo(d) { return '<path d="' + d + '" opacity=".3"/><path d="' + d + '"' + LINE + "/>"; }
   var ICONS = {
-    area: '<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>',
-    car: '<path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4h-2v2h-2v-2H7v2H5v-2H3v-4a2 2 0 0 1 2-2zm2.1 0h9.8l-1.1-3.5a.7.7 0 0 0-.6-.5H8.8a.7.7 0 0 0-.6.5zM6.5 15a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5zm11 0a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5z"/>',
-    soc: '<path d="M16 4h-1V2H9v2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H8v-7h8z"/>',
-    power: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
-    contract: '<path fill-rule="evenodd" d="M6 2h12v20l-3-2-3 2-3-2-3 2zm3 5v2h6V7zm0 4v2h6v-2z"/>',
-    winter: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+    area: duo("M12 21.5s6.5-6.6 6.5-11.5a6.5 6.5 0 0 0-13 0c0 4.9 6.5 11.5 6.5 11.5z") + '<circle cx="12" cy="10" r="2.4"/>',
+    car: duo("M4 12.5 6 7.2A2 2 0 0 1 7.9 6h8.2a2 2 0 0 1 1.9 1.2l2 5.3V18a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-9v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z") +
+      '<path d="M4.5 12.5h15"' + LINE + '/><circle cx="7.6" cy="15" r="1.3"/><circle cx="16.4" cy="15" r="1.3"/>',
+    power: duo("M13 2.8 5 13.5h6l-1 7.7 8-10.7h-6z"),
+    contract: duo("M6.5 3h11v18l-2.75-1.8L12 21l-2.75-1.8L6.5 21z") + '<path d="M9.5 8h5M9.5 12h5"' + LINE + "/>",
+    winter: '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9 4l3 2 3-2M9 20l3-2 3 2"' + LINE + "/>"
   };
+  // Batteriet visar laddningen: fylld del = nuvarande nivå, ljusare del = det som laddas.
+  function socIcon(from, to) {
+    var top = 6, h = 14, y = function (p) { return (top + h * (1 - p / 100)).toFixed(2); };
+    return '<rect x="9.5" y="1.5" width="5" height="2.5" rx="1"/>' +
+      '<rect x="6" y="4" width="12" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
+      '<rect x="8" y="' + y(to) + '" width="8" height="' + (h * (to - from) / 100).toFixed(2) + '" rx=".5" opacity=".45"/>' +
+      '<rect x="8" y="' + y(from) + '" width="8" height="' + (h * from / 100).toFixed(2) + '" rx=".5"/>';
+  }
   var GOTO = { area: "area-card", car: "car-search", soc: "from", power: "power-label", contract: "contract-label", winter: "vinter" };
   function renderSettingsSummary(s) {
     var out = $("settings-summary-text");
@@ -729,7 +740,7 @@
       b.type = "button";
       b.className = "ss-chip";
       b.setAttribute("data-goto", GOTO[c[0]]);
-      b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' + ICONS[c[0]] + "</svg>";
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' + (c[0] === "soc" ? socIcon(s.from, Math.max(s.from, s.to)) : ICONS[c[0]]) + "</svg>";
       var t = document.createElement("span");
       t.textContent = c[1];
       b.appendChild(t);
