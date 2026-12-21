@@ -397,15 +397,16 @@ function calculator(area) {
             <span class="label">Dina inställningar</span>
             <p id="settings-summary-text"></p>
           </div>
-          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="car-card charge-card">Ändra</button>
+          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="car-card">Ändra</button>
         </div>
 
-        <div class="card settings-card collapsible" id="car-card" tabindex="-1">
+        <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">
+        <div class="panel-head">
+          <h3 class="panel-title"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .3.3.5.5.5h4c.3 0 .5-.2.5-.4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Inställningar</h3>
+          <button type="button" class="ss-collapse" data-collapse hidden>Fäll ihop <span aria-hidden="true">▴</span></button>
+        </div>
         <div class="field">
-          <div class="car-head">
-            <label class="label" for="car-search">Bilmodell</label>
-            <button type="button" class="ss-collapse" data-collapse hidden>Fäll ihop <span aria-hidden="true">▴</span></button>
-          </div>
+          <label class="label" for="car-search">Bilmodell</label>
           <div class="car-search-wrap">
             <input id="car-search" class="car-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="car-suggest" aria-describedby="car-search-status" placeholder="Skriv märke eller modell, t.ex. EX30" autocomplete="off" enterkeyhint="search" spellcheck="false">
             <ul id="car-suggest" class="car-suggest" role="listbox" aria-label="Förslag på bilar" hidden></ul>
@@ -441,10 +442,7 @@ function calculator(area) {
           <small class="hint" id="mil-hint">Används för månads- och årskostnaden längre ner.</small>
         </div>
 
-        </div>
-
-        <div class="card settings-card collapsible" id="charge-card">
-        <h3 class="settings-title">Laddning</h3>
+        <h4 class="panel-sub">Laddning</h4>
         <div class="field">
           <span class="label" id="contract-label">Elavtal</span>
           <div class="segmented contract-seg" role="radiogroup" aria-labelledby="contract-label">
@@ -643,7 +641,7 @@ const INDEX_FAQ = [
   ["När kommer morgondagens elpris?",
     `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar ${NAME} även de billigaste tiderna i natt och imorgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
   ["Ingår nätavgift och skatt i priserna?",
-    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och elhandlarens påslag. I kortet &rdquo;Laddning&rdquo; kan du ändra det till det som står på din elräkning.`]
+    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och elhandlarens påslag. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.`]
 ];
 
 const areaFaq = (area, info) => [
@@ -2043,7 +2041,7 @@ written.push(page({
     <p>Elpriserna sätts numera per kvart. ${NAME} använder kvartspriserna i beräkningen när de finns, och timpriser annars.</p>
 
     <h2>Var kommer elpriserna ifrån?</h2>
-    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och påslag. I kortet &rdquo;Laddning&rdquo; kan du ändra det till det som står på din elräkning.</p>
+    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och påslag. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.</p>
 
     <h2>Hur exakt är det?</h2>
     <p>Beräkningarna är uppskattningar. Batteristorlekarna är ungefärliga, laddförlusterna varierar och bilen laddar ofta långsammare när batteriet närmar sig fullt. Se resultatet som en vägledning, inte som en exakt kostnad.</p>
