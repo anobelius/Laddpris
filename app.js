@@ -749,8 +749,35 @@
       out.appendChild(b);
     });
   }
+  // Öppna och stäng inställningarna mjukt: höjden glider och det som dyker upp tonas in.
+  var settingsReady = false, settingsAnimEnd = null;
   function setCollapsed(c) {
     if (!$("settings-summary")) return;
+    var calm = settingsReady && !matchMedia("(prefers-reduced-motion: reduce)").matches && form.classList.contains("collapsed") !== c;
+    settingsReady = true;
+    if (!calm) return applyCollapsed(c);
+    if (settingsAnimEnd) settingsAnimEnd();
+    var kids = Array.prototype.slice.call(form.children);
+    var shown = kids.map(function (k) { return k.offsetParent !== null; });
+    var h0 = form.offsetHeight;
+    applyCollapsed(c);
+    var h1 = form.offsetHeight;
+    kids.forEach(function (k, i) { if (!shown[i] && k.offsetParent !== null) k.classList.add("ss-in"); });
+    form.style.height = h0 + "px";
+    form.style.clipPath = "inset(-40px -40px 0 -40px)";
+    form.offsetHeight; // starta övergången från den gamla höjden
+    form.style.transition = "height .42s cubic-bezier(.25,.8,.25,1)";
+    form.style.height = h1 + "px";
+    var t = setTimeout(done, 500);
+    function done() {
+      clearTimeout(t);
+      settingsAnimEnd = null;
+      form.style.height = form.style.clipPath = form.style.transition = "";
+      kids.forEach(function (k) { k.classList.remove("ss-in"); });
+    }
+    settingsAnimEnd = done;
+  }
+  function applyCollapsed(c) {
     form.classList.toggle("collapsed", c);
     $("settings-summary").hidden = !c;
     // Elområdet fälls ihop tillsammans med bilen – utom på elområdessidorna, som handlar om området.
