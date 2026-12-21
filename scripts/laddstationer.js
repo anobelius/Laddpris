@@ -97,7 +97,22 @@ function describe(el) {
   ];
 }
 
+// Overpass-servrarna är ibland tillfälligt överbelastade (502, eller en XML-felsida i stället för JSON).
+// Prova alla servrar; misslyckas alla, vänta och försök igen (högst tre omgångar).
+const ROUNDS = 3, WAIT_MIN = [2, 5];
 async function fetchAll() {
+  let lastErr;
+  for (let round = 0; round < ROUNDS; round++) {
+    if (round) {
+      console.warn(`Alla servrar misslyckades – försöker igen om ${WAIT_MIN[round - 1]} min.`);
+      await new Promise((r) => setTimeout(r, WAIT_MIN[round - 1] * 60000));
+    }
+    try { return await fetchOnce(); } catch (err) { lastErr = err; }
+  }
+  throw lastErr;
+}
+
+async function fetchOnce() {
   let lastErr;
   for (const url of SERVERS) {
     try {
@@ -108,7 +123,13 @@ async function fetchAll() {
         signal: AbortSignal.timeout(330000)
       });
       if (!res.ok) throw new Error(url + ": HTTP " + res.status);
-      const data = JSON.parse(await res.text());
+      const text = await res.text();
+      let data;
+      try { data = JSON.parse(text); } catch (e) {
+        // Felsidan säger oftast varför (t.ex. "rate_limited" eller "timeout").
+        const why = (text.match(/<p><strong[^>]*>Error<\/strong>:([^<]*)/) || text.match(/<remark>([^<]*)/) || [])[1];
+        throw new Error(url + ": svaret var inte JSON" + (why ? " (" + why.trim().slice(0, 160) + ")" : ""));
+      }
       if (!Array.isArray(data.elements)) throw new Error(url + ": oväntat svar");
       console.log("Hämtade", data.elements.length, "element från", url);
       return data.elements;

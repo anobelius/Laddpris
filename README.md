@@ -22,7 +22,7 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 
 `data/elpris.json` har dygnets snittpris (öre/kWh exkl. moms) per elområde sedan 2022-01-01. `node scripts/historik.js` hämtar det som saknas från elprisetjustnu.se (och de tre senaste dagarna på nytt). GitHub Actions (`.github/workflows/elpris.yml`) kör det plus `bygg.js` varje dag efter kl. 13 och committar till main. Den kan också köras manuellt under fliken Actions → "Uppdatera elprishistorik" → Run workflow. Sidan `elhistorik.js` hämtar själv in dagar som saknas i filen.
 
-`data/laddstationer.json` har alla laddstationer för elbil i Sverige från OpenStreetMap (© OpenStreetMap-bidragsgivare, ODbL). `node scripts/laddstationer.js` hämtar dem via Overpass API (med reservservrar). GitHub Actions (`.github/workflows/laddstationer.yml`) kör det varje måndag och committar bara datafilen. Kan köras manuellt under Actions → "Uppdatera laddstationer" → Run workflow. Kartan räknar avstånd i webbläsaren, så besökarens position skickas aldrig någonstans.
+`data/laddstationer.json` har alla laddstationer för elbil i Sverige från OpenStreetMap (© OpenStreetMap-bidragsgivare, ODbL). `node scripts/laddstationer.js` hämtar dem via Overpass API (med reservservrar; misslyckas alla försöker den igen efter 2 och 5 minuter). GitHub Actions (`.github/workflows/laddstationer.yml`) kör det varje måndag och committar bara datafilen. Kan köras manuellt under Actions → "Uppdatera laddstationer" → Run workflow. Kartan räknar avstånd i webbläsaren, så besökarens position skickas aldrig någonstans.
 
 ## Ändra innehåll
 
