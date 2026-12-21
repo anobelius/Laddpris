@@ -831,6 +831,19 @@ html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg);
 #share-native { background: var(--brand); border-color: var(--brand); color: #fff; }
 #share-native:hover { background: var(--brand-dark); color: #fff; }
 .share-done { font-size: .85rem; color: var(--brand-dark); font-weight: 600; }
+.share-main { gap: 8px; }
+.share-more { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
+.share-more[hidden] { display: none; }
+/* Ett resultatkort när det är billigast att ladda direkt */
+.result-grid.single { grid-template-columns: 1fr; }
+/* "Så räknar vi": det finstilta fälls ut vid behov */
+.calc-info { margin: 6px 0 0; }
+.calc-info > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; list-style: none; color: var(--brand-dark); font-size: .88rem; font-weight: 600; }
+.calc-info > summary::-webkit-details-marker { display: none; }
+.calc-info > summary::after { content: "▸"; transition: transform .2s; }
+.calc-info[open] > summary::after { transform: rotate(90deg); }
+.calc-info > p { margin: 4px 0 0; }
+html[data-theme="dark"] .calc-info > summary { color: var(--brand); }
 html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hover { color: #06211d; }
 
 /* Laddstationer – karta */
