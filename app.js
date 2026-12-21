@@ -709,6 +709,9 @@
       ["contract", ct, ""]
     ];
     if (s.winter) chips.push(["winter", "Vinter", winterOf(s).name]);
+    document.querySelectorAll("[data-ss-area]").forEach(function (pth) {
+      pth.classList.toggle("on", pth.getAttribute("data-ss-area") === s.area);
+    });
     // Bygg bara om när något ändrats, så att fokus inte tappas vid minutuppdateringen.
     var key = JSON.stringify(chips);
     if (out.getAttribute("data-key") === key) return;
@@ -720,17 +723,6 @@
       b.className = "ss-chip";
       b.setAttribute("data-goto", GOTO[c[0]]);
       b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' + ICONS[c[0]] + "</svg>";
-      // Elområdet får en liten Sverigekarta (samma som i elområdesrutan) med det valda området markerat.
-      var map = c[0] === "area" && form.querySelector(".area-map");
-      if (map) {
-        var mini = map.cloneNode(true);
-        mini.setAttribute("class", "ss-map");
-        mini.querySelectorAll("[data-area-map]").forEach(function (pth) {
-          if (pth.getAttribute("data-area-map") === s.area) pth.setAttribute("class", "on");
-          pth.removeAttribute("data-area-map");
-        });
-        b.replaceChild(mini, b.firstChild);
-      }
       var t = document.createElement("span");
       t.textContent = c[1];
       b.appendChild(t);
@@ -1573,8 +1565,8 @@
     ($("area-card").hidden ? $("car-card") : $("area-card")).scrollIntoView({ block: "start", behavior: smooth() });
   });
   // En knapp i den ihopfällda raden öppnar inställningarna vid just det valet.
-  if ($("settings-summary-text")) $("settings-summary-text").addEventListener("click", function (e) {
-    var chip = e.target.closest(".ss-chip");
+  if ($("settings-summary")) $("settings-summary").addEventListener("click", function (e) {
+    var chip = e.target.closest("[data-goto]");
     if (!chip) return;
     setCollapsed(false);
     var target = $(chip.getAttribute("data-goto"));
