@@ -679,14 +679,54 @@
       " Förvärmer du bilen medan den laddar blir skillnaden mindre.";
   }
 
-  // Ihopfällda inställningar: för den som redan har valt bil visas bil och laddning som en rad.
+  // Ihopfällda inställningar: för den som redan har valt bil visas valen som knappar.
+  // Varje knapp öppnar inställningarna vid just det valet.
+  var ICONS = {
+    area: '<path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z"/>',
+    car: '<path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11a2 2 0 0 1 2 2v4h-2v2h-2v-2H7v2H5v-2H3v-4a2 2 0 0 1 2-2zm2.1 0h9.8l-1.1-3.5a.7.7 0 0 0-.6-.5H8.8a.7.7 0 0 0-.6.5zM6.5 15a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5zm11 0a1.25 1.25 0 1 0 0-2.5 1.25 1.25 0 0 0 0 2.5z"/>',
+    soc: '<path d="M16 4h-1V2H9v2H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H8v-7h8z"/>',
+    power: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+    contract: '<path fill-rule="evenodd" d="M6 2h12v20l-3-2-3 2-3-2-3 2zm3 5v2h6V7zm0 4v2h6v-2z"/>',
+    winter: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 3.5l3 2 3-2M9 20.5l3-2 3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  var GOTO = { area: "area-card", car: "car-search", soc: "from", power: "power-label", contract: "contract-label", winter: "vinter" };
   function renderSettingsSummary(s) {
     var out = $("settings-summary-text");
     if (!out) return;
-    var name = s.car === "custom" ? "Annan bil, " + num(s.battery) + " kWh" : carLabel(s.car);
-    var ct = s.contract === "fixed" ? "Fast pris" + (s.contractFixed ? " " + num(s.contractFixed) + " öre" : "")
+    var areaInput = form.querySelector('input[name="area"][value="' + s.area + '"]');
+    var city = areaInput && areaInput.closest("label").querySelector(".area-city");
+    var cur = currentSlots && currentSlots.slots.filter(function (sl) {
+      return sl.start.getTime() <= Date.now() && sl.end.getTime() > Date.now();
+    })[0];
+    var name = s.car === "custom" ? "Annan bil, " + num(s.battery) + "\u00a0kWh" : carLabel(s.car).replace(/ \(\d{4}[^)]*\)$/, "");
+    var ct = s.contract === "fixed" ? "Fast pris" + (s.contractFixed ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : "")
       : s.contract === "month" ? "Månadspris" : "Timpris";
-    out.textContent = [s.area, name, s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", num(s.powerRaw) + "\u00a0kW", ct.replace(/ (?=\d|öre)/g, "\u00a0")].concat(s.winter ? ["Vinter (" + winterOf(s).name + ")"] : []).join(" · ");
+    var chips = [
+      ["area", s.area + (city ? " " + city.textContent : ""), cur ? ore(cur.spot * 1.25) + " nu" : ""],
+      ["car", name, ""],
+      ["soc", s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", ""],
+      ["power", num(s.powerRaw) + "\u00a0kW", ""],
+      ["contract", ct, ""]
+    ];
+    if (s.winter) chips.push(["winter", "Vinter", winterOf(s).name]);
+    // Bygg bara om när något ändrats, så att fokus inte tappas vid minutuppdateringen.
+    var key = JSON.stringify(chips);
+    if (out.getAttribute("data-key") === key) return;
+    out.setAttribute("data-key", key);
+    out.innerHTML = "";
+    chips.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "ss-chip";
+      b.setAttribute("data-goto", GOTO[c[0]]);
+      b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' + ICONS[c[0]] + "</svg>";
+      var t = document.createElement("span");
+      t.textContent = c[1];
+      b.appendChild(t);
+      if (c[2]) { var sm = document.createElement("small"); sm.textContent = c[2]; b.appendChild(sm); }
+      b.setAttribute("aria-label", "Ändra: " + c[1] + (c[2] ? ", " + c[2] : ""));
+      out.appendChild(b);
+    });
   }
   function setCollapsed(c) {
     if (!$("settings-summary")) return;
@@ -1515,10 +1555,22 @@
     // Ta bort #vinter ur adressen så att en omladdning inte slår på vintern igen.
     if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
   });
+  var smooth = function () { return matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"; };
   if ($("settings-edit")) $("settings-edit").addEventListener("click", function () {
     setCollapsed(false);
     $("car-card").focus({ preventScroll: true });
-    ($("area-card").hidden ? $("car-card") : $("area-card")).scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    ($("area-card").hidden ? $("car-card") : $("area-card")).scrollIntoView({ block: "start", behavior: smooth() });
+  });
+  // En knapp i den ihopfällda raden öppnar inställningarna vid just det valet.
+  if ($("settings-summary-text")) $("settings-summary-text").addEventListener("click", function (e) {
+    var chip = e.target.closest(".ss-chip");
+    if (!chip) return;
+    setCollapsed(false);
+    var target = $(chip.getAttribute("data-goto"));
+    var box = target.closest(".field, .toggle, .card") || target;
+    box.scrollIntoView({ block: box.id === "area-card" ? "start" : "center", behavior: smooth() });
+    var input = box.querySelector('input:checked, input:not([type="hidden"]), select') || target;
+    if (input.focus) input.focus({ preventScroll: true });
   });
 
   form.querySelectorAll("[data-collapse]").forEach(function (b) {
