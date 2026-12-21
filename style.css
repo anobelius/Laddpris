@@ -1220,3 +1220,22 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .settings-panel .segmented span { background: var(--card); background: color-mix(in srgb, var(--card) 65%, transparent); }
 @supports selector(:has(a)) { .settings-panel .segmented input:checked + span { background: transparent; } }
 .settings-panel .segmented.power-seg input:checked + span { background: var(--brand-soft); }
+
+/* Utfällda inställningar: elområdet och bil/laddning som två numrerade steg, ihopkopplade med en streckad linje */
+.step-n { display: none; }
+#settings:not(.collapsed) #area-card:not([hidden]) ~ #car-card .step-n,
+#settings:not(.collapsed) #area-card .step-n {
+  display: inline-block; position: absolute; left: 14px; top: 0; transform: translateY(-50%);
+  padding: 4px 12px; border-radius: 999px; background: var(--brand); color: #fff;
+  font-size: .8rem; font-weight: 700; letter-spacing: .01em; white-space: nowrap;
+}
+html[data-theme="dark"] .step-n { color: #06211d; }
+#settings:not(.collapsed) #area-card, #settings:not(.collapsed) #car-card { position: relative; }
+#settings:not(.collapsed) { gap: 30px; }
+#settings:not(.collapsed) #area-card { padding-top: 26px; }
+#settings:not(.collapsed) #car-card { padding-top: 26px; }
+#settings:not(.collapsed) #car-card::before {
+  content: ""; position: absolute; left: 50%; top: -31px; height: 30px; border-left: 2px dashed var(--brand); opacity: .7;
+}
+/* Märket "1 · Elområde" ersätter rubriken i rutan (den finns kvar för skärmläsare) */
+#settings:not(.collapsed) .area-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
