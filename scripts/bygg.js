@@ -24,7 +24,7 @@ const GUIDE_DATES = {
   "ladda-bostadsratt.html": "2026-12-16",
   "snabbladdning.html": "2026-12-17",
   "elbil-eller-bensinbil.html": "2026-12-18",
-  "elbil-vinter.html": "2026-12-20",
+  "elbil-vinter.html": "2026-12-21",
   "laddstationer.html": "2026-12-19"
 };
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
@@ -486,7 +486,7 @@ function calculator(area) {
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
-          <label class="toggle"><span>Räkna med vinter <small>mer el i kyla</small></span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="winter-field"></label>
+          <label class="toggle" id="vinter"><span>Räkna med vinter <small>mer el i kyla</small></span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="winter-field"></label>
         </div>
         <div class="field winter-field" id="winter-field" hidden>
           <span class="label" id="winter-label">Hur kallt?</span>
@@ -1437,13 +1437,13 @@ const FAQ_VINTER = [
 
 {
   const vMil = 1.8, vF = 1.35, vMon = 125;
-  const sumKr = (vMil / LOSS) * EXPRIS, winKr = (vMil * vF / LOSS) * EXPRIS, win25 = (vMil * vF / LOSS) * 2.5;
+  const vLoss = 0.85; // laddförluster vid −10 °C, som vinterläget i kalkylatorn
+  const sumKr = (vMil / LOSS) * EXPRIS, winKr = (vMil * vF / vLoss) * EXPRIS, win25 = (vMil * vF / vLoss) * 2.5;
   written.push(page({
     file: "elbil-vinter.html",
     title: `Elbil på vintern – räckvidd, laddning och kostnad i kyla | ${NAME}`,
     description: "Hur mycket kortare blir elbilens räckvidd i kyla, och vad kostar vintern extra? Räkna på din bil och få tips om förvärmning och laddning på vintern.",
     active: "guide",
-    scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("vinter.js")}"></script>`,
     jsonld: { "@context": "https://schema.org", ...faqLd(FAQ_VINTER) },
     body: `  <main class="wrap prose">
     <h1>Elbil på vintern – räckvidd, laddning och kostnad</h1>
@@ -1468,36 +1468,19 @@ const FAQ_VINTER = [
     </ul>
 
     <h2 id="raknare">Räkna på din bil</h2>
-    <div class="card">
-      <div class="field">
-        <label class="label" for="vi-car">Elbil</label>
-        <select id="vi-car"></select>
-      </div>
-      ${pickBox("vi-pick", "så räknar vi ut räckvidden och kostnaden per mil på vintern.")}
-      <form id="vi-form" class="cmp-form sn-form" autocomplete="off">
-        <div class="field">
-          <label class="label" for="vi-temp">Temperatur</label>
-          <select id="vi-temp">
-            <option value="0">0 °C</option>
-            <option value="-10" selected>−10 °C</option>
-            <option value="-20">−20 °C</option>
-          </select>
-        </div>
-        <div class="field">
-          <label class="label" for="vi-mil">Körsträcka<span class="visually-hidden"> (mil/mån)</span></label>
-          <div class="input-unit" style="--u:7"><input data-mil id="vi-mil" type="number" min="0" max="2000" step="5" value="${vMon}" inputmode="decimal"><span aria-hidden="true">mil/mån</span></div>
-        </div>
-        <div class="field">
-          <label class="label" for="vi-el">Elpris hemma<span class="visually-hidden"> (kr/kWh)</span></label>
-          <div class="input-unit" style="--u:6"><input id="vi-el" type="number" min="0" max="20" step="0.01" value="2" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
-        </div>
-      </form>
-      <label class="check"><input type="checkbox" id="vi-short"> Mest korta resor (under ett par mil)</label>
-      <p class="hint" id="vi-el-note">Hämtar dagens elpris…</p>
-      <ul class="cmp-rows" id="vi-rows" data-needs-car></ul>
-      <p class="summary" id="vi-summary" data-needs-car></p>
-      <p class="hint">Ungefärliga värden. Förbrukningen i kyla räknas upp från bilens förbrukning vid blandad körning i milt väder: cirka 20 procent vid 0 °C, 35 procent vid −10 °C och 55 procent vid −20 °C, och ytterligare 15 procent vid korta resor. Hur mycket just din bil drar beror bland annat på värmepump, körsätt och om du förvärmer. Laddförluster på cirka 10 procent ingår.</p>
+    <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Slå på <strong>Räkna med vinter</strong> i inställningarna och välj hur kallt det är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
+    <div class="table-scroll">
+      <table class="price-table sn-table">
+        <thead><tr><th scope="col">Vinter</th><th scope="col">Mer el</th><th scope="col">Kortare räckvidd</th></tr></thead>
+        <tbody>
+          <tr><td>Mild (0 °C)</td><td>ca 20 %</td><td>ca 17 %</td></tr>
+          <tr><td>Kall (−10 °C)</td><td>ca 35 %</td><td>ca 26 %</td></tr>
+          <tr><td>Sträng (−20 °C)</td><td>ca 55 %</td><td>ca 35 %</td></tr>
+        </tbody>
+      </table>
     </div>
+    <p class="hint">Jämfört med blandad körning i milt väder. Laddförlusterna ökar också, från cirka 10 procent till 13, 15 respektive 18 procent, eftersom batteriet värms under laddningen. Korta resor drar ännu mer. Hur mycket just din bil drar beror bland annat på värmepump, körsätt och om du förvärmer.</p>
+    <p class="cta-row"><a class="btn" href="./#vinter">Räkna med vinter i kalkylatorn</a></p>
 
     <h2 id="laddning">Laddning i kyla</h2>
     <ul>
@@ -1533,7 +1516,7 @@ const FAQ_VINTER = [
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ_VINTER.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
 
-    <p class="hint">Siffrorna är ungefärliga och varierar mellan bilar, körsätt och väder. Exemplen räknas med cirka 10 procent laddförluster.</p>
+    <p class="hint">Siffrorna är ungefärliga och varierar mellan bilar, körsätt och väder. Exemplen räknas med cirka 10 procent laddförluster i milt väder och 15 procent vid −10 °C.</p>
     <p class="cta-row"><a class="btn" href="./">Se när det är billigast att ladda idag</a></p>
   </main>`
   }));

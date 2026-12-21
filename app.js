@@ -1492,7 +1492,15 @@
     $("car").value = pageCar.getAttribute("data-car");
   }
   showChosen();
+  // Länken "Räkna med vinter" (./#vinter) från vintersidan: slå på vinterläget och visa valet.
+  var askWinter = location.hash === "#vinter";
+  if (askWinter) { $("winter").checked = true; startCollapsed = false; }
   setCollapsed(startCollapsed);
+  if (askWinter) addEventListener("load", function () {
+    setTimeout(function () { $("vinter").scrollIntoView({ block: "center" }); }, 50);
+    // Ta bort #vinter ur adressen så att en omladdning inte slår på vintern igen.
+    if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+  });
   if ($("settings-edit")) $("settings-edit").addEventListener("click", function () {
     setCollapsed(false);
     $("car-card").focus({ preventScroll: true });
