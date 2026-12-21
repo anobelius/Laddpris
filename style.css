@@ -1171,7 +1171,9 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
   transition: border-color .15s, box-shadow .15s;
 }
 .ss-chip svg { flex: none; color: var(--brand); }
-.ss-chip .ss-flag { border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+.ss-chip .ss-map { display: block; height: 38px; width: auto; margin: -1px 2px -1px -2px; }
+.ss-map path { fill: color-mix(in srgb, var(--muted) 40%, transparent); stroke: var(--card); stroke-width: 3; }
+.ss-map path.on { fill: var(--brand); }
 .ss-chip small { color: var(--muted); font-weight: 500; font-size: .82rem; white-space: nowrap; }
 .ss-chip:hover { border-color: var(--brand); }
 .ss-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
