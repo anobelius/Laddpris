@@ -423,6 +423,11 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .cmp-bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 6px; overflow: hidden; }
 .cmp-bar i { display: block; height: 100%; background: var(--muted); border-radius: 3px; }
 .cmp-rows li.best .cmp-bar i { background: var(--brand); }
+/* Jämförelsen av elavtal: rutan = ditt valda avtal, grön stapel + etikett = billigast. */
+.cmp-rows li.mine { border-color: var(--brand); background: var(--brand-soft); }
+.cmp-rows li.cheapest .cmp-bar i { background: var(--brand); }
+.cmp-mine.cmp-cheap { background: var(--brand); border-color: var(--brand); color: #fff; }
+html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .cmp-mine { display: inline-block; margin-left: 4px; padding: 1px 7px; border: 1px solid var(--brand); border-radius: 999px; color: var(--brand-dark); font-size: .7rem; font-style: normal; font-weight: 700; vertical-align: 2px; white-space: nowrap; }
 
 /* Elpriset per månad: 12 staplar */
