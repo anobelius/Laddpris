@@ -558,7 +558,9 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .site-footer {
   margin-top: 32px;
   padding: 20px 0 32px;
-  border-top: 1px solid var(--line);
+  /* Tunn rand i flaggans färger (blått och gult korsarm) */
+  border-top: 4px solid #006aa7;
+  border-image: linear-gradient(90deg, #006aa7 0 30%, #fecc02 30% 38%, #006aa7 38% 100%) 1;
   color: var(--muted);
   font-size: .85rem;
 }
