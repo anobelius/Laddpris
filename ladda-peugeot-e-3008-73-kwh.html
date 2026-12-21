@@ -88,7 +88,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=cb2b49c8">
+  <link rel="stylesheet" href="style.css?v=3962c1e5">
   <script data-goatcounter="https://elladd.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -281,6 +281,16 @@
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+          <label class="toggle"><span>Räkna med vinter <small>mer el i kyla</small></span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="winter-field"></label>
+        </div>
+        <div class="field winter-field" id="winter-field" hidden>
+          <span class="label" id="winter-label">Hur kallt?</span>
+          <div class="segmented winter-seg" role="radiogroup" aria-labelledby="winter-label">
+            <label><input type="radio" name="winter-level" value="mild"><span>Mild<small>runt 0 °C</small></span></label>
+            <label><input type="radio" name="winter-level" value="cold" checked><span>Kall<small>runt −10 °C</small></span></label>
+            <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>runt −20 °C</small></span></label>
+          </div>
+          <small class="hint" id="winter-note"></small>
         </div>
         <button type="button" class="btn btn-secondary ss-done" data-collapse hidden>Spara och stäng</button>
         </div>
@@ -486,7 +496,7 @@
   </footer>
   <script src="cars.js?v=b1321875"></script>
   <script src="prisgraf.js?v=3505b268"></script>
-  <script src="app.js?v=88321ca1"></script>
+  <script src="app.js?v=807d8182"></script>
   <script src="omrade.js?v=2bc1fc34"></script>
   <script src="siffror.js?v=32f553c4"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Peugeot e-3008 73 kWh?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Peugeot e-3008 73 kWh från 20 till 80 procent kräver ungefär 49 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 97 kronor. En full laddning från tomt kostar cirka 162 kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Peugeot e-3008 73 kWh hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 4 h 30 min med en laddbox på 11 kW, och ungefär 21 h från ett vanligt uttag. En full laddning från tomt tar ungefär 7 h 20 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Peugeot e-3008 73 kWh?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 35 minuter att ladda Peugeot e-3008 73 kWh från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Peugeot e-3008 73 kWh?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,90 kWh per mil kostar det cirka 4,22 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}}]}</script>
