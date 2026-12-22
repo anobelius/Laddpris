@@ -1265,6 +1265,8 @@ html[data-theme="dark"] .step-n { --step-ink: #06211d; }
 #settings:not(.collapsed) #car-card::before {
   content: ""; position: absolute; left: 50%; top: -31px; height: 30px; border-left: 2px dashed var(--brand); opacity: .7;
 }
+/* Rubriken "Inställningar" med Fäll ihop står överst i elområdesrutan; ihopfällt visas sammanfattningen i stället. */
+#settings.collapsed .panel-head { display: none; }
 /* Märket "1 · Elområde" ersätter rubriken i rutan (den finns kvar för skärmläsare) */
 #settings:not(.collapsed) .area-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
