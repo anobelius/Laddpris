@@ -1159,14 +1159,14 @@
     share.url = car ? "https://www.elladda.nu/ladda-" + car.id : "https://www.elladda.nu/";
     if (run && run.contract) {
       share.text = "Att ladda " + (car ? "min " + name : name) + " från " + s.from + " till " + s.to + " % kostar ca " +
-        kr(run.cost).replace(/\u00a0/g, " ") + " med mitt " + run.contract + " (elområde " + s.area + "). Räkna på din bil på Elladda:";
+        kr(run.cost).replace(/\u00a0/g, " ") + " med mitt " + run.contract + " (elområde " + s.area + "). Räkna på din bil på Elladda.nu:";
     } else if (run) {
       var when = run.start.getTime() <= now + 1000 ? "om jag laddar nu"
         : "om jag laddar " + dayWord(run.start, data.today) + " kl. " + hm(run.start);
       share.text = "Att ladda " + (car ? "min " + name : name) + " från " + s.from + " till " + s.to + " % kostar " +
-        kr(run.cost).replace(/\u00a0/g, " ") + " " + when + " (elområde " + s.area + "). Räkna på din bil på Elladda:";
+        kr(run.cost).replace(/\u00a0/g, " ") + " " + when + " (elområde " + s.area + "). Räkna på din bil på Elladda.nu:";
     } else {
-      share.text = "Se när det är billigast att ladda elbilen idag och i natt på Elladda:";
+      share.text = "Se när det är billigast att ladda elbilen idag och i natt på Elladda.nu:";
     }
     var full = share.text + " " + share.url;
     $("share-wa").href = "https://wa.me/?text=" + encodeURIComponent(full);
@@ -1216,7 +1216,7 @@
     nat.addEventListener("click", function () {
       if (navigator.share) {
         countShare("dela");
-        navigator.share({ title: "Elladda", text: share.text, url: share.url }).catch(function () {});
+        navigator.share({ title: "Elladda.nu", text: share.text, url: share.url }).catch(function () {});
         return;
       }
       var open = $("share-more").hidden;

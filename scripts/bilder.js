@@ -6,7 +6,7 @@ const path = require("path");
 const { chromium } = require("playwright");
 
 const ROOT = path.join(__dirname, "..");
-const BOLT = '<path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#fff"/>';
+const BOLT = '<path d="M5 22.5c3 0 4-3 7-3s3.5 4.5 7 4.5 4-6 8-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><path d="M18 4.5 10.2 15.6c-.3.5 0 1.1.6 1.1h4.4l-1.1 6.3c-.1.5.6.8.9.3l7.8-11.1c.3-.5 0-1.1-.6-1.1h-4.4l1.1-6.3c.1-.5-.6-.8-.9-.3z" fill="#fff"/>';
 
 function icon(size, maskable) {
   // Maskable: hela ytan fylld och blixten inom säker zon.
@@ -28,7 +28,7 @@ const OG = `<html><head><style>
   .b { flex:1; border-radius: 10px 10px 4px 4px; }
 </style></head><body>
   <div class="l">
-    <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#0f766e"/></svg>Elladda</div>
+    <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="10" fill="#fff"/><path d="M5 22.5c3 0 4-3 7-3s3.5 4.5 7 4.5 4-6 8-6" fill="none" stroke="#0f766e" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><path d="M18 4.5 10.2 15.6c-.3.5 0 1.1.6 1.1h4.4l-1.1 6.3c-.1.5.6.8.9.3l7.8-11.1c.3-.5 0-1.1-.6-1.1h-4.4l1.1-6.3c.1-.5-.6-.8-.9-.3z" fill="#0f766e"/></svg>Elladda.nu</div>
     <h1>När är det billigast att ladda elbilen?</h1>
     <p>Dagens elpriser för SE1–SE4 och vad laddningen kostar.</p>
   </div>
