@@ -729,7 +729,7 @@
       : s.contract === "month" ? "Månadspris" : "Timpris";
     var chips = [
       // Följer rutan "Visa priserna inkl. moms" under elområdena, som rutorna där gör.
-      ["area", s.area + (city ? " " + city.textContent : ""), cur ? ore(cur.spot * (areaVat ? 1.25 : 1)) + (areaVat ? " nu" : " nu exkl. moms") : ""],
+      ["area", s.area + (city ? " " + city.textContent : ""), cur ? ore(cur.spot * (areaVat ? 1.25 : 1)) + (areaVat ? " inkl. moms" : " exkl. moms") : ""],
       ["car", name, ""],
       ["soc", s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", ""],
       ["power", num(s.powerRaw) + "\u00a0kW", ""],
@@ -750,10 +750,14 @@
       b.className = "ss-chip";
       b.setAttribute("data-goto", GOTO[c[0]]);
       b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' + (c[0] === "soc" ? socIcon(s.from, Math.max(s.from, s.to)) : ICONS[c[0]]) + "</svg>";
+      // Namn och tillägg (t.ex. priset) ligger på en rad om det får plats, annars på två.
+      var txt = document.createElement("span");
+      txt.className = "ss-txt";
       var t = document.createElement("span");
       t.textContent = c[1];
-      b.appendChild(t);
-      if (c[2]) { var sm = document.createElement("small"); sm.textContent = c[2]; b.appendChild(sm); }
+      txt.appendChild(t);
+      if (c[2]) { var sm = document.createElement("small"); sm.textContent = c[2]; txt.appendChild(sm); }
+      b.appendChild(txt);
       b.setAttribute("aria-label", "Ändra: " + c[1] + (c[2] ? ", " + c[2] : ""));
       out.appendChild(b);
     });
