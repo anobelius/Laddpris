@@ -211,9 +211,10 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
       });
       // Loggan "laddar": hover/fokus på dator, tryck på mobil. Startar om varje gång.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var ZAP_MS = 820;
       function zap(a) {
         if (still || !a) return;
-        a.classList.remove("zap"); void a.offsetWidth; a.classList.add("zap");
+        a.classList.remove("zap"); void a.offsetWidth; a.classList.add("zap"); a._zs = Date.now();
         clearTimeout(a._zt); a._zt = setTimeout(function () { a.classList.remove("zap"); }, 1200);
       }
       function logo(e) { return e.target.closest && e.target.closest(".logo"); }
@@ -228,10 +229,10 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
         var here = a.pathname.replace(/index([.]html)?$/, "") === location.pathname.replace(/index([.]html)?$/, "");
         if (here) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-        // Pekskärm: låt blixten hinna synas innan sidan byts.
-        if (a.classList.contains("zap") && matchMedia("(hover: none)").matches) {
-          e.preventDefault(); setTimeout(function () { location.href = a.href; }, 380);
-        }
+        // Låt animationen spela klart innan sidan byts (den tar ZAP_MS).
+        if (!a.classList.contains("zap")) zap(a);
+        var left = ZAP_MS - (Date.now() - (a._zs || 0));
+        if (left > 60) { e.preventDefault(); setTimeout(function () { location.href = a.href; }, left); }
       });
     })();
   </script>

@@ -103,25 +103,27 @@ html[data-theme="dark"] .logo-mark { color: #0f766e; }
 @media (prefers-reduced-motion: no-preference) {
   /* Loggan "laddar": rutan studsar och lyser, blixten slår ner, priskurvan ritas
      och laddningen rinner genom bokstäverna i namnet. */
-  .logo.zap .logo-mark { animation: logo-pop .8s cubic-bezier(.3, 1.5, .5, 1) both; }
-  .logo.zap .logo-bolt { animation: logo-bolt .75s cubic-bezier(.2, .8, .3, 1) both; }
-  .logo.zap .logo-wave { stroke-dasharray: 1; animation: logo-wave .9s .12s ease-in-out both; }
+  .logo.zap .logo-mark { animation: logo-pop .75s cubic-bezier(.3, 1.5, .5, 1) both; }
+  .logo.zap .logo-bolt { animation: logo-bolt .7s cubic-bezier(.2, .8, .3, 1) both; }
+  .logo.zap .logo-wave { stroke-dasharray: 1; animation: logo-wave .7s .1s ease-in-out both; }
   .logo.zap .logo-sheen { animation: logo-sheen .65s .1s ease-in-out both; }
-  .logo.zap .logo-name > span { animation: logo-letter .55s calc(.12s + var(--i) * 45ms) cubic-bezier(.3, 1.4, .5, 1) both; }
+  .logo.zap .logo-name > span { animation: logo-letter .45s calc(.1s + var(--i) * 28ms) cubic-bezier(.3, 1.4, .5, 1) both; }
   @keyframes logo-pop {
     0% { transform: none; filter: drop-shadow(0 0 0 rgba(45, 212, 191, 0)); }
-    18% { transform: scale(.9) rotate(4deg); }
-    42% { transform: scale(1.12) rotate(-6deg); filter: drop-shadow(0 0 9px rgba(45, 212, 191, .8)); }
-    70% { transform: scale(.98) rotate(2deg); }
+    16% { transform: scale(.9) rotate(4deg); }
+    30% { transform: scale(1.14) rotate(-6deg); filter: drop-shadow(0 0 5px rgba(255, 255, 255, .95)) drop-shadow(0 0 14px rgba(45, 212, 191, .95)); }
+    44% { filter: drop-shadow(0 0 2px rgba(255, 255, 255, .4)) drop-shadow(0 0 6px rgba(45, 212, 191, .5)); }
+    56% { transform: scale(1.03) rotate(2deg); filter: drop-shadow(0 0 4px rgba(255, 255, 255, .85)) drop-shadow(0 0 12px rgba(45, 212, 191, .85)); }
     100% { transform: none; filter: drop-shadow(0 0 0 rgba(45, 212, 191, 0)); }
   }
   @keyframes logo-bolt {
-    0% { fill: #fff; transform: none; opacity: 1; }
-    15% { transform: translateY(-7px) scale(.85); opacity: 0; }
-    35% { fill: #fde047; transform: translateY(1px) scale(1.15); opacity: 1; }
-    55% { fill: #fff; transform: translateY(0) scale(.97); }
-    70% { fill: #fde047; }
-    100% { fill: #fff; transform: none; opacity: 1; }
+    0% { transform: none; opacity: 1; }
+    14% { transform: translateY(-8px) scale(.8); opacity: 0; }
+    30% { transform: translateY(1px) scale(1.35); opacity: 1; }
+    44% { transform: scale(1.04); }
+    56% { transform: scale(1.2); }
+    74% { transform: scale(.97); }
+    100% { transform: none; opacity: 1; }
   }
   @keyframes logo-wave {
     0% { stroke-dashoffset: 1; stroke-opacity: .9; }
