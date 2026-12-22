@@ -1729,6 +1729,52 @@
     if (e.target.name === "area") refresh(false);
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  // Återställ inställningarna till det en ny besökare ser (elområdes- och bilsidorna behåller sitt
+  // område resp. sin bil). Momsvalet för elområdesrutorna och mörkt/ljust läge rörs inte.
+  // Ett tryck på Ångra lägger tillbaka det som var sparat.
+  var resetBackup = null, resetTimer = null;
+  function applyFormState(fromStorage) {
+    var areaVat = $("area-vat") ? $("area-vat").checked : null;
+    form.reset();
+    $("car").value = ""; // listan har inget förval; reset() skulle annars välja den första bilen
+    if (areaVat !== null) $("area-vat").checked = areaVat;
+    if (fromStorage) restoreSettings();
+    if (pageArea) {
+      var pr = form.querySelector('input[name="area"][value="' + pageArea.getAttribute("data-area") + '"]');
+      if (pr) pr.checked = true;
+    }
+    if (pageCar && findCar(pageCar.getAttribute("data-car")) && !(fromStorage && $("car").value)) $("car").value = pageCar.getAttribute("data-car");
+    showChosen();
+    $("car-search-status").textContent = "";
+    // Låt fälten uppdatera sina reglage, markeringar och följdfält, utan att byta sida eller område.
+    form.querySelectorAll("input, select").forEach(function (el) {
+      if (el.name === "area" || el.id === "car-search") return;
+      if ((el.type === "radio") && !el.checked) return;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+    refresh(false);
+  }
+  function hideResetNote() {
+    clearTimeout(resetTimer);
+    $("reset-note").hidden = true;
+    resetBackup = null;
+  }
+  if ($("settings-reset")) $("settings-reset").addEventListener("click", function () {
+    try { resetBackup = localStorage.getItem(STORAGE_KEY); localStorage.removeItem(STORAGE_KEY); } catch (e) { resetBackup = null; }
+    applyFormState(false);
+    $("reset-note").hidden = false;
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(hideResetNote, 10000);
+  });
+  if ($("settings-undo")) $("settings-undo").addEventListener("click", function () {
+    var backup = resetBackup;
+    hideResetNote();
+    if (backup == null) return;
+    try { localStorage.setItem(STORAGE_KEY, backup); } catch (e) { /* privat läge */ }
+    applyFormState(true);
+  });
   $("permil-form").addEventListener("input", function () { render(); });
   $("permil-form").addEventListener("submit", function (e) { e.preventDefault(); });
 
