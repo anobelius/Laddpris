@@ -501,6 +501,11 @@ function calculator(area) {
           <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning.html">Räkna på snabbladdning →</a></small>
         </div>
         <div class="field">
+          <label class="label" for="ready">Bilen ska vara klar</label>
+          <select id="ready" name="ready" aria-describedby="ready-hint"><option value="" selected>När som helst</option><option value="04:00">04:00</option><option value="04:30">04:30</option><option value="05:00">05:00</option><option value="05:30">05:30</option><option value="06:00">06:00</option><option value="06:30">06:30</option><option value="07:00">07:00</option><option value="07:30">07:30</option><option value="08:00">08:00</option><option value="08:30">08:30</option><option value="09:00">09:00</option><option value="09:30">09:30</option><option value="10:00">10:00</option></select>
+          <small class="hint" id="ready-hint">Välj en tid så letar vi upp den billigaste laddningen som hinner bli klar till dess.</small>
+        </div>
+        <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
           <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="1" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
           <small class="hint" id="fees-hint">Vi räknar med ca 80 öre/kWh för elöverföring, energiskatt och påslag, inkl. moms. Fyll i ditt eget från elräkningen för ett exaktare pris. Fasta månadsavgifter ska inte med – dem betalar du ändå.</small>
