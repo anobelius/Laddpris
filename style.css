@@ -98,24 +98,42 @@ a { color: var(--brand); }
 html[data-theme="dark"] .logo-mark { color: #0f766e; }
 .logo-mark, .logo-bolt { transform-box: fill-box; transform-origin: 50% 50%; }
 .logo-sheen { opacity: 0; }
+.logo-name { white-space: nowrap; }
+.logo-name > span { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
-  .logo.zap .logo-mark { animation: logo-pop .7s cubic-bezier(.3, 1.6, .5, 1) both; }
-  .logo.zap .logo-bolt { animation: logo-bolt .7s ease-out both; }
-  .logo.zap .logo-sheen { animation: logo-sheen .6s .08s ease-in-out both; }
+  /* Loggan "laddar": rutan studsar och lyser, blixten slår ner, priskurvan ritas
+     och laddningen rinner genom bokstäverna i namnet. */
+  .logo.zap .logo-mark { animation: logo-pop .8s cubic-bezier(.3, 1.5, .5, 1) both; }
+  .logo.zap .logo-bolt { animation: logo-bolt .75s cubic-bezier(.2, .8, .3, 1) both; }
+  .logo.zap .logo-wave { stroke-dasharray: 1; animation: logo-wave .9s .12s ease-in-out both; }
+  .logo.zap .logo-sheen { animation: logo-sheen .65s .1s ease-in-out both; }
+  .logo.zap .logo-name > span { animation: logo-letter .55s calc(.12s + var(--i) * 45ms) cubic-bezier(.3, 1.4, .5, 1) both; }
   @keyframes logo-pop {
     0% { transform: none; filter: drop-shadow(0 0 0 rgba(45, 212, 191, 0)); }
-    30% { transform: scale(1.14) rotate(-8deg); filter: drop-shadow(0 0 7px rgba(45, 212, 191, .75)); }
-    60% { transform: scale(.97) rotate(3deg); }
+    18% { transform: scale(.9) rotate(4deg); }
+    42% { transform: scale(1.12) rotate(-6deg); filter: drop-shadow(0 0 9px rgba(45, 212, 191, .8)); }
+    70% { transform: scale(.98) rotate(2deg); }
     100% { transform: none; filter: drop-shadow(0 0 0 rgba(45, 212, 191, 0)); }
   }
   @keyframes logo-bolt {
-    0% { fill: #fff; transform: none; }
-    18% { fill: #fde047; transform: translateY(-1.5px) scale(1.12); }
-    40% { fill: #fff; transform: translateY(.5px) scale(.96); }
-    55% { fill: #fde047; transform: none; }
-    100% { fill: #fff; transform: none; }
+    0% { fill: #fff; transform: none; opacity: 1; }
+    15% { transform: translateY(-7px) scale(.85); opacity: 0; }
+    35% { fill: #fde047; transform: translateY(1px) scale(1.15); opacity: 1; }
+    55% { fill: #fff; transform: translateY(0) scale(.97); }
+    70% { fill: #fde047; }
+    100% { fill: #fff; transform: none; opacity: 1; }
+  }
+  @keyframes logo-wave {
+    0% { stroke-dashoffset: 1; stroke-opacity: .9; }
+    65% { stroke-dashoffset: 0; stroke-opacity: .9; }
+    100% { stroke-dashoffset: 0; stroke-opacity: .45; }
   }
   @keyframes logo-sheen { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(60px); } }
+  @keyframes logo-letter {
+    0% { transform: none; color: inherit; }
+    40% { transform: translateY(-5px) scale(1.08); color: var(--brand); text-shadow: 0 0 10px color-mix(in srgb, var(--brand) 55%, transparent); }
+    100% { transform: none; color: inherit; text-shadow: none; }
+  }
 }
 nav { display: flex; gap: 4px; }
 nav a {
