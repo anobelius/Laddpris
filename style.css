@@ -1266,7 +1266,12 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .panel-sub { margin: 4px 0 -4px; padding-top: 16px; border-top: 1px solid var(--panel-line); font-size: 1rem; }
 .settings-panel select, .settings-panel input[type="number"], .settings-panel input[type="search"], .settings-panel input[type="time"] { background: var(--card); }
 .ready-wrap { position: relative; max-width: 220px; }
-.ready-wrap input { width: 100%; min-height: 48px; padding-right: 46px; }
+.ready-wrap input {
+  display: block; box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; padding-right: 46px;
+  text-align: left; -webkit-appearance: none; appearance: none;
+}
+/* iPhone centrerar annars tiden och gör fältet bredare än rutan. */
+.ready-wrap input::-webkit-date-and-time-value { text-align: left; margin: 0; }
 /* Tomt tidsfält: "Välj tid" i stället för en tom ruta (iPhone) eller "--:--" (dator). */
 .ready-ph { display: none; position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .ready-wrap.is-empty:not(:focus-within) .ready-ph { display: block; }
