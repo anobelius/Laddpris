@@ -1,6 +1,6 @@
-# Elladd
+# Elladda
 
-Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut vad det kostar att ladda elbilen – och när det är billigast idag och i natt. Publiceras med GitHub Pages på https://www.elladd.nu (elladd.nu utan www skickas vidare dit av GitHub Pages; huvudadressen styrs av filen CNAME). Den gamla adressen voltladd.se skickas vidare hit från ett eget litet repo med vidarekopplingssidor.
+Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut vad det kostar att ladda elbilen – och när det är billigast idag och i natt. Publiceras med GitHub Pages på https://www.elladda.nu (elladda.nu utan www skickas vidare dit av GitHub Pages; huvudadressen styrs av filen CNAME). De gamla adresserna elladd.nu och voltladd.se skickas vidare hit från egna små repon med vidarekopplingssidor.
 
 ## Filer
 
@@ -13,7 +13,7 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 - `marken/<märke>.webp` – märkesloggor (frilagda, 72 px höga). `MONO` i `scripts/bygg.js` anger mörka loggor som ljusas upp i mörkt läge. Märken utan logga får en förkortningsbricka
 - `style.css` – design
 - `index.html`, `elpris-se1–4.html`, `elpris-imorgon.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `laddbox.html`, `effektavgift.html`, `ladda-bostadsratt.html`, `elpris-historik.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
-- Adresserna visas utan `.html` (t.ex. `www.elladd.nu/bilar`); GitHub Pages serverar `bilar.html` på `/bilar`. `bygg.js` skriver om alla interna länkar, canonical och sitemap därefter. Gamla `.html`-länkar fungerar fortfarande.
+- Adresserna visas utan `.html` (t.ex. `www.elladda.nu/bilar`); GitHub Pages serverar `bilar.html` på `/bilar`. `bygg.js` skriver om alla interna länkar, canonical och sitemap därefter. Gamla `.html`-länkar fungerar fortfarande.
 - `scripts/sidor-datum.json` – senaste innehållsändring per sida (för `lastmod` i sitemap). Skrivs av `bygg.js`; committa den tillsammans med sidorna.
 - `robots.txt`, `site.webmanifest`, `favicon.svg`, `CNAME`, `.nojekyll` – statiska filer
 - `og.png`, `apple-touch-icon.png`, `icon-*.png` – genereras av `scripts/bilder.js`. `favicon.ico` (16/32/48 px) och `favicon-96.png` är renderade från `favicon.svg` (Google vill ha en favikon på minst 48 px)

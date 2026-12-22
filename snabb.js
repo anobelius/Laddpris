@@ -1,4 +1,4 @@
-/* Elladd – räknare för snabbladdning jämfört med hemmaladdning. Använder cars.js. */
+/* Elladda – räknare för snabbladdning jämfört med hemmaladdning. Använder cars.js. */
 (function () {
   "use strict";
   var CARS = window.VOLTLADD_CARS;

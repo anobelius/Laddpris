@@ -1,4 +1,4 @@
-/* Elladd – räknar ut vad det kostar att ladda elbilen och när det är billigast.
+/* Elladda – räknar ut vad det kostar att ladda elbilen och när det är billigast.
  * Elpriser: https://www.elprisetjustnu.se (öppet API, priser i SEK/kWh exkl. moms).
  * Hanterar både timpriser (24 per dygn) och kvartspriser (96 per dygn). */
 (function () {
@@ -1152,21 +1152,21 @@
   }
 
   // Delning av resultatet: Dela (mobilens delningsmeny), WhatsApp, Facebook, e-post och kopiera.
-  var share = { text: "", url: "https://www.elladd.nu/" };
+  var share = { text: "", url: "https://www.elladda.nu/" };
   function updateShare(s, run, data, now) {
     var car = findCar(s.car);
     var name = car ? car.brand + " " + car.model : "min elbil";
-    share.url = car ? "https://www.elladd.nu/ladda-" + car.id : "https://www.elladd.nu/";
+    share.url = car ? "https://www.elladda.nu/ladda-" + car.id : "https://www.elladda.nu/";
     if (run && run.contract) {
       share.text = "Att ladda " + (car ? "min " + name : name) + " från " + s.from + " till " + s.to + " % kostar ca " +
-        kr(run.cost).replace(/\u00a0/g, " ") + " med mitt " + run.contract + " (elområde " + s.area + "). Räkna på din bil på Elladd:";
+        kr(run.cost).replace(/\u00a0/g, " ") + " med mitt " + run.contract + " (elområde " + s.area + "). Räkna på din bil på Elladda:";
     } else if (run) {
       var when = run.start.getTime() <= now + 1000 ? "om jag laddar nu"
         : "om jag laddar " + dayWord(run.start, data.today) + " kl. " + hm(run.start);
       share.text = "Att ladda " + (car ? "min " + name : name) + " från " + s.from + " till " + s.to + " % kostar " +
-        kr(run.cost).replace(/\u00a0/g, " ") + " " + when + " (elområde " + s.area + "). Räkna på din bil på Elladd:";
+        kr(run.cost).replace(/\u00a0/g, " ") + " " + when + " (elområde " + s.area + "). Räkna på din bil på Elladda:";
     } else {
-      share.text = "Se när det är billigast att ladda elbilen idag och i natt på Elladd:";
+      share.text = "Se när det är billigast att ladda elbilen idag och i natt på Elladda:";
     }
     var full = share.text + " " + share.url;
     $("share-wa").href = "https://wa.me/?text=" + encodeURIComponent(full);
@@ -1216,7 +1216,7 @@
     nat.addEventListener("click", function () {
       if (navigator.share) {
         countShare("dela");
-        navigator.share({ title: "Elladd", text: share.text, url: share.url }).catch(function () {});
+        navigator.share({ title: "Elladda", text: share.text, url: share.url }).catch(function () {});
         return;
       }
       var open = $("share-more").hidden;

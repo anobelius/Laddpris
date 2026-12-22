@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.elladd.nu/sitemap.xml
+Sitemap: https://www.elladda.nu/sitemap.xml

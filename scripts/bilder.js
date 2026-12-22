@@ -28,7 +28,7 @@ const OG = `<html><head><style>
   .b { flex:1; border-radius: 10px 10px 4px 4px; }
 </style></head><body>
   <div class="l">
-    <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#0f766e"/></svg>Elladd</div>
+    <div class="brand"><svg viewBox="0 0 32 32"><rect width="32" height="32" rx="9" fill="#fff"/><path d="M18.5 4 8 18h7l-1.5 10L24 14h-7l1.5-10z" fill="#0f766e"/></svg>Elladda</div>
     <h1>När är det billigast att ladda elbilen?</h1>
     <p>Dagens elpriser för SE1–SE4 och vad laddningen kostar.</p>
   </div>

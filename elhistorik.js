@@ -1,4 +1,4 @@
-/* Elladd – sidan "Elprishistorik".
+/* Elladda – sidan "Elprishistorik".
  * Läser data/elpris.json (dygnets snittpris i öre/kWh exkl. moms per elområde,
  * uppdateras dagligen) och fyller på dagar som saknas direkt från API:t. */
 (function () {

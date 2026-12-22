@@ -1,4 +1,4 @@
-/* Elladd – sökruta för bil på räknarsidorna (samma sökning som i kalkylatorn på startsidan).
+/* Elladda – sökruta för bil på räknarsidorna (samma sökning som i kalkylatorn på startsidan).
  * Gör om en <select> med bilar till en sökruta med förslag. Valet sätts på selecten och
  * ett "change"-event skickas, så att räknarens egen kod fungerar som förut.
  * Användning: voltladdCarSearch("eb-car"). Kräver cars.js. */

@@ -1,4 +1,4 @@
-/* Elladd – laddtidsräknare på sidan om laddbox. Använder cars.js. */
+/* Elladda – laddtidsräknare på sidan om laddbox. Använder cars.js. */
 (function () {
   "use strict";
   var CARS = window.VOLTLADD_CARS;

@@ -1,4 +1,4 @@
-/* Elladd – räknare för laddning i bostadsrättsförening. Använder cars.js. */
+/* Elladda – räknare för laddning i bostadsrättsförening. Använder cars.js. */
 (function () {
   "use strict";
   var CARS = window.VOLTLADD_CARS;

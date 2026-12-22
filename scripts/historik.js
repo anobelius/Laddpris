@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Elladd – hämtar elprishistorik till data/elpris.json.
+/* Elladda – hämtar elprishistorik till data/elpris.json.
  *
  * Sparar dygnets snittpris (öre/kWh exkl. moms, tidsviktat) per elområde och dag
  * från 2022-01-01 till och med imorgon om morgondagens priser är publicerade.
@@ -31,7 +31,7 @@ async function fetchDay(area, iso) {
   const url = `${API}${iso.slice(0, 4)}/${iso.slice(5)}_${area}.json`;
   for (let attempt = 1; attempt <= 4; attempt++) {
     try {
-      const res = await fetch(url, { headers: { "User-Agent": "Elladd/1.0 (https://www.elladd.nu)" } });
+      const res = await fetch(url, { headers: { "User-Agent": "Elladda/1.0 (https://www.elladda.nu)" } });
       if (res.status === 404) return null;
       if (!res.ok) throw new Error("HTTP " + res.status);
       const rows = await res.json();
