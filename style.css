@@ -157,6 +157,8 @@ nav a[aria-current="page"] { color: var(--text); background: var(--brand-soft); 
   letter-spacing: -.02em;
 }
 .intro p { margin: 0; color: var(--muted); }
+/* Instruktionen under rubriken behövs inte när inställningarna är sparade och ihopfällda. */
+main:has(#settings.collapsed) .intro-how { display: none; }
 .intro .area-today { margin: 6px 0 10px; color: var(--text); }
 
 /* Cards */
