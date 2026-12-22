@@ -507,12 +507,12 @@ function calculator(area) {
             <span class="ready-ph" aria-hidden="true">Välj tid</span>
             <button type="button" class="car-clear ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
           </div>
-          <small class="hint" id="ready-hint">Välj en tid, till exempel 07:00 eller 20:30, så letar vi upp den billigaste laddningen som hinner bli klar till dess. Lämna tomt om det inte spelar någon roll.</small>
+          <small class="hint" id="ready-hint">Vi letar upp den billigaste laddningen som hinner bli klar. Lämna tomt om tiden inte spelar någon roll.</small>
         </div>
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
           <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="1" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
-          <small class="hint" id="fees-hint">Vi räknar med ca 80 öre/kWh för elöverföring, energiskatt och påslag, inkl. moms. Fyll i ditt eget från elräkningen för ett exaktare pris. Fasta månadsavgifter ska inte med – dem betalar du ändå.</small>
+          <small class="hint" id="fees-hint">Tomt fält = ca 80 öre/kWh. Fyll i ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter.</small>
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
