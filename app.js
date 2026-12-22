@@ -736,6 +736,8 @@
       ["contract", ct, ""]
     ];
     if (s.winter) chips.push(["winter", "Vinter", winterOf(s).name]);
+    // På elområdessidorna står elområdet redan i rutan ovanför, så chipet behövs inte där.
+    if (document.querySelector("[data-area]")) chips = chips.filter(function (c) { return c[0] !== "area"; });
     document.querySelectorAll("[data-ss-area]").forEach(function (pth) {
       pth.classList.toggle("on", pth.getAttribute("data-ss-area") === s.area);
     });
