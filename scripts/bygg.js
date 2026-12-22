@@ -428,6 +428,7 @@ function calculator(area) {
           <label class="label" for="car-search">Bilmodell</label>
           <div class="car-search-wrap">
             <input id="car-search" class="car-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="car-suggest" aria-describedby="car-search-status" placeholder="Skriv märke eller modell, t.ex. EX30" autocomplete="off" enterkeyhint="search" spellcheck="false">
+            <button type="button" class="car-clear" id="car-clear" aria-label="Ta bort vald bil" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
             <ul id="car-suggest" class="car-suggest" role="listbox" aria-label="Förslag på bilar" hidden></ul>
           </div>
           <select id="car" name="car" hidden aria-hidden="true" tabindex="-1"></select>
