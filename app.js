@@ -357,7 +357,6 @@
   function pickCar(id) {
     var sel = $("car");
     var input = $("car-search");
-    var first = !sel.value;
     sel.value = id;
     input.value = carLabel(id);
     closeSuggest();
@@ -365,12 +364,8 @@
     var vs = $("car-chosen-sr");
     if (vs) vs.textContent = "Vald bil: " + carLabel(id) + ".";
     sel.dispatchEvent(new Event("input", { bubbles: true }));
-    // Första bilvalet: fäll ihop inställningarna och visa svaret. "Annan bil" behöver batteristorlek först.
-    if (first && id !== "custom" && $("settings-summary")) {
-      setCollapsed(true);
-      $("settings-edit").focus({ preventScroll: true });
-      $("settings-summary").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    }
+    // Inställningarna förblir öppna så att man hinner gå igenom resten av valen;
+    // de fälls ihop med "Spara och stäng" eller "Fäll ihop".
   }
 
   function initCarSearch() {
