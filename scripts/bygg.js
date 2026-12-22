@@ -129,7 +129,10 @@ const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, 
 // ---------- Gemensamma delar ----------
 
 // Loggan: rutan, ett ljussvep (syns bara under animationen), en priskurva och blixten.
-const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="logo-clip"><rect width="32" height="32" rx="10"/></clipPath><linearGradient id="logo-sheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="32" height="32" rx="10" fill="currentColor"/><g clip-path="url(#logo-clip)"><g transform="rotate(20 16 16)"><rect class="logo-sheen" x="-14" y="-8" width="12" height="48" fill="url(#logo-sheen)"/></g></g><path class="logo-wave" d="M5 22.5c3 0 4-3 7-3s3.5 4.5 7 4.5 4-6 8-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><path class="logo-bolt" d="M18 4.5 10.2 15.6c-.3.5 0 1.1.6 1.1h4.4l-1.1 6.3c-.1.5.6.8.9.3l7.8-11.1c.3-.5 0-1.1-.6-1.1h-4.4l1.1-6.3c.1-.5-.6-.8-.9-.3z" fill="#fff"/></svg>`;
+// Namnet bredvid loggan: en span per bokstav så att bokstäverna kan "laddas" en i taget.
+// Skärmläsare läser den dolda texten i stället för bokstäverna.
+const LOGO_NAME = `<span class="logo-name" aria-hidden="true">${[...NAME].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join("")}</span><span class="visually-hidden">${NAME}</span>`;
+const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="logo-clip"><rect width="32" height="32" rx="10"/></clipPath><linearGradient id="logo-sheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="32" height="32" rx="10" fill="currentColor"/><g clip-path="url(#logo-clip)"><g transform="rotate(20 16 16)"><rect class="logo-sheen" x="-14" y="-8" width="12" height="48" fill="url(#logo-sheen)"/></g></g><path class="logo-wave" pathLength="1" d="M5 22.5c3 0 4-3 7-3s3.5 4.5 7 4.5 4-6 8-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><path class="logo-bolt" d="M18 4.5 10.2 15.6c-.3.5 0 1.1.6 1.1h4.4l-1.1 6.3c-.1.5.6.8.9.3l7.8-11.1c.3-.5 0-1.1-.6-1.1h-4.4l1.1-6.3c.1-.5-.6-.8-.9-.3z" fill="#fff"/></svg>`;
 
 // Adresser utan .html: www.elladda.nu/bilar i stället för /bilar.html.
 // GitHub Pages serverar bilar.html på /bilar, så filerna heter fortfarande .html.
@@ -211,7 +214,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
       function zap(a) {
         if (still || !a) return;
         a.classList.remove("zap"); void a.offsetWidth; a.classList.add("zap");
-        clearTimeout(a._zt); a._zt = setTimeout(function () { a.classList.remove("zap"); }, 900);
+        clearTimeout(a._zt); a._zt = setTimeout(function () { a.classList.remove("zap"); }, 1200);
       }
       function logo(e) { return e.target.closest && e.target.closest(".logo"); }
       document.addEventListener("mouseover", function (e) {
@@ -227,7 +230,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         if (here) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
         // Pekskärm: låt blixten hinna synas innan sidan byts.
         if (a.classList.contains("zap") && matchMedia("(hover: none)").matches) {
-          e.preventDefault(); setTimeout(function () { location.href = a.href; }, 280);
+          e.preventDefault(); setTimeout(function () { location.href = a.href; }, 380);
         }
       });
     })();
@@ -248,7 +251,7 @@ function header(active, abs) {
     `<a href="${href === "index.html" ? p || "./" : p + href}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`;
   return `<header class="site-header">
     <div class="wrap header-inner">
-      <a class="logo" href="${p || "./"}">${LOGO}${NAME}</a>
+      <a class="logo" href="${p || "./"}">${LOGO}${LOGO_NAME}</a>
       <nav>
         ${link("index.html", "Kalkylator", "start")}
         ${link("laddstationer.html", "Karta", "karta")}
