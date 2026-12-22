@@ -1225,6 +1225,19 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .ss-collapse { border: 0; background: none; font: inherit; font-size: .85rem; font-weight: 600; color: var(--brand-dark); cursor: pointer; padding: 6px 2px; min-height: 32px; }
 .ss-collapse:hover { text-decoration: underline; }
 .ss-done { width: 100%; }
+/* Spara och stäng + Återställ längst ner i inställningarna */
+.ss-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.ss-foot .ss-done { flex: 1 1 200px; }
+.ss-foot .ss-done[hidden] { display: none; }
+.ss-reset, .ss-undo {
+  padding: 8px 2px; border: 0; background: none; cursor: pointer; font: inherit; font-size: .95rem;
+  color: var(--muted); text-decoration: underline; text-underline-offset: 3px;
+}
+.ss-foot:has(.ss-done[hidden]) { justify-content: flex-start; }
+.ss-reset:hover, .ss-reset:focus-visible { color: var(--text); }
+.reset-note { margin: -4px 0 0; color: var(--muted); font-size: .95rem; }
+.reset-note[hidden] { display: none; }
+.ss-undo { color: var(--brand-dark); font-weight: 600; padding: 4px 2px; }
 #settings-summary { scroll-margin-top: 72px; }
 
 /* Nästan gratis el / minuspris */

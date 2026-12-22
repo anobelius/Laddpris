@@ -518,7 +518,11 @@ function calculator(area) {
           </div>
           <small class="hint" id="winter-note"></small>
         </div>
-        <button type="button" class="btn btn-secondary ss-done" data-collapse hidden>Spara och stäng</button>
+        <div class="ss-foot">
+          <button type="button" class="btn btn-secondary ss-done" data-collapse hidden>Spara och stäng</button>
+          <button type="button" class="ss-reset" id="settings-reset">Återställ inställningar</button>
+        </div>
+        <p class="reset-note" id="reset-note" role="status" hidden><span>Inställningarna är återställda.</span> <button type="button" class="ss-undo" id="settings-undo">Ångra</button></p>
         </div>
       </form>
     </section>
