@@ -502,8 +502,9 @@ function calculator(area) {
         </div>
         <div class="field">
           <label class="label" for="ready">Bilen ska vara klar</label>
-          <div class="ready-wrap">
+          <div class="ready-wrap is-empty">
             <input id="ready" name="ready" type="time" step="300" aria-describedby="ready-hint">
+            <span class="ready-ph" aria-hidden="true">Välj tid</span>
             <button type="button" class="car-clear ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
           </div>
           <small class="hint" id="ready-hint">Välj en tid, till exempel 07:00 eller 20:30, så letar vi upp den billigaste laddningen som hinner bli klar till dess. Lämna tomt om det inte spelar någon roll.</small>

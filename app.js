@@ -888,6 +888,7 @@
     $("pick-card").hidden = !noCar;
     if ($("car-clear")) $("car-clear").hidden = noCar;
     if ($("ready-clear")) $("ready-clear").hidden = !s.ready;
+    if ($("ready")) $("ready").parentNode.classList.toggle("is-empty", !$("ready").value);
     $("fees-hint").textContent = s.feesGuess
       ? "Vi räknar med ca " + FEES_GUESS + " öre/kWh för elöverföring, energiskatt och påslag, inkl. moms. Fyll i ditt eget från elräkningen för ett exaktare pris. Fasta månadsavgifter ska inte med – dem betalar du ändå."
       : "Elöverföring, energiskatt och påslag per kWh, inkl. moms. Fasta månadsavgifter ska inte med – dem betalar du ändå.";
