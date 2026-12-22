@@ -1,6 +1,6 @@
 # Elladda
 
-Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut vad det kostar att ladda elbilen – och när det är billigast idag och i natt. Publiceras med GitHub Pages på https://www.elladda.nu (elladda.nu utan www skickas vidare dit av GitHub Pages; huvudadressen styrs av filen CNAME). De gamla adresserna elladd.nu och voltladd.se skickas vidare hit från egna små repon med vidarekopplingssidor.
+Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut vad det kostar att ladda elbilen – och när det är billigast idag och i natt. Publiceras med GitHub Pages på https://www.elladda.nu (elladda.nu utan www skickas vidare dit av GitHub Pages; huvudadressen styrs av filen CNAME). Den gamla adressen elladd.nu skickas vidare hit från repot anobelius/elladd-redirect.
 
 ## Filer
 
