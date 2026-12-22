@@ -718,7 +718,7 @@ written.push(page({
   body: `  <main class="wrap">
     <section class="intro">
       <h1>Vad kostar det att ladda elbilen?</h1>
-      <p>Välj elområde, bil och laddnivå – ${NAME} räknar ut vad laddningen kostar just nu och när det är billigast idag och i natt.</p>
+      <p class="intro-how">Välj elområde, bil och laddnivå – ${NAME} räknar ut vad laddningen kostar just nu och när det är billigast idag och i natt.</p>
     </section>
 
     ${calculator(null)}
@@ -836,7 +836,7 @@ for (const c of CARS) {
     <section class="intro">
       <p class="eyebrow">${brandLabel(c.brand)}</p>
       <h1>Vad kostar det att ladda en ${name}?</h1>
-      <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. Välj elområde och laddnivå nedan så räknar ${NAME} ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
+      <p class="intro-how">${name} har ett användbart batteri på ungefär ${c.kwh} kWh. Välj elområde och laddnivå nedan så räknar ${NAME} ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
     </section>
 
     <div class="fact-grid">
