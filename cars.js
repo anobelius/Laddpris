@@ -1,4 +1,4 @@
-/* Elladd – elbilar. Delas av app.js (kalkylatorn) och scripts/bygg.js (bilsidorna).
+/* Elladda – elbilar. Delas av app.js (kalkylatorn) och scripts/bygg.js (bilsidorna).
  * Användbar batterikapacitet (kWh) och ungefärlig blandad förbrukning (kWh/mil),
  * avrundade värden. Förbrukningen är högre vintertid.
  * id:t sparas i besökarnas webbläsare och används i sidadresser – ändra det inte.

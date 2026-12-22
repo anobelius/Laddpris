@@ -1,4 +1,4 @@
-/* Elladd – räknare: elbil jämfört med bensin- och dieselbil. Använder cars.js.
+/* Elladda – räknare: elbil jämfört med bensin- och dieselbil. Använder cars.js.
  * Elpriset fylls i med dagens snittpris i valt elområde (inkl. moms) plus
  * nätavgift, energiskatt och påslag. Det går att ändra för hand. */
 (function () {

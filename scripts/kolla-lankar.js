@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Letar efter trasiga interna länkar i sajtens HTML-filer och sitemap.xml.
-// Kollar href, src, srcset och content="https://www.elladd.nu/..." (canonical, og:image m.m.)
+// Kollar href, src, srcset och content="https://www.elladda.nu/..." (canonical, og:image m.m.)
 // samt att #ankare finns som id på målsidan. Externa länkar kollas inte.
 // Körs i CI (.github/workflows/kontroll.yml) och kan köras lokalt: node scripts/kolla-lankar.js
 "use strict";
@@ -8,7 +8,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
-const SITE = /^https?:\/\/(www\.)?elladd\.nu(?=\/|$)/i;
+const SITE = /^https?:\/\/(www\.)?elladda\.nu(?=\/|$)/i;
 const SKIP = /^(https?:|mailto:|tel:|sms:|data:|javascript:|blob:|\/\/)/i;
 
 const htmlFiles = fs.readdirSync(ROOT).filter((f) => f.endsWith(".html")).sort();
@@ -63,7 +63,7 @@ for (const f of htmlFiles) {
   for (const m of html.matchAll(/\ssrcset="([^"]*)"/gi)) {
     for (const part of m[1].split(",")) { count++; check(f, part.trim().split(/\s+/)[0], "srcset"); }
   }
-  for (const m of html.matchAll(/\scontent="(https?:\/\/(?:www\.)?elladd\.nu[^"]*)"/gi)) { count++; check(f, m[1], "content"); }
+  for (const m of html.matchAll(/\scontent="(https?:\/\/(?:www\.)?elladda\.nu[^"]*)"/gi)) { count++; check(f, m[1], "content"); }
 }
 if (fs.existsSync(path.join(ROOT, "sitemap.xml"))) {
   for (const m of read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)) { count++; check("sitemap.xml", m[1], "loc"); }

@@ -1,4 +1,4 @@
-/* Elladd – räknare för effektavgift och elbilsladdning. */
+/* Elladda – räknare för effektavgift och elbilsladdning. */
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };

@@ -1,4 +1,4 @@
-/* Elladd – karta över laddstationer nära dig.
+/* Elladda – karta över laddstationer nära dig.
  * Kartan: MapLibre GL (vendor/maplibre) med kartstilar från OpenFreeMap
  * (© OpenMapTiles, data © OpenStreetMap-bidragsgivare).
  * Laddstationerna: data/laddstationer.json, som scripts/laddstationer.js hämtar

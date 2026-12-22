@@ -1,4 +1,4 @@
-/* Elladd – prisgraf: mjuk kurva genom timsnitten med tonad yta under, snittlinje,
+/* Elladda – prisgraf: mjuk kurva genom timsnitten med tonad yta under, snittlinje,
  * markering för "nu", dagens lägsta/högsta och bästa laddfönster. Exakta
  * kvartspriser visas när man drar över grafen. Dra fingret eller musen över grafen (eller använd
  * piltangenterna) för att se pris och tid.

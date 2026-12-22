@@ -1,4 +1,4 @@
-/* Elladd – elområdesväljaren: klick på kartan väljer område, och rutorna visar
+/* Elladda – elområdesväljaren: klick på kartan väljer område, och rutorna visar
  * spotpriset just nu i alla fyra elområden (elprisetjustnu.se, SEK/kWh exkl. moms).
  * Priserna visas inkl. moms som standard; rutan "Visa priserna inkl. moms" kan bockas ur (valet sparas). */
 (function () {
