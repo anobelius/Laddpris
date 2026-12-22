@@ -26,16 +26,41 @@
   var dayMode = pick.getAttribute("data-day") === "tomorrow";
   var tomorrowAvg = {};
 
+  function fire(radio) {
+    radio.dispatchEvent(new Event("input", { bubbles: true }));
+    radio.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  // I kalkylatorn (inget förvalt område) kan ett valt område väljas bort igen med ett nytt klick.
+  var canToggle = pick.hasAttribute("data-toggle");
   // Klick på kartan = klick på motsvarande ruta (samma händelser som ett vanligt val).
   pick.querySelector(".area-map").addEventListener("click", function (e) {
     var path = e.target.closest("[data-area-map]");
     if (!path) return;
     var radio = pick.querySelector('input[name="area"][value="' + path.getAttribute("data-area-map") + '"]');
-    if (!radio || radio.checked) return;
+    if (!radio) return;
+    if (radio.checked) {
+      if (canToggle) { radio.checked = false; fire(radio); }
+      return;
+    }
     radio.checked = true;
-    radio.dispatchEvent(new Event("input", { bubbles: true }));
-    radio.dispatchEvent(new Event("change", { bubbles: true }));
+    fire(radio);
   });
+  if (canToggle) {
+    // Kom ihåg om rutan redan var vald när klicket började; i så fall väljs den bort.
+    var wasOn = null;
+    var remember = function (e) {
+      var label = e.target.closest && e.target.closest("label");
+      var r = label && label.querySelector('input[name="area"]');
+      wasOn = r && r.checked ? r : null;
+    };
+    pick.addEventListener("pointerdown", remember);
+    pick.addEventListener("click", function (e) {
+      var r = e.target;
+      if (!r.matches || !r.matches('input[name="area"]')) return;
+      if (wasOn === r) { r.checked = false; fire(r); }
+      wasOn = null;
+    });
+  }
 
   function stockholmDate(d) {
     return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);

@@ -379,7 +379,7 @@ const AREA_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, "elomraden.json
 function areaPicker(selected, ownVat, day) {
   const items = Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === selected ? " checked" : ""}><span><span class="area-name"><b>${a}</b><span class="area-city">${AREAS[a].city}</span></span><span class="area-now" data-now="${a}"></span></span></label>`).join("\n              ");
   const paths = Object.keys(AREAS).map((a) => `<path data-area-map="${a}" d="${AREA_MAP.d[a]}"/>`).join("");
-  return `<div class="area-pick"${day ? ` data-day="${day}"` : ""}>
+  return `<div class="area-pick"${day ? ` data-day="${day}"` : ""}${selected ? "" : " data-toggle"}>
             <div class="area-list" role="radiogroup" aria-labelledby="area-label">
               ${items}
             </div>
