@@ -706,7 +706,7 @@ written.push(page({
   jsonld: {
     "@context": "https://schema.org",
     "@graph": [
-      { "@type": "WebSite", "@id": SITE + "/#webbplats", name: NAME, alternateName: ["Elladda.nu", "elladda.nu"], url: SITE + "/", inLanguage: "sv-SE", publisher: { "@id": SITE + "/#org" } },
+      { "@type": "WebSite", "@id": SITE + "/#webbplats", name: NAME, alternateName: ["Elladda.nu", "elladda.nu", "Elladd"], url: SITE + "/", inLanguage: "sv-SE", publisher: { "@id": SITE + "/#org" } },
       { "@type": "Organization", "@id": SITE + "/#org", name: NAME, url: SITE + "/", logo: SITE + "/icon-512.png" },
       faqLd(INDEX_FAQ)
     ]
