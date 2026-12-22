@@ -618,9 +618,8 @@
 
   // Simulerar en laddning som startar vid startMs. Returnerar null om
   // prisdata saknas för att slutföra laddningen.
-  // "Bilen ska vara klar": nästa gång klockan (svensk tid) visar den valda tiden och laddningen hinner
-  // bli klar. Hinner den inte till första gången siktar vi på samma tid ett dygn senare – även om priserna
-  // dit inte är publicerade än (då räcker alla laddningar som ryms i priserna). skipped = antal dygn framåt.
+  // "Bilen ska vara klar": nästa gång klockan (svensk tid) visar den valda tiden. Priserna dit behöver
+  // inte vara publicerade – då räcker alla laddningar som ryms i priserna.
   // Entydigt dagord för klartiden: idag, imorgon eller i övermorgon (svenska datum).
   function readyDay(d, today) {
     var a = stockholmDate(d), n = Math.round((Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10)) -
@@ -636,9 +635,9 @@
     }
     if (base === null) return null;
     while (base <= now) base += 864e5;
-    var first = base;
-    while (base - now < chargeHours * 3.6e6) base += 864e5;
-    return { at: new Date(base), first: new Date(first), skipped: base !== first };
+    // Alltid närmaste klartiden. latest = senaste start som hinner; tooLate när den redan har passerat.
+    var latest = base - chargeHours * 3.6e6;
+    return { at: new Date(base), latest: new Date(latest), tooLate: latest < now - 1000 };
   }
 
   function simulate(slots, startMs, energy, s) {
@@ -946,11 +945,12 @@
     // Kandidater: starta nu, eller vid början av varje kommande prisperiod
     // – med en vald klartid bara de som hinner bli klara till dess.
     var ready = readyDeadline(slots, now, s.ready, chargeHours);
-    var deadline = ready && ready.at;
+    // Hinner laddningen inte bli klar ens om den startar nu: inget att välja mellan, ladda nu.
+    var deadline = ready && !ready.tooLate ? ready.at : null;
     var inTime = function (r) { return r && (!deadline || r.end.getTime() <= deadline.getTime() + 1000); };
     var nowRun = simulate(slots, now, energy, s);
     var best = inTime(nowRun) ? nowRun : null;
-    slots.forEach(function (sl) {
+    if (!(ready && ready.tooLate)) slots.forEach(function (sl) {
       var st = sl.start.getTime();
       if (st <= now) return;
       var r = simulate(slots, st, energy, s);
@@ -1016,19 +1016,24 @@
       } else {
         // Billigast att ladda direkt: ett kort i stället för två med samma belopp.
         setSingle(true);
-        $("best-title").textContent = "Ladda nu – billigast just nu";
+        $("best-title").textContent = ready && ready.tooLate ? "Ladda nu – snabbast klar" : "Ladda nu – billigast just nu";
         summary.textContent = info + ".";
       }
       setRemind(best.start.getTime() > now + 1000
         ? "Ladda bilen " + dayWord(best.start, data.today) + " kl. " + hm(best.start) + " (klar " + endAt(best.end, best.start, data.today) + ")"
         : null);
-      // Hann laddningen inte bli klar till den första klartiden: säg att vi siktar på nästa.
-      if (ready && ready.skipped) {
+      // Klartid: när laddningen senast måste starta, eller att den inte hinner.
+      if (ready && ready.tooLate) {
         summary.append(" Laddningen tar ca " + duration(chargeHours) + " och hinner inte bli klar till " +
-          readyDay(ready.first, data.today) + " kl. " + s.ready + ", så förslaget gäller till " + readyDay(deadline, data.today) + " kl. " + s.ready + ".");
+          readyDay(ready.at, data.today) + " kl. " + s.ready + "." + (nowRun ? " Startar du nu är bilen klar " + endAt(nowRun.end, new Date(now), data.today) + "." : ""));
+      } else if (ready) {
+        summary.append(" Starta senast " + dayWord(ready.latest, data.today) + " kl. " + hm(ready.latest) +
+          " för att bilen ska vara klar " + readyDay(ready.at, data.today) + " kl. " + s.ready + ".");
       }
       // Morgondagens priser saknas: natten kan bli billigare än något som syns nu.
-      if (!data.hasTomorrow) {
+      // (inte när klartiden ligger inom de priser som redan syns – då spelar natten efter ingen roll)
+      var lastEnd = slots.length ? slots[slots.length - 1].end.getTime() : 0;
+      if (!data.hasTomorrow && !(ready && (ready.tooLate || ready.at.getTime() <= lastEnd))) {
         summary.append(" Morgondagens priser kommer " + (hourOf(new Date(now)) < 13 ? "runt kl. 13" : "snart") +
           " – titta igen då, för natten kan bli billigare.");
       }
