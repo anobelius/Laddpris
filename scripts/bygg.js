@@ -457,7 +457,7 @@ function calculator(area) {
         <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
-          <div class="input-unit"><input data-mil id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
+          <div class="input-unit"><input data-mil id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" placeholder="t.ex. 125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
           <small class="hint" id="mil-hint">Används för månads- och årskostnaden längre ner.</small>
         </div>
 
@@ -501,7 +501,7 @@ function calculator(area) {
         </div>
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
-          <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="1" value="80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
+          <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="1" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
           <small class="hint" id="fees-hint">Inkl. moms. Ungefärligt snitt – se din elräkning.</small>
         </div>
         <div class="toggles">
@@ -721,7 +721,7 @@ written.push(page({
       <p>Välj elområde, bil och laddnivå – ${NAME} räknar ut vad laddningen kostar just nu och när det är billigast idag och i natt.</p>
     </section>
 
-    ${calculator("SE3")}
+    ${calculator(null)}
 
     <section class="more">
       <h2>Så laddar du billigare</h2>
@@ -845,7 +845,7 @@ for (const c of CARS) {
       <div class="card fact"><span>Räckvidd</span><strong>ca ${fmt(range)} mil</strong><small><a href="elbil-vinter.html">kortare vintertid</a></small></div>
     </div>
 
-    ${calculator("SE3")}
+    ${calculator(null)}
 
     <section class="more prose">
       <h2>Laddkostnad för ${name} vid olika elpriser</h2>

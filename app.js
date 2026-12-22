@@ -14,6 +14,7 @@
   var STORAGE_KEY = "voltladd-settings-v1";
   var LOSS_FACTOR = 0.9; // ca 10 % laddförluster
   var DEFAULT_KWH_PER_MIL = 1.8; // för "Annan bil"
+  var FEES_GUESS = 80; // öre/kWh för nätavgift, skatt och påslag när fältet är tomt
   // Vinter: bilen drar mer el (kupévärme, kallt batteri, vinterdäck) och laddförlusterna ökar
   // eftersom batteriet värms under laddningen. Samma påslag som räknaren på elbil-vinter.html.
   var WINTER = {
@@ -440,7 +441,7 @@
       : Number(powerSel);
     var dc = customPower && $("power-dc").checked;
     return {
-      area: form.querySelector('input[name="area"]:checked').value,
+      area: (form.querySelector('input[name="area"]:checked') || {}).value || "",
       car: carVal,
       battery: battery,
       customBattery: $("battery").value,
@@ -456,7 +457,10 @@
       // Bilen kan begränsa effekten (ombordladdare, 1-fas) – utom med en DC-laddbox.
       // power är det som faktiskt används.
       power: dc ? powerRaw : carPower(powerRaw, carObj),
-      fees: Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
+      // Tomt fält: räkna med ett ungefärligt snitt (FEES_GUESS) tills besökaren fyller i sitt eget.
+      fees: String($("fees").value).trim() === "" ? FEES_GUESS : Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
+      feesGuess: String($("fees").value).trim() === "",
+      feesRaw: $("fees").value,
       feesV: 2,
       vat: true, // momsvalet är borttaget: privatpersoner betalar alltid moms
       losses: $("losses").checked,
@@ -502,7 +506,8 @@
     var pw = s.powerSel || (s.powerRaw != null ? s.powerRaw : s.power);
     if ($("power").querySelector('option[value="' + pw + '"]')) $("power").value = String(pw);
     // Förr var påslaget 0 som standard; nu 80 öre. Sparat 0 från den tiden byts ut.
-    if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
+    if (typeof s.feesRaw === "string") $("fees").value = s.feesRaw;
+    else if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
     if (typeof s.losses === "boolean") $("losses").checked = s.losses;
     if (typeof s.winter === "boolean") $("winter").checked = s.winter;
     var wl = form.querySelector('input[name="winter-level"][value="' + s.winterLevel + '"]');
@@ -510,7 +515,7 @@
     var ct = form.querySelector('input[name="contract"][value="' + s.contract + '"]');
     if (ct) ct.checked = true;
     if (s.contractFixedRaw) $("contract-fixed").value = s.contractFixedRaw;
-    if (s.milPerMonth != null) $("cmp-mil").value = s.milPerMonth;
+    if (s.milPerMonth > 0) $("cmp-mil").value = s.milPerMonth;
     if (s.petrolRaw && s.petrolRaw !== "17") $("pm-petrol").value = s.petrolRaw; // 17 var standard före dec 2026
     if (s.lpmRaw && s.lpmRaw !== "0.6") $("pm-lpm").value = s.lpmRaw; // 0,6 var standard före 2026-12-20
     if (s.dieselRaw) $("pm-diesel").value = s.dieselRaw;
@@ -729,7 +734,7 @@
       : s.contract === "month" ? "Månadspris" : "Timpris";
     var chips = [
       // Följer rutan "Visa priserna inkl. moms" under elområdena, som rutorna där gör.
-      ["area", s.area + (city ? " " + city.textContent : ""), cur ? ore(cur.spot * (areaVat ? 1.25 : 1)) + (areaVat ? " inkl. moms" : " exkl. moms") : ""],
+      ["area", s.area ? s.area + (city ? " " + city.textContent : "") : "Välj elområde", s.area && cur ? ore(cur.spot * (areaVat ? 1.25 : 1)) + (areaVat ? " inkl. moms" : " exkl. moms") : ""],
       ["car", name, ""],
       ["soc", s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", ""],
       ["power", num(s.powerRaw) + "\u00a0kW", ""],
@@ -849,7 +854,15 @@
     form.querySelectorAll("[data-collapse]").forEach(function (b) { b.hidden = noCar; });
     $("results").classList.toggle("no-car", noCar);
     $("pick-card").hidden = !noCar;
+    $("fees-hint").textContent = s.feesGuess
+      ? "Räknat med ca " + FEES_GUESS + " öre/kWh. Fyll i ditt eget, inkl. moms – se din elräkning."
+      : "Inkl. moms. Ungefärligt snitt – se din elräkning.";
 
+    if (!s.area) {
+      $("results").hidden = true;
+      setStatus("Välj ditt elområde ovan, så visar vi dagens elpriser och vad laddningen kostar.");
+      return;
+    }
     if (!currentSlots) return;
     var data = currentSlots;
     var now = Date.now();
@@ -1424,7 +1437,7 @@
         price: fixedOre ? fixedOre / 100 : null }
     ];
     rows[mine].mine = true;
-    rows.forEach(function (r) { r.month = r.price == null ? null : r.price * monthKwh; });
+    rows.forEach(function (r) { r.month = r.price == null || !monthKwh ? null : r.price * monthKwh; });
     var valid = rows.filter(function (r) { return r.month != null; });
     var maxMonth = Math.max.apply(null, valid.map(function (r) { return Math.max(r.month, 0); }).concat([1]));
     var cheapest = valid.slice().sort(function (a, b) { return a.month - b.month; })[0];
@@ -1598,6 +1611,8 @@
 
   function refresh(force) {
     var s = readSettings();
+    // Inget elområde valt än (ny besökare): inget att hämta, render() ber om ett val.
+    if (!s.area) { currentArea = null; currentSlots = null; render(); return; }
     var today = stockholmDate(new Date());
     if (!force && s.area === currentArea && today === loadedForDate && currentSlots && currentSlots.hasTomorrow) {
       render();
@@ -1633,19 +1648,21 @@
   initCarSearch();
   restoreSettings();
   // Har besökaren redan valt bil fälls bil- och laddningsinställningarna ihop.
-  var startCollapsed = !!$("car").value;
+  var startCollapsed = !!$("car").value && !!form.querySelector('input[name="area"]:checked');
   // Elområdessidor (t.ex. elpris-se3.html) startar alltid i sitt eget område.
   var pageArea = document.querySelector("[data-area]");
   if (pageArea) {
     var r = form.querySelector('input[name="area"][value="' + pageArea.getAttribute("data-area") + '"]');
     if (r) r.checked = true;
+    startCollapsed = !!$("car").value;
   }
   // Bilsidor (t.ex. ladda-kia-ev9.html) startar med sin bil vald.
   var pageCar = document.querySelector("[data-car]");
   if (pageCar && findCar(pageCar.getAttribute("data-car"))) {
     $("car").value = pageCar.getAttribute("data-car");
-    // Bilen är redan vald: börja med de ihopfällda inställningarna så att priset syns direkt.
-    startCollapsed = true;
+    // Bilen är redan vald: börja med de ihopfällda inställningarna så att priset syns direkt
+    // – om elområdet också är valt, annars måste det väljas först.
+    startCollapsed = !!form.querySelector('input[name="area"]:checked');
   }
   // På elområdessidorna syns den stora elområdesrutan alltid – ingen extra karta i raden.
   if (pageArea && document.querySelector(".ss-mapbtn")) document.querySelector(".ss-mapbtn").hidden = true;
