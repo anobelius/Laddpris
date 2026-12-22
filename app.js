@@ -850,8 +850,8 @@
     $("results").classList.toggle("no-car", noCar);
     $("pick-card").hidden = !noCar;
     $("fees-hint").textContent = s.feesGuess
-      ? "Räknat med ca " + FEES_GUESS + " öre/kWh. Fyll i ditt eget, inkl. moms – se din elräkning."
-      : "Inkl. moms. Ungefärligt snitt – se din elräkning.";
+      ? "Vi räknar med ca " + FEES_GUESS + " öre/kWh för elöverföring, energiskatt och påslag, inkl. moms. Fyll i ditt eget från elräkningen för ett exaktare pris. Fasta månadsavgifter ska inte med – dem betalar du ändå."
+      : "Elöverföring, energiskatt och påslag per kWh, inkl. moms. Fasta månadsavgifter ska inte med – dem betalar du ändå.";
 
     if (!s.area) {
       $("results").hidden = true;
