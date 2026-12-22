@@ -1177,7 +1177,7 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 #settings-summary { min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .ss-title { min-width: 0; }
 .ss-txt { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; line-height: 1.25; }
-.ss-txt > span { white-space: nowrap; }
+.ss-txt > span { min-width: 0; max-width: 100%; }
 @media (max-width: 380px) { .ss-map { height: 104px; } }
 .ss-mapbtn { order: 2; flex: none; padding: 4px; margin: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; }
 .ss-mapbtn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
