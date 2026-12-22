@@ -1,1374 +1,1374 @@
 {
  "index.html": {
-  "hash": "b1103e5662a5176d2c4e841508ca1e89",
+  "hash": "9ec1435bc57a7757f65c5432956cd2b6",
   "date": "2026-12-22"
  },
  "elpris-se1.html": {
-  "hash": "4d720b4ef1ec138b46840a065e175a37",
+  "hash": "b5dbde87a19019e2df235d123172dea4",
   "date": "2026-12-22"
  },
  "elpris-se2.html": {
-  "hash": "96d0a659f904d5bbd3938ac1e8c27051",
+  "hash": "6ebe91f2696f1daa2f0c78ecd294206b",
   "date": "2026-12-22"
  },
  "elpris-se3.html": {
-  "hash": "1df7389f22fa6ea63389833c91d0580d",
+  "hash": "361db02436a389b8dcb207d89c7cd8d4",
   "date": "2026-12-22"
  },
  "elpris-se4.html": {
-  "hash": "6ba5ca83502b1a4c45fffdd9d45501bd",
+  "hash": "9132cd2f5f5aff8fd048c60e9af84649",
   "date": "2026-12-22"
  },
  "ladda-abarth-500e.html": {
-  "hash": "784816a28fed41cbcab4abdad75ee738",
+  "hash": "ed22b955c03303f29554916c386d8bd5",
   "date": "2026-12-22"
  },
  "ladda-abarth-600e.html": {
-  "hash": "e371b033606a0d43d9353e6a368f1676",
+  "hash": "0aeb4e2670473176308b85c27cfc7b37",
   "date": "2026-12-22"
  },
  "ladda-alfa-romeo-junior-elettrica.html": {
-  "hash": "74afe0bbb561b10f416c4e7c75b28759",
+  "hash": "f178d3fafa5a6eaad7748d7d4ba6896b",
   "date": "2026-12-22"
  },
  "ladda-alpine-a290.html": {
-  "hash": "9e7d2685e2ecfadd77e283ea298ba026",
+  "hash": "f52d12d5abc001f058fcdf4312fa1c56",
   "date": "2026-12-22"
  },
  "ladda-alpine-a390.html": {
-  "hash": "d15405a31474bc1266dba38cc8010a75",
+  "hash": "4faeb48afbbded8c161ca11f139b9450",
   "date": "2026-12-22"
  },
  "ladda-audi-a2-e-tron-50-kwh.html": {
-  "hash": "7c28c397f6eb1fa9ada784c481d3f947",
+  "hash": "f1dedd5ff4b5eda4633eec168b4cfc23",
   "date": "2026-12-22"
  },
  "ladda-audi-a2-e-tron-58-kwh.html": {
-  "hash": "37e1eb4ec159c350b99eb6364a0af8de",
+  "hash": "70e8e0fd28016db99f8c366a4a398cd5",
   "date": "2026-12-22"
  },
  "ladda-audi-a2-e-tron-79-kwh.html": {
-  "hash": "bc9d63469a7c145d7478a23557536a00",
+  "hash": "35965e31e750999b56f7a334460a3ddc",
   "date": "2026-12-22"
  },
  "ladda-audi-a6-avant-e-tron.html": {
-  "hash": "b6a21456737f41fd471a8fac734e851b",
+  "hash": "0d5957c1101dd146754c82bed6c71930",
   "date": "2026-12-22"
  },
  "ladda-audi-a6-avant-e-tron-75-kwh.html": {
-  "hash": "e1bb5b69d656b1af6c9bcc6a1ab0a3b1",
+  "hash": "9607792cbba9a802505348d3b037b44c",
   "date": "2026-12-22"
  },
  "ladda-audi-a6-sportback-e-tron.html": {
-  "hash": "088378ef56627a3bea0a3841b53b2740",
+  "hash": "9c656bcbed55398618cddc12440c36d9",
   "date": "2026-12-22"
  },
  "ladda-audi-a6-sportback-e-tron-75-kwh.html": {
-  "hash": "7d44a718fb00073de47570f7825ca1a3",
+  "hash": "c5d289e97e48023f204050e66935e2ca",
   "date": "2026-12-22"
  },
  "ladda-audi-e-tron-50-quattro.html": {
-  "hash": "d0d5de0ae5471e8802d9dd46cf703055",
+  "hash": "b3e4fc98f2fab459276d05c6c12c3678",
   "date": "2026-12-22"
  },
  "ladda-audi-e-tron-55-quattro.html": {
-  "hash": "f37ea43f58805edd36760e7adcc5d0eb",
+  "hash": "c7f6f568bcab9fb7d7b47398e2ddff16",
   "date": "2026-12-22"
  },
  "ladda-audi-e-tron-gt-quattro.html": {
-  "hash": "f8b950285ad0a594b9e9c009b8616169",
+  "hash": "c3ecbe06747ea30365ebe043a319acb6",
   "date": "2026-12-22"
  },
  "ladda-audi-q4-e-tron-45.html": {
-  "hash": "48699de8254ea42fd994ec0f5427dbd1",
+  "hash": "1cc16dabfcea880585d8f018a74aeb7f",
   "date": "2026-12-22"
  },
  "ladda-audi-q4-e-tron-59-kwh.html": {
-  "hash": "10aba88b2fa692fa631cc8e55e3ad940",
+  "hash": "32719d8fbfd06280dbe365ac6e7960d0",
   "date": "2026-12-22"
  },
  "ladda-audi-q4-sportback-e-tron-45.html": {
-  "hash": "920ed82e225ea7c345e9536679e9003b",
+  "hash": "401aad034150e33b0f6c7b8f8eca272f",
   "date": "2026-12-22"
  },
  "ladda-audi-q6-e-tron.html": {
-  "hash": "c88193273edf4964abbdb9ad63b6a281",
+  "hash": "2510220e41d0bac52bcd80c488143188",
   "date": "2026-12-22"
  },
  "ladda-audi-q6-e-tron-76-kwh.html": {
-  "hash": "60ba1f662e1375be307e2259da05e446",
+  "hash": "12a22f23d087b97c7377b7431e6f2511",
   "date": "2026-12-22"
  },
  "ladda-audi-q6-sportback-e-tron.html": {
-  "hash": "6ff2eb10c684267618f2658caa6d9a5b",
+  "hash": "be7249e7036381ced173f222184db74c",
   "date": "2026-12-22"
  },
  "ladda-audi-q8-e-tron-55.html": {
-  "hash": "b5b7c7280913215ca621c4d8329e2fcd",
+  "hash": "62ddb40faff0433d61bed7e375c7af56",
   "date": "2026-12-22"
  },
  "ladda-audi-rs-e-tron-gt.html": {
-  "hash": "3718d96db8613404b91b34df55f0eb98",
+  "hash": "b2cfd8b822b97a12df06b4da13a1da0d",
   "date": "2026-12-22"
  },
  "ladda-audi-s-e-tron-gt.html": {
-  "hash": "02d4144b3804751be2f325513fd1c507",
+  "hash": "5043908e9c45ceae944bed51551a15db",
   "date": "2026-12-22"
  },
  "ladda-audi-s6-e-tron.html": {
-  "hash": "d14112331345fb6018a83c0af01c65f3",
+  "hash": "53c48239dd5e3b599c4b9a4be35fdd85",
   "date": "2026-12-22"
  },
  "ladda-audi-sq6-e-tron.html": {
-  "hash": "2b14ba553c02870682dd4106b586de1c",
+  "hash": "2f507c564fdf39edf99ddf4f7f9a92d2",
   "date": "2026-12-22"
  },
  "ladda-bentley-torcal.html": {
-  "hash": "563cb02132010c3a5314c425eea98cd2",
+  "hash": "134684800e601b4e32d4721ddd0874c6",
   "date": "2026-12-22"
  },
  "ladda-bmw-i3-120-ah.html": {
-  "hash": "138b2a92cd6ca3b7cce71f1c734bb761",
+  "hash": "ccb16f5da7863901de8da675699b5f0a",
   "date": "2026-12-22"
  },
  "ladda-bmw-i3-40-xdrive.html": {
-  "hash": "6abe525f0302b97d7bfef08e8ee1cd8f",
+  "hash": "a4b45949f10ae0eff7cad7447cf63b35",
   "date": "2026-12-22"
  },
  "ladda-bmw-i3-50-xdrive.html": {
-  "hash": "b3389727e10f693307cbac5ac2ae9a58",
+  "hash": "eb55c780f24a21c814c7d8338f49594e",
   "date": "2026-12-22"
  },
  "ladda-bmw-i3-94-ah.html": {
-  "hash": "fd693949ec887a754ade011cdc294eaf",
+  "hash": "dbbe9c00420a28bc12b7868e365a9325",
   "date": "2026-12-22"
  },
  "ladda-bmw-i4-edrive35.html": {
-  "hash": "ea73783abbd87d59fa2574c7f3a3aede",
+  "hash": "0efa978edde18bcf354ceb3b4c8e78a7",
   "date": "2026-12-22"
  },
  "ladda-bmw-i4-edrive40.html": {
-  "hash": "560757e06703b79d85e09da4c450f173",
+  "hash": "060d32e9111f35fedcb75a1acf4f41b2",
   "date": "2026-12-22"
  },
  "ladda-bmw-i4-m60-xdrive.html": {
-  "hash": "20c34c73c7f307598049da9a390d2636",
+  "hash": "20b6e7303bc7985802a4cefb8c31bb40",
   "date": "2026-12-22"
  },
  "ladda-bmw-i5-edrive40.html": {
-  "hash": "aee412d54d044ed1b11edccaf2889685",
+  "hash": "1eb91b3572e621e2c5385c1688e0afef",
   "date": "2026-12-22"
  },
  "ladda-bmw-i5-touring-edrive40.html": {
-  "hash": "316bb81c0e4d5547a711c8a36898e299",
+  "hash": "dc668da7b5db62d1e5c40272f04bb3f1",
   "date": "2026-12-22"
  },
  "ladda-bmw-i7-xdrive60.html": {
-  "hash": "709423aa3b2b3bc68d5a3c487f916ddc",
+  "hash": "230d9d2b192cb5aa223813b3dc45faf6",
   "date": "2026-12-22"
  },
  "ladda-bmw-ix-xdrive50.html": {
-  "hash": "04147f01139556e64ed2d357f833b055",
+  "hash": "49fd8c5e4e4bb9639fd075fa852be4c4",
   "date": "2026-12-22"
  },
  "ladda-bmw-ix1-edrive20.html": {
-  "hash": "11159979632688bbd2287d489a28ad48",
+  "hash": "f4e30dd2fb64b0ccc16ea8e57e23de8e",
   "date": "2026-12-22"
  },
  "ladda-bmw-ix1-xdrive30.html": {
-  "hash": "9e0c1dfb8337b69733f41fabea355075",
+  "hash": "28547e448d5554c501d7d52d809cf961",
   "date": "2026-12-22"
  },
  "ladda-bmw-ix2-edrive20.html": {
-  "hash": "3453e4490bf9fcad7ea2c6cc1b8c639e",
+  "hash": "27348b447f5a2061099ca4e3ef1a129c",
   "date": "2026-12-22"
  },
  "ladda-bmw-ix3.html": {
-  "hash": "4b2a860e60ee027c0bd13852332cffa3",
+  "hash": "ad76e6d5ab1eb4f72589b0ce53123197",
   "date": "2026-12-22"
  },
  "ladda-bmw-ix3-40.html": {
-  "hash": "3932bb8854dd0e753c9359fac2dcb815",
+  "hash": "5a4049ef235c936898bfc5a7a3644304",
   "date": "2026-12-22"
  },
  "ladda-bmw-ix3-50-xdrive.html": {
-  "hash": "ca7463bdc7ad085124472ed5661ce33f",
+  "hash": "6d4f3198c8d675602f62cb758fd3c3bb",
   "date": "2026-12-22"
  },
  "ladda-bmw-ix4-40-xdrive.html": {
-  "hash": "b7df9a9e6f17eb7f83aadd32c04e13f2",
+  "hash": "585e18a0eb314cde3b699c856b475fd8",
   "date": "2026-12-22"
  },
  "ladda-bmw-ix4-50-xdrive.html": {
-  "hash": "20d7644ac3d31ab9e957ae380b860239",
+  "hash": "820c157263ec1b2a453f5f046bd10c12",
   "date": "2026-12-22"
  },
  "ladda-bmw-ix5-60-xdrive.html": {
-  "hash": "fb6c2ffe956ee92a390b8d6112e31e89",
+  "hash": "97eca3b870127b7baf9dbeb913f7d041",
   "date": "2026-12-22"
  },
  "ladda-byd-atto-2-51-kwh.html": {
-  "hash": "9210abdf25257a0a84884fda876ef72e",
+  "hash": "d115e6e07a0f85958128c4faaee15b9a",
   "date": "2026-12-22"
  },
  "ladda-byd-atto-2-65-kwh.html": {
-  "hash": "46817bc6fd501b9d2c775236c2a1fd16",
+  "hash": "48e16d70e3ee8387bdfb4c220b9c7b62",
   "date": "2026-12-22"
  },
  "ladda-byd-atto-3-evo.html": {
-  "hash": "bb817b9b567205afe21bf31ebb70b992",
+  "hash": "2e8c696096802e4f31a03e819fb3f3ff",
   "date": "2026-12-22"
  },
  "ladda-byd-dolphin-60-kwh.html": {
-  "hash": "168b37accb966c42e25a25c1ba9851cb",
+  "hash": "2cc708f134d54c4dc331116f92d60948",
   "date": "2026-12-22"
  },
  "ladda-byd-dolphin-surf-30-kwh.html": {
-  "hash": "dda2a206982760a8057d20ac7e952bc3",
+  "hash": "3b3c7087621839cfd68b7a183a316e69",
   "date": "2026-12-22"
  },
  "ladda-byd-dolphin-surf-43-kwh.html": {
-  "hash": "ce03c3dccb0119c60c41bd5b9a6de19e",
+  "hash": "b94bc91a97058201a93c0928379afa46",
   "date": "2026-12-22"
  },
  "ladda-byd-seal-61-kwh.html": {
-  "hash": "9b06808e86a2523061478a811fe92cc1",
+  "hash": "985ab99fb75fde9ba9ad60e859ca2c88",
   "date": "2026-12-22"
  },
  "ladda-byd-seal-82-kwh.html": {
-  "hash": "6869d48636538554e72d1283e9696382",
+  "hash": "237bb28e0918e4a4d90c465eccc12177",
   "date": "2026-12-22"
  },
  "ladda-byd-seal-u.html": {
-  "hash": "a73efa0620e59e2d357f8dca5e6f781f",
+  "hash": "426df7b37c2ad5a8c69e6dd41c43b9e1",
   "date": "2026-12-22"
  },
  "ladda-byd-sealion-7-82-kwh.html": {
-  "hash": "9c914d6693c92bbae5c60d3caa66f076",
+  "hash": "0f4b7288e669542bc7c58e38c9c0923e",
   "date": "2026-12-22"
  },
  "ladda-byd-sealion-7-91-kwh.html": {
-  "hash": "97073b433c3bff33bf2e5c837495cfeb",
+  "hash": "ed9468686793759d7212965ba8156c22",
   "date": "2026-12-22"
  },
  "ladda-byd-tang.html": {
-  "hash": "7b248b9e56a5273b14d02e01ccee72e9",
+  "hash": "9c4b828cf8ac0287069502c1076843cc",
   "date": "2026-12-22"
  },
  "ladda-cadillac-lyriq.html": {
-  "hash": "f7dd94d3812b42092093e36a16e1c8c2",
+  "hash": "98345a0b3887a9be3b2c9015308836f3",
   "date": "2026-12-22"
  },
  "ladda-cadillac-lyriq-v.html": {
-  "hash": "9cc8ff6e2007660b5ac02147fbb52786",
+  "hash": "fa435b588f6eac4de8cdd35c851aab08",
   "date": "2026-12-22"
  },
  "ladda-cadillac-optiq.html": {
-  "hash": "b4c8bdccd328deddb95b1f2c0ac952bd",
+  "hash": "272babea78dccd163b1004997eaa8b20",
   "date": "2026-12-22"
  },
  "ladda-cadillac-vistiq.html": {
-  "hash": "f3bd08cc97351b33dea757bc0d6ecda0",
+  "hash": "318fd9a8daa1a93fc0e45796b2ea5d83",
   "date": "2026-12-22"
  },
  "ladda-citroen-e-c3-30-kwh.html": {
-  "hash": "69e69c4bcd523f88284dbd5566c3dd8a",
+  "hash": "e5f122788e5d3ed176075d309bc1d262",
   "date": "2026-12-22"
  },
  "ladda-citroen-e-c3-44-kwh.html": {
-  "hash": "db8f3752fc6ac58a8660a4f51aaebd79",
+  "hash": "19262c36c24eca264da75851d220b77e",
   "date": "2026-12-22"
  },
  "ladda-citroen-e-c3-aircross-44-kwh.html": {
-  "hash": "3381ba78e56dc01ec2188399ed846939",
+  "hash": "ef69730896615e366f89501542f48b3d",
   "date": "2026-12-22"
  },
  "ladda-citroen-e-c3-aircross-54-kwh.html": {
-  "hash": "0093d2469dfc8d7ed7e41ea5fd69ec55",
+  "hash": "ddd4ae2e524da0df40e23c206e435303",
   "date": "2026-12-22"
  },
  "ladda-citroen-e-c4-54-kwh.html": {
-  "hash": "59fdf5645d644f1f3367d99a800ad170",
+  "hash": "ba3c166773bd94b19a0089b13e5aa901",
   "date": "2026-12-22"
  },
  "ladda-citroen-e-c5-aircross-73-kwh.html": {
-  "hash": "e9e0bcce7d262c01514b3ae18859f41e",
+  "hash": "45b4a0a61013cf86d5af48d0b6a7b38e",
   "date": "2026-12-22"
  },
  "ladda-citroen-e-c5-aircross-97-kwh.html": {
-  "hash": "c2ed87968dc666b707ad67ae8de03671",
+  "hash": "164963383591aa4b35b11a9ea01fe286",
   "date": "2026-12-22"
  },
  "ladda-cupra-born-58-kwh.html": {
-  "hash": "5c94b1f17d24f33bb4cab376d3b12c50",
+  "hash": "f894ccfd1e68e78ec48288f3da76a84e",
   "date": "2026-12-22"
  },
  "ladda-cupra-born-79-kwh.html": {
-  "hash": "b838d42742ceb16293544b86b518e1d4",
+  "hash": "600095dc340acd9de1a859ef45808a34",
   "date": "2026-12-22"
  },
  "ladda-cupra-raval-37-kwh.html": {
-  "hash": "3980296d55b3b29ee3c8619f3412e644",
+  "hash": "00a2752ea42eac27ad22dfc16ca53efd",
   "date": "2026-12-22"
  },
  "ladda-cupra-raval-52-kwh.html": {
-  "hash": "e4245b3af031d38fb86dda5b685d49ff",
+  "hash": "9790879427fc6a4d0c3ba82e14c41d8e",
   "date": "2026-12-22"
  },
  "ladda-cupra-tavascan-58-kwh.html": {
-  "hash": "5795ea6310ecf5e30bda926b3b3cc770",
+  "hash": "2e17b465d1e392cab08b2e40121e3e2c",
   "date": "2026-12-22"
  },
  "ladda-cupra-tavascan-77-kwh.html": {
-  "hash": "1ad54c80b59f75e3f330f79aa88ca7e7",
+  "hash": "68ec5dcf1c0b56815e238c63fcd30b80",
   "date": "2026-12-22"
  },
  "ladda-dacia-spring.html": {
-  "hash": "628ec3d83d3794af2cb1cdf479ad437f",
+  "hash": "6ebdaf97a22756a272454f37e06328a1",
   "date": "2026-12-22"
  },
  "ladda-denza-z9-gt.html": {
-  "hash": "cb69bcac8b9e52f9535f0df21d70d6fe",
+  "hash": "89a60918a5b44cf6d6c44c389b576059",
   "date": "2026-12-22"
  },
  "ladda-ferrari-luce.html": {
-  "hash": "d977d9372abfc1b7644b249a4b860a3b",
+  "hash": "91ec79ef8beeec66d84f9e10c9c54a4f",
   "date": "2026-12-22"
  },
  "ladda-fiat-500e-24-kwh.html": {
-  "hash": "662cfdd9675dabb3995388f3dab3c961",
+  "hash": "6bb176774fbc816ee9256f7dea3b0d65",
   "date": "2026-12-22"
  },
  "ladda-fiat-500e-42-kwh.html": {
-  "hash": "50191051d78945d5b3cb96a263544402",
+  "hash": "aa225d64bf3069e1bdea5fb1cde2bb3d",
   "date": "2026-12-22"
  },
  "ladda-fiat-600e.html": {
-  "hash": "d99e837a19fdd55ab77b9e628cdd0f95",
+  "hash": "7afffbf5ba284e1ba3ea91ddfc3d2a31",
   "date": "2026-12-22"
  },
  "ladda-fiat-grande-panda-44-kwh.html": {
-  "hash": "03aabcb976614bf3abaacd2e38f85fe0",
+  "hash": "c299b434047f4752c86e9de59ee0c1b2",
   "date": "2026-12-22"
  },
  "ladda-fiat-grande-panda-54-kwh.html": {
-  "hash": "a941e68d105786719b960cdbd5f8b186",
+  "hash": "e1b21f61189769a52f2c88a561bc54d1",
   "date": "2026-12-22"
  },
  "ladda-ford-capri-extended-range.html": {
-  "hash": "bfbc377eb05cfa1d25648730e7c31243",
+  "hash": "fa18b3da4b415413be2290e4a7ae10ca",
   "date": "2026-12-22"
  },
  "ladda-ford-capri-standard-range.html": {
-  "hash": "f9baea17a4d9b2140ba13b7ab071ff0c",
+  "hash": "5934752ccec6aa34e7cebfaa9ed9e5c4",
   "date": "2026-12-22"
  },
  "ladda-ford-explorer-extended-range.html": {
-  "hash": "05318d865801074d04e6d03ca82f2a30",
+  "hash": "9af6082f5ccf80fca8eb0a1e5ef1b1d2",
   "date": "2026-12-22"
  },
  "ladda-ford-explorer-standard-range.html": {
-  "hash": "4224101c5aa22fd263f94add8ffae0d0",
+  "hash": "1e1c953f8a8847a6f926541ceed20af4",
   "date": "2026-12-22"
  },
  "ladda-ford-mustang-mach-e-extended-range.html": {
-  "hash": "b2468754478e4b8c85e9efc63cd093a5",
+  "hash": "eb07347e639b0b4b54a8e2fdb9154e43",
   "date": "2026-12-22"
  },
  "ladda-ford-mustang-mach-e-gt.html": {
-  "hash": "7974303a5c1a23149a11febff8c446b4",
+  "hash": "05e21b5f447d20f91980c802fb43e124",
   "date": "2026-12-22"
  },
  "ladda-ford-mustang-mach-e-standard-range.html": {
-  "hash": "f2f636c0d3cd1a158666bda63f002ecf",
+  "hash": "6979420b4e7f76174eddacd2c09d4197",
   "date": "2026-12-22"
  },
  "ladda-ford-puma-gen-e.html": {
-  "hash": "47ebb83fe1195035d5c6782b9f8839d8",
+  "hash": "ce79695d89128760e1a8e901b2f929ff",
   "date": "2026-12-22"
  },
  "ladda-genesis-g80-electrified.html": {
-  "hash": "a983fd010071e32d98f5b49225d6c0a8",
+  "hash": "c35e0e8ce41870a4bdfcde63f03f2124",
   "date": "2026-12-22"
  },
  "ladda-genesis-gv60.html": {
-  "hash": "d16680c0b3cc49b9a12a7f3e52805bad",
+  "hash": "588a3e2dd8353a5ca8bd522865000129",
   "date": "2026-12-22"
  },
  "ladda-genesis-gv70-electrified.html": {
-  "hash": "8999268b88f4657988b9f7cfb542279e",
+  "hash": "70725f309a04211c0719a33cdd9d5730",
   "date": "2026-12-22"
  },
  "ladda-hyundai-inster-long-range.html": {
-  "hash": "27a5be8135dd52b193531d8f8f7f3c2a",
+  "hash": "63002121cb361d7f2cf10f38ea92cded",
   "date": "2026-12-22"
  },
  "ladda-hyundai-inster-standard-range.html": {
-  "hash": "c87018361d4da000ae25723e5931cbf4",
+  "hash": "502a6580e44a1b28ca0b62e14cb00fa7",
   "date": "2026-12-22"
  },
  "ladda-hyundai-ioniq-3-42-kwh.html": {
-  "hash": "626195b1dc5c183905f6565e618088d5",
+  "hash": "5d0be3f6e0e4a1320c56b3ffa849d2bd",
   "date": "2026-12-22"
  },
  "ladda-hyundai-ioniq-3-61-kwh.html": {
-  "hash": "b1645add244ac56a4ea6a17d5c0debd2",
+  "hash": "4e25aaf03ff2818237edc4ff21d629c7",
   "date": "2026-12-22"
  },
  "ladda-hyundai-ioniq-5-63-kwh.html": {
-  "hash": "489decf0457d73761dc7365dd5bec520",
+  "hash": "51d46901b1e945fce56cbf32cc6591b0",
   "date": "2026-12-22"
  },
  "ladda-hyundai-ioniq-5-84-kwh.html": {
-  "hash": "1ae7a88116b3943a7bfe0590e3750c66",
+  "hash": "341815cd8a855d1ae29292b0ef5e6f61",
   "date": "2026-12-22"
  },
  "ladda-hyundai-ioniq-5-n.html": {
-  "hash": "c46d31d77a40807d6819397bbb4156c1",
+  "hash": "1934144ae3b937deddc60ec3a20d7eab",
   "date": "2026-12-22"
  },
  "ladda-hyundai-ioniq-6-63-kwh.html": {
-  "hash": "cd93b75e7d3b83b0f4e3588ca45d439f",
+  "hash": "dd8796209287bdadcbfd55066e855b3e",
   "date": "2026-12-22"
  },
  "ladda-hyundai-ioniq-6-84-kwh.html": {
-  "hash": "d366c998d040a0f5fe45f35f922e426a",
+  "hash": "ed661fd93de8f67ae57c9893d8c6040d",
   "date": "2026-12-22"
  },
  "ladda-hyundai-ioniq-9.html": {
-  "hash": "605a5509890b70c2e7c5825b90be4bcb",
+  "hash": "bd6864c78168a017345a782bc5c6f1c3",
   "date": "2026-12-22"
  },
  "ladda-hyundai-ioniq-electric-28-kwh.html": {
-  "hash": "783ea6d924392886fbe5db07a05442b3",
+  "hash": "8bb3dd65e5e326b705818adfd69b12b4",
   "date": "2026-12-22"
  },
  "ladda-hyundai-ioniq-electric-38-kwh.html": {
-  "hash": "60b6a025fb9d75c2a71ddbc9e9e29386",
+  "hash": "acfe8c4b9253b0d2c2a605270ae367e8",
   "date": "2026-12-22"
  },
  "ladda-hyundai-kona-electric-39-kwh.html": {
-  "hash": "4962ec0efcd7a4173707ab8138c7cca5",
+  "hash": "a356f9a510d0339f576d1383d474cbc9",
   "date": "2026-12-22"
  },
  "ladda-hyundai-kona-electric-48-kwh.html": {
-  "hash": "f2a70bcad8ac437ac9bd6d425502bdea",
+  "hash": "6b551fb469fc3881843488aa94143ab6",
   "date": "2026-12-22"
  },
  "ladda-hyundai-kona-electric-64-kwh.html": {
-  "hash": "31a5dd7b9604fe4fb9a759a4c11b919b",
+  "hash": "c8e6445fc9d926bb0c813b5f7fac6e29",
   "date": "2026-12-22"
  },
  "ladda-hyundai-kona-electric-65-kwh.html": {
-  "hash": "75483f37eda6440bceb0d64f09962b44",
+  "hash": "8b1a4de129ec992725c12a600d118ca4",
   "date": "2026-12-22"
  },
  "ladda-jaecoo-5-ev.html": {
-  "hash": "8a3e5526d1efc8c4f12e21b992605ebe",
+  "hash": "be93c7a2ee6d1f6944e490029bbc00dd",
   "date": "2026-12-22"
  },
  "ladda-jeep-avenger-electric.html": {
-  "hash": "fa554cbfb0c5c36f89c665939a797709",
+  "hash": "60e66eafaf0476b41ac373090020c546",
   "date": "2026-12-22"
  },
  "ladda-jeep-compass-electric-74-kwh.html": {
-  "hash": "23efbedc803eb728e0c3849aa8448d91",
+  "hash": "5086be672edc7106d6f3484eca854982",
   "date": "2026-12-22"
  },
  "ladda-jeep-compass-electric-97-kwh.html": {
-  "hash": "57934905e70f927f9db9975f17aa3ab5",
+  "hash": "2368b1aedfbe9f6851be97d59ff7dbaa",
   "date": "2026-12-22"
  },
  "ladda-kia-e-niro-64-kwh.html": {
-  "hash": "6b6b33d1de81618264df63110c6a94bc",
+  "hash": "d5e096dbbceb123a805b5a647d7d47ff",
   "date": "2026-12-22"
  },
  "ladda-kia-e-soul-64-kwh.html": {
-  "hash": "18aeee7c37b3b365b6d9724a8a1912db",
+  "hash": "ed05913bdf0de533ed8ff1def57cbef6",
   "date": "2026-12-22"
  },
  "ladda-kia-ev2-42-kwh.html": {
-  "hash": "35c8681f5635dd2301ce87ccb9680169",
+  "hash": "f53a2469a0d415eafbc599a6d84efd49",
   "date": "2026-12-22"
  },
  "ladda-kia-ev2-61-kwh.html": {
-  "hash": "2fafc87b98e245c4bff81cf1c71ad4bc",
+  "hash": "da3a989d38af013ade502a3d90819c79",
   "date": "2026-12-22"
  },
  "ladda-kia-ev3-long-range.html": {
-  "hash": "39f34b440aa7f33e57b570a5f7c96e7c",
+  "hash": "0366a2ab0811fd9ead16276badba8c1d",
   "date": "2026-12-22"
  },
  "ladda-kia-ev3-standard-range.html": {
-  "hash": "d978e4f81efb364cbdf754004a9991cd",
+  "hash": "c6eb2199861d1972a7fffcc42826ecf3",
   "date": "2026-12-22"
  },
  "ladda-kia-ev4-58-kwh.html": {
-  "hash": "70d318f57b33076e7d39d8d8449a802c",
+  "hash": "8c42111154270709dcb9db96512be294",
   "date": "2026-12-22"
  },
  "ladda-kia-ev4-81-kwh.html": {
-  "hash": "d7d5e3037541185f1361b797c423f879",
+  "hash": "14be427139c6b01c98cf0c1b3cd56c2a",
   "date": "2026-12-22"
  },
  "ladda-kia-ev5-60-kwh.html": {
-  "hash": "6ee202fe05a3ec1ec615e50c66d1eca8",
+  "hash": "003217702594d9b64d0778bc36f6d0d7",
   "date": "2026-12-22"
  },
  "ladda-kia-ev5-81-kwh.html": {
-  "hash": "41d0bd1b42b6f9ec03866617d54251a9",
+  "hash": "6c8d78cb61a063a5e65f48f480342df8",
   "date": "2026-12-22"
  },
  "ladda-kia-ev6-gt.html": {
-  "hash": "c07d1c20a1549e5198aac3ce70b9256d",
+  "hash": "5ef699aa8a9b00ab1725f36b501b1c3a",
   "date": "2026-12-22"
  },
  "ladda-kia-ev6-long-range.html": {
-  "hash": "1809aed38a60d015a923b46080890b2c",
+  "hash": "9d7d3b55f021f4d43c35a885b7ca396f",
   "date": "2026-12-22"
  },
  "ladda-kia-ev6-standard-range.html": {
-  "hash": "d724c76641055b94c3e13c0a19c31733",
+  "hash": "7d60b88817e45208c3ff05859e563e62",
   "date": "2026-12-22"
  },
  "ladda-kia-ev9.html": {
-  "hash": "a17645bd54b6515d9f56e717d7458cad",
+  "hash": "c20b8ae440f5da1a925faccde9667524",
   "date": "2026-12-22"
  },
  "ladda-kia-ev9-76-kwh.html": {
-  "hash": "064fde05bffbfccbcaf2280a7a07cfc8",
+  "hash": "02ea84f1e432e0550ca7b15ac874dd2c",
   "date": "2026-12-22"
  },
  "ladda-kia-niro-ev.html": {
-  "hash": "12542db7f4de19f4bae14f777c64b054",
+  "hash": "faec793944a31974d17881b1b0313b7a",
   "date": "2026-12-22"
  },
  "ladda-land-rover-range-rover-electric.html": {
-  "hash": "17f2ef8be5d0951ec2d1eee827808b00",
+  "hash": "04804557fbe252bbc9c45dafb7a1ff9b",
   "date": "2026-12-22"
  },
  "ladda-land-rover-range-rover-sport-electric.html": {
-  "hash": "c0046577e9612c355e84158444592f96",
+  "hash": "98473d318eecd53f6859c1d7452c0dc1",
   "date": "2026-12-22"
  },
  "ladda-leapmotor-b03x-40-kwh.html": {
-  "hash": "007c83e9e2ea41a3823eff54810a1423",
+  "hash": "f5aa333ce3c9e2c501a663bba29d1b84",
   "date": "2026-12-22"
  },
  "ladda-leapmotor-b03x-53-kwh.html": {
-  "hash": "84aa06671b63b5d1bbf9a89702f62c2a",
+  "hash": "fa27e06c1ba16cb39f524edef249335f",
   "date": "2026-12-22"
  },
  "ladda-leapmotor-b05-56-kwh.html": {
-  "hash": "1140a35b5a224a5ff759c0b913baa916",
+  "hash": "e63b5299384da77d8011462d1c7b26d2",
   "date": "2026-12-22"
  },
  "ladda-leapmotor-b05-67-kwh.html": {
-  "hash": "9b0a51e9f9f4d6a5c3c9bb4c696b3c74",
+  "hash": "361702426d167620df473a3951c2865e",
   "date": "2026-12-22"
  },
  "ladda-leapmotor-b10-61-kwh.html": {
-  "hash": "2312012d277ab2908a77418ba7bbc5a6",
+  "hash": "49087217121471c90554943ecb8ae482",
   "date": "2026-12-22"
  },
  "ladda-leapmotor-b10-67-kwh.html": {
-  "hash": "b402b8319de2f17ce0a8e57ab20b3038",
+  "hash": "b26de59980ac8b943b4c2687fc7c779f",
   "date": "2026-12-22"
  },
  "ladda-leapmotor-c10-70-kwh.html": {
-  "hash": "c567103781026172ce98273b9a06582b",
+  "hash": "9e397dba7858dd923465093844b59fb5",
   "date": "2026-12-22"
  },
  "ladda-leapmotor-c10-82-kwh.html": {
-  "hash": "93d80e91f2e9696be338b91c0c0fac55",
+  "hash": "9c4c00e5a892da09bef8cbbbbb7ab157",
   "date": "2026-12-22"
  },
  "ladda-leapmotor-t03.html": {
-  "hash": "ff9338a435e7629b7a2dede696043010",
+  "hash": "566818820c9b5deba792651621a9d125",
   "date": "2026-12-22"
  },
  "ladda-lexus-es-350e.html": {
-  "hash": "a5d17915970c5990060c0bf58acd6969",
+  "hash": "35f4bf0539214355c7dba9a1ffede896",
   "date": "2026-12-22"
  },
  "ladda-lexus-rz-350e.html": {
-  "hash": "90944b40771ad9db752ec78aa5bdb670",
+  "hash": "1f1798c52ef0f79bd62fde38a1060e1e",
   "date": "2026-12-22"
  },
  "ladda-lexus-tz-450e-long-range.html": {
-  "hash": "e2b318bf8524830485d6f791de7c4c0d",
+  "hash": "4496f3539d89b0aff54d5d5071ab7ad5",
   "date": "2026-12-22"
  },
  "ladda-lexus-tz-450e-standard-range.html": {
-  "hash": "800f2fe84195262ecb4a75b3c7c1f5be",
+  "hash": "dcffd5348c568f95ed33e0e0807859eb",
   "date": "2026-12-22"
  },
  "ladda-lotus-eletre.html": {
-  "hash": "cdcb22b7d805b01fc7848b256466e016",
+  "hash": "b5a2a351de57cf6f8a9cd3f6f0b4a361",
   "date": "2026-12-22"
  },
  "ladda-lotus-emeya.html": {
-  "hash": "489fe1c14096c277ac284f4fadbeed70",
+  "hash": "13528dd3dc1698ad2af5e9fe61fca784",
   "date": "2026-12-22"
  },
  "ladda-lynk-co-02.html": {
-  "hash": "44ae196b8dfdec52fc29233a4f5414b5",
+  "hash": "bd6eaffe0c226c21e0e232587d4c539d",
   "date": "2026-12-22"
  },
  "ladda-maserati-granturismo-folgore.html": {
-  "hash": "1dd0d56cec2352f24dc282c0953a999b",
+  "hash": "36550659722ac55f689fbae4c30cf09a",
   "date": "2026-12-22"
  },
  "ladda-maserati-grecale-folgore.html": {
-  "hash": "787b1eaa0b46a2e135115f8939cd93c9",
+  "hash": "21ce404c24a0cf574c68d75847e19349",
   "date": "2026-12-22"
  },
  "ladda-maxus-mifa-7.html": {
-  "hash": "13f519f0c93eebe1d8c054f73dd1d2b9",
+  "hash": "6e6d9cf40499fccc093635f66209b408",
   "date": "2026-12-22"
  },
  "ladda-maxus-mifa-9.html": {
-  "hash": "38700904b64e6e25588637fecdbe9297",
+  "hash": "0f353bc28f784e7b6bd5ac1c1d5858d4",
   "date": "2026-12-22"
  },
  "ladda-mazda-6e.html": {
-  "hash": "51f49a62261e6cebddaf6f5c61e8e3e7",
+  "hash": "8ef246f3d23f32c0eb0b6c6ed6522897",
   "date": "2026-12-22"
  },
  "ladda-mazda-cx-6e.html": {
-  "hash": "be4e86b00516f4e90053069381b21b47",
+  "hash": "b95ed6ebfa5bddd0ec15fb7950115cd4",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-amg-gt-4-dorrars-coupe-53.html": {
-  "hash": "15a06c93eaacd76bc40bb2a3f442494d",
+  "hash": "7fee8f4b566bb9c31123bb2d4f821cd2",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-c-300-4matic.html": {
-  "hash": "5fba9975297b3efd4425b8785f838dac",
+  "hash": "285ff57a8a840061b9fa30dd40f2cf95",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-c-400-4matic.html": {
-  "hash": "1ef85fa263691b8a35f152c6e0822493",
+  "hash": "f010ee677e4401d363537e6f4f324fa6",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-cla-200.html": {
-  "hash": "99cc3dc17e33882cb563d5c85bf2942b",
+  "hash": "72e44a5d62439112a431bda73f0fd8f7",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-cla-250.html": {
-  "hash": "a14b8565494784862505381ab5367694",
+  "hash": "5f28e5c9052efa76386a4c38b9ffb078",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-cla-250-71-kwh.html": {
-  "hash": "8b3394b62a315dc4e0d24644d0f24121",
+  "hash": "da4bf85e96e8a47bd3a70d2959940e47",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-cla-shooting-brake-250-plus.html": {
-  "hash": "ea2c2d79c8f5fd184dfbd107502532c5",
+  "hash": "5ed8a807fdcc404dcb2c2cf474b04f0e",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-eqa-250.html": {
-  "hash": "54cea852a16480cbf58e15cb45eba239",
+  "hash": "916f8b20e10bd16a64a0c5c8c86bf2c3",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-eqb-250.html": {
-  "hash": "99a5518d97cb7ab37ed44746e702790d",
+  "hash": "7bde539f39355b71d405bf2be2220848",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-eqc-400.html": {
-  "hash": "df551b7754fe295917bba27974abc6bd",
+  "hash": "ad7cddecb6df6e0e146b18d1201a9daf",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-eqe-300.html": {
-  "hash": "745e9fb167771e7076815854b92407ad",
+  "hash": "715fe25cd34fb41aa2d687dca62a2ac3",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-eqe-suv-350.html": {
-  "hash": "c61b5cac130aec5d61cdb7e9d9d8a977",
+  "hash": "f428b092aea9e2821e7b65cf723797ea",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-eqs-450.html": {
-  "hash": "8ad026477eff26c2fdd2c57d18b90490",
+  "hash": "fb0b36c54be40a8473b999f5cb5d8719",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-eqs-suv-450.html": {
-  "hash": "e35b48042cd256ddf95d5854160b0061",
+  "hash": "94b2897fdba4139448c0021e32f023dd",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-g-580.html": {
-  "hash": "12c6469cec7140e85dd20eb39a762921",
+  "hash": "1229cf352c4c2360c1d4699631ceceba",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-gla-200.html": {
-  "hash": "e1099bbabdaa0652e77717175ade91cc",
+  "hash": "3655605fc3af18c428af8e589448a1f0",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-gla-250-plus.html": {
-  "hash": "c52cf962b37b55ce1ecafb62195d630e",
+  "hash": "be3ce8921c9e9ef4bc8effc46eaa14a4",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-glb-200.html": {
-  "hash": "4576ea5b76baaaf55289b450026cec81",
+  "hash": "ff4ff29b8d522225a2a2307bd28d723c",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-glb-250-plus.html": {
-  "hash": "315614a8d1a26b5d503972211bf000cc",
+  "hash": "0ec41de47375df339abf2f11997df20a",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-glc-300-4matic.html": {
-  "hash": "5f675ebdeb52b984905e62dcb489637d",
+  "hash": "d6e6ebb0137b4b6f9dafc12a89e7ee6f",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-glc-400-4matic.html": {
-  "hash": "a8658f73e2960e946ad2c179b80d9eb9",
+  "hash": "d3103f7f718800d5762d8964ac835818",
   "date": "2026-12-22"
  },
  "ladda-mercedes-benz-vle-300.html": {
-  "hash": "0d7f121eaf51d36eb9a76e9b118db9a4",
+  "hash": "27f323fe642788f345320cc0b97e14d1",
   "date": "2026-12-22"
  },
  "ladda-mg-cyberster.html": {
-  "hash": "bba04a9de75f9e38f991073df01d90b1",
+  "hash": "5f9344e631ce810b6544ec8e68a44e6b",
   "date": "2026-12-22"
  },
  "ladda-mg-im5-long-range.html": {
-  "hash": "f6a3c7d41ac9490848e667424d75d332",
+  "hash": "42bbe3a8fdd058e8cdb5c8f96832eb6c",
   "date": "2026-12-22"
  },
  "ladda-mg-im5-standard-range.html": {
-  "hash": "27d2f435145a9f0240ba257fda6c18c4",
+  "hash": "2f1ea4d82c02eeee5b859a7d6d8d6514",
   "date": "2026-12-22"
  },
  "ladda-mg-im6-long-range.html": {
-  "hash": "30bde3ffdafd14176b05222a14dcbb51",
+  "hash": "74abe697f2e1788b146355deaac928ed",
   "date": "2026-12-22"
  },
  "ladda-mg-im6-standard-range.html": {
-  "hash": "0ec2269db1e86878b31b6dd76c0fef67",
+  "hash": "4be13afeca457e09a26a4f897a39a3d1",
   "date": "2026-12-22"
  },
  "ladda-mg-mg4-extended-range.html": {
-  "hash": "24c6c11176c2e7baed68ea505a2a04a3",
+  "hash": "6488e9e9876562f54f03804c0715d4b6",
   "date": "2026-12-22"
  },
  "ladda-mg-mg4-long-range.html": {
-  "hash": "71b72dcf4f43efbafa367e791de8bbe9",
+  "hash": "27be93364d73e06cc6febeda111b7e5d",
   "date": "2026-12-22"
  },
  "ladda-mg-mg4-urban-long-range.html": {
-  "hash": "3b6261b39af31951d05a4f35cddafad1",
+  "hash": "04d3f5b200afd55072627a9c8c8c53cf",
   "date": "2026-12-22"
  },
  "ladda-mg-mg4-urban-standard-range.html": {
-  "hash": "c4e4a0767be55b9a7bcfb02246d9cd7a",
+  "hash": "ef92b4355c837ba6022dc2a6d191c046",
   "date": "2026-12-22"
  },
  "ladda-mg-mg5-electric-long-range.html": {
-  "hash": "a9b28f464d56b6f1013f3f922f555852",
+  "hash": "d7566dff42b56426f13b73357125793a",
   "date": "2026-12-22"
  },
  "ladda-mg-s5-ev-49-kwh.html": {
-  "hash": "fa1652e816ae13afbd9616697fb6d8e9",
+  "hash": "6e4b452c7103392e37aebc3d75b611a0",
   "date": "2026-12-22"
  },
  "ladda-mg-s5-ev-64-kwh.html": {
-  "hash": "a90af9181e3e65c050eb1edbfe2f11e2",
+  "hash": "001a5d6377978e0e969f17a98bad8f0d",
   "date": "2026-12-22"
  },
  "ladda-mg-s6-ev.html": {
-  "hash": "78294b9407b474d67c403c2b252dce4e",
+  "hash": "644c91e428e00c961ca59b60ef41b365",
   "date": "2026-12-22"
  },
  "ladda-mg-zs-ev.html": {
-  "hash": "b16d76184c4f0986e22c74d44b0d30d1",
+  "hash": "f84389f210609e176c8febf4c5d28e9d",
   "date": "2026-12-22"
  },
  "ladda-mini-aceman-e.html": {
-  "hash": "f7cfb92c6a7aad5f409b457218c293e1",
+  "hash": "97c4bce7ee96a6ee174f1e4b3273582b",
   "date": "2026-12-22"
  },
  "ladda-mini-aceman-se.html": {
-  "hash": "30e333cea285173c8c11e0b8da5a42e6",
+  "hash": "2a9c123106f176d9e713e97aa22aa7e8",
   "date": "2026-12-22"
  },
  "ladda-mini-cooper-e.html": {
-  "hash": "e96486195e1931f4b5071d34e92ab36f",
+  "hash": "24c360efb1f0f5e6eaf393ba97453faa",
   "date": "2026-12-22"
  },
  "ladda-mini-cooper-se.html": {
-  "hash": "87775753371082267c43de9a547b7dcf",
+  "hash": "af9795c78c8850bb3ae1232719ec1330",
   "date": "2026-12-22"
  },
  "ladda-mini-countryman-e.html": {
-  "hash": "4c8fb1b169e78b173b04e2f38ca3770e",
+  "hash": "6265876d459c2a8891f3f59e18ca9f02",
   "date": "2026-12-22"
  },
  "ladda-mitsubishi-eclipse-cross-67-kwh.html": {
-  "hash": "ea70e215c84d1ac3304e4c7fbd9dae96",
+  "hash": "f189234a5560d6d3692b465d20a9a13a",
   "date": "2026-12-22"
  },
  "ladda-mitsubishi-eclipse-cross-89-kwh.html": {
-  "hash": "9c14ccc3a4fb2af85a2b3e6f42f047fd",
+  "hash": "1c562c6e88c5b4ab69f96eec9556e71f",
   "date": "2026-12-22"
  },
  "ladda-nio-el6-long-range.html": {
-  "hash": "d3976e2934774007f0b796b084f5c160",
+  "hash": "d7d745c0204da1663815aaa5751bc0a4",
   "date": "2026-12-22"
  },
  "ladda-nio-el6-standard-range.html": {
-  "hash": "7d7f80c9fcd1c360f5a19ec0bb87db8f",
+  "hash": "935b39815682bd16db5e05ebb33dcdf4",
   "date": "2026-12-22"
  },
  "ladda-nio-el8-long-range.html": {
-  "hash": "7ceb35e28ea05f73fba1dde96d9fb7a0",
+  "hash": "58fd26c6db54e95c6ce026f241a49c9a",
   "date": "2026-12-22"
  },
  "ladda-nio-et5-long-range.html": {
-  "hash": "aa6c20b7d26db4db8a683199ec180d53",
+  "hash": "992b933a6fad65199a8d0dee73de6725",
   "date": "2026-12-22"
  },
  "ladda-nio-et5-standard-range.html": {
-  "hash": "80d5422d65a4c9fa2a607678f8b4baf9",
+  "hash": "8f8983b440dcf5f9416a5908196d841b",
   "date": "2026-12-22"
  },
  "ladda-nio-et5-touring-long-range.html": {
-  "hash": "1e79cc2026e84b808b3fa13a003bbb53",
+  "hash": "cf16aee7924d5ea380dac8f893c682a8",
   "date": "2026-12-22"
  },
  "ladda-nissan-ariya-63-kwh.html": {
-  "hash": "54a129bb11a6f2496b05dfa47cee1ce4",
+  "hash": "7c81e90ad666deab263c61fdd8bc5069",
   "date": "2026-12-22"
  },
  "ladda-nissan-ariya-87-kwh.html": {
-  "hash": "c405c248082983531c3a91fbd1baf88e",
+  "hash": "a4dcb15668ba986ad79541f5dec7ef1f",
   "date": "2026-12-22"
  },
  "ladda-nissan-leaf-24-kwh.html": {
-  "hash": "18c40e35bebf07b55d7b6e48603839ed",
+  "hash": "40a1b1852129b9cbc2696646eac8d2fe",
   "date": "2026-12-22"
  },
  "ladda-nissan-leaf-30-kwh.html": {
-  "hash": "26395a5f002c1aac3c61266953813fc1",
+  "hash": "74ce310d9fa99a8863630f6cc7f3df23",
   "date": "2026-12-22"
  },
  "ladda-nissan-leaf-40-kwh.html": {
-  "hash": "0bccf8250d5eef0bde6bd209a037bae7",
+  "hash": "01c428f61b81ff2e8ad4dd78b1aa6281",
   "date": "2026-12-22"
  },
  "ladda-nissan-leaf-52-kwh.html": {
-  "hash": "4649966bc08c8efb928a9ef3422ad83e",
+  "hash": "18e928f7aa7e9e0cbc832ad8544a5791",
   "date": "2026-12-22"
  },
  "ladda-nissan-leaf-75-kwh.html": {
-  "hash": "f21b49f216c6817003e2b075409f8537",
+  "hash": "e392e699020d62ba09eb1d132b6d7ed0",
   "date": "2026-12-22"
  },
  "ladda-nissan-leaf-e-plus-62-kwh.html": {
-  "hash": "72e6a00159225c4f3272b95d8d6a7452",
+  "hash": "b276da2bb1e30993eb4a01a486c9962d",
   "date": "2026-12-22"
  },
  "ladda-nissan-micra-40-kwh.html": {
-  "hash": "7a90b57d8533dbcff5a7c1be7b053f4e",
+  "hash": "3fdae74bc8aeba0d7585c679c0791c83",
   "date": "2026-12-22"
  },
  "ladda-nissan-micra-52-kwh.html": {
-  "hash": "dded0e69be122af471578d98f326dfb5",
+  "hash": "bd5167320ce200f20bea1fa9ef2bd5ff",
   "date": "2026-12-22"
  },
  "ladda-omoda-e5.html": {
-  "hash": "c951a6dcbdc4fea40642e2b07dfd29da",
+  "hash": "25be5abc759f529b42cdd8e9f3bb3d2a",
   "date": "2026-12-22"
  },
  "ladda-opel-ampera-e.html": {
-  "hash": "bab1d7937f31d9e9489f425b1edfb435",
+  "hash": "519488bc0a4f56bda036d5c02ff7e3ef",
   "date": "2026-12-22"
  },
  "ladda-opel-astra-electric.html": {
-  "hash": "259d4c9e74cc414ffab8b5a5373fe15e",
+  "hash": "57a4157147bfdcbe93ce6b6288ca694f",
   "date": "2026-12-22"
  },
  "ladda-opel-corsa-electric-50-kwh.html": {
-  "hash": "00efc61d2ff7e6dd47a0abbf6af51fe1",
+  "hash": "f3ddfb23b28d2178cf80b156e4152704",
   "date": "2026-12-22"
  },
  "ladda-opel-corsa-electric-54-kwh.html": {
-  "hash": "69a25151430a4674d48a2f9c5e31387c",
+  "hash": "eb54fc45d8b40b4a398d98f758c62581",
   "date": "2026-12-22"
  },
  "ladda-opel-frontera-electric-44-kwh.html": {
-  "hash": "c7988d18c257e6c471ff45e260f6f345",
+  "hash": "b83694f692d9ee8eb85133096df57da7",
   "date": "2026-12-22"
  },
  "ladda-opel-frontera-electric-54-kwh.html": {
-  "hash": "afa9f026afdcf0d371b8238ce359eb17",
+  "hash": "d1460646009861ba8287193975792262",
   "date": "2026-12-22"
  },
  "ladda-opel-grandland-electric-73-kwh.html": {
-  "hash": "599f83915ddd864749c9acf5d7b223b6",
+  "hash": "ff037013a1f036883bb54fe6aeffaf94",
   "date": "2026-12-22"
  },
  "ladda-opel-grandland-electric-97-kwh.html": {
-  "hash": "f5be7852a6cf3346e18238067e1aa6ab",
+  "hash": "eb3e70c5a996f2d5cf7720a8b4c6af18",
   "date": "2026-12-22"
  },
  "ladda-opel-mokka-electric.html": {
-  "hash": "7842313d850239deee9f76f2415a142d",
+  "hash": "ff4b13cc5fdc0ba1654e22242cd239d1",
   "date": "2026-12-22"
  },
  "ladda-peugeot-e-2008.html": {
-  "hash": "e29cf55a126ab0a68f7ce81199e6db49",
+  "hash": "3bfecf5cabec77280f049a279ef02449",
   "date": "2026-12-22"
  },
  "ladda-peugeot-e-208-50-kwh.html": {
-  "hash": "8624990cda7a2aa3107169c8886f70b2",
+  "hash": "971e183c2ffa24138827e72473892568",
   "date": "2026-12-22"
  },
  "ladda-peugeot-e-208-54-kwh.html": {
-  "hash": "1008fbe0abeabb5e2bef78d8943cfe58",
+  "hash": "b6fa68e31ad8a095154db9b2a56a2426",
   "date": "2026-12-22"
  },
  "ladda-peugeot-e-3008-73-kwh.html": {
-  "hash": "20317b18925723e88a26a0ece758fd9a",
+  "hash": "670ce25613248cd518ebe400d39cf8de",
   "date": "2026-12-22"
  },
  "ladda-peugeot-e-3008-97-kwh.html": {
-  "hash": "b4ef58b362ebb4c1ac2d172f989d988a",
+  "hash": "a723e3df23500413c379e4019127a046",
   "date": "2026-12-22"
  },
  "ladda-peugeot-e-308.html": {
-  "hash": "40b9a24c4aca666720c58904ad902e8d",
+  "hash": "de4bca25779df5e3fd5781c2ab1725e6",
   "date": "2026-12-22"
  },
  "ladda-peugeot-e-308-sw.html": {
-  "hash": "0fb026c9dc5ecea34e7c79e6ee5ad9d7",
+  "hash": "d04c9fe92b6dfe75c316b327885eb6d2",
   "date": "2026-12-22"
  },
  "ladda-peugeot-e-5008-73-kwh.html": {
-  "hash": "07245f51753ff3dd8ebf6d3c0de7573d",
+  "hash": "3b1b5b4a7fb550947c3c460fb9d4dcd7",
   "date": "2026-12-22"
  },
  "ladda-peugeot-e-5008-97-kwh.html": {
-  "hash": "102d58c96b466e96f9a1cc4998fac55b",
+  "hash": "10f4cb0460936cb2d5e3a9b79b88de3e",
   "date": "2026-12-22"
  },
  "ladda-polestar-2-long-range.html": {
-  "hash": "e535de25a588f47384a7ed7a67ffa41b",
+  "hash": "f69ad6f1e9c9c27cba3e6933da25d761",
   "date": "2026-12-22"
  },
  "ladda-polestar-3-long-range.html": {
-  "hash": "9585b75c54500b281dca6b482fdbc32f",
+  "hash": "f8ab8f16ce91e298c976f22ceba07b32",
   "date": "2026-12-22"
  },
  "ladda-polestar-4-long-range.html": {
-  "hash": "88a428659854a53ae2dfe8d6f499a081",
+  "hash": "5f0f846c61a97448b01bdd8cdd2177a6",
   "date": "2026-12-22"
  },
  "ladda-polestar-5.html": {
-  "hash": "3d351f1fa3ff5a6d1496b3320bc62baf",
+  "hash": "672d7d362365bdbca4903fb7c6758bab",
   "date": "2026-12-22"
  },
  "ladda-porsche-cayenne-electric.html": {
-  "hash": "9b7355ee2d0260b9e9622193d7a32571",
+  "hash": "5e7fe706c879db32ddd9b9260ea77a32",
   "date": "2026-12-22"
  },
  "ladda-porsche-macan-4-electric.html": {
-  "hash": "effb38c8ac7e58098db46f5ffb5612f7",
+  "hash": "b586c01bcd7e484ec15d0f82048498c5",
   "date": "2026-12-22"
  },
  "ladda-porsche-macan-electric.html": {
-  "hash": "d757780ce750916ba1665ac41f11a582",
+  "hash": "610ab047c3a2b675aadecf307ddab40d",
   "date": "2026-12-22"
  },
  "ladda-porsche-taycan.html": {
-  "hash": "d9c0d31068b7c8583083a2e02c36c24e",
+  "hash": "8ae58b2556954c8f3860501de79c9c65",
   "date": "2026-12-22"
  },
  "ladda-porsche-taycan-cross-turismo.html": {
-  "hash": "2e351a18486e1a8fa15b0fb20c34da2a",
+  "hash": "6699ef53b2c339dcb885eb0db212fa09",
   "date": "2026-12-22"
  },
  "ladda-porsche-taycan-plus.html": {
-  "hash": "c9ce22ad5da5144d32c2498a446603c4",
+  "hash": "e78d8ae9f9a66af93429b74e2a2cc23b",
   "date": "2026-12-22"
  },
  "ladda-porsche-taycan-sport-turismo.html": {
-  "hash": "ee709914cb60639ce51dd370d952f9b1",
+  "hash": "b166a48908ee20e4773859b38dd0a145",
   "date": "2026-12-22"
  },
  "ladda-renault-4-e-tech-40-kwh.html": {
-  "hash": "819423d2eac2be603374232ed4e61888",
+  "hash": "11d578adf571755858fa9a11f194ffb9",
   "date": "2026-12-22"
  },
  "ladda-renault-4-e-tech-52-kwh.html": {
-  "hash": "8020188d71566928a094bb0db27e5f64",
+  "hash": "c830c506d914ae6f7f5b1732ca16e98b",
   "date": "2026-12-22"
  },
  "ladda-renault-5-e-tech-40-kwh.html": {
-  "hash": "7cc1f387658aa426ab99666cba553965",
+  "hash": "eb9034567bd9b3c7d59c7da9b8d365e9",
   "date": "2026-12-22"
  },
  "ladda-renault-5-e-tech-52-kwh.html": {
-  "hash": "17288647323a913c29a361c482b9848d",
+  "hash": "5340db0c6801aa54ef3b2a664e17d145",
   "date": "2026-12-22"
  },
  "ladda-renault-megane-e-tech.html": {
-  "hash": "5bbeaabd413d90bdaa70b8aa2806fb99",
+  "hash": "1f0989aaac9a81d6942b44f5aec77b21",
   "date": "2026-12-22"
  },
  "ladda-renault-scenic-e-tech-67-kwh.html": {
-  "hash": "07fcfc9f09630cc2cc8ecd5404d006b7",
+  "hash": "c08e78d91d33c7c35b8d00a5dfdf4db8",
   "date": "2026-12-22"
  },
  "ladda-renault-scenic-e-tech-89-kwh.html": {
-  "hash": "64fbf0a4eece3dc68426a6720a85d739",
+  "hash": "0a50b7a49c398516b15fbdf41f034f7d",
   "date": "2026-12-22"
  },
  "ladda-renault-twingo-e-tech.html": {
-  "hash": "95595aadbe39d1c4bf239ba49900893e",
+  "hash": "15fc903989ede39c5528ab1292f25950",
   "date": "2026-12-22"
  },
  "ladda-renault-zoe-ze50.html": {
-  "hash": "819ec06a1b256b444a9877c5abdb9736",
+  "hash": "b58d7f6500f47d88995ff09cd42f7dd7",
   "date": "2026-12-22"
  },
  "ladda-rolls-royce-spectre.html": {
-  "hash": "50bfc39d8b10c79d3024d2d1e9de2896",
+  "hash": "73314d88b601c363011aab3dea2cba0c",
   "date": "2026-12-22"
  },
  "ladda-skoda-elroq-50.html": {
-  "hash": "dcb3f819cd40e366006c3700d98181fb",
+  "hash": "ac9e04c4f4d7d21d1e0c69a863d19370",
   "date": "2026-12-22"
  },
  "ladda-skoda-elroq-60.html": {
-  "hash": "1663bec13a6f387d3e89cd264f0371e5",
+  "hash": "5da91cd516f92b3554cde114f06598fb",
   "date": "2026-12-22"
  },
  "ladda-skoda-elroq-85.html": {
-  "hash": "5fb24dcdae6c57b19d58fae9ae5ec010",
+  "hash": "1d42b3c74da72f88c87494f994864b56",
   "date": "2026-12-22"
  },
  "ladda-skoda-enyaq-60.html": {
-  "hash": "98ab18662675ab41514374215b1bbd9f",
+  "hash": "099d3c3346e00257e0f57870bb055466",
   "date": "2026-12-22"
  },
  "ladda-skoda-enyaq-85.html": {
-  "hash": "4dad5dc6d0e67a39ead3316e7f602365",
+  "hash": "79c958f52d425781e3e9f103997161f7",
   "date": "2026-12-22"
  },
  "ladda-skoda-enyaq-coupe-85.html": {
-  "hash": "7053e6314c0811e771b46de53de89f77",
+  "hash": "3aa5d62fc84175aff121e77d78cc4b32",
   "date": "2026-12-22"
  },
  "ladda-skoda-epiq-40.html": {
-  "hash": "33087430e46c915bd124bf3bdcb8748f",
+  "hash": "8dc12a13cb2907a90fa7c446d91dad50",
   "date": "2026-12-22"
  },
  "ladda-skoda-epiq-55.html": {
-  "hash": "2d4b030bef5dd4c8603a99ad539c951f",
+  "hash": "c7a579ae4ed9a9d300b6dd98d87339d6",
   "date": "2026-12-22"
  },
  "ladda-skoda-peaq-60.html": {
-  "hash": "d5e26d48e98cd812e3bad0280639b1ff",
+  "hash": "6b8df8adcd6da1b417e528a14222a230",
   "date": "2026-12-22"
  },
  "ladda-skoda-peaq-90.html": {
-  "hash": "1403528adece30fd97cd420e08b0739a",
+  "hash": "8acefc490e22aed051b9f2138cbcde47",
   "date": "2026-12-22"
  },
  "ladda-smart-1-premium.html": {
-  "hash": "e83254ad91d732385945a98a774d58fc",
+  "hash": "387f0349a8b5802d31ba26d6c2600e59",
   "date": "2026-12-22"
  },
  "ladda-smart-1-pro.html": {
-  "hash": "273f13d565ff8845a52fc529a0bee006",
+  "hash": "9040c58ec9118a53203d019f0c4b4453",
   "date": "2026-12-22"
  },
  "ladda-smart-2.html": {
-  "hash": "783f6f50a9c9e961bd69f1a22e6344bd",
+  "hash": "9c30d8e03942c2033d7fca47df74c953",
   "date": "2026-12-22"
  },
  "ladda-smart-3-premium.html": {
-  "hash": "f7bcf93f597bcbdbfa8655fbe6d137cf",
+  "hash": "f8434ed1c885a75b5b680373675128b7",
   "date": "2026-12-22"
  },
  "ladda-smart-3-pro.html": {
-  "hash": "397e48bfd05425ed149f3c2ea1e745c3",
+  "hash": "95620f60506d2d495a59c4becd3d1b4e",
   "date": "2026-12-22"
  },
  "ladda-smart-5-premium.html": {
-  "hash": "346c4373ae1d8405b343406df112c309",
+  "hash": "d18341d1401f66b34895eac9b2f5904e",
   "date": "2026-12-22"
  },
  "ladda-smart-5-pro.html": {
-  "hash": "3b93e03a296c38c85ea9d9a7c5507d03",
+  "hash": "2088baca5c5c7b0514e9e508d0b6e9f7",
   "date": "2026-12-22"
  },
  "ladda-subaru-e-outback.html": {
-  "hash": "8abf2c53dd9e1dbb00d46837c4f30ac7",
+  "hash": "11c74b68be662ba916eac5ad097efb49",
   "date": "2026-12-22"
  },
  "ladda-subaru-solterra.html": {
-  "hash": "84835c671f0833390bdbd988bd9123d1",
+  "hash": "4e003d58541d0f9bc6c806fd04ea4d60",
   "date": "2026-12-22"
  },
  "ladda-subaru-uncharted-58-kwh.html": {
-  "hash": "b9f9b0b7d16c955795b00bfc058a74a6",
+  "hash": "1520d62b52c722dd83ee1d8bad7c8481",
   "date": "2026-12-22"
  },
  "ladda-subaru-uncharted-77-kwh.html": {
-  "hash": "3ee9494707dec1ff5753f2890bf0f9d8",
+  "hash": "7d94515579e1c6d34daaaddac207a943",
   "date": "2026-12-22"
  },
  "ladda-suzuki-e-vitara-49-kwh.html": {
-  "hash": "88b55749a4f1949f9da82470b1615f4b",
+  "hash": "85368990225800f7a0ee02f803b76f3b",
   "date": "2026-12-22"
  },
  "ladda-suzuki-e-vitara-61-kwh.html": {
-  "hash": "ac20973fa33705a34f615c37a69c3f9c",
+  "hash": "7a686807f183c1da08d34e229456a2d9",
   "date": "2026-12-22"
  },
  "ladda-tesla-model-3-long-range.html": {
-  "hash": "7c89afe55b9d58545b8c38d85cde3421",
+  "hash": "6936bfbc84c4e5673dcdf652333f7d80",
   "date": "2026-12-22"
  },
  "ladda-tesla-model-3-performance.html": {
-  "hash": "36aad801c49551c84deba8554142ccfc",
+  "hash": "12fd0bf8704c0569c99b2df8d1a8b6be",
   "date": "2026-12-22"
  },
  "ladda-tesla-model-3-rwd.html": {
-  "hash": "4d444c646751910e5acf08899e2f1948",
+  "hash": "e86503de1fe5b3e524235b351abb3817",
   "date": "2026-12-22"
  },
  "ladda-tesla-model-3-standard-range-plus.html": {
-  "hash": "2620280ab2de8d642abce63ad4e5a45d",
+  "hash": "3f8b106861ed82ad45df429a6ce3bbb7",
   "date": "2026-12-22"
  },
  "ladda-tesla-model-s-85.html": {
-  "hash": "677f4601f89eac6336295c32b5ea1759",
+  "hash": "519a051980facf51cc695746274dfe93",
   "date": "2026-12-22"
  },
  "ladda-tesla-model-s-long-range.html": {
-  "hash": "face6008ed6157ff80140375dd91e296",
+  "hash": "ce1244068a54155a14a4d04e8692d87f",
   "date": "2026-12-22"
  },
  "ladda-tesla-model-x-long-range.html": {
-  "hash": "211afbaac935cfd7d728d43b755961fe",
+  "hash": "0f6b8d134b263fd265afc2661cd42bf1",
   "date": "2026-12-22"
  },
  "ladda-tesla-model-y-long-range.html": {
-  "hash": "64ad9e8dc6a0ad9125c46b871d0d7ec0",
+  "hash": "95e8a1793af10b4b5932edfa8598985f",
   "date": "2026-12-22"
  },
  "ladda-tesla-model-y-performance.html": {
-  "hash": "16c366e88455b964a0426a77b4795357",
+  "hash": "17b7a44d2de84482ca5bf930b14a5d00",
   "date": "2026-12-22"
  },
  "ladda-tesla-model-y-rwd.html": {
-  "hash": "bd72bef1793077b1cc2b7c4f44ff73e2",
+  "hash": "d7f054aeb3f3a516fcb0fc6c76cfe1e0",
   "date": "2026-12-22"
  },
  "ladda-toyota-bz4x.html": {
-  "hash": "5d3c03234b06071bcf072287bd0bdd3b",
+  "hash": "a04f9bb61a1f30d50ceef8f4f86790ac",
   "date": "2026-12-22"
  },
  "ladda-toyota-bz4x-touring.html": {
-  "hash": "8de36a12300db9ba8c772bf2caf50594",
+  "hash": "52781ec51a060b304a3a37f15dd77e0f",
   "date": "2026-12-22"
  },
  "ladda-toyota-c-hr-plus.html": {
-  "hash": "225aacbc7781e074524ce7498deeb6ed",
+  "hash": "1c357ceed305f644ae8fa5cd807e7e53",
   "date": "2026-12-22"
  },
  "ladda-toyota-c-hr-plus-58-kwh.html": {
-  "hash": "22819ccd987bfdd13ffa8b7e5619e794",
+  "hash": "4851cc8d34b05d0edf1bed4494d6ff3b",
   "date": "2026-12-22"
  },
  "ladda-toyota-urban-cruiser.html": {
-  "hash": "8ef52fd5ca6b9d9c62ef2a94f136756d",
+  "hash": "d0ae50fb6e54d7a4d0f5ce65bcf70f71",
   "date": "2026-12-22"
  },
  "ladda-toyota-urban-cruiser-49-kwh.html": {
-  "hash": "9156965eedb04628ddd5b6db0103b9e5",
+  "hash": "d827770de1d84d2d1745e7cb89b77da7",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-e-golf.html": {
-  "hash": "5654858cca27dba83d547ce0380b0095",
+  "hash": "5282ed02b5f84fea3b2b9f207e64b037",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-e-up.html": {
-  "hash": "590443e24e923cbb34c6e43b1ff348f5",
+  "hash": "f4e976381fd232fe8c9a4f4301f98a7f",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-3-50-kwh.html": {
-  "hash": "49bbfb43953da77200e888bd1965ad01",
+  "hash": "8dc79440a594468ce07966be5f3fcfcc",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-3-79-kwh.html": {
-  "hash": "72d609872bd7849e753c3037ec5640c3",
+  "hash": "74a859fca3cc6ef3a5c9b8ee402f16d7",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-3-pro.html": {
-  "hash": "d38871a1b6725e2d9982a3c768eedb1e",
+  "hash": "1ab93a41415624db035cefdbaa3a088e",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-4-pro.html": {
-  "hash": "ab7a78a01b6630f501dbeaf1e78106ce",
+  "hash": "e973c794c709b72406792a43442f7533",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-7-59-kwh.html": {
-  "hash": "10dda1e5c5bce276a0d089291ce91e91",
+  "hash": "4385010f46343006bbe2ddc60a89e6b9",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-7-86-kwh.html": {
-  "hash": "49e8f5f6b3e1c642863bbceab7432b5f",
+  "hash": "46753e6b6b4c14d04cdf3971766ae04a",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-7-pro.html": {
-  "hash": "649842056871a46610cf36a03959977d",
+  "hash": "4fb56304dc486ba67772a4f95e61fea5",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-7-tourer-86-kwh.html": {
-  "hash": "f2d921896890ed12e01027245f9fa1ae",
+  "hash": "d0269f623602bdf939e56a87bcb3826a",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-buzz.html": {
-  "hash": "4f6bade54172ac5fe07f67230e2df4c5",
+  "hash": "6efee53292eeb0a2f69e70facd5eb6df",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-buzz-lang.html": {
-  "hash": "4a9b7b41e10f0459992ded42231e4128",
+  "hash": "c8a3624d5c81ac33b757cf08fb862fe9",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-cross-37-kwh.html": {
-  "hash": "71e39b9232795146c3f5bd912b40a58f",
+  "hash": "409be04762aa10f2e8b43d9ac1a71fbf",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-cross-52-kwh.html": {
-  "hash": "2c847b93dbe86a3f8aed3b02bb2fe917",
+  "hash": "4bf77a6522f467f91e765f2f1689f8ca",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-polo-37-kwh.html": {
-  "hash": "f9241cab4ae1b58abc8061e1acddc9a9",
+  "hash": "7be2ced8601ef05c9da5215b6d904369",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-polo-52-kwh.html": {
-  "hash": "bdf1c9ee95c9bf23847cd648d7c8bea1",
+  "hash": "973e83610292121226bfbb3e1b20ce90",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-tiguan-pro.html": {
-  "hash": "588962db13a8e8100c7b46ad1349fd10",
+  "hash": "5b620c44d6e860455be3b4c808be21bd",
   "date": "2026-12-22"
  },
  "ladda-volkswagen-id-tiguan-pure.html": {
-  "hash": "9faa11eba54442a69f41da0faefdc75f",
+  "hash": "1d067c9ebdad13deabc4a00e4b77fd96",
   "date": "2026-12-22"
  },
  "ladda-volvo-ec40.html": {
-  "hash": "9d052563c92d30cfc77446884b6f963c",
+  "hash": "b10e6211ea65ea5e0fdb8c5349f2b2e2",
   "date": "2026-12-22"
  },
  "ladda-volvo-ec40-single-motor.html": {
-  "hash": "6471f33f0471ebe854c7e0a6edd72cef",
+  "hash": "c4a96cfdf89934707bc88c93c806d3ce",
   "date": "2026-12-22"
  },
  "ladda-volvo-es90.html": {
-  "hash": "a14429b393f01812b3fe00478079eadd",
+  "hash": "5ad1af447852b4b9c35e2996cd58711b",
   "date": "2026-12-22"
  },
  "ladda-volvo-es90-twin-motor.html": {
-  "hash": "532b145fc1cbefb6df79f32a9e01f33b",
+  "hash": "f8ca3cd4aa43a6e7640e75321163b9c2",
   "date": "2026-12-22"
  },
  "ladda-volvo-ex30-cross-country.html": {
-  "hash": "8e7f1e5d72f859cb1a0bc8186669099f",
+  "hash": "ed96d71b6202f98018641efdca696cc3",
   "date": "2026-12-22"
  },
  "ladda-volvo-ex30-extended-range.html": {
-  "hash": "cc624297999cad38a4f0457d5430e10d",
+  "hash": "db2d8e8648ad90094cade781325d432b",
   "date": "2026-12-22"
  },
  "ladda-volvo-ex30-single-motor.html": {
-  "hash": "3b1eade88bffd0938d6357ba958a7211",
+  "hash": "836bbc9d6c4b27196036d98a987ebecb",
   "date": "2026-12-22"
  },
  "ladda-volvo-ex40-single-motor.html": {
-  "hash": "a5e0922873f39daf6299568913b25041",
+  "hash": "b60c1be68c1894c15d2f9976bb4d004b",
   "date": "2026-12-22"
  },
  "ladda-volvo-ex40-xc40-recharge.html": {
-  "hash": "4ff0b5a1250fd8ac1f1e08aa54eddea9",
+  "hash": "a40739e7c9dbcaba465f526b7728ee65",
   "date": "2026-12-22"
  },
  "ladda-volvo-ex60-p10-awd.html": {
-  "hash": "8ac5601da59a83f6caee196c26966e82",
+  "hash": "37197532f9bba16035c39f9eaac5f2bb",
   "date": "2026-12-22"
  },
  "ladda-volvo-ex60-p12-awd.html": {
-  "hash": "a620c1cbb3c0df489fe1256ea63e088e",
+  "hash": "5735c8e0e2d7c37df4dc4fb7c39ca374",
   "date": "2026-12-22"
  },
  "ladda-volvo-ex60-p6.html": {
-  "hash": "20447a35335ad62d9b0ffc7ce659f2be",
+  "hash": "369d76bb8fb8228ec383e52a13637a91",
   "date": "2026-12-22"
  },
  "ladda-volvo-ex90.html": {
-  "hash": "b17f97b4f29f37234b3fe42cd3fba619",
+  "hash": "08730ec5179f414cbe1483819ecffcb4",
   "date": "2026-12-22"
  },
  "ladda-volvo-ex90-single-motor.html": {
-  "hash": "2b63779e2bcb038f2e2ca8726ddb1a3e",
+  "hash": "891f5ddfb0c2c5d54f8b2a38408cd764",
   "date": "2026-12-22"
  },
  "ladda-xpeng-g6-long-range.html": {
-  "hash": "62687ccf59d2be5a300744f5371f2ae2",
+  "hash": "df265bb152e6461361d6f198b53e6dea",
   "date": "2026-12-22"
  },
  "ladda-xpeng-g6-standard-range.html": {
-  "hash": "f587d4df8b4b18d092e252160708ff25",
+  "hash": "4ee5e588a63d1ce7fb891e3c531b9bea",
   "date": "2026-12-22"
  },
  "ladda-xpeng-g9-long-range.html": {
-  "hash": "4c79711e697fcca23a797455898f9099",
+  "hash": "72cb7601afa050b08b360edfba21637b",
   "date": "2026-12-22"
  },
  "ladda-xpeng-g9-standard-range.html": {
-  "hash": "00432ffa90fa67604a4328db0a222f6e",
+  "hash": "aaf7112f6db36f54d45fd23b069f17bd",
   "date": "2026-12-22"
  },
  "ladda-xpeng-p7-plus-long-range.html": {
-  "hash": "3388d9b5435fbbb4bb19ede8747044df",
+  "hash": "6e9fbdff3c694dc9e7e7f5567a932c5f",
   "date": "2026-12-22"
  },
  "ladda-xpeng-p7-plus-standard-range.html": {
-  "hash": "5158fd607d57bcff36c6de0795bd771f",
+  "hash": "6c974c7b90f647bfb29b29fc6fdde860",
   "date": "2026-12-22"
  },
  "ladda-xpeng-x9.html": {
-  "hash": "e8f8c16fb015b16408d70a0949e283d0",
+  "hash": "c3576c8342e5ad86d13d022160fdb9ab",
   "date": "2026-12-22"
  },
  "ladda-zeekr-001.html": {
-  "hash": "cfb660e3bde3c493fcc6897e6b2b4da3",
+  "hash": "1618bb4ce45529ea303eaa95c4fbce45",
   "date": "2026-12-22"
  },
  "ladda-zeekr-7gt-core.html": {
-  "hash": "a957a5d7e9563314ca246b2474beecff",
+  "hash": "861609196340fa97ca9fdb3397238eb7",
   "date": "2026-12-22"
  },
  "ladda-zeekr-7gt-long-range.html": {
-  "hash": "eab69826eb0ac152a5ef8d79e20b442f",
+  "hash": "b9020249cdf4f24758b98e3e5c2d746e",
   "date": "2026-12-22"
  },
  "ladda-zeekr-7x-core.html": {
-  "hash": "11b3c87650712a84d6cca2fcddbceeae",
+  "hash": "163d8ecd8b067f6acfe4706894a0954b",
   "date": "2026-12-22"
  },
  "ladda-zeekr-7x-long-range.html": {
-  "hash": "1b632172ff10f6ac80c5580bb813366f",
+  "hash": "1fd59747034dd352885922c6ed55e07e",
   "date": "2026-12-22"
  },
  "ladda-zeekr-x.html": {
-  "hash": "19b26f02eb43fcca1b6a2975867b497f",
+  "hash": "a2487dbe76a98994ebcd3333b2c124b4",
   "date": "2026-12-22"
  },
  "bilar.html": {

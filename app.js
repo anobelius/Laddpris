@@ -890,8 +890,8 @@
     if ($("ready-clear")) $("ready-clear").hidden = !s.ready;
     if ($("ready")) $("ready").parentNode.classList.toggle("is-empty", !$("ready").value);
     $("fees-hint").textContent = s.feesGuess
-      ? "Vi räknar med ca " + FEES_GUESS + " öre/kWh för elöverföring, energiskatt och påslag, inkl. moms. Fyll i ditt eget från elräkningen för ett exaktare pris. Fasta månadsavgifter ska inte med – dem betalar du ändå."
-      : "Elöverföring, energiskatt och påslag per kWh, inkl. moms. Fasta månadsavgifter ska inte med – dem betalar du ändå.";
+      ? "Tomt fält = ca " + FEES_GUESS + " öre/kWh. Fyll i ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter."
+      : "Inkl. moms, utan fasta månadsavgifter.";
 
     if (!s.area) {
       $("results").hidden = true;
@@ -1549,8 +1549,9 @@
         out.textContent = "Fyll i ditt fasta pris för att jämföra.";
       }
     }
-    $("compare-note").textContent = "Uppskattning för " + num(monthKwh, 0) + " kWh i månaden" +
-      extrasText(s) + (st ? ", räknat på elpriserna i " + s.area + " de senaste " + st.n + " dagarna. " : ", som om varje dag hade samma priser som idag. ") +
+    $("compare-note").textContent = (monthKwh
+      ? "Uppskattning för " + num(monthKwh, 0) + " kWh i månaden" + extrasText(s)
+      : "Fyll i din körsträcka under Inställningar, så räknar vi på din månadsförbrukning") + (!monthKwh ? ". " : st ? ", räknat på elpriserna i " + s.area + " de senaste " + st.n + " dagarna. " : ", som om varje dag hade samma priser som idag. ") +
       "Smart laddning betyder att bilen laddar när det är billigast – laddar du direkt när du kommer hem blir timpris dyrare. " +
       "Priserna är inkl. moms men utan nätavgift, energiskatt och elhandlarens påslag och månadsavgift, " +
       "som skiljer sig mellan elbolag.";
