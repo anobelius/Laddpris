@@ -208,6 +208,16 @@ input[type="search"] { -webkit-appearance: none; appearance: none; }
 input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
 #car-search-status:empty, .car-search-status:empty { display: none; }
 .car-search-wrap { position: relative; }
+/* Krysset som tar bort den valda bilen */
+.car-clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 36px; height: 36px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer;
+}
+.car-clear:hover, .car-clear:focus-visible { background: var(--brand-soft); color: var(--text); }
+.car-clear[hidden] { display: none; }
+.car-search-wrap:has(.car-clear:not([hidden])) .car-search { padding-right: 46px; }
+.car-search::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .car-suggest {
   position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 30;
   margin: 0; padding: 4px; list-style: none;

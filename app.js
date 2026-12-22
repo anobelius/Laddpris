@@ -372,6 +372,18 @@
     var input = $("car-search");
     var ul = $("car-suggest");
     if (!input || !ul) return;
+    // Krysset tar bort den valda bilen, så att man kan välja bort den helt.
+    var clear = $("car-clear");
+    if (clear) clear.addEventListener("click", function () {
+      var sel = $("car");
+      sel.value = "";
+      input.value = "";
+      closeSuggest();
+      var vs = $("car-chosen-sr");
+      if (vs) vs.textContent = "Ingen bil vald.";
+      $("car-search-status").textContent = "Bilen är borttagen.";
+      sel.dispatchEvent(new Event("input", { bubbles: true }));
+    });
     input.addEventListener("focus", function () { openSuggest(); try { input.select(); } catch (e) { /* ok */ } });
     input.addEventListener("click", function () { if (ul.hidden) openSuggest(); });
     input.addEventListener("keydown", function (e) {
@@ -849,6 +861,7 @@
     form.querySelectorAll("[data-collapse]").forEach(function (b) { b.hidden = noCar; });
     $("results").classList.toggle("no-car", noCar);
     $("pick-card").hidden = !noCar;
+    if ($("car-clear")) $("car-clear").hidden = noCar;
     $("fees-hint").textContent = s.feesGuess
       ? "Vi räknar med ca " + FEES_GUESS + " öre/kWh för elöverföring, energiskatt och påslag, inkl. moms. Fyll i ditt eget från elräkningen för ett exaktare pris. Fasta månadsavgifter ska inte med – dem betalar du ändå."
       : "Elöverföring, energiskatt och påslag per kWh, inkl. moms. Fasta månadsavgifter ska inte med – dem betalar du ändå.";
