@@ -109,12 +109,11 @@ html[data-theme="dark"] .logo-mark { color: #0f766e; }
   .logo.zap .logo-sheen { animation: logo-sheen .65s .1s ease-in-out both; }
   .logo.zap .logo-name > span { animation: logo-letter .45s calc(.1s + var(--i) * 28ms) cubic-bezier(.3, 1.4, .5, 1) both; }
   @keyframes logo-pop {
-    0% { transform: none; filter: drop-shadow(0 0 0 rgba(45, 212, 191, 0)); }
+    0% { transform: none; }
     16% { transform: scale(.9) rotate(4deg); }
-    30% { transform: scale(1.14) rotate(-6deg); filter: drop-shadow(0 0 5px rgba(255, 255, 255, .95)) drop-shadow(0 0 14px rgba(45, 212, 191, .95)); }
-    44% { filter: drop-shadow(0 0 2px rgba(255, 255, 255, .4)) drop-shadow(0 0 6px rgba(45, 212, 191, .5)); }
-    56% { transform: scale(1.03) rotate(2deg); filter: drop-shadow(0 0 4px rgba(255, 255, 255, .85)) drop-shadow(0 0 12px rgba(45, 212, 191, .85)); }
-    100% { transform: none; filter: drop-shadow(0 0 0 rgba(45, 212, 191, 0)); }
+    30% { transform: scale(1.14) rotate(-6deg); }
+    56% { transform: scale(1.03) rotate(2deg); }
+    100% { transform: none; }
   }
   @keyframes logo-bolt {
     0% { transform: none; opacity: 1; }
@@ -132,9 +131,9 @@ html[data-theme="dark"] .logo-mark { color: #0f766e; }
   }
   @keyframes logo-sheen { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(60px); } }
   @keyframes logo-letter {
-    0% { transform: none; color: inherit; }
-    40% { transform: translateY(-5px) scale(1.08); color: var(--brand); text-shadow: 0 0 10px color-mix(in srgb, var(--brand) 55%, transparent); }
-    100% { transform: none; color: inherit; text-shadow: none; }
+    0% { transform: none; }
+    40% { transform: translateY(-5px) scale(1.08); }
+    100% { transform: none; }
   }
 }
 nav { display: flex; gap: 4px; }
