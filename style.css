@@ -85,13 +85,13 @@ a { color: var(--brand); }
   align-items: center;
   gap: 8px;
   font-weight: 800;
-  font-size: 1.2rem;
+  font-size: 1.4rem;
   color: var(--text);
   text-decoration: none;
   letter-spacing: -.01em;
 }
 .logo-mark {
-  width: 30px; height: 30px;
+  width: 36px; height: 36px;
   color: var(--brand);
   flex: none;
 }
@@ -766,8 +766,8 @@ html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *
   transition: background-color .35s ease, border-color .35s ease, color .35s ease, fill .35s ease !important;
 }
 @media (max-width: 420px) {
-  .logo { font-size: 1.05rem; gap: 6px; }
-  .logo-mark { width: 26px; height: 26px; }
+  .logo { font-size: 1.25rem; gap: 7px; }
+  .logo-mark { width: 32px; height: 32px; }
   .header-inner > nav { gap: 0; }
   .header-inner > nav a { padding: 6px 7px; font-size: .88rem; }
   .menu-toggle { width: 32px; height: 32px; margin-left: 2px; }
