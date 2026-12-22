@@ -502,8 +502,11 @@ function calculator(area) {
         </div>
         <div class="field">
           <label class="label" for="ready">Bilen ska vara klar</label>
-          <select id="ready" name="ready" aria-describedby="ready-hint"><option value="" selected>När som helst</option><option value="04:00">04:00</option><option value="04:30">04:30</option><option value="05:00">05:00</option><option value="05:30">05:30</option><option value="06:00">06:00</option><option value="06:30">06:30</option><option value="07:00">07:00</option><option value="07:30">07:30</option><option value="08:00">08:00</option><option value="08:30">08:30</option><option value="09:00">09:00</option><option value="09:30">09:30</option><option value="10:00">10:00</option></select>
-          <small class="hint" id="ready-hint">Välj en tid så letar vi upp den billigaste laddningen som hinner bli klar till dess.</small>
+          <div class="ready-wrap">
+            <input id="ready" name="ready" type="time" step="300" aria-describedby="ready-hint">
+            <button type="button" class="car-clear ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+          </div>
+          <small class="hint" id="ready-hint">Välj en tid, till exempel 07:00 eller 20:30, så letar vi upp den billigaste laddningen som hinner bli klar till dess. Lämna tomt om det inte spelar någon roll.</small>
         </div>
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
