@@ -193,7 +193,7 @@ main:has(#settings.collapsed) .intro-how { display: none; }
 .label output { float: right; font-weight: 700; color: var(--brand); font-variant-numeric: tabular-nums; }
 .hint { color: var(--muted); font-size: .82rem; margin: 0; }
 
-select, input[type="number"], input[type="search"] {
+select, input[type="number"], input[type="search"], input[type="time"] {
   width: 100%;
   font: inherit;
   color: var(--text);
@@ -1264,7 +1264,9 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .panel-title { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; color: var(--brand-dark); }
 .panel-title svg { flex: 0 0 auto; color: var(--brand); }
 .panel-sub { margin: 4px 0 -4px; padding-top: 16px; border-top: 1px solid var(--panel-line); font-size: 1rem; }
-.settings-panel select, .settings-panel input[type="number"], .settings-panel input[type="search"] { background: var(--card); }
+.settings-panel select, .settings-panel input[type="number"], .settings-panel input[type="search"], .settings-panel input[type="time"] { background: var(--card); }
+.ready-wrap { position: relative; max-width: 220px; }
+.ready-wrap input { width: 100%; min-height: 48px; padding-right: 46px; }
 /* Knapparna: halvgenomskinliga så att den glidande markeringen (.segmented::before) syns igenom,
    och den valda knappen genomskinlig så att markeringen inte täcks och hamnar snett. */
 .settings-panel .segmented span { background: var(--card); background: color-mix(in srgb, var(--card) 65%, transparent); }

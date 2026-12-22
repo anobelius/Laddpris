@@ -468,7 +468,7 @@
       fees: String($("fees").value).trim() === "" ? FEES_GUESS : Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
       feesGuess: String($("fees").value).trim() === "",
       feesRaw: $("fees").value,
-      ready: $("ready") ? $("ready").value : "",
+      ready: $("ready") && /^\d\d:\d\d/.test($("ready").value) ? $("ready").value.slice(0, 5) : "",
       feesV: 2,
       vat: true, // momsvalet är borttaget: privatpersoner betalar alltid moms
       losses: $("losses").checked,
@@ -523,7 +523,7 @@
     var ct = form.querySelector('input[name="contract"][value="' + s.contract + '"]');
     if (ct) ct.checked = true;
     if (s.contractFixedRaw) $("contract-fixed").value = s.contractFixedRaw;
-    if (s.ready && $("ready") && $("ready").querySelector('option[value="' + s.ready + '"]')) $("ready").value = s.ready;
+    if (s.ready && $("ready") && /^\d\d:\d\d$/.test(s.ready)) $("ready").value = s.ready;
     if (s.milPerMonth > 0) $("cmp-mil").value = s.milPerMonth;
     if (s.petrolRaw && s.petrolRaw !== "17") $("pm-petrol").value = s.petrolRaw; // 17 var standard före dec 2026
     if (s.lpmRaw && s.lpmRaw !== "0.6") $("pm-lpm").value = s.lpmRaw; // 0,6 var standard före 2026-12-20
@@ -620,13 +620,23 @@
   // prisdata saknas för att slutföra laddningen.
   // "Bilen ska vara klar": nästa gång klockan visar den valda tiden och laddningen hinner bli klar.
   // null när tiden inte är vald eller ligger utanför de publicerade priserna.
+  // "Bilen ska vara klar": nästa gång klockan (svensk tid) visar den valda tiden.
+  // Med chargeHours: första gången som laddningen hinner bli klar. null utanför de publicerade priserna.
+  function readyTimes(slots, now, ready) {
+    var r = +ready.slice(0, 2) * 60 + +ready.slice(3, 5), out = [];
+    slots.forEach(function (sl) {
+      var t = hm(sl.start), m = +t.slice(0, 2) * 60 + +t.slice(3, 5);
+      var len = (sl.end - sl.start) / 6e4;
+      if (r >= m && r < m + len) {
+        var at = sl.start.getTime() + (r - m) * 6e4;
+        if (at > now) out.push(new Date(at));
+      }
+    });
+    return out;
+  }
   function readyDeadline(slots, now, ready, chargeHours) {
     if (!ready) return null;
-    for (var i = 0; i < slots.length; i++) {
-      var t = slots[i].start.getTime();
-      if (t > now && hm(slots[i].start) === ready && t - now >= chargeHours * 3.6e6) return slots[i].start;
-    }
-    return null;
+    return readyTimes(slots, now, ready).filter(function (d) { return d.getTime() - now >= chargeHours * 3.6e6; })[0] || null;
   }
 
   function simulate(slots, startMs, energy, s) {
@@ -877,6 +887,7 @@
     $("results").classList.toggle("no-car", noCar);
     $("pick-card").hidden = !noCar;
     if ($("car-clear")) $("car-clear").hidden = noCar;
+    if ($("ready-clear")) $("ready-clear").hidden = !s.ready;
     $("fees-hint").textContent = s.feesGuess
       ? "Vi räknar med ca " + FEES_GUESS + " öre/kWh för elöverföring, energiskatt och påslag, inkl. moms. Fyll i ditt eget från elräkningen för ett exaktare pris. Fasta månadsavgifter ska inte med – dem betalar du ändå."
       : "Elöverföring, energiskatt och påslag per kWh, inkl. moms. Fasta månadsavgifter ska inte med – dem betalar du ändå.";
@@ -1009,7 +1020,7 @@
         : null);
       // Vald klartid som inte går att räkna på: säg varför.
       if (s.ready && !deadline) {
-        var first = slots.filter(function (sl) { return sl.start.getTime() > now && hm(sl.start) === s.ready; })[0];
+        var first = readyTimes(slots, now, s.ready)[0];
         summary.append(first
           ? " Laddningen tar ca " + duration(chargeHours) + " och hinner inte bli klar till kl. " + s.ready + " – förslaget räknar utan klartid."
           : " Priserna fram till kl. " + s.ready + " är inte publicerade än, så förslaget räknar utan klartid.");
@@ -1754,6 +1765,11 @@
     if (e.target.name === "area") refresh(false);
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); });
+
+  if ($("ready-clear")) $("ready-clear").addEventListener("click", function () {
+    $("ready").value = "";
+    $("ready").dispatchEvent(new Event("input", { bubbles: true }));
+  });
 
   // Återställ inställningarna till det en ny besökare ser (elområdes- och bilsidorna behåller sitt
   // område resp. sin bil). Momsvalet för elområdesrutorna och mörkt/ljust läge rörs inte.
