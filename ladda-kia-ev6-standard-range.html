@@ -287,6 +287,11 @@
           <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning">Räkna på snabbladdning →</a></small>
         </div>
         <div class="field">
+          <label class="label" for="ready">Bilen ska vara klar</label>
+          <select id="ready" name="ready" aria-describedby="ready-hint"><option value="" selected>När som helst</option><option value="04:00">04:00</option><option value="04:30">04:30</option><option value="05:00">05:00</option><option value="05:30">05:30</option><option value="06:00">06:00</option><option value="06:30">06:30</option><option value="07:00">07:00</option><option value="07:30">07:30</option><option value="08:00">08:00</option><option value="08:30">08:30</option><option value="09:00">09:00</option><option value="09:30">09:30</option><option value="10:00">10:00</option></select>
+          <small class="hint" id="ready-hint">Välj en tid så letar vi upp den billigaste laddningen som hinner bli klar till dess.</small>
+        </div>
+        <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
           <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="1" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
           <small class="hint" id="fees-hint">Vi räknar med ca 80 öre/kWh för elöverföring, energiskatt och påslag, inkl. moms. Fyll i ditt eget från elräkningen för ett exaktare pris. Fasta månadsavgifter ska inte med – dem betalar du ändå.</small>
@@ -521,7 +526,7 @@
   </footer>
   <script src="cars.js?v=038bc26b"></script>
   <script src="prisgraf.js?v=a477e1e6"></script>
-  <script src="app.js?v=17cfaf16"></script>
+  <script src="app.js?v=aaf5d9dd"></script>
   <script src="omrade.js?v=6634c9a2"></script>
   <script src="siffror.js?v=f2b8d773"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Kia EV6 Standard Range?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Kia EV6 Standard Range från 20 till 80 procent kräver ungefär 40 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. En full laddning från tomt kostar cirka 133 kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Kia EV6 Standard Range hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 3 h 40 min med en laddbox på 11 kW, och ungefär 17 h 30 min från ett vanligt uttag. En full laddning från tomt tar ungefär 6 h med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Kia EV6 Standard Range?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 20 minuter att ladda Kia EV6 Standard Range från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Kia EV6 Standard Range?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,75 kWh per mil kostar det cirka 3,89 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}}]}</script>

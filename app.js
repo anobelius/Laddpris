@@ -468,6 +468,7 @@
       fees: String($("fees").value).trim() === "" ? FEES_GUESS : Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
       feesGuess: String($("fees").value).trim() === "",
       feesRaw: $("fees").value,
+      ready: $("ready") ? $("ready").value : "",
       feesV: 2,
       vat: true, // momsvalet är borttaget: privatpersoner betalar alltid moms
       losses: $("losses").checked,
@@ -522,6 +523,7 @@
     var ct = form.querySelector('input[name="contract"][value="' + s.contract + '"]');
     if (ct) ct.checked = true;
     if (s.contractFixedRaw) $("contract-fixed").value = s.contractFixedRaw;
+    if (s.ready && $("ready") && $("ready").querySelector('option[value="' + s.ready + '"]')) $("ready").value = s.ready;
     if (s.milPerMonth > 0) $("cmp-mil").value = s.milPerMonth;
     if (s.petrolRaw && s.petrolRaw !== "17") $("pm-petrol").value = s.petrolRaw; // 17 var standard före dec 2026
     if (s.lpmRaw && s.lpmRaw !== "0.6") $("pm-lpm").value = s.lpmRaw; // 0,6 var standard före 2026-12-20
@@ -616,6 +618,17 @@
 
   // Simulerar en laddning som startar vid startMs. Returnerar null om
   // prisdata saknas för att slutföra laddningen.
+  // "Bilen ska vara klar": nästa gång klockan visar den valda tiden och laddningen hinner bli klar.
+  // null när tiden inte är vald eller ligger utanför de publicerade priserna.
+  function readyDeadline(slots, now, ready, chargeHours) {
+    if (!ready) return null;
+    for (var i = 0; i < slots.length; i++) {
+      var t = slots[i].start.getTime();
+      if (t > now && hm(slots[i].start) === ready && t - now >= chargeHours * 3.6e6) return slots[i].start;
+    }
+    return null;
+  }
+
   function simulate(slots, startMs, energy, s) {
     var remaining = energy;
     var t = startMs;
@@ -715,6 +728,7 @@
       '<path d="M4.5 12.5h15"' + LINE + '/><circle cx="7.6" cy="15" r="1.3"/><circle cx="16.4" cy="15" r="1.3"/>',
     power: duo("M13 2.8 5 13.5h6l-1 7.7 8-10.7h-6z"),
     contract: duo("M6.5 3h11v18l-2.75-1.8L12 21l-2.75-1.8L6.5 21z") + '<path d="M9.5 8h5M9.5 12h5"' + LINE + "/>",
+    ready: duo("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z") + '<path d="M12 7.5V12l3 2"' + LINE + "/>",
     winter: '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9 4l3 2 3-2M9 20l3-2 3 2"' + LINE + "/>"
   };
   // Batteriet visar laddningen: fylld del = nuvarande nivå, ljusare del = det som laddas.
@@ -725,7 +739,7 @@
       '<rect x="8" y="' + y(to) + '" width="8" height="' + (h * (to - from) / 100).toFixed(2) + '" rx=".5" opacity=".45"/>' +
       '<rect x="8" y="' + y(from) + '" width="8" height="' + (h * from / 100).toFixed(2) + '" rx=".5"/>';
   }
-  var GOTO = { area: "area-card", car: "car-search", soc: "from", power: "power-label", contract: "contract-label", winter: "vinter" };
+  var GOTO = { area: "area-card", car: "car-search", soc: "from", power: "power-label", contract: "contract-label", winter: "vinter", ready: "ready" };
   function renderSettingsSummary(s) {
     var out = $("settings-summary-text");
     if (!out) return;
@@ -747,6 +761,7 @@
       ["power", num(s.powerRaw) + "\u00a0kW", ""],
       ["contract", ct, ""]
     ];
+    if (s.ready) chips.push(["ready", "Klar " + s.ready, ""]);
     if (s.winter) chips.push(["winter", "Vinter", winterOf(s).name]);
     document.querySelectorAll("[data-ss-area]").forEach(function (pth) {
       pth.classList.toggle("on", pth.getAttribute("data-ss-area") === s.area);
@@ -914,14 +929,17 @@
       return sl.start.getTime() <= now && sl.end.getTime() > now;
     })[0];
 
-    // Kandidater: starta nu, eller vid början av varje kommande prisperiod.
+    // Kandidater: starta nu, eller vid början av varje kommande prisperiod
+    // – med en vald klartid bara de som hinner bli klara till dess.
+    var deadline = readyDeadline(slots, now, s.ready, chargeHours);
+    var inTime = function (r) { return r && (!deadline || r.end.getTime() <= deadline.getTime() + 1000); };
     var nowRun = simulate(slots, now, energy, s);
-    var best = nowRun;
+    var best = inTime(nowRun) ? nowRun : null;
     slots.forEach(function (sl) {
       var st = sl.start.getTime();
       if (st <= now) return;
       var r = simulate(slots, st, energy, s);
-      if (r && (!best || r.cost < best.cost - 1e-9)) best = r;
+      if (inTime(r) && (!best || r.cost < best.cost - 1e-9)) best = r;
     });
 
     var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + "\u00a0kW" +
@@ -965,7 +983,7 @@
       var startTxt = best.start.getTime() <= now + 1000 ? "nu" : hm(best.start);
       setVal($("cost-best"), best.cost, kr);
       $("cost-best-sub").textContent = "Starta " + (startTxt === "nu" ? "nu" : dayWord(best.start, data.today) + " kl. " + startTxt) +
-        " · klar " + endAt(best.end, best.start, data.today);
+        " · klar " + endAt(best.end, best.start, data.today) + (deadline ? ", i tid till " + s.ready : "");
 
       if (nowRun && nowRun.cost - best.cost > 0.005 && best.start.getTime() > now + 1000) {
         var save = nowRun.cost - best.cost;
@@ -989,6 +1007,13 @@
       setRemind(best.start.getTime() > now + 1000
         ? "Ladda bilen " + dayWord(best.start, data.today) + " kl. " + hm(best.start) + " (klar " + endAt(best.end, best.start, data.today) + ")"
         : null);
+      // Vald klartid som inte går att räkna på: säg varför.
+      if (s.ready && !deadline) {
+        var first = slots.filter(function (sl) { return sl.start.getTime() > now && hm(sl.start) === s.ready; })[0];
+        summary.append(first
+          ? " Laddningen tar ca " + duration(chargeHours) + " och hinner inte bli klar till kl. " + s.ready + " – förslaget räknar utan klartid."
+          : " Priserna fram till kl. " + s.ready + " är inte publicerade än, så förslaget räknar utan klartid.");
+      }
       // Morgondagens priser saknas: natten kan bli billigare än något som syns nu.
       if (!data.hasTomorrow) {
         summary.append(" Morgondagens priser kommer " + (hourOf(new Date(now)) < 13 ? "runt kl. 13" : "snart") +
