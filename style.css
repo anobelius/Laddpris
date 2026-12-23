@@ -1281,6 +1281,14 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .ready-ph { display: none; position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .ready-wrap.is-empty:not(:focus-within) .ready-ph { display: block; }
 .ready-wrap.is-empty:not(:focus-within) input { color: transparent; }
+/* Pil längst till höger i det tomma fältet, så att det ser valbart ut (krysset tar platsen när en tid är vald). */
+.ready-arrow { display: none; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--brand); pointer-events: none; }
+.ready-wrap.is-empty .ready-arrow { display: block; }
+.ready-wrap.is-empty input { cursor: pointer; }
+/* Datorns klocksymbol göms men täcker hela fältet, så att ett klick var som helst öppnar tidsväljaren. */
+.ready-wrap input { position: relative; }
+.ready-wrap input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
+.ready-clear { z-index: 1; }
 /* Knapparna: halvgenomskinliga så att den glidande markeringen (.segmented::before) syns igenom,
    och den valda knappen genomskinlig så att markeringen inte täcks och hamnar snett. */
 .settings-panel .segmented span { background: var(--card); background: color-mix(in srgb, var(--card) 65%, transparent); }

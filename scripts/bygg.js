@@ -505,6 +505,7 @@ function calculator(area) {
           <div class="ready-wrap is-empty">
             <input id="ready" name="ready" type="time" step="300" aria-describedby="ready-hint">
             <span class="ready-ph" aria-hidden="true">Välj tid</span>
+            <svg class="ready-arrow" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
             <button type="button" class="car-clear ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
           </div>
           <small class="hint" id="ready-hint">Vi letar upp den billigaste laddningen som hinner bli klar. Lämna tomt om tiden inte spelar någon roll.</small>
@@ -516,7 +517,7 @@ function calculator(area) {
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
-          <label class="toggle" id="vinter"><span>Räkna med vinter <small>ca 20–55 %</small></span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="winter-field"></label>
+          <label class="toggle" id="vinter"><span>Räkna med vinter</span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="winter-field"></label>
         </div>
         <div class="field winter-field" id="winter-field" hidden>
           <span class="label" id="winter-label">Hur kallt?</span>
