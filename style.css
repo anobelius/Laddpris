@@ -90,6 +90,9 @@ a { color: var(--brand); }
   text-decoration: none;
   letter-spacing: -.01em;
 }
+/* iPhone lägger annars en genomskinlig grå ruta över loggan när man trycker; animationen räcker som svar. */
+.logo { -webkit-tap-highlight-color: transparent; }
+.logo:focus:not(:focus-visible) { outline: none; }
 .logo-mark {
   width: 42px; height: 42px;
   color: var(--brand);
