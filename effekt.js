@@ -22,15 +22,16 @@
       ["Laddar samtidigt som husets topp", top + charge, "T.ex. direkt när du kommer hem, medan spis och tvätt är igång"],
       ["Laddar på natten", Math.max(top, nightPeak),
         night ? "Nattimmar räknas till halva effekten" : "Natten räknas som vanliga timmar"],
-      ["Laddar på natten med 3,7\u00a0kW", Math.max(top, (NIGHT_BASE + Math.min(charge, 3.7)) * (night ? 0.5 : 1)),
+      ["Laddar på natten med 3,7\u00a0kW", Math.max(top, (NIGHT_BASE + 3.7) * (night ? 0.5 : 1)),
         "Lägre laddeffekt, t.ex. via laddboxens app"]
     ];
+    if (charge <= 3.7) rows.pop(); // laddar redan med så låg effekt: inget att sänka
     var base = top * price, max = (top + charge) * price;
     var list = $("ef-rows");
     list.innerHTML = "";
     var best = rows.slice(1).reduce(function (a, r) { return r[1] < a[1] ? r : a; });
     rows.forEach(function (r, i) {
-      var cost = r[1] * price, extra = Math.round(cost) - Math.round(base); // skillnaden mellan beloppen som visas
+      var cost = r[1] * price, extra = cost - base; // avrundas först när den visas
       var li = document.createElement("li");
       if (i > 0 && r === best) li.className = "best";
       var t = document.createElement("div"); t.className = "cmp-top";
@@ -38,7 +39,7 @@
       var c = document.createElement("strong"); c.textContent = kr(cost) + "/mån";
       t.append(n, c);
       var s = document.createElement("small");
-      s.textContent = "Topp " + kw(r[1]) + (i ? " · " + (extra > 0.5 ? "+" + kr(extra) + "/mån, " + kr(Math.round(extra) * 12) + "/år" : "ingen ökning") : "") + " – " + r[2];
+      s.textContent = "Topp " + kw(r[1]) + (i ? " · " + (extra > 0.5 ? "+" + kr(extra) + "/mån, " + kr(extra * 12) + "/år" : "ingen ökning") : "") + " – " + r[2];
       var bar = document.createElement("div"); bar.className = "cmp-bar";
       var fill = document.createElement("i"); fill.style.width = (max ? cost / max * 100 : 0) + "%";
       bar.appendChild(fill);

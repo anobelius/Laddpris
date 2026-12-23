@@ -60,7 +60,7 @@
     var price = num("brf-price", 2.5), fee = num("brf-fee", 0), pub = num("brf-public", 5);
     var rows = [
       ["Föreningens laddplats", kwh * price + fee, "Pris per kWh + månadsavgift", yearKwh * price + fee],
-      ["Publik laddning", kwh * pub, "Snabb- eller destinationsladdning", yearKwh * pub]
+      ["Publik AC-laddning", kwh * pub, "Vanlig laddstolpe, Typ 2", yearKwh * pub]
     ];
     var max = Math.max(rows[0][1], rows[1][1]) || 1;
     var list = $("brf-rows");
@@ -82,7 +82,7 @@
     });
     $("brf-note").textContent = mil + " mil/månad med " + car.brand + " " + car.model + " ≈ " +
       Math.round(kwh) + " kWh inklusive laddförluster" + (w ? " och " + w.name + " vinter, som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : ".") +
-      " Laddförlusterna räknas som vid vanlig laddning (AC, ca " + Math.round((1 - (w ? w.loss : LOSS)) * 100) + " %). Snabbladdar du är de lägre, ca 5 %.";
+      " Laddförlusterna räknas som vid vanlig laddning (AC, ca " + Math.round((1 - (w ? w.loss : LOSS)) * 100) + " %).";
   }
   sel.addEventListener("change", render);
   $("brf-form").addEventListener("input", render);

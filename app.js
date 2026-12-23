@@ -86,7 +86,12 @@
   }
 
   // Sluttid för en laddning: "kl. 05:23", eller "i natt kl. 02:18" när den slutar ett annat dygn än den startar.
+  // Sluttiden är starttiden plus laddtiden i hela minuter, så att den stämmer med duration().
+  function shownEnd(end, start) {
+    return new Date(Math.floor(start.getTime() / 6e4) * 6e4 + wholeMinutes((end - start) / 3.6e6) * 6e4);
+  }
   function endAt(end, start, today) {
+    end = shownEnd(end, start);
     return (stockholmDate(end) !== stockholmDate(start) ? dayWord(end, today) + " " : "") + "kl. " + hm(end);
   }
 
@@ -100,12 +105,6 @@
     });
   }
 
-  // Beloppet avrundat som kr() visar det, så att skillnader räknas på de belopp besökaren ser
-  // (108 kr − 74,95 kr = 33,05 kr, inte 33,07 kr).
-  function shownKr(v) {
-    return Math.abs(v) < 100 ? Math.round(v * 100) / 100 : Math.round(v);
-  }
-
   function krHel(v) {
     return (Math.round(v) + 0).toLocaleString("sv-SE") + "\u00a0kr";
   }
@@ -114,8 +113,9 @@
     return (Math.round(sekPerKwh * 100) + 0).toLocaleString("sv-SE") + "\u00a0öre";
   }
 
+  function wholeMinutes(hours) { return hours > 0 ? Math.max(1, Math.round(hours * 60 + 1e-4)) : 0; }
   function duration(hours) {
-    var mins = Math.round(hours * 60);
+    var mins = wholeMinutes(hours);
     var h = Math.floor(mins / 60), m = mins % 60;
     if (h === 0) return m + " min";
     if (m === 0) return h + " h";
@@ -438,6 +438,12 @@
     return Math.min(box, car.ac);
   }
 
+  // Snitteffekt från laddaren vid snabbladdning 10–80 %, räknad från bilens laddtid (dc i cars.js).
+  // Toppeffekten hålls bara en stund, så laddarens märkeffekt ger för korta tider. null för "Annan bil".
+  function dcAverage(car, loss) {
+    return car && car.dc ? car.kwh * 0.7 / (car.dc / 60) / loss : null;
+  }
+
   function readSettings() {
     var carVal = $("car").value || "";
     var carObj = findCar(carVal);
@@ -450,6 +456,8 @@
       ? Math.min(400, Math.max(0.5, parseFloat(String($("power-custom").value).replace(",", ".")) || 11))
       : Number(powerSel);
     var dc = customPower && $("power-dc").checked;
+    var dcMax = dc ? dcAverage(carObj, lossFactor({ losses: $("losses").checked, winter: $("winter").checked,
+      winterLevel: (form.querySelector('input[name="winter-level"]:checked') || {}).value })) : null;
     return {
       area: (form.querySelector('input[name="area"]:checked') || {}).value || "",
       car: carVal,
@@ -464,9 +472,9 @@
       contract: (form.querySelector('input[name="contract"]:checked') || {}).value || "hour",
       contractFixed: Math.max(0, parseFloat(String($("contract-fixed").value).replace(",", ".")) || 0),
       contractFixedRaw: $("contract-fixed").value,
-      // Bilen kan begränsa effekten (ombordladdare, 1-fas) – utom med en DC-laddbox.
+      // Bilen kan begränsa effekten: ombordladdare och 1-fas, eller laddkurvan vid likström.
       // power är det som faktiskt används.
-      power: dc ? powerRaw : carPower(powerRaw, carObj),
+      power: dc ? (dcMax ? Math.min(powerRaw, dcMax) : powerRaw) : carPower(powerRaw, carObj),
       // Tomt fält: räkna med ett ungefärligt snitt (FEES_GUESS) tills besökaren fyller i sitt eget.
       fees: String($("fees").value).trim() === "" ? FEES_GUESS : Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
       feesGuess: String($("fees").value).trim() === "",
@@ -486,7 +494,8 @@
       diesel: Math.max(0, parseFloat(String($("pm-diesel").value).replace(",", ".")) || 0),
       dieselRaw: $("pm-diesel").value,
       dpm: Math.max(0, parseFloat(String($("pm-dpm").value).replace(",", ".")) || 0),
-      dpmRaw: $("pm-dpm").value
+      dpmRaw: $("pm-dpm").value,
+      fuelV: 2 // sparat efter att standardpriserna ändrades 2026-12-23: 18 och 22 är då egna val
     };
   }
 
@@ -549,9 +558,9 @@
     if (s.ready && $("ready") && /^\d\d:\d\d$/.test(s.ready)) $("ready").value = s.ready;
     if (s.milPerMonth > 0) $("cmp-mil").value = s.milPerMonth;
     // 17, 18 (bensin) och 22 (diesel) var standard före 2026-12-23.
-    if (s.petrolRaw && s.petrolRaw !== "17" && s.petrolRaw !== "18") $("pm-petrol").value = s.petrolRaw;
+    if (s.petrolRaw && (s.fuelV || (s.petrolRaw !== "17" && s.petrolRaw !== "18"))) $("pm-petrol").value = s.petrolRaw;
     if (s.lpmRaw && s.lpmRaw !== "0.6") $("pm-lpm").value = s.lpmRaw; // 0,6 var standard före 2026-12-20
-    if (s.dieselRaw && s.dieselRaw !== "22") $("pm-diesel").value = s.dieselRaw;
+    if (s.dieselRaw && (s.fuelV || s.dieselRaw !== "22")) $("pm-diesel").value = s.dieselRaw;
     if (s.dpmRaw) $("pm-dpm").value = s.dpmRaw;
   }
 
@@ -921,6 +930,18 @@
       var limited = !!capCar && !capDc && s.power < s.powerRaw;
       capEl.hidden = !limited;
       capEl.textContent = "";
+      if (capDc && (capCar ? s.power < s.powerRaw : s.powerRaw > 50)) {
+        capEl.hidden = false;
+        var capD = document.createElement("strong");
+        if (capCar) {
+          capD.textContent = capCar.brand + " " + capCar.model + " snabbladdar i snitt med ca " + num(s.power, 0) + "\u00a0kW.";
+          capEl.append(capD, " Det motsvarar ca " + capCar.dc + " min från 10 till 80 %, även om laddaren ger " + num(s.powerRaw) +
+            "\u00a0kW, eftersom effekten avtar under laddningen. Över 80 % och i kyla tar det längre tid.");
+        } else {
+          capD.textContent = "Teoretisk laddtid.";
+          capEl.append(capD, " Räknat med konstant effekt. I verkligheten avtar effekten under laddningen, så det tar längre tid.");
+        }
+      }
       if (limited) {
         var capB = document.createElement("strong");
         if (capCar.fas === 1) {
@@ -1007,7 +1028,7 @@
     });
 
     var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + "\u00a0kW" +
-      (s.power < s.powerRaw ? " (bilen klarar inte mer)" : "");
+      (s.power < s.powerRaw ? (s.powerSel === "custom" && s.powerDc ? " i snitt" : " (bilen klarar inte mer)") : "");
 
     // Morgondagens priser saknas (före ca kl. 13): nattens priser är okända, så förslaget gäller bara
     // det som syns hittills. Inte när klartiden ligger inom de priser som redan syns – då spelar natten ingen roll.
@@ -1054,12 +1075,12 @@
         " · klar " + endAt(best.end, best.start, data.today) + (deadline ? ", i tid till " + readyDay(deadline, data.today) + " kl. " + s.ready : "");
 
       if (nowRun && nowRun.cost - best.cost > 0.005 && best.start.getTime() > now + 1000) {
-        var save = shownKr(nowRun.cost) - shownKr(best.cost);
+        var save = nowRun.cost - best.cost;
         var pct = nowRun.cost > 0 ? Math.round(save / nowRun.cost * 100) : null;
         summary.innerHTML = "";
         summary.append("Vänta och ladda ");
         var b = document.createElement("strong");
-        b.textContent = dayWord(best.start, data.today) + " kl. " + hm(best.start) + "–" + hm(best.end);
+        b.textContent = dayWord(best.start, data.today) + " kl. " + hm(best.start) + "–" + hm(shownEnd(best.end, best.start));
         summary.append(b, " så sparar du ");
         var b2 = document.createElement("strong");
         b2.textContent = kr(save) + (pct !== null && pct > 0 && pct <= 100 ? " (" + pct + " %)" : "");
@@ -1246,7 +1267,7 @@
       summary.innerHTML = "";
       summary.append("Med " + name + " kostar laddningen ungefär lika mycket oavsett när du laddar. ");
       if (best) {
-        var diff = shownKr(cost) - shownKr(best.cost);
+        var diff = cost - best.cost;
         var b = document.createElement("strong");
         b.textContent = kr(Math.abs(diff)) + (diff >= 0 ? " mindre" : " mer");
         summary.append("Med kvartspris hade den kostat " + kr(best.cost) + " " +
@@ -1289,7 +1310,7 @@
     var save = later && nowRun ? nowRun.cost - run.cost : 0;
     var pct = save > 0 && nowRun.cost > 0 ? Math.round(save / nowRun.cost * 100) : 0;
     if (run && run.contract) {
-      share.text = "Att ladda " + mine + " kostar ca " + k(run.cost) + " med mitt " + run.contract +
+      share.text = "Att ladda " + mine + " kostar ca " + k(run.cost) + " med mitt " + (run.contract === "fast pris" ? "fasta pris" : run.contract) +
         " ⚡ Räkna på din egen elbil, gratis på Elladda.nu:";
     } else if (later && save >= 5 && pct >= 5) {
       // Det lönar sig att vänta: visa skillnaden, det är den som väcker nyfikenhet.
@@ -1557,7 +1578,7 @@
     renderPerMil(slots, s, smartToday, best, energy, st, data);
     var mine = s.contract === "fixed" ? 2 : s.contract === "month" ? 1 : 0;
     var rows = [
-      { name: "Kvartspris + smart laddning", desc: "Laddar under dygnets billigaste timmar", price: smart },
+      { name: "Kvartspris + smart laddning", desc: st ? "Dygnets billigaste kvartar, de senaste 30 dagarna" : "Dygnets billigaste kvartar", price: smart },
       { name: "Rörligt månadspris", desc: st ? "Snittet de senaste 30 dagarna" : "Ungefär dygnets snittpris", price: avg },
       { name: "Fast pris", desc: !fixedOre ? "Välj Fast pris under Elavtal och fyll i ett pris för att jämföra" : mine === 2 ? "Ditt pris" : "Priset du fyllt i under Elavtal",
         price: fixedOre ? fixedOre / 100 : null }
@@ -1597,9 +1618,15 @@
       cost.textContent = r.month == null ? "–" : krHel(r.month) + "/mån";
       top.append(name, cost);
       var sub = document.createElement("small");
-      sub.textContent = r.desc + (r.price == null ? "" : s.fees
-        ? " · " + num(Math.round(r.price * 100) + Math.round(s.fees), 0) + "\u00a0öre/kWh (elpris " + num(Math.round(r.price * 100) + 0, 0) + " + avgifter " + num(Math.round(s.fees), 0) + ")"
-        : " · " + ore(r.price) + "/kWh");
+      if (r.price == null) sub.textContent = r.desc;
+      else {
+        // Totalen avrundas en gång; delarna räknas fram ur den så att summan alltid stämmer.
+        // Ett ifyllt fast pris visas med tiondelar (87,4 + 50,4 = 137,8).
+        var tot = r.price * 100 + s.fees, exact = r === rows[2];
+        if (!exact) tot = Math.round(tot) + 0;
+        sub.textContent = r.desc + (r.month == null || !s.milPerMonth ? "" : " · " + kr2(r.month / s.milPerMonth) + "/mil") +
+          " · " + num(tot, 1) + "\u00a0öre/kWh" + (s.fees ? " (elpris " + num(tot - s.fees, 1) + " + avgifter " + num(s.fees, 1) + ")" : "");
+      }
       var bar = document.createElement("div");
       bar.className = "cmp-bar";
       var fill = document.createElement("i");
@@ -1622,22 +1649,30 @@
       var otherName = other === rows[2] ? (mine === 2 ? "ditt fasta pris" : "det fasta pris du fyllt i") : mine === 1 ? "ditt månadspris" : "rörligt månadspris";
       var when = st ? "De senaste 30 dagarna" : "Med dagens priser";
       var b1 = document.createElement("strong");
-      if (other.month != null && rows[0].month <= other.month) {
-        // Månadsskillnaden räknas på de avrundade beloppen som visas; årsbeloppet på de exakta.
-        var diff = Math.round(other.month) - Math.round(rows[0].month);
+      if (other.month != null && Math.abs(other.month - rows[0].month) < 0.5) {
+        out.append(when + " hade kvartspris med smart laddning kostat ungefär lika mycket som " + otherName + ".");
+      } else if (other.month != null && rows[0].month <= other.month) {
+        var diff = other.month - rows[0].month;
         b1.textContent = "ca " + krHel(diff) + " mindre i månaden";
-        out.append(when + " hade kvartspris med smart laddning kostat ", b1, " (" + krHel((other.month - rows[0].month) * 12) + " per år) än " + otherName + ".");
+        out.append(when + " hade kvartspris med smart laddning kostat ", b1, " (" + krHel(diff * 12) + " per år) än " + otherName + ".");
       } else if (other.month != null) {
-        b1.textContent = "ca " + krHel(Math.round(rows[0].month) - Math.round(other.month)) + " mer i månaden";
+        b1.textContent = "ca " + krHel(rows[0].month - other.month) + " mer i månaden";
         out.append(when + " hade kvartspris med smart laddning kostat ", b1, " än " + otherName + ".");
       } else {
         out.textContent = "Fyll i ditt fasta pris för att jämföra.";
       }
     }
+    // Orkar laddaren inte leverera månadens el ens dygnet runt? Då är beloppen bara teoretiska.
+    var maxKwh = 30 * 24 * s.power;
+    if (monthKwh > maxKwh + 0.5) {
+      out.append(" Obs: med " + num(s.power) + "\u00a0kW hinner bilen få högst " + num(maxKwh, 0) + " kWh på 30 dagar, även om den laddar dygnet runt. " +
+        "Det saknas ca " + num(monthKwh - maxKwh, 0) + " kWh för din körsträcka, så beloppen är teoretiska.");
+    }
     $("compare-note").textContent = (monthKwh
       ? "Uppskattning för " + num(monthKwh, 0) + " kWh i månaden" + extrasText(s)
       : "Fyll i din körsträcka under Inställningar, så räknar vi på din månadsförbrukning") + (!monthKwh ? ". " : st ? ", räknat på elpriserna i " + s.area + " de senaste " + st.n + " dagarna. " : ", som om varje dag hade samma priser som idag. ") +
-      "Smart laddning betyder att bilen laddar när det är billigast – laddar du direkt när du kommer hem blir kvartspris dyrare. " +
+      "Smart laddning betyder att laddaren får starta och stoppa så att bilen laddar under dygnets billigaste kvartar" +
+      (monthKwh ? ", ca " + duration(Math.min(24, monthKwh / 30 / s.power)) + " per dygn" : "") + " – laddar du direkt när du kommer hem blir kvartspris dyrare. " +
       (s.fees
         ? "Beloppen är inkl. moms och " + num(s.fees, 1) + " öre/kWh för nätavgift, energiskatt och påslag, men utan fasta månadsavgifter." +
           (fixedOre ? " Ingår påslaget redan i ditt fasta pris är fast pris lite billigare än vad som visas." : "")
@@ -1665,19 +1700,20 @@
       // Räcker inte priserna för hela laddningen visas ingen rad för "laddar nu" – kvartens pris säger för lite.
       nowSpot = runNow ? runNow.cost / energy : null;
       var runBest = best && simulate(slots, best.start.getTime(), energy, withVat);
-      if (runBest) smartSpot = Math.min(runBest.cost / energy, runNow ? runNow.cost / energy : Infinity);
+      // Räcker inte de publicerade priserna för hela laddningen finns inget "billigaste" att visa.
+      smartSpot = runBest ? Math.min(runBest.cost / energy, runNow ? runNow.cost / energy : Infinity) : null;
     }
     var kwhPerMil = s.kwhPerMil * useFactor(s) / lossFactor(s);
     var grid = s.fees / 100;
     var rows;
     if (s.contract === "hour") {
       rows = [
-        { name: "Elbil, smart laddning", spot: smartSpot },
-        { name: "Elbil, laddar nu", spot: nowSpot },
-        { name: "Elbil, snitt senaste 30 dagarna", spot: last ? last.avg * 1.25 : null },
+        { name: "Elbil, billigaste laddningen", spot: smartSpot, once: true },
+        { name: "Elbil, laddar nu", spot: nowSpot, once: true },
+        { name: "Elbil, snitt senaste 30 dagarna", spot: last ? last.avg * 1.25 : null, avg30: true },
         { name: "Bensinbil", petrol: true },
         { name: "Dieselbil", diesel: true }
-      ].filter(function (r, i) { return (i !== 1 && i !== 2) || r.spot != null; });
+      ].filter(function (r) { return r.petrol || r.diesel || r.spot != null; });
     } else {
       var mAvg = monthAvgSpot(s.area, currentSlots);
       rows = [
@@ -1695,7 +1731,7 @@
       } else {
         r.perMil = r.spot == null ? null : (r.spot + grid) * kwhPerMil;
         r.desc = kwhPerMil.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
-          " kWh/mil" + extrasText(s) + " · " + (r.spot == null ? "–" : ore(r.spot + grid) + "/kWh totalt");
+          " kWh/mil" + extrasText(s) + " · " + (r.spot == null ? "–" : ore(r.spot + grid) + "/kWh totalt") + (r.once ? " · gäller bara det laddpasset" : "");
       }
     });
     var valid = rows.filter(function (r) { return r.perMil != null; });
@@ -1730,13 +1766,14 @@
     out.textContent = "";
     var ev = rows[0];
     var fuels = rows.filter(function (r) { return (r.petrol || r.diesel) && r.perMil != null; });
-    if (ev.perMil != null && fuels.length) {
+    if (!(ev.petrol || ev.diesel) && ev.perMil != null && fuels.length) {
       var parts = fuels.map(function (f) {
         var d = f.perMil - ev.perMil, b = document.createElement("strong");
         b.textContent = kr2(Math.abs(d)) + (d >= 0 ? " billigare" : " dyrare");
         return { d: d, b: b, what: f.petrol ? "bensinbilen" : "dieselbilen" };
       });
-      out.append("Per mil är elbilen ");
+      out.append(ev.avg30 ? "Med snittpriset de senaste 30 dagarna är elbilen per mil "
+        : ev.once ? "Med det billigaste laddpasset är elbilen per mil " : "Per mil är elbilen ");
       parts.forEach(function (x, k) {
         if (k) out.append(" och ");
         out.append(x.b, " än " + x.what);
@@ -1759,7 +1796,7 @@
         }
       }
     }
-    $("permil-note").textContent = "Endast drivmedel – inte skatt, försäkring eller service. " +
+    $("permil-note").textContent = (s.car === "custom" ? "Annan bil räknas med en antagen förbrukning på " + num(DEFAULT_KWH_PER_MIL) + " kWh/mil. " : "") + "Endast drivmedel – inte skatt, försäkring eller service. " +
       "Elpriset är inkl. moms" + extrasText(s, true) +
       ". Körsträckan hämtas från " + (form.classList.contains("collapsed") ? "dina inställningar ovan." : "Körsträcka ovan.");
   }
