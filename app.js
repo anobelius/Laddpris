@@ -802,7 +802,6 @@
   }
   // Öppna och stäng inställningarna mjukt: höjden glider och det som dyker upp tonas in.
   var settingsReady = false, settingsAnimEnd = null;
-  var SS_MS = 560;
   function setCollapsed(c) {
     if (!$("settings-summary")) return;
     var calm = settingsReady && !matchMedia("(prefers-reduced-motion: reduce)").matches && form.classList.contains("collapsed") !== c;
@@ -816,8 +815,13 @@
       return k.offsetParent === null ? null : { top: k.offsetTop, left: k.offsetLeft, width: k.offsetWidth };
     });
     var h0 = form.offsetHeight;
+    // Meningen under rubriken blir kortare när inställningarna fälls ihop: låt den glida i stället för att hoppa.
+    var intro = document.querySelector(".intro-how"), introP = intro && intro.parentNode, ih0 = introP ? introP.offsetHeight : 0;
     applyCollapsed(c);
-    var h1 = form.offsetHeight;
+    var h1 = form.offsetHeight, ih1 = introP ? introP.offsetHeight : 0;
+    // Längre väg tar lite längre tid, så att det glider lika mjukt oavsett hur mycket som fälls ihop.
+    var ms = Math.round(Math.min(760, Math.max(380, 320 + Math.abs(h1 - h0) * 0.25)));
+    var ease = "cubic-bezier(.45,0,.2,1)";
     // Det som försvinner lämnar en kopia som tonas ut, det som dyker upp tonas in.
     var ghosts = [];
     kids.forEach(function (k, i) {
@@ -845,14 +849,22 @@
     form.style.height = h0 + "px";
     form.style.clipPath = "inset(-40px -40px 0 -40px)";
     form.offsetHeight; // starta övergången från den gamla höjden
-    form.style.transition = "height " + SS_MS + "ms cubic-bezier(.3,.7,.2,1)";
+    form.style.transition = "height " + ms + "ms " + ease;
     form.style.height = h1 + "px";
-    var t = setTimeout(done, SS_MS + 80);
+    if (introP && ih0 !== ih1) {
+      introP.style.overflow = "hidden";
+      introP.style.height = ih0 + "px";
+      introP.offsetHeight;
+      introP.style.transition = "height " + ms + "ms " + ease;
+      introP.style.height = ih1 + "px";
+    }
+    var t = setTimeout(done, ms + 80);
     function done() {
       clearTimeout(t);
       settingsAnimEnd = null;
       form.style.height = form.style.clipPath = form.style.transition = form.style.alignContent = "";
       form.style.position = oldPos;
+      if (introP) introP.style.height = introP.style.overflow = introP.style.transition = "";
       document.documentElement.style.overflowAnchor = "";
       ghosts.forEach(function (g) { g.remove(); });
       kids.forEach(function (k) { k.classList.remove("ss-in"); });
