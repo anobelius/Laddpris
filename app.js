@@ -1554,11 +1554,9 @@
 
     var out = $("compare-summary");
     out.textContent = "";
+    out.hidden = !monthKwh;
     if (!monthKwh) {
-      var go = document.createElement("button");
-      go.type = "button"; go.className = "link-btn"; go.setAttribute("data-goto", "cmp-mil");
-      go.textContent = "Fyll i hur långt du kör per månad";
-      out.append(go, ".");
+      // Ingen körsträcka: genvägen "körsträckan du angett" i ingressen räcker, så ingen text här.
     } else if (smart == null) {
       out.textContent = "Dagens priser behövs för jämförelsen. Försök igen om en stund.";
     } else {
