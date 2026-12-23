@@ -303,6 +303,8 @@ html[data-theme="dark"] .status.error { background: #3a1416; color: #ffb4b6; }
 html[data-theme="dark"] .stat-best { background: var(--brand-soft); border-color: var(--brand); color: var(--text); }
 html[data-theme="dark"] .stat-best h2, html[data-theme="dark"] .stat-best .sub { color: var(--muted); }
 html[data-theme="dark"] .stat-best .big { color: var(--brand); }
+/* "Billigast just nu" på den gröna rutan i ljust läge: vitt märke som syns mot märkesfärgen. */
+html:not([data-theme="dark"]) .stat-best .level { --c: #fff; color: #fff; background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .55); }
 
 .summary {
   margin: 16px 0 0;

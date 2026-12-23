@@ -551,7 +551,7 @@ function calculator(area) {
           <p class="sub" id="cost-now-sub"></p>
         </article>
         <article class="card stat stat-best">
-          <h2 id="best-title">Billigast idag/i natt</h2>
+          <div class="stat-head"><h2 id="best-title">Billigast idag/i natt</h2><span class="level level-low" id="best-level" hidden>Billigast just nu</span></div>
           <p class="big" id="cost-best">–</p>
           <p class="sub" id="cost-best-sub"></p>
         </article>
