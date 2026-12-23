@@ -781,9 +781,14 @@ html[data-theme="dark"] .site-menu { box-shadow: 0 10px 40px rgba(0, 0, 0, .5); 
 }
 .theme-toggle svg { color: var(--muted); flex: none; }
 .theme-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
-.theme-toggle .i-sun { display: none; }
-html[data-theme="dark"] .theme-toggle .i-sun { display: block; color: #fbbf24; }
-html[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+.theme-toggle .i-sun { color: #e0a200; }
+.theme-toggle .i-moon { display: none; }
+html[data-theme="dark"] .theme-toggle .i-moon { display: block; }
+html[data-theme="dark"] .theme-toggle .i-sun { display: none; }
+/* Texten säger vilket läge som är på, som symbolen. */
+.theme-toggle .t-dark { display: none; }
+html[data-theme="dark"] .theme-toggle .t-dark { display: inline; }
+html[data-theme="dark"] .theme-toggle .t-light { display: none; }
 .theme-toggle .switch {
   position: relative; margin-left: auto; flex: none;
   width: 44px; height: 26px; border-radius: 13px;
