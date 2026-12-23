@@ -496,7 +496,7 @@
     if ($("car").value !== (pc && findCar(pc.getAttribute("data-car")) ? pc.getAttribute("data-car") : "")) return true;
     return Array.prototype.some.call(form.querySelectorAll("input, select"), function (el) {
       if (!el.name || el.name === "area" || el.id === "car" || el.id === "area-vat" || el.id === "car-search" ||
-          el.name === "power-pick" || el.closest(".ss-ghost")) return false;
+          el.name === "power-pick") return false;
       if (el.type === "radio" || el.type === "checkbox") return el.checked !== el.defaultChecked;
       if (el.tagName === "SELECT") {
         var def = Array.prototype.filter.call(el.options, function (o) { return o.defaultSelected; })[0] || el.options[0];
@@ -819,7 +819,9 @@
       out.appendChild(b);
     });
   }
-  // Öppna och stäng inställningarna mjukt: höjden glider och det som dyker upp tonas in.
+  // Öppna och stäng inställningarna mjukt. Bara transform och opacity animeras (FLIP): allt nedanför
+  // glider från sin gamla plats till sin nya, och det som dyker upp tonas in. Telefonen behöver då inte
+  // räkna om sidans layout i varje bildruta, vilket gjorde det hackigt när höjden animerades.
   var settingsReady = false, settingsAnimEnd = null;
   function setCollapsed(c) {
     if (!$("settings-summary")) return;
@@ -827,65 +829,36 @@
     settingsReady = true;
     if (!calm) return applyCollapsed(c);
     if (settingsAnimEnd) settingsAnimEnd();
-    var oldPos = form.style.position;
-    if (getComputedStyle(form).position === "static") form.style.position = "relative";
+    // Det som flyttas: inställningarnas sektion och allt efter den på sidan, plus sidfoten.
+    var sec = form.closest("section") || form, movers = [];
+    for (var el = sec; el; el = el.nextElementSibling) movers.push(el);
+    var foot = document.querySelector("body > footer"); if (foot) movers.push(foot);
     var kids = Array.prototype.slice.call(form.children);
-    var before = kids.map(function (k) {
-      return k.offsetParent === null ? null : { top: k.offsetTop, left: k.offsetLeft, width: k.offsetWidth };
-    });
-    var h0 = form.offsetHeight;
-    // Meningen under rubriken blir kortare när inställningarna fälls ihop: låt den glida i stället för att hoppa.
-    var intro = document.querySelector(".intro-how"), introP = intro && intro.parentNode, ih0 = introP ? introP.offsetHeight : 0;
+    var shown = kids.map(function (k) { return k.offsetParent !== null; });
+    var y0 = movers.map(function (m) { return m.getBoundingClientRect().top; });
     applyCollapsed(c);
-    var h1 = form.offsetHeight, ih1 = introP ? introP.offsetHeight : 0;
-    // Längre väg tar lite längre tid, så att det glider lika mjukt oavsett hur mycket som fälls ihop.
-    var ms = Math.round(Math.min(760, Math.max(380, 320 + Math.abs(h1 - h0) * 0.25)));
-    var ease = "cubic-bezier(.45,0,.2,1)";
-    // Det som försvinner lämnar en kopia som tonas ut, det som dyker upp tonas in.
-    var ghosts = [];
-    kids.forEach(function (k, i) {
-      var now = k.offsetParent !== null, was = before[i];
-      if (!was && now) k.classList.add("ss-in");
-      if (was && !now) {
-        var g = k.cloneNode(true);
-        g.removeAttribute("id");
-        g.removeAttribute("hidden");
-        g.querySelectorAll("[id]").forEach(function (e) { e.removeAttribute("id"); });
-        // Kopians fält får inga namn, så att de inte blandas ihop med de riktiga radioknapparna.
-        g.querySelectorAll("[name]").forEach(function (e) { e.removeAttribute("name"); });
-        g.querySelectorAll("[for]").forEach(function (e) { e.removeAttribute("for"); });
-        g.setAttribute("aria-hidden", "true");
-        g.setAttribute("inert", "");
-        g.classList.add("ss-ghost");
-        g.style.top = was.top + "px"; g.style.left = was.left + "px"; g.style.width = was.width + "px";
-        form.appendChild(g);
-        ghosts.push(g);
-      }
+    var y1 = movers.map(function (m) { return m.getBoundingClientRect().top; });
+    var dist = 0;
+    movers.forEach(function (m, i) {
+      var d = y0[i] - y1[i];
+      if (Math.abs(d) < 1) return;
+      dist = Math.max(dist, Math.abs(d));
+      m.style.transition = "none";
+      m.style.transform = "translateY(" + d + "px)";
     });
-    // Låt inte webbläsaren flytta sidan efter innehållet nedanför medan höjden glider.
-    document.documentElement.style.overflowAnchor = "none";
-    form.style.alignContent = "start"; // annars sträcks rutan ut till den gamla höjden
-    form.style.height = h0 + "px";
-    form.style.clipPath = "inset(-40px -40px 0 -40px)";
-    form.offsetHeight; // starta övergången från den gamla höjden
-    form.style.transition = "height " + ms + "ms " + ease;
-    form.style.height = h1 + "px";
-    if (introP && ih0 !== ih1) {
-      introP.style.overflow = "hidden";
-      introP.style.height = ih0 + "px";
-      introP.offsetHeight;
-      introP.style.transition = "height " + ms + "ms " + ease;
-      introP.style.height = ih1 + "px";
-    }
-    var t = setTimeout(done, ms + 80);
+    kids.forEach(function (k, i) { if (!shown[i] && k.offsetParent !== null) k.classList.add("ss-in"); });
+    var ms = Math.round(Math.min(620, Math.max(360, 300 + dist * 0.18)));
+    document.body.offsetHeight; // starta från den gamla platsen
+    movers.forEach(function (m) {
+      if (!m.style.transform) return;
+      m.style.transition = "transform " + ms + "ms cubic-bezier(.25,.8,.25,1)";
+      m.style.transform = "";
+    });
+    var t = setTimeout(done, ms + 60);
     function done() {
       clearTimeout(t);
       settingsAnimEnd = null;
-      form.style.height = form.style.clipPath = form.style.transition = form.style.alignContent = "";
-      form.style.position = oldPos;
-      if (introP) introP.style.height = introP.style.overflow = introP.style.transition = "";
-      document.documentElement.style.overflowAnchor = "";
-      ghosts.forEach(function (g) { g.remove(); });
+      movers.forEach(function (m) { m.style.transition = m.style.transform = ""; });
       kids.forEach(function (k) { k.classList.remove("ss-in"); });
     }
     settingsAnimEnd = done;
