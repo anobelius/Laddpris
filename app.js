@@ -782,7 +782,7 @@
     var areaVat = !areaVatBox || areaVatBox.checked;
     var name = s.car === "custom" ? "Annan bil, " + num(s.battery) + "\u00a0kWh" : carLabel(s.car).replace(/ \(\d{4}[^)]*\)$/, "");
     var ct = s.contract === "fixed" ? "Fast pris" + (s.contractFixed ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : "")
-      : s.contract === "month" ? "Månadspris" : "Timpris";
+      : s.contract === "month" ? "Månadspris" : "Kvartspris";
     var chips = [
       // Följer rutan "Visa priserna inkl. moms" under elområdena, som rutorna där gör.
       ["area", s.area ? s.area + (city ? " " + city.textContent : "") : "Välj elområde", s.area && cur ? ore(cur.spot * (areaVat ? 1.25 : 1)) + (areaVat ? " inkl. moms" : " exkl. moms") : ""],
@@ -1205,7 +1205,7 @@
         var diff = cost - best.cost;
         var b = document.createElement("strong");
         b.textContent = kr(Math.abs(diff)) + (diff >= 0 ? " mindre" : " mer");
-        summary.append("Med timpris hade den kostat " + kr(best.cost) + " " +
+        summary.append("Med kvartspris hade den kostat " + kr(best.cost) + " " +
           (best.start.getTime() <= now + 1000 ? "nu" : dayWord(best.start, data.today) + " kl. " + hm(best.start)) + ", alltså ", b, ". ");
       }
       summary.append(info + ".");
@@ -1214,7 +1214,7 @@
       ? "Kostnaden räknas på ditt fasta elpris plus " + num(s.fees, 1) + " öre/kWh för nätavgift, energiskatt och påslag. Ingår påslaget redan i ditt fasta pris, sänk det beloppet under Laddning."
       : "Kostnaden räknas på månadens snittpris hittills" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
         " öre/kWh för nätavgift, energiskatt och påslag. Det slutliga månadspriset blir klart när månaden är slut.";
-    $("best-title").textContent = "Med timpris";
+    $("best-title").textContent = "Med kvartspris";
     setRemind(null);
     if (best) {
       setVal($("cost-best"), best.cost, kr);
@@ -1499,7 +1499,7 @@
     if (st) { smart = st.smart * 1.25; avg = st.avg * 1.25; }
     var mine = s.contract === "fixed" ? 2 : s.contract === "month" ? 1 : 0;
     var rows = [
-      { name: "Timpris + smart laddning", desc: "Laddar under dygnets billigaste timmar", price: smart },
+      { name: "Kvartspris + smart laddning", desc: "Laddar under dygnets billigaste timmar", price: smart },
       { name: "Rörligt månadspris", desc: st ? "Snittet de senaste 30 dagarna" : "Ungefär dygnets snittpris", price: avg },
       { name: "Fast pris", desc: !fixedOre ? "Välj Fast pris under Elavtal och fyll i ett pris för att jämföra" : mine === 2 ? "Ditt pris" : "Priset du fyllt i under Elavtal",
         price: fixedOre ? fixedOre / 100 : null }
@@ -1564,10 +1564,10 @@
       if (other.month != null && rows[0].month <= other.month) {
         var diff = other.month - rows[0].month;
         b1.textContent = "ca " + krHel(diff) + " mindre i månaden";
-        out.append(when + " hade timpris med smart laddning kostat ", b1, " (" + krHel(diff * 12) + " per år) än " + otherName + ".");
+        out.append(when + " hade kvartspris med smart laddning kostat ", b1, " (" + krHel(diff * 12) + " per år) än " + otherName + ".");
       } else if (other.month != null) {
         b1.textContent = "ca " + krHel(rows[0].month - other.month) + " mer i månaden";
-        out.append(when + " hade timpris med smart laddning kostat ", b1, " än " + otherName + ".");
+        out.append(when + " hade kvartspris med smart laddning kostat ", b1, " än " + otherName + ".");
       } else {
         out.textContent = "Fyll i ditt fasta pris för att jämföra.";
       }
@@ -1575,7 +1575,7 @@
     $("compare-note").textContent = (monthKwh
       ? "Uppskattning för " + num(monthKwh, 0) + " kWh i månaden" + extrasText(s)
       : "Fyll i din körsträcka under Inställningar, så räknar vi på din månadsförbrukning") + (!monthKwh ? ". " : st ? ", räknat på elpriserna i " + s.area + " de senaste " + st.n + " dagarna. " : ", som om varje dag hade samma priser som idag. ") +
-      "Smart laddning betyder att bilen laddar när det är billigast – laddar du direkt när du kommer hem blir timpris dyrare. " +
+      "Smart laddning betyder att bilen laddar när det är billigast – laddar du direkt när du kommer hem blir kvartspris dyrare. " +
       "Priserna är inkl. moms men utan nätavgift, energiskatt och elhandlarens påslag och månadsavgift, " +
       "som skiljer sig mellan elbolag.";
   }
