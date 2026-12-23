@@ -896,6 +896,31 @@
     if ($("car-clear")) $("car-clear").hidden = noCar;
     if ($("ready-clear")) $("ready-clear").hidden = !s.ready;
     if ($("ready")) $("ready").parentNode.classList.toggle("is-empty", !$("ready").value);
+    // Bilens inbyggda laddare sätter taket: tona ner effekter som inte gör skillnad, och förklara
+    // när den valda effekten är högre än bilen klarar.
+    var capCar = findCar(s.car), capDc = s.powerSel === "custom" && s.powerDc;
+    form.querySelectorAll('input[name="power-pick"]').forEach(function (r) {
+      var v = Number(r.value);
+      r.closest("label").classList.toggle("over", !!capCar && !capDc && !r.checked && v > 0 && carPower(v, capCar) < v);
+    });
+    var capEl = $("power-cap");
+    if (capEl) {
+      var limited = !!capCar && !capDc && s.power < s.powerRaw;
+      capEl.hidden = !limited;
+      capEl.textContent = "";
+      if (limited) {
+        var capB = document.createElement("strong");
+        if (capCar.fas === 1) {
+          // Enfasbilar tar bara en av laddboxens tre faser.
+          capB.textContent = capCar.brand + " " + capCar.model + " laddar bara på en fas.";
+          capEl.append(capB, " Med " + num(s.powerRaw) + "\u00a0kW blir det därför " + num(s.power) + "\u00a0kW.");
+        } else {
+          capB.textContent = capCar.brand + " " + capCar.model + " laddar högst " + num(s.power) + "\u00a0kW hemma.";
+          capEl.append(capB, " Med " + num(s.powerRaw) + "\u00a0kW blir laddtiden densamma som med " + num(s.power) +
+            "\u00a0kW, eftersom bilens inbyggda laddare sätter taket.");
+        }
+      }
+    }
     $("fees-hint").textContent = s.feesGuess
       ? "Tomt fält = ca " + FEES_GUESS + " öre/kWh. Fyll i ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter."
       : $("fees").value === $("fees").defaultValue

@@ -1390,3 +1390,9 @@ html[data-theme="dark"] .ls-kw.fast { color: #fdba74; }
 html[data-theme="dark"] .ls-tag.ls-kw.fast { color: #fdba74; }
 .ls-tag.fast-txt { border-color: color-mix(in srgb, #c2410c 35%, transparent); color: #9a3412; }
 html[data-theme="dark"] .ls-tag.fast-txt { color: #fdba74; }
+
+/* Laddeffekt över bilens tak: nedtonad knapp och en förklaring under knapparna */
+.power-seg label.over span { opacity: .5; }
+.power-cap { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--brand) 9%, transparent); font-size: .9rem; color: var(--text); }
+.power-cap[hidden] { display: none; }
+.power-cap strong { color: var(--brand-dark); }
