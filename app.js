@@ -965,8 +965,12 @@
     var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + "\u00a0kW" +
       (s.power < s.powerRaw ? " (bilen klarar inte mer)" : "");
 
+    // Morgondagens priser saknas (före ca kl. 13): nattens priser är okända, så förslaget gäller bara
+    // det som syns hittills. Inte när klartiden ligger inom de priser som redan syns – då spelar natten ingen roll.
+    var lastEnd = slots.length ? slots[slots.length - 1].end.getTime() : 0;
+    var unsure = !data.hasTomorrow && !(ready && (ready.tooLate || ready.at.getTime() <= lastEnd));
     $("now-title").textContent = "Ladda nu";
-    $("best-title").textContent = "Billigast idag/i natt";
+    $("best-title").textContent = unsure ? "Billigast hittills idag" : "Billigast idag/i natt";
     setSingle(false);
     if (s.contract !== "hour") {
       renderContract(s, data, slots, now, energy, best, info);
@@ -1021,8 +1025,8 @@
       } else {
         // Billigast att ladda direkt: ett kort i stället för två med samma belopp.
         setSingle(true);
-        $("best-title").textContent = ready && ready.tooLate ? "Ladda nu – snabbast klar" : "Ladda nu";
-        $("best-level").hidden = !!(ready && ready.tooLate);
+        $("best-title").textContent = ready && ready.tooLate ? "Ladda nu – snabbast klar" : unsure ? "Billigast hittills idag" : "Ladda nu";
+        $("best-level").hidden = !!(ready && ready.tooLate) || unsure;
         summary.textContent = info + ".";
       }
       setRemind(best.start.getTime() > now + 1000
@@ -1036,12 +1040,17 @@
         summary.append(" Starta senast " + dayWord(ready.latest, data.today) + " kl. " + hm(ready.latest) +
           " för att bilen ska vara klar " + readyDay(ready.at, data.today) + " kl. " + s.ready + ".");
       }
-      // Morgondagens priser saknas: natten kan bli billigare än något som syns nu.
-      // (inte när klartiden ligger inom de priser som redan syns – då spelar natten efter ingen roll)
-      var lastEnd = slots.length ? slots[slots.length - 1].end.getTime() : 0;
-      if (!data.hasTomorrow && !(ready && (ready.tooLate || ready.at.getTime() <= lastEnd))) {
-        summary.append(" Morgondagens priser kommer " + (hourOf(new Date(now)) < 13 ? "runt kl. 13" : "snart") +
-          " – titta igen då, för natten kan bli billigare.");
+      // Nattens priser saknas: säg det först, så att förslaget inte läses som säkert.
+      // Okt–feb var natten billigare än dagens bästa tid ca 3 dagar av 4; mars–sep oftast mitt på dagen.
+      if (unsure) {
+        var month = Number(data.today.slice(5, 7));
+        var wait = document.createElement("span");
+        wait.className = "summary-wait";
+        wait.textContent = "Priserna för natten och imorgon kommer " + (hourOf(new Date(now)) < 13 ? "runt kl. 13" : "snart") + ". " +
+          (month >= 3 && month <= 9
+            ? "Natten kan bli billigare, men så här års är det ofta billigast mitt på dagen."
+            : "Kan du vänta, titta igen då – på vintern är natten oftast billigare.");
+        summary.prepend(wait);
       }
     } else {
       $("cost-best").removeAttribute("data-v");
