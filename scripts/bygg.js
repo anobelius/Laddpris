@@ -586,7 +586,7 @@ function calculator(area) {
       </div>
       <p class="hint save-tip car-only">Dina val sparas i webbläsaren. Lägg sidan på hemskärmen, så ser du direkt nästa gång när det är billigast att ladda.</p>
 
-      ${ad("Hitta ett elavtal med timpris", "Jämför elavtal och se vad du kan spara på laddningen.")}
+      ${ad("Hitta ett elavtal med kvartspris", "Jämför elavtal och se vad du kan spara på laddningen.")}
 
       <article class="card" id="month-card" hidden>
         <h2>Elpriset per månad</h2>
@@ -732,7 +732,7 @@ written.push(page({
       <h2>Så laddar du billigare</h2>
       <ol class="steps">
         <li><strong>Ladda när elen är billig.</strong> Elpriset ändras varje kvart. Ofta är det billigast på natten, men inte alltid – ${NAME} visar när.</li>
-        <li><strong>Ha ett elavtal som följer timpriset.</strong> Med ett tim- eller kvartsprisavtal betalar du det faktiska priset när du laddar.</li>
+        <li><strong>Ha ett elavtal som följer kvartspriset.</strong> Med ett kvartsprisavtal betalar du det faktiska priset när du laddar.</li>
         <li><strong>Schemalägg laddningen.</strong> Ställ in starttiden i bilens app eller i laddboxen så sköts det automatiskt.</li>
       </ol>
       <p><a href="guide.html">Läs hela guiden: så laddar du elbilen billigast →</a></p>
@@ -960,7 +960,7 @@ const FAQ_TOMORROW = [
 
 written.push(page({
   file: "elpris-imorgon.html",
-  title: `Elpris imorgon – Timpris för SE1, SE2, SE3 och SE4 | ${NAME}`,
+  title: `Elpris imorgon – kvartspriser för SE1, SE2, SE3 och SE4 | ${NAME}`,
   description: "Se morgondagens elpris timme för timme i ditt elområde. Billigaste och dyraste timmen, snittpris och jämförelse med idag för SE1–SE4.",
   active: "",
   scripts: `\n  <script src="${ver("prisgraf.js")}"></script>\n  <script src="${ver("imorgon.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`,
@@ -1012,7 +1012,7 @@ written.push(page({
       <p class="hint" id="table-note"></p>
     </article>
 
-    ${adBox("elavtal", "Vill du betala timpris?", "Med ett timprisavtal betalar du det faktiska priset – och kan flytta förbrukningen till billiga timmar.")}
+    ${adBox("elavtal", "Vill du betala kvartspris?", "Med ett kvartsprisavtal betalar du det faktiska priset – och kan flytta förbrukningen till billiga timmar.")}
 
     <section class="more">
       <h2>Ladda elbilen när det är billigast</h2>
@@ -1126,7 +1126,7 @@ written.push(page({
       <ul class="cmp-rows" id="brf-rows" data-needs-car></ul>
       <p class="hint">Fyll i det pris och den eventuella månadsavgift som din förening eller laddoperatör tar. Betalar du bara en fast månadsavgift, sätt priset till 0. Publik snabbladdning kostar ofta flera kronor per kWh – kontrollera priset hos din laddoperatör.</p>
     </div>
-    <p>Har föreningen timpris kan det löna sig att ladda på natten. Se <a href="./">när det är billigast idag</a>.</p>
+    <p>Har föreningen kvartspris kan det löna sig att ladda på natten. Se <a href="./">när det är billigast idag</a>.</p>
 
     ${adBox("laddbox", "Jämför laddboxar och installation", "Få priser på laddbox inklusive installation från flera leverantörer.")}
 
@@ -1272,7 +1272,7 @@ if (HIST) {
     </div>
     ${lastYear ? `<p>Under ${lastYear.k} var snittpriset i SE3 ungefär ${o(lastYear.v.SE3)} öre/kWh inklusive moms, jämfört med ${o(y2022.v.SE3)} öre under krisåret 2022.</p>` : ""}
 
-    ${ad("Betala rätt pris för elen", "Med timpris följer du elpriset och kan ladda när det är billigast. Jämför elavtal.")}
+    ${ad("Betala rätt pris för elen", "Med kvartspris följer du elpriset och kan ladda när det är billigast. Jämför elavtal.")}
 
     <h2 id="varfor">Därför varierar elpriset</h2>
     <ul>
@@ -1425,7 +1425,7 @@ written.push(page({
     </div>
     <p>Elbilen sparar alltså runt 11 000–12 000 kronor om året i drivmedel i det här exemplet. Laddar du på de billigaste timmarna blir skillnaden större – se <a href="./">när elen är billigast idag</a>.</p>
 
-    ${ad("Sänk elpriset för laddningen", "Med ett elavtal med timpris kan du ladda när elen är som billigast. Jämför elavtal.")}
+    ${ad("Sänk elpriset för laddningen", "Med ett elavtal med kvartspris kan du ladda när elen är som billigast. Jämför elavtal.")}
 
     <h2 id="varfor">Varför är elbilen billigare att köra?</h2>
     <ul>
@@ -1773,10 +1773,10 @@ written.push(page({
 // ---------- Elavtal för elbilen ----------
 
 const FAQ_AVTAL = [
-  ["Lönar sig timpris med elbil?",
-    "Oftast, om bilen laddar när elen är billig – vanligen på natten. Elbilen är en stor förbrukning som går att flytta i tid, och det är just det timpris belönar. Laddar du direkt när du kommer hem på kvällen blir vinsten mindre, och ibland kan timpris bli dyrare än månadspris."],
-  ["Vad är skillnaden mellan rörligt månadspris och timpris?",
-    "Med timpris betalar du elbörsens pris för varje timme (numera varje kvart) när du använder elen. Med rörligt månadspris betalar du ett snitt för hela månaden, och då spelar det ingen roll när på dygnet du laddar."],
+  ["Lönar sig kvartspris med elbil?",
+    "Oftast, om bilen laddar när elen är billig – vanligen på natten. Elbilen är en stor förbrukning som går att flytta i tid, och det är just det kvartspris belönar. Laddar du direkt när du kommer hem på kvällen blir vinsten mindre, och ibland kan kvartspris bli dyrare än månadspris."],
+  ["Vad är skillnaden mellan rörligt månadspris och kvartspris?",
+    "Med kvartspris betalar du elbörsens pris för varje kvart när du använder elen. Med rörligt månadspris betalar du ett snitt för hela månaden, och då spelar det ingen roll när på dygnet du laddar."],
   ["Kan jag ha fast pris och ändå tjäna på att ladda på natten?",
     "Elpriset blir detsamma, men nätavgiften kan påverkas. Har ditt nätbolag effektavgift eller tidstariff blir det billigare att ladda på natten och med lagom effekt, oavsett elavtal."],
   ["Kan jag byta elavtal när jag vill?",
@@ -1787,8 +1787,8 @@ const FAQ_AVTAL = [
 
 written.push(page({
   file: "elavtal-elbil.html",
-  title: `Timpris, månadspris eller fast pris för elbilen? | ${NAME}`,
-  description: "Vilket elavtal passar när du laddar elbilen hemma? Så skiljer sig timpris, rörligt månadspris och fast pris – och när timpris lönar sig.",
+  title: `Kvartspris, månadspris eller fast pris för elbilen? | ${NAME}`,
+  description: "Vilket elavtal passar när du laddar elbilen hemma? Så skiljer sig kvartspris, rörligt månadspris och fast pris – och när kvartspris lönar sig.",
   active: "guide",
   jsonld: {
     "@context": "https://schema.org",
@@ -1796,12 +1796,12 @@ written.push(page({
     mainEntity: FAQ_AVTAL.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
   },
   body: `  <main class="wrap prose">
-    <h1>Timpris, månadspris eller fast pris för elbilen?</h1>
+    <h1>Kvartspris, månadspris eller fast pris för elbilen?</h1>
     <p class="lead">Elbilen blir ofta hushållets största elförbrukare. Vilket elavtal som passar bäst beror mest på en sak: om bilen kan ladda när elen är billig.</p>${updatedLine("elavtal-elbil.html")}
 
     <nav class="toc" aria-label="Innehåll">
       <a href="#avtalen">De tre avtalen</a>
-      <a href="#timpris">När lönar sig timpris?</a>
+      <a href="#kvartspris">När lönar sig kvartspris?</a>
       <a href="#natet">Nätavgiften spelar också roll</a>
       <a href="#rakna">Räkna på ditt avtal</a>
       <a href="#fragor">Vanliga frågor</a>
@@ -1815,14 +1815,14 @@ written.push(page({
     </ul>
     <p>Till alla avtal kommer elhandlarens påslag och månadsavgift, energiskatt, moms och nätavgiften till ditt nätbolag.</p>
 
-    <h2 id="timpris">När lönar sig timpris?</h2>
-    <p>Timpris lönar sig när bilen laddar under dygnets billigaste timmar. En bil som står parkerad över natten behöver sällan mer än några timmar för att fylla på en dags körning, och det är ofta då priset är som lägst.</p>
+    <h2 id="kvartspris">När lönar sig kvartspris?</h2>
+    <p>Kvartspris lönar sig när bilen laddar under dygnets billigaste timmar. En bil som står parkerad över natten behöver sällan mer än några timmar för att fylla på en dags körning, och det är ofta då priset är som lägst.</p>
     <ul>
       <li><strong>Ladda schemalagt.</strong> Starta laddningen på natten i bilen eller laddboxen i stället för direkt när du kommer hem.</li>
       <li><strong>Skillnaden är störst i södra Sverige.</strong> I SE3 och SE4 varierar priset mer under dygnet än i norr, särskilt på vintern.</li>
-      <li><strong>Laddar du alltid på kvällen</strong> kan timpris bli dyrare än månadspris, eftersom kvällen ofta hör till dygnets dyraste timmar.</li>
+      <li><strong>Laddar du alltid på kvällen</strong> kan kvartspris bli dyrare än månadspris, eftersom kvällen ofta hör till dygnets dyraste timmar.</li>
     </ul>
-    <p>Har du fast pris eller månadspris i dag kan du se i <a href="./">kalkylatorn</a> vad samma laddning hade kostat med timpris de senaste 30 dagarna.</p>
+    <p>Har du fast pris eller månadspris i dag kan du se i <a href="./">kalkylatorn</a> vad samma laddning hade kostat med kvartspris de senaste 30 dagarna.</p>
 
     <h2 id="natet">Nätavgiften spelar också roll</h2>
     <p>Nätavgiften betalar du till nätbolaget där du bor, och den påverkas inte av vilket elavtal du har. Hos vissa nätbolag beror den ändå på <em>när</em> du laddar:</p>
@@ -1833,7 +1833,7 @@ written.push(page({
     <p>Har ditt nätbolag något av detta kan det löna sig att ladda på natten även med fast pris eller månadspris.</p>
 
     <h2 id="rakna">Räkna på ditt avtal</h2>
-    <p>Välj ditt elavtal i <a href="./">kalkylatorns</a> inställningar – har du redan valt bil trycker du på <strong>Ändra</strong>. Med månadspris hämtar vi månadens snittpris hittills, och med fast pris skriver du in priset i ditt avtal. Kalkylatorn visar då vad laddningen kostar och vad den hade kostat med timpris.</p>
+    <p>Välj ditt elavtal i <a href="./">kalkylatorns</a> inställningar – har du redan valt bil trycker du på <strong>Ändra</strong>. Med månadspris hämtar vi månadens snittpris hittills, och med fast pris skriver du in priset i ditt avtal. Kalkylatorn visar då vad laddningen kostar och vad den hade kostat med kvartspris.</p>
     <p>Vill du se hur priset har varierat över tid finns <a href="elpris-historik.html">elprishistoriken</a>.</p>
 
     <h2 id="fragor">Vanliga frågor</h2>
@@ -1890,7 +1890,7 @@ written.push(page({
       <li><strong>Säkrare.</strong> Ett vanligt uttag är inte byggt för att leverera hög ström i många timmar. En laddbox har rätt skydd och kopplas in med en fast installation.</li>
       <li><strong>Snabbare.</strong> 11 kW laddar ungefär fem gånger snabbare än ett vanligt uttag på 2,3 kW.</li>
       <li><strong>Billigare.</strong> Med högre effekt hinner du ladda under nattens billigaste timmar, och laddförlusterna blir oftast lägre.</li>
-      <li><strong>Smartare.</strong> De flesta laddboxar kan schemaläggas, styras efter timpriset och balansera mot husets övriga förbrukning.</li>
+      <li><strong>Smartare.</strong> De flesta laddboxar kan schemaläggas, styras efter kvartspriset och balansera mot husets övriga förbrukning.</li>
     </ul>
 
     <h2 id="effekt">Vilken effekt behöver du?</h2>
@@ -1938,7 +1938,7 @@ written.push(page({
     <h2 id="smart">Smarta funktioner som sparar pengar</h2>
     <ul>
       <li><strong>Schemaläggning:</strong> starta laddningen när elen är billig, till exempel på natten.</li>
-      <li><strong>Timprisstyrning:</strong> vissa laddboxar och appar väljer automatiskt de billigaste timmarna. Det lönar sig om du har ett tim- eller kvartsprisavtal.</li>
+      <li><strong>Kvartsprisstyrning:</strong> vissa laddboxar och appar väljer automatiskt de billigaste timmarna. Det lönar sig om du har ett kvartsprisavtal.</li>
       <li><strong>Lastbalansering:</strong> sänker effekten när huset drar mycket ström, så att säkringen inte löser ut och en eventuell <a href="effektavgift.html">effektavgift</a> hålls nere.</li>
       <li><strong>App och statistik:</strong> se hur mycket du laddat och vad det kostat.</li>
     </ul>
@@ -1950,7 +1950,7 @@ written.push(page({
       <li>Vilken effekt klarar bilens inbyggda laddare?</li>
       <li>Vilken huvudsäkring har huset – behövs lastbalansering?</li>
       <li>Fast kabel eller uttag (Typ 2)? Fast kabel är smidigt, uttag passar flera bilar.</li>
-      <li>Vill du kunna styra laddningen efter timpriset?</li>
+      <li>Vill du kunna styra laddningen efter kvartspriset?</li>
       <li>Bor du i bostadsrätt? Prata med föreningen innan du gör något – läs <a href="ladda-bostadsratt.html">guiden om laddning i bostadsrätt</a>.</li>
       <li>Begär offert från flera behöriga elinstallatörer.</li>
     </ol>
@@ -2014,10 +2014,10 @@ written.push(page({
     <p>En elbil står oftast parkerad många timmar i sträck, så du kan nästan alltid välja de billigaste timmarna. <a href="./">Kalkylatorn</a> visar vilket laddfönster som är billigast idag och i natt.</p>
 
     <h2 id="elavtal">2. Välj ett elavtal som följer priset</h2>
-    <p>För att tjäna på billiga timmar behöver du ett elavtal där du betalar det faktiska priset när du använder elen – ett så kallat tim- eller kvartsprisavtal. Med ett vanligt rörligt avtal betalar du i stället ett snittpris för hela månaden, och med fast pris samma pris hela tiden. Då spelar det ingen roll för din kostnad när du laddar.</p>
-    <p>Kör du mycket och kan ladda på natten är ett timprisavtal ofta det billigaste alternativet. Jämför avtalens påslag och månadsavgifter innan du byter. I <a href="./#compare-card">kalkylatorn</a> kan du räkna på om timpris lönar sig för dig jämfört med ditt nuvarande pris. <a href="elavtal-elbil.html">Läs mer om att välja elavtal →</a></p>
+    <p>För att tjäna på billiga timmar behöver du ett elavtal där du betalar det faktiska priset när du använder elen – ett så kallat kvartsprisavtal. Med ett vanligt rörligt avtal betalar du i stället ett snittpris för hela månaden, och med fast pris samma pris hela tiden. Då spelar det ingen roll för din kostnad när du laddar.</p>
+    <p>Kör du mycket och kan ladda på natten är ett kvartsprisavtal ofta det billigaste alternativet. Jämför avtalens påslag och månadsavgifter innan du byter. I <a href="./#compare-card">kalkylatorn</a> kan du räkna på om kvartspris lönar sig för dig jämfört med ditt nuvarande pris. <a href="elavtal-elbil.html">Läs mer om att välja elavtal →</a></p>
 
-    ${ad("Hitta ett billigare elavtal", "Jämför elavtal med timpris och se vad du kan spara.")}
+    ${ad("Hitta ett billigare elavtal", "Jämför elavtal med kvartspris och se vad du kan spara.")}
 
     <h2 id="schemalagg">3. Schemalägg laddningen</h2>
     <p>Du behöver inte gå ut och koppla in bilen mitt i natten. De flesta elbilar och laddboxar låter dig ställa in när laddningen ska starta eller vara klar. Vissa elbolag och laddboxar erbjuder också smart laddning som automatiskt väljer de billigaste timmarna.</p>
@@ -2040,7 +2040,7 @@ written.push(page({
     <h2 id="fler-guider">Fler guider</h2>
     <ul class="guide-list">
       <li><a href="laddbox.html">Laddbox – vilken ska du välja?</a></li>
-      <li><a href="elavtal-elbil.html">Timpris, månadspris eller fast pris?</a></li>
+      <li><a href="elavtal-elbil.html">Kvartspris, månadspris eller fast pris?</a></li>
       <li><a href="effektavgift.html">Effektavgift och elbil</a></li>
       <li><a href="ladda-bostadsratt.html">Ladda elbil i bostadsrätt</a></li>
       <li><a href="elbil-vinter.html">Elbil på vintern</a></li>
@@ -2064,7 +2064,7 @@ written.push(page({
     <p class="lead">${NAME} är ett gratis verktyg som hjälper dig att ladda elbilen när elen är som billigast.</p>
 
     <h2>Så fungerar det</h2>
-    <p>Varje dag hämtar sajten dagens spotpriser för ditt elområde (SE1–SE4) och, när de har publicerats runt kl. 13, även morgondagens priser. Utifrån bilens batteristorlek, laddnivåerna du väljer och laddeffekten räknar ${NAME} ut hur mycket energi som behövs, vad det kostar att börja ladda direkt och vilket sammanhängande laddfönster som blir billigast idag och i natt. Har du månadspris eller fast pris i stället för timpris kan du välja det, så räknar kalkylatorn med ditt pris och visar vad samma laddning hade kostat med timpris.</p>
+    <p>Varje dag hämtar sajten dagens spotpriser för ditt elområde (SE1–SE4) och, när de har publicerats runt kl. 13, även morgondagens priser. Utifrån bilens batteristorlek, laddnivåerna du väljer och laddeffekten räknar ${NAME} ut hur mycket energi som behövs, vad det kostar att börja ladda direkt och vilket sammanhängande laddfönster som blir billigast idag och i natt. Har du månadspris eller fast pris i stället för kvartspris kan du välja det, så räknar kalkylatorn med ditt pris och visar vad samma laddning hade kostat med kvartspris.</p>
     <p>Elpriserna sätts numera per kvart. ${NAME} använder kvartspriserna i beräkningen när de finns, och timpriser annars.</p>
 
     <h2>Var kommer elpriserna ifrån?</h2>
