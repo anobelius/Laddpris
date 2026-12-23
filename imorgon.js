@@ -32,7 +32,7 @@
     }).format(new Date(Date.UTC(p[0], p[1] - 1, p[2], 12)));
   }
 
-  function ore(v) { return Math.round(v * 100).toLocaleString("sv-SE") + "\u00a0öre"; }
+  function ore(v) { return (Math.round(v * 100) + 0).toLocaleString("sv-SE") + "\u00a0öre"; }
 
   function fetchDay(area, iso) {
     var url = API + iso.slice(0, 4) + "/" + iso.slice(5) + "_" + area + ".json";
@@ -96,7 +96,8 @@
     var token = render.token = (render.token || 0) + 1;
     // Morgondagens priser publiceras runt kl. 13: fråga inte innan kl. 12 (det ger bara 404-fel).
     var hourNow = +new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date());
-    var askTomorrow = hourNow >= 12 ? fetchDay(area, tomorrow) : Promise.resolve(null);
+    // Går morgondagens priser inte att hämta visas dagens i stället för ett fel.
+    var askTomorrow = hourNow >= 12 ? fetchDay(area, tomorrow).catch(function () { return null; }) : Promise.resolve(null);
     Promise.all([askTomorrow, fetchDay(area, today)]).then(function (res) {
       if (token !== render.token) return; // ett nyare val hann före
       var rowsT = res[0], rowsI = res[1];

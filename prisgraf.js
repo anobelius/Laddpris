@@ -16,7 +16,7 @@
   var uid = 0;
 
   function hm(d) { return hourFmt.format(d); }
-  function ore(p) { return Math.round(p * 100).toLocaleString("sv-SE") + " öre"; }
+  function ore(p) { return (Math.round(p * 100) + 0).toLocaleString("sv-SE") + " öre"; }
   function el(name, attrs, parent) {
     var e = document.createElementNS(NS, name);
     for (var k in attrs) e.setAttribute(k, attrs[k]);

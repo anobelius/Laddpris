@@ -97,6 +97,7 @@
   }
 
   function kr(v) {
+    if (Math.abs(v) < 0.005) v = 0; // annars skrivs små minusbelopp ut som "−0,00 kr"
     var abs = Math.abs(v);
     return v.toLocaleString("sv-SE", {
       style: "currency", currency: "SEK",
@@ -112,11 +113,11 @@
   }
 
   function krHel(v) {
-    return Math.round(v).toLocaleString("sv-SE") + "\u00a0kr";
+    return (Math.round(v) + 0).toLocaleString("sv-SE") + "\u00a0kr";
   }
 
   function ore(sekPerKwh) {
-    return Math.round(sekPerKwh * 100).toLocaleString("sv-SE") + "\u00a0öre";
+    return (Math.round(sekPerKwh * 100) + 0).toLocaleString("sv-SE") + "\u00a0öre";
   }
 
   function duration(hours) {
@@ -432,12 +433,14 @@
 
   // Laddeffekt med hänsyn till bilen. Laddboxens val: 2,3/3,7/7,4 kW är 1-fas,
   // 11 och 22 kW är 3-fas (16 resp. 32 A). En 1-fasbil får bara en fas av dem.
+  // En 2-fasbil (fas: 2, e-Golf och e-up!) får halva sin effekt från en 1-fasbox.
   function carPower(box, car) {
     if (!car || !car.ac) return box;
     if (car.fas === 1) {
       var perPhase = box === 11 ? 3.7 : box === 22 ? 7.4 : box;
       return Math.min(perPhase, car.ac);
     }
+    if (car.fas === 2 && box <= 7.4) return Math.min(box, car.ac / 2);
     return Math.min(box, car.ac);
   }
 
@@ -551,9 +554,10 @@
     if (s.contractFixedRaw) $("contract-fixed").value = s.contractFixedRaw;
     if (s.ready && $("ready") && /^\d\d:\d\d$/.test(s.ready)) $("ready").value = s.ready;
     if (s.milPerMonth > 0) $("cmp-mil").value = s.milPerMonth;
-    if (s.petrolRaw && s.petrolRaw !== "17") $("pm-petrol").value = s.petrolRaw; // 17 var standard före dec 2026
+    // 17, 18 (bensin) och 22 (diesel) var standard före 2026-12-23.
+    if (s.petrolRaw && s.petrolRaw !== "17" && s.petrolRaw !== "18") $("pm-petrol").value = s.petrolRaw;
     if (s.lpmRaw && s.lpmRaw !== "0.6") $("pm-lpm").value = s.lpmRaw; // 0,6 var standard före 2026-12-20
-    if (s.dieselRaw) $("pm-diesel").value = s.dieselRaw;
+    if (s.dieselRaw && s.dieselRaw !== "22") $("pm-diesel").value = s.dieselRaw;
     if (s.dpmRaw) $("pm-dpm").value = s.dpmRaw;
   }
 
@@ -920,6 +924,9 @@
           // Enfasbilar tar bara en av laddboxens tre faser.
           capB.textContent = capCar.brand + " " + capCar.model + " laddar bara på en fas.";
           capEl.append(capB, " Med " + num(s.powerRaw) + "\u00a0kW blir det därför " + num(s.power) + "\u00a0kW.");
+        } else if (capCar.fas === 2 && s.powerRaw <= 7.4) {
+          capB.textContent = capCar.brand + " " + capCar.model + " laddar på två faser.";
+          capEl.append(capB, " Med en 1-fasladdbox på " + num(s.powerRaw) + "\u00a0kW blir det därför högst " + num(s.power) + "\u00a0kW.");
         } else {
           capB.textContent = capCar.brand + " " + capCar.model + " laddar högst " + num(s.power) + "\u00a0kW hemma.";
           capEl.append(capB, " Med " + num(s.powerRaw) + "\u00a0kW blir laddtiden densamma som med " + num(s.power) +
@@ -1095,7 +1102,7 @@
         "Morgondagens priser kommer vanligtvis runt kl. 13. " + info + ".";
     }
 
-    updateShare(s, best || nowRun, data, now, nowRun);
+    updateShare(s, best || nowRun, data, now, nowRun, unsure || !!(ready && ready.tooLate));
 
     renderStats(slots, s, data);
     renderChart(slots, s, now, best, data);
@@ -1268,7 +1275,8 @@
 
   // Delning av resultatet: Dela (mobilens delningsmeny), WhatsApp, Facebook, e-post och kopiera.
   var share = { text: "", url: "https://www.elladda.nu/" };
-  function updateShare(s, run, data, now, nowRun) {
+  // unsure: nattens priser saknas eller klartiden hinns inte – då påstås inte att "nu" är billigast.
+  function updateShare(s, run, data, now, nowRun, unsure) {
     var car = findCar(s.car);
     var name = car ? car.brand + " " + car.model : "min elbil";
     var mine = car ? "min " + name : name;
@@ -1285,6 +1293,9 @@
       share.text = "Visste du att samma laddning kan kosta " + pct + " % mindre om du väntar? ⚡ " +
         (car ? "Min " + name : "Min elbil") + ": " + k(nowRun.cost) + " nu, " + k(run.cost) + " " +
         dayWord(run.start, data.today) + " kl. " + hm(run.start) + " 🔋 Se vad din bil kostar att ladda på Elladda.nu:";
+    } else if (run && !later && unsure) {
+      share.text = "Att ladda " + mine + " från " + s.from + " till " + s.to + " % kostar " + k(run.cost) +
+        " just nu ⚡ Se vad din bil kostar att ladda på Elladda.nu:";
     } else if (run && !later) {
       share.text = "Just nu är det billigast att ladda ⚡ " + s.from + " → " + s.to + " % i " + mine + " kostar " + k(run.cost) +
         ". Se när det är billigast för din elbil på Elladda.nu:";
@@ -1435,7 +1446,9 @@
     box.textContent = "";
     var h = document.createElement("strong");
     h.textContent = neg ? "Minuspris på elen!" : "Nästan gratis el!";
-    var lowest = Math.round(run.min).toLocaleString("sv-SE");
+    // Under 1 öre visas en värdesiffra (−0,3), så att det inte står "lägst −0 öre".
+    var lowest = Math.abs(run.min) < 0.95 ? run.min.toLocaleString("sv-SE", { maximumSignificantDigits: 1 })
+      : Math.round(run.min).toLocaleString("sv-SE");
     var txt = " " + when.charAt(0).toUpperCase() + when.slice(1) + " är elpriset " +
       (neg ? "under noll (lägst " + lowest + " öre/kWh)" : "under " + CHEAP_ORE + " öre/kWh (lägst " + lowest + " öre)") +
       ". Du betalar i princip bara nätavgift, skatt och påslag – ett bra tillfälle att ladda.";
@@ -1483,16 +1496,13 @@
   // Utan vald bil: billigaste 4 timmarna i följd (räcker ofta för en vanlig dags körning),
   // som en rad under diagrammet och markerat i diagrammet. Med bil visar resultatet laddfönstret.
   function bestWindow(slots, s, now) {
-    var hours = hourly(slots, spotOnly(s)).filter(function (h) { return h.end.getTime() > now; });
-    var best = null;
-    for (var k = 0; k + 4 <= hours.length; k++) {
-      var ok = true, sum = 0;
-      for (var j = 0; j < 4; j++) {
-        if (j && hours[k + j].start.getTime() !== hours[k + j - 1].end.getTime()) { ok = false; break; }
-        sum += hours[k + j].price;
-      }
-      if (ok && (!best || sum < best.sum)) best = { sum: sum, start: new Date(Math.max(hours[k].start.getTime(), now)), end: hours[k + 3].end };
-    }
+    // Kandidater: nu, eller början av varje kommande timme – alltid fulla 4 timmar.
+    var starts = [now], best = null;
+    hourly(slots, spotOnly(s)).forEach(function (h) { if (h.start.getTime() > now) starts.push(h.start.getTime()); });
+    starts.forEach(function (t) {
+      var r = simulate(slots, t, 4, { vat: s.vat, fees: 0, power: 1 }); // 1 kW i 4 h: kostnaden / 4 = snittpriset
+      if (r && (!best || r.cost < best.sum - 1e-9)) best = { sum: r.cost, start: r.start, end: r.end };
+    });
     return best;
   }
   function renderBestWindow(win, data, now) {
@@ -1628,6 +1638,7 @@
   }
 
   function kr2(v) {
+    if (Math.abs(v) < 0.005) v = 0;
     return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0kr";
   }
 

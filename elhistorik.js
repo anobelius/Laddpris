@@ -23,7 +23,7 @@
   function hourNow() {
     return Number(new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date()));
   }
-  function ore(v) { return Math.round(v).toLocaleString("sv-SE") + "\u00a0öre"; }
+  function ore(v) { return (Math.round(v) + 0).toLocaleString("sv-SE") + "\u00a0öre"; }
   function monthName(k) { return MONTHS[Number(k.slice(5)) - 1] + " " + k.slice(0, 4); }
   function settings() {
     try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {}; } catch (e) { return {}; }

@@ -17,13 +17,13 @@ const NAME = "Elladda.nu";
 const UPDATED = new Date().toISOString().slice(0, 10);
 // Senast uppdaterad på guiderna: ändra datumet när innehållet (regler, priser, fakta) ses över.
 const GUIDE_DATES = {
-  "guide.html": "2026-12-20",
+  "guide.html": "2026-12-23",
   "laddbox.html": "2026-12-20",
   "effektavgift.html": "2026-12-16",
   "elavtal-elbil.html": "2026-12-20",
   "ladda-bostadsratt.html": "2026-12-16",
-  "snabbladdning.html": "2026-12-17",
-  "elbil-eller-bensinbil.html": "2026-12-18",
+  "snabbladdning.html": "2026-12-23",
+  "elbil-eller-bensinbil.html": "2026-12-23",
   "elbil-vinter.html": "2026-12-21",
   "laddstationer.html": "2026-12-19"
 };
@@ -612,7 +612,7 @@ function calculator(area) {
         <form id="permil-form" class="cmp-form" autocomplete="off">
           <div class="field">
             <label class="label" for="pm-petrol">Bensinpris<span class="visually-hidden"> (kr/l)</span></label>
-            <div class="input-unit" style="--u:4"><input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="18" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+            <div class="input-unit" style="--u:4"><input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="18.4" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
           </div>
           <div class="field">
             <label class="label" for="pm-lpm">Bensinbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
@@ -620,7 +620,7 @@ function calculator(area) {
           </div>
           <div class="field">
             <label class="label" for="pm-diesel">Dieselpris<span class="visually-hidden"> (kr/l)</span></label>
-            <div class="input-unit" style="--u:4"><input id="pm-diesel" name="pm-diesel" type="number" min="0" max="50" step="0.1" value="22" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+            <div class="input-unit" style="--u:4"><input id="pm-diesel" name="pm-diesel" type="number" min="0" max="50" step="0.1" value="22.8" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
           </div>
           <div class="field">
             <label class="label" for="pm-dpm">Dieselbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
@@ -790,6 +790,7 @@ const PRICES = [1, 1.5, 2, 2.5]; // kr/kWh totalt
 // 11 och 22 kW är 3-fas; en bil som bara laddar på en fas får en fas av dem.
 const carPower = (box, c) => {
   if (c.fas === 1) return Math.min(box === 11 ? 3.7 : box === 22 ? 7.4 : box, c.ac);
+  if (c.fas === 2 && box <= 7.4) return Math.min(box, c.ac / 2);
   return Math.min(box, c.ac);
 };
 const hrs = (h) => {
@@ -809,7 +810,7 @@ for (const c of CARS) {
   const timeRows = [
     ["Vanligt uttag", 2.3, 2.3],
     ["Laddbox 1\u2011fas 16\u00a0A", 3.7, carPower(3.7, c)],
-    ...(c.fas === 1 ? [["Laddbox 1\u2011fas 32\u00a0A", 7.4, carPower(7.4, c)]] : []),
+    ...(c.fas ? [["Laddbox 1\u2011fas 32\u00a0A", 7.4, carPower(7.4, c)]] : []),
     ["Laddbox 3\u2011fas 16\u00a0A", 11, pBox],
     ...(c.ac >= 22 ? [["Laddbox 3\u2011fas 32\u00a0A", 22, carPower(22, c)]] : [])
   ];
@@ -866,7 +867,7 @@ for (const c of CARS) {
       </div>
 
       <h2>Hur lång tid tar det att ladda en ${name}?</h2>
-      <p>Ungefärlig laddtid hemma och på snabbladdare. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär 3,7 kW från en vanlig laddbox på 3 × 16 A (11 kW). För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det.` : ""} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
+      <p>Ungefärlig laddtid hemma och på snabbladdare. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär 3,7 kW från en vanlig laddbox på 3 × 16 A (11 kW). För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det.` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
       <div class="table-scroll">
         <table class="price-table lb-table lb-times">
           <thead><tr><th>Laddning</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
@@ -1331,11 +1332,11 @@ function pickBox(id, text) {
 
 const FAQ_EB = [
   ["Är det billigare att köra elbil än bensinbil?",
-    "Ja, räknat på drivmedel nästan alltid. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil med ett totalt elpris på 2 kr per kWh, inklusive laddförluster. En bensinbil som drar 0,65 liter per mil kostar runt 11,70 kr per mil med bensin för 18 kr litern (december 2026). Skillnaden minskar om du snabbladdar mycket."],
+    "Ja, räknat på drivmedel nästan alltid. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil med ett totalt elpris på 2 kr per kWh, inklusive laddförluster. En bensinbil som drar 0,65 liter per mil kostar runt 12 kr per mil med bensin för 18,40 kr litern (december 2026). Skillnaden minskar om du snabbladdar mycket."],
   ["Hur mycket sparar man per år med elbil?",
-    "Kör du 1 500 mil om året och laddar hemma sparar du ofta runt 11 000–12 000 kronor om året i drivmedel jämfört med en bensinbil, med priserna i december 2026. Använd räknaren på sidan för att räkna med din bil, din körsträcka och dagens elpris."],
+    "Kör du 1 500 mil om året och laddar hemma sparar du ofta runt 12 000 kronor om året i drivmedel jämfört med en bensinbil, med priserna i december 2026. Använd räknaren på sidan för att räkna med din bil, din körsträcka och dagens elpris."],
   ["Vad händer om man snabbladdar mycket?",
-    "Snabbladdning kostar ofta 5,50–7,50 kr per kWh utan abonnemang. Laddar du bara på snabbladdare kan elbilen kosta ungefär lika mycket per mil som en bensinbil. Läs mer i guiden om vad snabbladdning kostar."],
+    "Snabbladdning kostar ofta 5–7,50 kr per kWh utan abonnemang. Laddar du bara på snabbladdare kan elbilen kosta ungefär lika mycket per mil som en bensinbil. Läs mer i guiden om vad snabbladdning kostar."],
   ["Vilka andra kostnader skiljer sig?",
     "Elbilar har låg fordonsskatt och ingen malus, och servicen är ofta billigare eftersom det inte finns motorolja, avgassystem eller kamrem. Inköpspriset är däremot ofta högre, och försäkring och värdeminskning varierar mellan modeller. Jämför därför hela kostnaden för de bilar du funderar på."],
   ["Varför höjdes bensinpriset i december 2026?",
@@ -1391,7 +1392,7 @@ written.push(page({
         </div>
         <div class="field">
           <label class="label" for="eb-petrol">Bensinpris<span class="visually-hidden"> (kr/l)</span></label>
-          <div class="input-unit" style="--u:4"><input id="eb-petrol" type="number" min="0" max="50" step="0.1" value="18" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+          <div class="input-unit" style="--u:4"><input id="eb-petrol" type="number" min="0" max="50" step="0.1" value="18.4" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
         </div>
         <div class="field">
           <label class="label" for="eb-lpm">Bensinbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
@@ -1399,7 +1400,7 @@ written.push(page({
         </div>
         <div class="field">
           <label class="label" for="eb-diesel">Dieselpris<span class="visually-hidden"> (kr/l)</span></label>
-          <div class="input-unit" style="--u:4"><input id="eb-diesel" type="number" min="0" max="50" step="0.1" value="22" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+          <div class="input-unit" style="--u:4"><input id="eb-diesel" type="number" min="0" max="50" step="0.1" value="22.8" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
         </div>
         <div class="field">
           <label class="label" for="eb-dpm">Dieselbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
@@ -1419,12 +1420,12 @@ written.push(page({
         <thead><tr><th scope="col">Bil</th><th scope="col">Per mil</th><th scope="col">Per år</th></tr></thead>
         <tbody>
           <tr><td>Elbil, 1,8 kWh/mil (2 kWh/mil med laddförluster), el 2 kr/kWh</td><td>4,00 kr</td><td>6 000 kr</td></tr>
-          <tr><td>Bensinbil, 0,65 l/mil, 18 kr/l</td><td>11,70 kr</td><td>17 550 kr</td></tr>
-          <tr><td>Dieselbil, 0,55 l/mil, 22 kr/l</td><td>12,10 kr</td><td>18 150 kr</td></tr>
+          <tr><td>Bensinbil, 0,65 l/mil, 18,40 kr/l</td><td>11,96 kr</td><td>17 940 kr</td></tr>
+          <tr><td>Dieselbil, 0,55 l/mil, 22,80 kr/l</td><td>12,54 kr</td><td>18 810 kr</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Elbilen sparar alltså runt 11 000–12 000 kronor om året i drivmedel i det här exemplet. Laddar du på de billigaste timmarna blir skillnaden större – se <a href="./">när elen är billigast idag</a>.</p>
+    <p>Elbilen sparar alltså runt 12 000 kronor om året i drivmedel i det här exemplet. Laddar du på de billigaste timmarna blir skillnaden större – se <a href="./">när elen är billigast idag</a>.</p>
 
     ${ad("Sänk elpriset för laddningen", "Med ett elavtal med kvartspris kan du ladda när elen är som billigast. Jämför elavtal.")}
 
@@ -1561,9 +1562,9 @@ const FAQ_VINTER = [
 
 const FAQ_SNABB = [
   ["Vad kostar det att snabbladda en elbil?",
-    "Utan abonnemang kostar snabbladdning i Sverige oftast mellan 5,50 och 7,50 kr per kWh (december 2026). Med abonnemang eller medlemskap kan priset bli runt 3,40–4,20 kr per kWh, men då betalar du också en månadsavgift. Priset skiljer sig mellan operatörer, platser och ibland tid på dygnet, så kontrollera alltid priset i appen innan du laddar."],
+    "Utan abonnemang kostar snabbladdning i Sverige oftast mellan 5 och 7,50 kr per kWh (december 2026). Med abonnemang eller medlemskap kan priset bli runt 3,40–4,50 kr per kWh, men då betalar du också en månadsavgift. Priset skiljer sig mellan operatörer, platser och ibland tid på dygnet, så kontrollera alltid priset i appen innan du laddar."],
   ["Hur mycket dyrare är snabbladdning än att ladda hemma?",
-    "Ofta två till fyra gånger så dyrt. Hemma betalar du ungefär 1,50–2,50 kr per kWh inklusive nätavgift, skatt och moms. Snabbladdning utan abonnemang ligger oftast på 5,50–7,50 kr per kWh."],
+    "Ofta två till fyra gånger så dyrt. Hemma betalar du ungefär 1,50–2,50 kr per kWh inklusive nätavgift, skatt och moms. Snabbladdning utan abonnemang ligger oftast på 5–7,50 kr per kWh."],
   ["Lönar sig ett laddabonnemang?",
     "Det beror på hur mycket du snabbladdar. Dela månadsavgiften med hur mycket billigare varje kWh blir. Kostar abonnemanget 135 kr i månaden och sänker priset från 6,50 till 3,90 kr per kWh lönar det sig om du laddar mer än cirka 52 kWh i månaden – ungefär en laddning från 10 till 80 procent i en mellanstor elbil. Många operatörer låter dig avsluta abonnemanget månadsvis, så det kan löna sig att bara ha det de månader du åker långt."],
   ["Varför ska man bara snabbladda till 80 procent?",
@@ -1602,8 +1603,8 @@ written.push(page({
         <thead><tr><th scope="col">Var du laddar</th><th scope="col">Pris per kWh</th></tr></thead>
         <tbody>
           <tr><td>Hemma (elpris, nätavgift, skatt och moms)</td><td>ca 1,50–2,50 kr</td></tr>
-          <tr><td>Snabbladdare utan abonnemang</td><td>ca 5,50–7,50 kr</td></tr>
-          <tr><td>Snabbladdare med abonnemang eller medlemskap</td><td>ca 3,40–4,20 kr<br>+ 79–139 kr/mån</td></tr>
+          <tr><td>Snabbladdare utan abonnemang</td><td>ca 5–7,50 kr</td></tr>
+          <tr><td>Snabbladdare med abonnemang eller medlemskap</td><td>ca 3,40–4,50 kr<br>+ 65–139 kr/mån</td></tr>
         </tbody>
       </table>
     </div>
@@ -1968,15 +1969,15 @@ written.push(page({
 
 const FAQ = [
   ["Vad kostar det att ladda en elbil hemma?",
-    "Det beror på hur mycket du laddar och vad elen kostar. Ett exempel: laddar du 45 kWh (ungefär från 20 till 80 procent i en bil med 75 kWh batteri) och betalar totalt 2 kr per kWh inklusive nätavgift, skatt och moms blir det cirka 90 kronor. Med kalkylatorn på startsidan kan du räkna med dagens priser."],
+    "Det beror på hur mycket du laddar och vad elen kostar. Ett exempel: laddar du en bil med 75 kWh batteri från 20 till 80 procent går det åt ungefär 50 kWh från elnätet, inklusive laddförluster. Betalar du totalt 2 kr per kWh inklusive nätavgift, skatt och moms blir det cirka 100 kronor. Med kalkylatorn på startsidan kan du räkna med dagens priser."],
   ["Hur lång tid tar det att ladda en elbil?",
-    "Dela energin du behöver med laddeffekten. 45 kWh tar ungefär 4 timmar med en laddbox på 11 kW, drygt 6 timmar med 7,4 kW och runt 20 timmar från ett vanligt uttag på 2,3 kW."],
+    "Dela energin du behöver med laddeffekten. 50 kWh från elnätet (ungefär 20 till 80 procent i en bil med 75 kWh batteri) tar ungefär 4,5 timmar med en laddbox på 11 kW, knappt 7 timmar med 7,4 kW och runt 22 timmar från ett vanligt uttag på 2,3 kW."],
   ["Är det alltid billigast att ladda på natten?",
     "Ofta, men inte alltid. Blåsiga dagar eller soliga mitt på dagen kan priset vara lägre än på natten. Därför är det bra att titta på dagens faktiska priser innan du bestämmer när du ska ladda."],
   ["När kommer morgondagens elpriser?",
     "Spotpriserna för nästa dygn publiceras vanligtvis strax efter kl. 13. Efter det kan du se och planera för nattens och morgondagens billigaste timmar."],
   ["Vad kostar det att köra en mil med elbil?",
-    "Multiplicera bilens förbrukning med vad elen kostar totalt. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil om elen kostar 2 kr per kWh inklusive nätavgift, skatt och moms, räknat med cirka 10 procent laddförluster. En bensinbil som drar 0,65 liter per mil kostar cirka 11,70 kr per mil med ett literpris på 18 kronor. Jämför mer på sidan Elbil eller bensinbil."],
+    "Multiplicera bilens förbrukning med vad elen kostar totalt. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil om elen kostar 2 kr per kWh inklusive nätavgift, skatt och moms, räknat med cirka 10 procent laddförluster. En bensinbil som drar 0,65 liter per mil kostar cirka 12 kr per mil med ett literpris på 18,40 kronor. Jämför mer på sidan Elbil eller bensinbil."],
   ["Hur mycket försvinner i laddförluster?",
     "En del av energin blir värme i laddaren och batteriet. Räkna med ungefär 5–15 procent, och mer vid låg laddeffekt från ett vanligt uttag eller i kyla."]
 ];

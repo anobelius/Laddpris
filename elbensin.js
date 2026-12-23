@@ -88,8 +88,8 @@
     var el = num("eb-el", 2);
     var share = num("eb-share", 10, 100) / 100;
     var fast = num("eb-fast", 6.5);
-    var petrol = num("eb-petrol", 18), lpm = num("eb-lpm", 0.65);
-    var diesel = num("eb-diesel", 22), dpm = num("eb-dpm", 0.55);
+    var petrol = num("eb-petrol", 18.4), lpm = num("eb-lpm", 0.65);
+    var diesel = num("eb-diesel", 22.8), dpm = num("eb-dpm", 0.55);
 
     var elMil = car.mil * ((1 - share) * el / LOSS_HOME + share * fast / LOSS_FAST);
     var rows = [

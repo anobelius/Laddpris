@@ -60,6 +60,7 @@
   function carPower(box, car) {
     if (!car.ac) return box;
     if (car.fas === 1) return Math.min(box === 11 ? 3.7 : box === 22 ? 7.4 : box, car.ac);
+    if (car.fas === 2 && box <= 7.4) return Math.min(box, car.ac / 2);
     return Math.min(box, car.ac);
   }
 
@@ -91,6 +92,7 @@
       daily.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) +
       " kWh. " + car.brand + " " + car.model + " laddar med högst " + car.ac.toLocaleString("sv-SE") + " kW växelström" +
       (car.fas === 1 ? " på en fas, så en 3-fasladdbox ger bara en fas av effekten."
+        : car.fas === 2 ? " på två faser, så en 1-fasladdbox ger högst " + (car.ac / 2).toLocaleString("sv-SE") + " kW."
         : ", och en laddbox med högre effekt än så gör ingen skillnad.");
   }
   sel.addEventListener("change", render);

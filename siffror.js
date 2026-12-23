@@ -15,7 +15,7 @@
     "#s-min", "#s-avg", "#s-max", "#hour-rows", "#d-min", "#d-avg", "#d-max"
   ];
   var DUR = 900, FLASH = 1700;
-  var NUM = /\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;
+  var NUM = /\u2212?\d{1,3}(?:[\u00a0\u202f ]\d{3})+(?:,\d+)?|\u2212?\d+(?:,\d+)?/g; // \u2212 = minustecknet (−5 öre)
 
   function parse(t) {
     var nums = [], m;
@@ -23,13 +23,13 @@
     while ((m = NUM.exec(t))) nums.push(m[0]);
     return { tpl: t.replace(NUM, "#"), nums: nums };
   }
-  function val(s) { return parseFloat(s.replace(/[\u00a0\u202f ]/g, "").replace(",", ".")); }
+  function val(s) { return parseFloat(s.replace(/[\u00a0\u202f ]/g, "").replace("\u2212", "-").replace(",", ".")); }
   function format(v, like) {
     var dec = (like.split(",")[1] || "").length;
     var sepM = /[\u00a0\u202f ]/.exec(like);
     var parts = Math.abs(v).toFixed(dec).split(".");
     if (sepM) parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, sepM[0]);
-    return (v < 0 ? "-" : "") + parts[0] + (dec ? "," + parts[1] : "");
+    return (v < 0 && /[1-9]/.test(parts.join("")) ? "\u2212" : "") + parts[0] + (dec ? "," + parts[1] : "");
   }
   function texts(root) {
     var out = [], w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n;

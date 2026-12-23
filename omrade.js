@@ -76,7 +76,7 @@
       var v = useT ? tomorrowAvg[a] : now[a];
       if (v == null) { el.textContent = ""; return; }
       any = true;
-      el.textContent = Math.round(v * (vat ? 1.25 : 1) * 100).toLocaleString("sv-SE") + "\u00a0öre";
+      el.textContent = (Math.round(v * (vat ? 1.25 : 1) * 100) + 0).toLocaleString("sv-SE") + "\u00a0öre";
       var unit = document.createElement("span");
       unit.className = "area-unit";
       unit.textContent = "/kWh";
