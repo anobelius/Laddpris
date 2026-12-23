@@ -1064,7 +1064,7 @@
         "Morgondagens priser kommer vanligtvis runt kl. 13. " + info + ".";
     }
 
-    updateShare(s, best || nowRun, data, now);
+    updateShare(s, best || nowRun, data, now, nowRun);
 
     renderStats(slots, s, data);
     renderChart(slots, s, now, best, data);
@@ -1237,20 +1237,31 @@
 
   // Delning av resultatet: Dela (mobilens delningsmeny), WhatsApp, Facebook, e-post och kopiera.
   var share = { text: "", url: "https://www.elladda.nu/" };
-  function updateShare(s, run, data, now) {
+  function updateShare(s, run, data, now, nowRun) {
     var car = findCar(s.car);
     var name = car ? car.brand + " " + car.model : "min elbil";
+    var mine = car ? "min " + name : name;
+    var k = function (v) { return kr(v).replace(/\u00a0/g, " "); };
     share.url = car ? "https://www.elladda.nu/ladda-" + car.id : "https://www.elladda.nu/";
+    var later = run && !run.contract && run.start.getTime() > now + 1000;
+    var save = later && nowRun ? nowRun.cost - run.cost : 0;
+    var pct = save > 0 && nowRun.cost > 0 ? Math.round(save / nowRun.cost * 100) : 0;
     if (run && run.contract) {
-      share.text = "Att ladda " + (car ? "min " + name : name) + " från " + s.from + " till " + s.to + " % kostar ca " +
-        kr(run.cost).replace(/\u00a0/g, " ") + " med mitt " + run.contract + " (elområde " + s.area + "). Räkna på din bil på Elladda.nu:";
+      share.text = "Att ladda " + mine + " kostar ca " + k(run.cost) + " med mitt " + run.contract +
+        " ⚡ Räkna på din egen elbil, gratis på Elladda.nu:";
+    } else if (later && save >= 5 && pct >= 5) {
+      // Det lönar sig att vänta: visa skillnaden, det är den som väcker nyfikenhet.
+      share.text = "Visste du att samma laddning kan kosta " + pct + " % mindre om du väntar? ⚡ " +
+        (car ? "Min " + name : "Min elbil") + ": " + k(nowRun.cost) + " nu, " + k(run.cost) + " " +
+        dayWord(run.start, data.today) + " kl. " + hm(run.start) + " 🔋 Se vad din bil kostar att ladda på Elladda.nu:";
+    } else if (run && !later) {
+      share.text = "Just nu är det billigast att ladda ⚡ " + s.from + " → " + s.to + " % i " + mine + " kostar " + k(run.cost) +
+        ". Se när det är billigast för din elbil på Elladda.nu:";
     } else if (run) {
-      var when = run.start.getTime() <= now + 1000 ? "om jag laddar nu"
-        : "om jag laddar " + dayWord(run.start, data.today) + " kl. " + hm(run.start);
-      share.text = "Att ladda " + (car ? "min " + name : name) + " från " + s.from + " till " + s.to + " % kostar " +
-        kr(run.cost).replace(/\u00a0/g, " ") + " " + when + " (elområde " + s.area + "). Räkna på din bil på Elladda.nu:";
+      share.text = "Att ladda " + mine + " från " + s.from + " till " + s.to + " % kostar " + k(run.cost) + " " +
+        dayWord(run.start, data.today) + " kl. " + hm(run.start) + " ⚡ Se vad din bil kostar att ladda på Elladda.nu:";
     } else {
-      share.text = "Se när det är billigast att ladda elbilen idag och i natt på Elladda.nu:";
+      share.text = "Se när det är billigast att ladda elbilen idag och i natt ⚡ Gratis på Elladda.nu:";
     }
     var full = share.text + " " + share.url;
     $("share-wa").href = "https://wa.me/?text=" + encodeURIComponent(full);
