@@ -57,13 +57,25 @@
   function kr(v) { return Math.round(v).toLocaleString("sv-SE") + "\u00a0kr"; }
   function kr2(v) { return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0kr"; }
 
-  // Snittpriset i elområdet de senaste 365 dagarna, inkl. moms, plus nätavgift m.m. Ett enskilt
+  // Värdena från "Vad kostar en mil?" på startsidan följer med hit.
+  if (saved.fuelV) [["petrolRaw", "eb-petrol"], ["lpmRaw", "eb-lpm"], ["dieselRaw", "eb-diesel"], ["dpmRaw", "eb-dpm"]].forEach(function (p) {
+    if (saved[p[0]]) $(p[1]).value = saved[p[0]];
+  });
+  var noLoss = saved.losses === false;
+  var feesTxt = fees.toLocaleString("sv-SE", { maximumFractionDigits: 1 });
+  var fixed = saved.contract === "fixed" && saved.contractFixed > 0 ? saved.contractFixed : 0;
+
+  // Har besökaren valt fast pris används det. Annars snittpriset i elområdet de senaste 365 dagarna, inkl. moms, plus nätavgift m.m. Ett enskilt
   // dygns pris vore missvisande när resultatet visas per år.
   var elTouched = false;
   $("eb-el").addEventListener("input", function () { elTouched = true; });
   var today = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   var dayNo = function (iso) { return Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5; };
-  fetch("data/elpris.json", { cache: "no-cache" })
+  if (fixed) {
+    $("eb-el").value = ((fixed + fees) / 100).toFixed(2);
+    $("eb-el-note").textContent = "Ifyllt med ditt fasta pris, " + fixed.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) +
+      " öre/kWh, plus " + feesTxt + " öre för nätavgift, energiskatt och påslag. Ändra om du vill.";
+  } else fetch("data/elpris.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (d) {
       var end = dayNo(today) - dayNo(d.start) + 1;
@@ -72,7 +84,7 @@
       var spot = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length / 100 * 1.25, total = spot + fees / 100;
       if (!elTouched) $("eb-el").value = total.toFixed(2);
       $("eb-el-note").textContent = "Ifyllt med snittpriset i " + area + " de senaste 365 dagarna, " +
-        Math.round(spot * 100) + " öre/kWh inkl. moms, plus " + fees + " öre för nätavgift, energiskatt och påslag. Ändra till ditt eget pris om du vill.";
+        Math.round(spot * 100) + " öre/kWh inkl. moms, plus " + feesTxt + " öre för nätavgift, energiskatt och påslag. Ändra till ditt eget pris om du vill.";
       render();
     })
     .catch(function () {
@@ -91,8 +103,9 @@
 
     // Vinterläget från startsidan gäller per mil och månad. Årsbeloppet räknas utan, eftersom det bara är kallt en del av året.
     var w = window.voltladdWinter();
-    var elCost = function (use, loss) { return car.mil * use * ((1 - share) * el / loss + share * fast / LOSS_FAST); };
-    var elMil = w ? elCost(w.use, w.loss) : elCost(1, LOSS_HOME), elYear = elCost(1, LOSS_HOME);
+    var elCost = function (use, loss) { return car.mil * use * ((1 - share) * el / loss + share * fast / (noLoss ? 1 : LOSS_FAST)); };
+    var homeLoss = noLoss ? 1 : LOSS_HOME;
+    var elMil = w ? elCost(w.use, noLoss ? 1 : w.loss) : elCost(1, homeLoss), elYear = elCost(1, homeLoss);
     var rows = [
       ["Elbil: " + car.brand + " " + car.model, elMil,
         (car.mil * (w ? w.use : 1)).toLocaleString("sv-SE", { maximumFractionDigits: 2 }) + " kWh/mil" + (share > 0 ? ", " + Math.round(share * 100) + " % snabbladdat" : ", laddas hemma")],
@@ -131,6 +144,7 @@
       out.append("Med de här priserna kostar elbilen ungefär ", b, " mer i drivmedel än bensinbilen.");
     }
     if (w) out.append(" Elbilen räknas med " + w.name + " vinter per mil och månad, som du valt på startsidan. Årsbeloppen är utan vinterpåslag.");
+    if (noLoss) out.append(" Laddförluster är inte medräknade, som du valt på startsidan.");
   }
   sel.addEventListener("change", render);
   $("eb-form").addEventListener("input", render);

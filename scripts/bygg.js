@@ -503,7 +503,7 @@ function calculator(area) {
         </div>
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
-          <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
+          <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="0.1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
           <small class="hint" id="fees-hint">Ett vanligt snitt. Byt till ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter.</small>
         </div>
         <div class="toggles">
@@ -867,7 +867,7 @@ for (const c of CARS) {
       </div>
 
       <h2>Hur lång tid tar det att ladda en ${name}?</h2>
-      <p>Ungefärlig laddtid hemma och på snabbladdare. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär 3,7 kW från en vanlig laddbox på 3 × 16 A (11 kW). För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det.` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
+      <p>Ungefärlig laddtid hemma och på snabbladdare. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
       <div class="table-scroll">
         <table class="price-table lb-table lb-times">
           <thead><tr><th>Laddning</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
@@ -1120,13 +1120,13 @@ written.push(page({
           <div class="input-unit" style="--u:6"><input id="brf-fee" type="number" min="0" max="5000" step="10" value="0" inputmode="decimal"><span aria-hidden="true">kr/mån</span></div>
         </div>
         <div class="field">
-          <label class="label" for="brf-public">Publik laddning<span class="visually-hidden"> (kr/kWh)</span></label>
+          <label class="label" for="brf-public">Publik AC-laddning<span class="visually-hidden"> (kr/kWh)</span></label>
           <div class="input-unit" style="--u:6"><input id="brf-public" type="number" min="0" max="20" step="0.1" value="5" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
         </div>
       </form>
       <p class="hint" id="brf-note" data-needs-car></p>
       <ul class="cmp-rows" id="brf-rows" data-needs-car></ul>
-      <p class="hint">Fyll i det pris och den eventuella månadsavgift som din förening eller laddoperatör tar. Betalar du bara en fast månadsavgift, sätt priset till 0. Publik snabbladdning kostar ofta flera kronor per kWh – kontrollera priset hos din laddoperatör.</p>
+      <p class="hint">Fyll i det pris och den eventuella månadsavgift som din förening eller laddoperatör tar. Betalar du bara en fast månadsavgift, sätt priset till 0. Publik AC-laddning är vanliga laddstolpar (Typ 2) – kontrollera priset hos din laddoperatör. Snabbladdar du, räkna på sidan <a href="snabbladdning.html">Snabbladdning</a> i stället.</p>
     </div>
     <p>Har föreningen kvartspris kan det löna sig att ladda på natten. Se <a href="./">när det är billigast idag</a>.</p>
 
