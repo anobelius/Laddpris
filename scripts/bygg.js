@@ -598,7 +598,7 @@ function calculator(area) {
 
       <article class="card car-only" id="compare-card">
         <h2>Lönar sig kvartspris för dig?</h2>
-        <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna och körsträckan du angett ovan.</p>
+        <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna och <button type="button" class="link-btn" data-goto="cmp-mil">körsträckan du angett</button>.</p>
         <ul class="cmp-rows" id="compare-rows"></ul>
         <p class="summary" id="compare-summary"></p>
         <details class="calc-info"><summary>Så räknar vi</summary><p class="hint" id="compare-note"></p></details>
