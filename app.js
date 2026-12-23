@@ -1767,7 +1767,11 @@
   if ($("settings-edit")) $("settings-edit").addEventListener("click", function () {
     setCollapsed(false);
     $("car-card").focus({ preventScroll: true });
-    ($("area-card").hidden ? $("car-card") : $("area-card")).scrollIntoView({ block: "start", behavior: smooth() });
+    // Rutan öppnas där den står; rulla bara om dess överkant ligger dold under menyraden.
+    var box = $("area-card").hidden ? $("car-card") : $("area-card");
+    var head = document.querySelector(".site-header, header"), hh = head ? head.getBoundingClientRect().bottom : 0;
+    var top = box.getBoundingClientRect().top;
+    if (top < hh + 8) scrollBy({ top: top - hh - 12, behavior: smooth() });
   });
   // En knapp i den ihopfällda raden öppnar inställningarna vid just det valet.
   if ($("settings-summary")) $("settings-summary").addEventListener("click", function (e) {
