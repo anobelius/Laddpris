@@ -484,6 +484,7 @@ function calculator(area) {
             <label><input type="radio" name="power-pick" value="22"><span>22 kW<small>3-fas 32 A</small></span></label>
             <label><input type="radio" name="power-pick" value="custom"><span>Egen<small>Annan effekt</small></span></label>
           </div>
+          <p class="power-cap" id="power-cap" role="status" hidden></p>
           <select id="power" name="power" hidden aria-hidden="true" tabindex="-1">
             <option value="2.3">2,3 kW</option>
             <option value="3.7">3,7 kW</option>
