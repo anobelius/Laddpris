@@ -487,6 +487,25 @@
     };
   }
 
+  // Skiljer sig något val från det en ny besökare ser? Annars finns inget att återställa.
+  // (Momsvalet för elområdesrutorna och hjälpfälten räknas inte; elområdes- och bilsidorna har sitt område resp. sin bil.)
+  function settingsChanged() {
+    var pa = document.querySelector("[data-area]"), pc = document.querySelector("[data-car]");
+    var area = form.querySelector('input[name="area"]:checked');
+    if ((area ? area.value : "") !== (pa ? pa.getAttribute("data-area") : "")) return true;
+    if ($("car").value !== (pc && findCar(pc.getAttribute("data-car")) ? pc.getAttribute("data-car") : "")) return true;
+    return Array.prototype.some.call(form.querySelectorAll("input, select"), function (el) {
+      if (!el.name || el.name === "area" || el.id === "car" || el.id === "area-vat" || el.id === "car-search" ||
+          el.name === "power-pick" || el.closest(".ss-ghost")) return false;
+      if (el.type === "radio" || el.type === "checkbox") return el.checked !== el.defaultChecked;
+      if (el.tagName === "SELECT") {
+        var def = Array.prototype.filter.call(el.options, function (o) { return o.defaultSelected; })[0] || el.options[0];
+        return !!def && el.value !== def.value;
+      }
+      return el.value !== el.defaultValue;
+    });
+  }
+
   function saveSettings(s) {
     try {
       // Elområdessidorna (elpris-se1 m.fl.) ändrar inte det sparade elområdet.
@@ -895,6 +914,7 @@
     renderWinterNote(s);
     renderSettingsSummary(s);
     saveSettings(s);
+    if ($("settings-reset")) $("settings-reset").hidden = !settingsChanged();
     var noCar = !s.car;
     form.querySelectorAll("[data-collapse]").forEach(function (b) { b.hidden = noCar; });
     $("results").classList.toggle("no-car", noCar);
