@@ -458,7 +458,7 @@ function calculator(area) {
         <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
-          <div class="input-unit"><input data-mil id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" placeholder="t.ex. 125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
+          <div class="input-unit"><input data-mil id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" placeholder="t.ex. 125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
           <small class="hint" id="mil-hint">Används för månads- och årskostnaden längre ner.</small>
         </div>
 
@@ -502,7 +502,7 @@ function calculator(area) {
         </div>
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
-          <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="1" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
+          <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
           <small class="hint" id="fees-hint">Tomt fält = ca 80 öre/kWh. Fyll i ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter.</small>
         </div>
         <div class="toggles">
