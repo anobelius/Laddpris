@@ -1354,3 +1354,6 @@ html:not([data-theme="dark"]) .settings-panel input[type="number"], html:not([da
 
 /* Knapp som ser ut som en länk, t.ex. genvägen till körsträckan. */
 .link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
+/* Nedräkningen bredvid Ångra efter en återställning. */
+.reset-count { display: inline-block; min-width: 3.2em; padding: 1px 8px; margin-left: 4px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand-dark); font-size: .85rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
