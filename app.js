@@ -22,7 +22,7 @@
     cold: { use: 1.35, loss: 0.85, name: "kall" },
     harsh: { use: 1.55, loss: 0.82, name: "sträng" }
   };
-  function winterOf(s) { return s.winter ? WINTER[s.winterLevel] || WINTER.cold : null; }
+  function winterOf(s) { return s.winter ? WINTER[s.winterLevel] || WINTER.mild : null; }
   // Andel av elen från nätet som hamnar i batteriet.
   function lossFactor(s) { var w = winterOf(s); return s.losses ? (w ? w.loss : LOSS_FACTOR) : 1; }
   // Förbrukningen i förhållande till blandad körning i milt väder.
@@ -473,7 +473,7 @@
       vat: true, // momsvalet är borttaget: privatpersoner betalar alltid moms
       losses: $("losses").checked,
       winter: $("winter").checked,
-      winterLevel: (form.querySelector('input[name="winter-level"]:checked') || {}).value || "cold",
+      winterLevel: (form.querySelector('input[name="winter-level"]:checked') || {}).value || "mild",
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
       kwhPerMil: carObj ? carObj.mil : DEFAULT_KWH_PER_MIL,
       petrol: Math.max(0, parseFloat(String($("pm-petrol").value).replace(",", ".")) || 0),
@@ -1817,7 +1817,7 @@
   // Återställ inställningarna till det en ny besökare ser (elområdes- och bilsidorna behåller sitt
   // område resp. sin bil). Momsvalet för elområdesrutorna och mörkt/ljust läge rörs inte.
   // Ett tryck på Ångra lägger tillbaka det som var sparat.
-  var resetBackup = null, resetTimer = null;
+  var resetBackup = null, resetTimer = null, resetTick = null;
   function applyFormState(fromStorage) {
     var areaVat = $("area-vat") ? $("area-vat").checked : null;
     form.reset();
@@ -1842,6 +1842,7 @@
   }
   function hideResetNote() {
     clearTimeout(resetTimer);
+    clearInterval(resetTick);
     $("reset-note").hidden = true;
     resetBackup = null;
   }
@@ -1850,6 +1851,14 @@
     applyFormState(false);
     $("reset-note").hidden = false;
     clearTimeout(resetTimer);
+    clearInterval(resetTick);
+    // Nedräkning till dess att Ångra försvinner.
+    var left = 10;
+    $("reset-count").textContent = left + " s";
+    resetTick = setInterval(function () {
+      left -= 1;
+      if (left > 0) $("reset-count").textContent = left + " s";
+    }, 1000);
     resetTimer = setTimeout(hideResetNote, 10000);
   });
   if ($("settings-undo")) $("settings-undo").addEventListener("click", function () {
