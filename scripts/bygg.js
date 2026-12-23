@@ -2155,7 +2155,7 @@ written.push(page({
         <li><span class="ls-dot fast" aria-hidden="true"></span>Snabbladdare</li>
         <li><span class="ls-dot" aria-hidden="true"></span>Vanlig laddare</li>
         <li><span class="ls-dot me" aria-hidden="true"></span>Du</li>
-        <li><span class="ls-num" aria-hidden="true">12</span>Flera laddare – tryck för att zooma in</li>
+        <li><span class="ls-num" aria-hidden="true">12</span>Antal laddare på samma ställe – tryck för att zooma in</li>
       </ul>
       <p class="hint ls-source">Från OpenStreetMap, uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
     </section>
