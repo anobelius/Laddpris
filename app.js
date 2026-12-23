@@ -1094,7 +1094,7 @@
   function renderMonths(s, data) {
     var card = $("month-card");
     var arr = monthFile && monthFile[s.area];
-    // Visas för månadspris och fast pris – för timpris blir det dubbel information.
+    // Visas för månadspris och fast pris – för kvartspris blir det dubbel information.
     if (s.contract === "hour" || !arr || !monthFile.start) { card.hidden = true; return; }
     var vatF = s.vat ? 1.25 : 1;
     var d0 = Date.UTC(+monthFile.start.slice(0, 4), +monthFile.start.slice(5, 7) - 1, +monthFile.start.slice(8, 10));
@@ -1183,7 +1183,7 @@
   }
 
   // Månads- eller fastprisavtal: samma pris dygnet runt. Visar kostnaden och vad samma laddning
-  // hade kostat med timpris vid det billigaste tillfället.
+  // hade kostat med kvartspris vid det billigaste tillfället.
   function renderContract(s, data, slots, now, energy, best, info) {
     var name = s.contract === "fixed" ? "fast pris" : "månadspris";
     var price = contractPrice(s, data);
@@ -1556,7 +1556,7 @@
     } else if (smart == null) {
       out.textContent = "Dagens priser behövs för jämförelsen. Försök igen om en stund.";
     } else {
-      // Jämför timpris med ditt avtal (månadspris eller fast pris). Med timpris: med månadspris eller ifyllt fast pris.
+      // Jämför kvartspris med ditt avtal (månadspris eller fast pris). Med kvartspris: med månadspris eller ifyllt fast pris.
       var other = rows[mine === 0 ? (fixedOre ? 2 : 1) : mine];
       var otherName = other === rows[2] ? (mine === 2 ? "ditt fasta pris" : "det fasta pris du fyllt i") : mine === 1 ? "ditt månadspris" : "rörligt månadspris";
       var when = st ? "De senaste 30 dagarna" : "Med dagens priser";
