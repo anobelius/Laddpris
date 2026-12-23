@@ -70,7 +70,7 @@
       var c = document.createElement("strong"); c.textContent = kr(r[1]) + "/mån";
       t.append(n, c);
       var s = document.createElement("small");
-      s.textContent = kr(r[1] * 12) + "/år · " + (mil ? kr2(r[1] / mil) + "/mil · " : "") + r[2];
+      s.textContent = kr(Math.round(r[1]) * 12) + "/år · " + (mil ? kr2(r[1] / mil) + "/mil · " : "") + r[2];
       var bar = document.createElement("div"); bar.className = "cmp-bar";
       var f = document.createElement("i"); f.style.width = (r[1] / max * 100) + "%";
       bar.appendChild(f);

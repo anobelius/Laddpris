@@ -110,7 +110,7 @@
       var c = document.createElement("strong"); c.textContent = kr2(r[1]) + "/mil";
       t.append(n, c);
       var s = document.createElement("small");
-      s.textContent = kr(r[1] * mil) + "/mån · " + kr(r[1] * mil * 12) + "/år · " + r[2];
+      s.textContent = kr(r[1] * mil) + "/mån · " + kr(Math.round(r[1] * mil) * 12) + "/år · " + r[2];
       var bar = document.createElement("div"); bar.className = "cmp-bar";
       var f = document.createElement("i"); f.style.width = (r[1] / max * 100) + "%";
       bar.appendChild(f);
@@ -120,7 +120,8 @@
 
     var out = $("eb-summary");
     out.textContent = "";
-    var save = (rows[1][1] - elMil) * mil * 12;
+    // Skillnaden mellan årsbeloppen som visas i listan ovan.
+    var save = (Math.round(rows[1][1] * mil) - Math.round(elMil * mil)) * 12;
     var b = document.createElement("strong");
     if (save >= 0) {
       b.textContent = kr(save) + " per år";

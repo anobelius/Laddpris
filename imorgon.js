@@ -130,7 +130,8 @@
       var cmp = $("compare-today");
       cmp.textContent = "";
       if (rowsT && rowsI) {
-        var diff = a - avg(hourly(rowsI, vat));
+        // Skillnaden mellan de avrundade snittpriserna (106 och 142 öre ger 36 öre), som på övriga sidor.
+        var diff = (Math.round(a * 100) - Math.round(avg(hourly(rowsI, vat)) * 100)) / 100;
         var pct = Math.round(Math.abs(diff) / Math.abs(avg(hourly(rowsI, vat)) || 1) * 100);
         var b = document.createElement("strong");
         b.textContent = Math.abs(Math.round(diff * 100)) + " öre " + (diff < 0 ? "billigare" : "dyrare") + " per kWh";

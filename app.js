@@ -105,6 +105,12 @@
     });
   }
 
+  // Beloppet avrundat som kr() visar det, så att skillnader räknas på de belopp besökaren ser
+  // (108 kr − 74,95 kr = 33,05 kr, inte 33,07 kr).
+  function shownKr(v) {
+    return Math.abs(v) < 100 ? Math.round(v * 100) / 100 : Math.round(v);
+  }
+
   function krHel(v) {
     return Math.round(v).toLocaleString("sv-SE") + "\u00a0kr";
   }
@@ -1038,7 +1044,7 @@
         " · klar " + endAt(best.end, best.start, data.today) + (deadline ? ", i tid till " + readyDay(deadline, data.today) + " kl. " + s.ready : "");
 
       if (nowRun && nowRun.cost - best.cost > 0.005 && best.start.getTime() > now + 1000) {
-        var save = nowRun.cost - best.cost;
+        var save = shownKr(nowRun.cost) - shownKr(best.cost);
         var pct = nowRun.cost > 0 ? Math.round(save / nowRun.cost * 100) : null;
         summary.innerHTML = "";
         summary.append("Vänta och ladda ");
@@ -1230,7 +1236,7 @@
       summary.innerHTML = "";
       summary.append("Med " + name + " kostar laddningen ungefär lika mycket oavsett när du laddar. ");
       if (best) {
-        var diff = cost - best.cost;
+        var diff = shownKr(cost) - shownKr(best.cost);
         var b = document.createElement("strong");
         b.textContent = kr(Math.abs(diff)) + (diff >= 0 ? " mindre" : " mer");
         summary.append("Med kvartspris hade den kostat " + kr(best.cost) + " " +
@@ -1602,11 +1608,12 @@
       var when = st ? "De senaste 30 dagarna" : "Med dagens priser";
       var b1 = document.createElement("strong");
       if (other.month != null && rows[0].month <= other.month) {
-        var diff = other.month - rows[0].month;
+        // Räkna på de avrundade månadsbeloppen som visas, så att skillnaden och årsbeloppet stämmer med dem.
+        var diff = Math.round(other.month) - Math.round(rows[0].month);
         b1.textContent = "ca " + krHel(diff) + " mindre i månaden";
         out.append(when + " hade kvartspris med smart laddning kostat ", b1, " (" + krHel(diff * 12) + " per år) än " + otherName + ".");
       } else if (other.month != null) {
-        b1.textContent = "ca " + krHel(rows[0].month - other.month) + " mer i månaden";
+        b1.textContent = "ca " + krHel(Math.round(rows[0].month) - Math.round(other.month)) + " mer i månaden";
         out.append(when + " hade kvartspris med smart laddning kostat ", b1, " än " + otherName + ".");
       } else {
         out.textContent = "Fyll i ditt fasta pris för att jämföra.";
@@ -1714,7 +1721,10 @@
         if (k) out.append(" och ");
         out.append(x.b, " än " + x.what);
       });
-      var saved = parts.filter(function (x) { return x.d > 0; }).map(function (x) { return x.d * s.milPerMonth * 12; });
+      var saved = parts.filter(function (x) { return x.d > 0; }).map(function (x) {
+        // Räkna på det avrundade beloppet per mil som visas, så att 8,54 kr × 1 500 mil blir 12 810 kr.
+        return Math.round(Math.round(x.d * 100) / 100 * s.milPerMonth * 12 / 10) * 10;
+      });
       if (s.milPerMonth && saved.length === parts.length) {
         var lo = Math.min.apply(null, saved), hi = Math.max.apply(null, saved);
         out.append(" – ungefär " + (Math.round(lo / 100) === Math.round(hi / 100) ? krHel(lo) : krHel(lo).replace(/\u00a0kr$/, "") + "–" + krHel(hi)) +

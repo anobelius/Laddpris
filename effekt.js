@@ -30,7 +30,7 @@
     list.innerHTML = "";
     var best = rows.slice(1).reduce(function (a, r) { return r[1] < a[1] ? r : a; });
     rows.forEach(function (r, i) {
-      var cost = r[1] * price, extra = cost - base;
+      var cost = r[1] * price, extra = Math.round(cost) - Math.round(base); // skillnaden mellan beloppen som visas
       var li = document.createElement("li");
       if (i > 0 && r === best) li.className = "best";
       var t = document.createElement("div"); t.className = "cmp-top";
@@ -38,7 +38,7 @@
       var c = document.createElement("strong"); c.textContent = kr(cost) + "/mån";
       t.append(n, c);
       var s = document.createElement("small");
-      s.textContent = "Topp " + kw(r[1]) + (i ? " · " + (extra > 0.5 ? "+" + kr(extra) + "/mån, " + kr(extra * 12) + "/år" : "ingen ökning") : "") + " – " + r[2];
+      s.textContent = "Topp " + kw(r[1]) + (i ? " · " + (extra > 0.5 ? "+" + kr(extra) + "/mån, " + kr(Math.round(extra) * 12) + "/år" : "ingen ökning") : "") + " – " + r[2];
       var bar = document.createElement("div"); bar.className = "cmp-bar";
       var fill = document.createElement("i"); fill.style.width = (max ? cost / max * 100 : 0) + "%";
       bar.appendChild(fill);
