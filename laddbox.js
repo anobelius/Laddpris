@@ -60,14 +60,17 @@
   function carPower(box, car) {
     if (!car.ac) return box;
     if (car.fas === 1) return Math.min(box === 11 ? 3.7 : box === 22 ? 7.4 : box, car.ac);
+    if (car.fas === 2 && box <= 7.4) return Math.min(box, car.ac / 2);
     return Math.min(box, car.ac);
   }
 
   function render() {
     if (!hasCar("lb-pick")) return;
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
-    var energy = car.kwh * 0.6 / LOSS; // 20–80 %
-    var daily = 4 * car.mil / LOSS;    // 4 mil per dag
+    var w = window.voltladdWinter();   // vinterläget från startsidan
+    var loss = w ? w.loss : LOSS;
+    var energy = car.kwh * 0.6 / loss; // 20–80 %
+    var daily = 4 * car.mil * (w ? w.use : 1) / loss; // 4 mil per dag
     var body = $("lb-rows");
     body.innerHTML = "";
     POWERS.forEach(function (p) {
@@ -91,7 +94,9 @@
       daily.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) +
       " kWh. " + car.brand + " " + car.model + " laddar med högst " + car.ac.toLocaleString("sv-SE") + " kW växelström" +
       (car.fas === 1 ? " på en fas, så en 3-fasladdbox ger bara en fas av effekten."
-        : ", och en laddbox med högre effekt än så gör ingen skillnad.");
+        : car.fas === 2 ? " på två faser, så en 1-fasladdbox ger högst " + (car.ac / 2).toLocaleString("sv-SE") + " kW."
+        : ", och en laddbox med högre effekt än så gör ingen skillnad.") +
+      (w ? " Räknat med " + w.name + " vinter, som du valt på startsidan." : "");
   }
   sel.addEventListener("change", render);
   render();

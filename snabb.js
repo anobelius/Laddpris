@@ -61,14 +61,18 @@
     var sub = num("sn-sub", 3.9);
     var fee = num("sn-fee", 135);
 
-    var batt = mil * car.mil;                 // kWh till batteriet per månad
-    var homeKwh = batt * (1 - share) / LOSS_HOME;
-    var fastKwh = batt * share / LOSS_FAST;
-    var allHome = batt / LOSS_HOME * home;
+    // Kostnad per månad för de tre alternativen. use och loss: vinterläget från startsidan (årsbeloppet räknas utan).
+    var costs = function (use, loss) {
+      var batt = mil * car.mil * use;         // kWh till batteriet per månad
+      var homeKwh = batt * (1 - share) / loss, fastKwh = batt * share / LOSS_FAST;
+      return [batt / loss * home, homeKwh * home + fastKwh * drop, homeKwh * home + fastKwh * sub + (share > 0 ? fee : 0)];
+    };
+    var w = window.voltladdWinter();
+    var year = costs(1, LOSS_HOME), month = w ? costs(w.use, w.loss) : year;
     var rows = [
-      ["Allt hemma", allHome, "Bara hemmaladdning"],
-      ["Med snabbladdning utan abonnemang", homeKwh * home + fastKwh * drop, Math.round(share * 100) + " % snabbladdat, " + drop.toLocaleString("sv-SE") + " kr/kWh"],
-      ["Med snabbladdning och abonnemang", homeKwh * home + fastKwh * sub + (share > 0 ? fee : 0), Math.round(share * 100) + " % snabbladdat, " + sub.toLocaleString("sv-SE") + " kr/kWh + " + kr(fee) + "/mån"]
+      ["Allt hemma", month[0], "Bara hemmaladdning"],
+      ["Med snabbladdning utan abonnemang", month[1], Math.round(share * 100) + " % snabbladdat, " + drop.toLocaleString("sv-SE") + " kr/kWh"],
+      ["Med snabbladdning och abonnemang", month[2], Math.round(share * 100) + " % snabbladdat, " + sub.toLocaleString("sv-SE") + " kr/kWh + " + kr(fee) + "/mån"]
     ];
     var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1;
     var min = Math.min.apply(null, rows.slice(1).map(function (r) { return r[1]; }));
@@ -82,7 +86,7 @@
       var c = document.createElement("strong"); c.textContent = kr(r[1]) + "/mån";
       t.append(n, c);
       var s = document.createElement("small");
-      s.textContent = kr(Math.round(r[1]) * 12) + "/år · " + r[2];
+      s.textContent = kr(year[i] * 12) + "/år · " + r[2];
       var bar = document.createElement("div"); bar.className = "cmp-bar";
       var f = document.createElement("i"); f.style.width = (r[1] / max * 100) + "%";
       bar.appendChild(f);
@@ -95,8 +99,9 @@
     var even = drop > sub ? fee / (drop - sub) : Infinity;
     $("sn-note").textContent = "En snabbladdning 10–80 % i en " + car.brand + " " + car.model + " (ca " +
       Math.round(e1080) + " kWh) kostar ungefär " + kr(e1080 * drop) + " utan abonnemang och " +
-      kr(e1080 * sub) + " med abonnemang. Samma mängd hemma kostar ca " + kr(car.kwh * 0.7 / LOSS_HOME * home) + "." +
-      (isFinite(even) ? " Abonnemanget lönar sig om du snabbladdar mer än ca " + Math.round(even) + " kWh i månaden." : "");
+      kr(e1080 * sub) + " med abonnemang. Samma mängd hemma kostar ca " + kr(car.kwh * 0.7 / (w ? w.loss : LOSS_HOME) * home) + "." +
+      (isFinite(even) ? " Abonnemanget lönar sig om du snabbladdar mer än ca " + Math.round(even) + " kWh i månaden." : "") +
+      (w ? " Månadsbeloppen räknas med " + w.name + " vinter, som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : "");
   }
   sel.addEventListener("change", render);
   $("sn-form").addEventListener("input", render);

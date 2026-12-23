@@ -1,11 +1,10 @@
 /* Elladda – räknare: elbil jämfört med bensin- och dieselbil. Använder cars.js.
- * Elpriset fylls i med dagens snittpris i valt elområde (inkl. moms) plus
+ * Elpriset fylls i med årets snittpris i valt elområde (inkl. moms) plus
  * nätavgift, energiskatt och påslag. Det går att ändra för hand. */
 (function () {
   "use strict";
   var CARS = window.VOLTLADD_CARS;
   var TZ = "Europe/Stockholm";
-  var API = "https://www.elprisetjustnu.se/api/v1/prices/";
   var STORAGE_KEY = "voltladd-settings-v1";
   var LOSS_HOME = 0.9, LOSS_FAST = 0.95;
   var $ = function (id) { return document.getElementById(id); };
@@ -58,27 +57,26 @@
   function kr(v) { return Math.round(v).toLocaleString("sv-SE") + "\u00a0kr"; }
   function kr2(v) { return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0kr"; }
 
-  // Dagens snittpris i elområdet, inkl. moms, plus nätavgift m.m.
+  // Snittpriset i elområdet de senaste 365 dagarna, inkl. moms, plus nätavgift m.m. Ett enskilt
+  // dygns pris vore missvisande när resultatet visas per år.
   var elTouched = false;
   $("eb-el").addEventListener("input", function () { elTouched = true; });
   var today = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-  fetch(API + today.slice(0, 4) + "/" + today.slice(5) + "_" + area + ".json", { cache: "no-cache" })
+  var dayNo = function (iso) { return Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5; };
+  fetch("data/elpris.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(function (rows) {
-      var sum = 0, w = 0;
-      rows.forEach(function (r) {
-        var h = (new Date(r.time_end) - new Date(r.time_start)) / 3.6e6;
-        sum += Number(r.SEK_per_kWh) * 1.25 * h; w += h;
-      });
-      if (!w) return;
-      var spot = sum / w, total = spot + fees / 100;
+    .then(function (d) {
+      var end = dayNo(today) - dayNo(d.start) + 1;
+      var vals = d[area].slice(Math.max(0, end - 365), end).filter(function (v) { return typeof v === "number"; });
+      if (!vals.length) throw new Error("inga priser");
+      var spot = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length / 100 * 1.25, total = spot + fees / 100;
       if (!elTouched) $("eb-el").value = total.toFixed(2);
-      $("eb-el-note").textContent = "Ifyllt med dagens snittpris i " + area + ", " +
+      $("eb-el-note").textContent = "Ifyllt med snittpriset i " + area + " de senaste 365 dagarna, " +
         Math.round(spot * 100) + " öre/kWh inkl. moms, plus " + fees + " öre för nätavgift, energiskatt och påslag. Ändra till ditt eget pris om du vill.";
       render();
     })
     .catch(function () {
-      $("eb-el-note").textContent = "Kunde inte hämta dagens elpris – räknar med 2 kr/kWh. Ändra till ditt eget pris om du vill.";
+      $("eb-el-note").textContent = "Kunde inte hämta elpriset – räknar med 2 kr/kWh. Ändra till ditt eget pris om du vill.";
     });
 
   function render() {
@@ -88,13 +86,16 @@
     var el = num("eb-el", 2);
     var share = num("eb-share", 10, 100) / 100;
     var fast = num("eb-fast", 6.5);
-    var petrol = num("eb-petrol", 18), lpm = num("eb-lpm", 0.65);
-    var diesel = num("eb-diesel", 22), dpm = num("eb-dpm", 0.55);
+    var petrol = num("eb-petrol", 18.4), lpm = num("eb-lpm", 0.65);
+    var diesel = num("eb-diesel", 22.8), dpm = num("eb-dpm", 0.55);
 
-    var elMil = car.mil * ((1 - share) * el / LOSS_HOME + share * fast / LOSS_FAST);
+    // Vinterläget från startsidan gäller per mil och månad. Årsbeloppet räknas utan, eftersom det bara är kallt en del av året.
+    var w = window.voltladdWinter();
+    var elCost = function (use, loss) { return car.mil * use * ((1 - share) * el / loss + share * fast / LOSS_FAST); };
+    var elMil = w ? elCost(w.use, w.loss) : elCost(1, LOSS_HOME), elYear = elCost(1, LOSS_HOME);
     var rows = [
       ["Elbil: " + car.brand + " " + car.model, elMil,
-        car.mil.toLocaleString("sv-SE") + " kWh/mil" + (share > 0 ? ", " + Math.round(share * 100) + " % snabbladdat" : ", laddas hemma")],
+        (car.mil * (w ? w.use : 1)).toLocaleString("sv-SE", { maximumFractionDigits: 2 }) + " kWh/mil" + (share > 0 ? ", " + Math.round(share * 100) + " % snabbladdat" : ", laddas hemma")],
       ["Bensinbil", petrol * lpm, lpm.toLocaleString("sv-SE") + " l/mil à " + petrol.toLocaleString("sv-SE") + " kr"],
       ["Dieselbil", diesel * dpm, dpm.toLocaleString("sv-SE") + " l/mil à " + diesel.toLocaleString("sv-SE") + " kr"]
     ];
@@ -102,7 +103,7 @@
     var min = Math.min.apply(null, rows.map(function (r) { return r[1]; }));
     var list = $("eb-rows");
     list.innerHTML = "";
-    rows.forEach(function (r) {
+    rows.forEach(function (r, i) {
       var li = document.createElement("li");
       if (r[1] === min) li.className = "best";
       var t = document.createElement("div"); t.className = "cmp-top";
@@ -110,7 +111,7 @@
       var c = document.createElement("strong"); c.textContent = kr2(r[1]) + "/mil";
       t.append(n, c);
       var s = document.createElement("small");
-      s.textContent = kr(r[1] * mil) + "/mån · " + kr(Math.round(r[1] * mil) * 12) + "/år · " + r[2];
+      s.textContent = kr(r[1] * mil) + "/mån · " + kr((i ? r[1] : elYear) * mil * 12) + "/år · " + r[2];
       var bar = document.createElement("div"); bar.className = "cmp-bar";
       var f = document.createElement("i"); f.style.width = (r[1] / max * 100) + "%";
       bar.appendChild(f);
@@ -120,8 +121,7 @@
 
     var out = $("eb-summary");
     out.textContent = "";
-    // Skillnaden mellan årsbeloppen som visas i listan ovan.
-    var save = (Math.round(rows[1][1] * mil) - Math.round(elMil * mil)) * 12;
+    var save = (rows[1][1] - elYear) * mil * 12;
     var b = document.createElement("strong");
     if (save >= 0) {
       b.textContent = kr(save) + " per år";
@@ -130,6 +130,7 @@
       b.textContent = kr(-save) + " per år";
       out.append("Med de här priserna kostar elbilen ungefär ", b, " mer i drivmedel än bensinbilen.");
     }
+    if (w) out.append(" Elbilen räknas med " + w.name + " vinter per mil och månad, som du valt på startsidan. Årsbeloppen är utan vinterpåslag.");
   }
   sel.addEventListener("change", render);
   $("eb-form").addEventListener("input", render);
