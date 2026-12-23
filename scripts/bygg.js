@@ -466,7 +466,7 @@ function calculator(area) {
         <div class="field">
           <span class="label" id="contract-label">Elavtal</span>
           <div class="segmented contract-seg" role="radiogroup" aria-labelledby="contract-label">
-            <label><input type="radio" name="contract" value="hour" checked><span>Timpris<small>Pris per kvart</small></span></label>
+            <label><input type="radio" name="contract" value="hour" checked><span>Kvartspris<small>Följer elpriset</small></span></label>
             <label><input type="radio" name="contract" value="month"><span>Månadspris<small>Rörligt</small></span></label>
             <label><input type="radio" name="contract" value="fixed"><span>Fast pris<small>Bundet</small></span></label>
           </div>
@@ -597,7 +597,7 @@ function calculator(area) {
       </article>
 
       <article class="card car-only" id="compare-card">
-        <h2>Lönar sig timpris för dig?</h2>
+        <h2>Lönar sig kvartspris för dig?</h2>
         <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna och körsträckan du angett ovan.</p>
         <ul class="cmp-rows" id="compare-rows"></ul>
         <p class="summary" id="compare-summary"></p>
@@ -1809,7 +1809,7 @@ written.push(page({
 
     <h2 id="avtalen">De tre avtalen</h2>
     <ul>
-      <li><strong>Timpris</strong> (även kallat kvartspris eller timmätt): du betalar elbörsens pris för just den tid du använder elen. Priset ändras varje kvart och är ofta lägst på natten.</li>
+      <li><strong>Kvartspris</strong> (även kallat timpris eller timmätt): du betalar elbörsens pris för just den tid du använder elen. Priset ändras varje kvart och är ofta lägst på natten.</li>
       <li><strong>Rörligt månadspris</strong>: du betalar ett snittpris för hela månaden. Det spelar ingen roll när på dygnet du laddar, men priset följer marknaden från månad till månad.</li>
       <li><strong>Fast pris</strong>: samma pris under hela avtalstiden, ofta ett till tre år. Du vet vad elen kostar, men får inte del av billiga perioder.</li>
     </ul>
