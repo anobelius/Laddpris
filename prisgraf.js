@@ -81,7 +81,7 @@
     var span = (t1 - t0) / 3.6e6;
     var every = span > 26 ? 6 : 3;
     var axis = el("g", { "class": "pg-axis" }, svg);
-    var firstDay = dayFmt.format(pts[0].start);
+    var firstDay = dayFmt.format(pts[0].start), dayLabel = null;
     pts.forEach(function (p) {
       var s = hm(p.start);
       if (s.slice(3) !== "00") return;
@@ -90,6 +90,7 @@
         el("line", { x1: px, x2: px, y1: T - 6, y2: T + ph, "class": "pg-midnight" }, svg);
         var dl = el("text", { x: px + 4, y: T - 8, "class": "pg-day" }, svg);
         dl.textContent = dayFmt.format(p.start) === firstDay ? "" : "Imorgon";
+        if (dl.textContent) dayLabel = { el: dl, x: px + 4, w: dl.textContent.length * 6.6 };
       }
       if (h % every === 0 && px - L > 6 && W - R - px > 8) {
         var at = el("text", { x: px, y: H - 6, "text-anchor": "middle" }, axis);
@@ -163,7 +164,17 @@
       pts.some(function (p, i) { if (p.start.getTime() <= opt.now && opt.now < p.end.getTime()) { nowI = i; return true; } return false; });
       if (nowI >= 0) {
         var ny = curveY(nx);
-        pill(nx > L + 100 ? nx - 6 : nx + 6, 9, "Nu " + Math.round(pts[nowI].price * 100) + " öre", "pg-pill-now", nx > L + 100 ? "end" : "start");
+        var nowPill = pill(nx > L + 100 ? nx - 6 : nx + 6, 9, "Nu " + Math.round(pts[nowI].price * 100) + " öre", "pg-pill-now", nx > L + 100 ? "end" : "start");
+        // "Imorgon" vid midnattsstrecket får inte hamna under etiketten: flytta den till höger om etiketten,
+        // och göm den om den då inte ryms (strecket visar ändå var dygnet byts).
+        if (dayLabel) {
+          var nowBox = nowPill.firstChild, nowL = +nowBox.getAttribute("x"), nowW = +nowBox.getAttribute("width");
+          if (dayLabel.x < nowL + nowW + 2 && dayLabel.x + dayLabel.w > nowL - 2) {
+            var nlx = nowL + nowW + 6;
+            if (nlx + dayLabel.w <= W - R) dayLabel.el.setAttribute("x", nlx);
+            else dayLabel.el.style.display = "none";
+          }
+        }
         // Pulsen är ett HTML-element ovanpå grafen (transform/opacity sköts av grafikkretsen),
         // en animerad SVG-cirkel tvingar fram omräkning av hela sidans layout i varje bildruta.
         var pulseAt = [nx / W * 100, ny / H * 100];
