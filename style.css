@@ -1314,3 +1314,23 @@ html[data-theme="dark"] .step-n { --step-ink: #06211d; }
 .ss-in { animation: ss-in .45s .06s cubic-bezier(.3,.7,.2,1) both; }
 .settings > .ss-ghost { display: block !important; position: absolute; margin: 0; z-index: 1; pointer-events: none; animation: ss-out .22s ease-in both; }
 @media (prefers-reduced-motion: reduce) { .ss-in, .settings > .ss-ghost { animation: none; } }
+
+/* Ljust läge med djup: grön ton ovanifrån, mjuka gröntonade skuggor, rutor som lyfter och fält som sjunker in.
+   Mörkt läge får sitt djup av olika mörka ytor och berörs inte. */
+html:not([data-theme="dark"]) {
+  --bg: #eef3f2;
+  --shadow: 0 1px 1px rgba(15, 60, 55, .06), 0 2px 6px rgba(15, 60, 55, .06), 0 10px 28px -8px rgba(15, 60, 55, .14);
+}
+html:not([data-theme="dark"]) body {
+  background: radial-gradient(120% 60% at 50% -10%, #d9efeb 0%, rgba(217,239,235,0) 60%) no-repeat, var(--bg);
+}
+html:not([data-theme="dark"]) .card { border-color: rgba(15, 60, 55, .07); }
+html:not([data-theme="dark"]) .settings-panel, html:not([data-theme="dark"]) .settings-summary {
+  background: linear-gradient(180deg, #f2faf8, #e7f4f1);
+  box-shadow: var(--shadow), inset 0 1px 0 #fff;
+}
+html:not([data-theme="dark"]) .stat-best {
+  background: linear-gradient(160deg, #13877e 0%, #0f766e 55%, #0b5f58 100%);
+  box-shadow: 0 2px 4px rgba(15, 118, 110, .18), 0 14px 32px -10px rgba(15, 118, 110, .55), inset 0 1px 0 rgba(255,255,255,.18);
+}
+html:not([data-theme="dark"]) .settings-panel input[type="number"], html:not([data-theme="dark"]) .settings-panel input[type="search"], html:not([data-theme="dark"]) .settings-panel input[type="time"], html:not([data-theme="dark"]) .settings-panel select { box-shadow: inset 0 1px 2px rgba(15,60,55,.08); }
