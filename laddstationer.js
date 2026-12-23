@@ -391,17 +391,33 @@
       dist.textContent = distText(s);
       head.appendChild(dist);
       body.appendChild(head);
-      var p = document.createElement("p");
-      p.className = "ls-info";
-      // Laddeffekten först, så att man ser direkt om det är snabbladdning.
-      if (s.maxKw) {
-        var kw = document.createElement("span");
-        kw.className = "ls-kw" + (s.fast ? " fast" : "");
-        kw.textContent = (s.maxKw >= 10 ? Math.round(s.maxKw) : String(s.maxKw).replace(".", ",")) + " kW";
-        p.appendChild(kw);
+      // Operatören på en egen rad, sedan effekt, uttag och övrigt som brickor.
+      if (s.operator) {
+        var op = document.createElement("p");
+        op.className = "ls-op";
+        op.textContent = s.operator;
+        body.appendChild(op);
       }
-      p.append((s.fast ? "Snabbladdare · " : "") + (infoText(s) || (s.maxKw ? "Uppgifter om uttag saknas" : "Uppgifter om uttag och effekt saknas")));
-      body.appendChild(p);
+      var tags = document.createElement("p");
+      tags.className = "ls-tags";
+      var kwTxt = s.maxKw ? (s.maxKw >= 10 ? Math.round(s.maxKw) : String(s.maxKw).replace(".", ",")) + " kW" : "";
+      var tag = function (text, cls) {
+        var t = document.createElement("span");
+        t.className = "ls-tag" + (cls ? " " + cls : "");
+        t.textContent = text;
+        tags.appendChild(t);
+      };
+      // Laddeffekten först, så att man ser direkt om det är snabbladdning.
+      if (kwTxt) tag(kwTxt, "ls-kw" + (s.fast && s.maxKw >= 50 ? " fast" : ""));
+      if (s.fast) tag("Snabbladdare", "fast-txt");
+      (s.sockets ? s.sockets.split(", ") : []).forEach(function (x) {
+        if (/^upp till /.test(x) && kwTxt) return; // effekten står redan först
+        // "4 × Typ 2 (11 kW)": effekten står redan i första brickan när den är densamma.
+        tag(kwTxt ? x.replace(" (" + String(s.maxKw).replace(".", ",") + " kW)", "") : x);
+      });
+      (s.extra ? s.extra.split(" · ") : []).forEach(function (x) { tag(x, "soft"); });
+      if (!tags.childNodes.length) tag("Uppgifter om uttag och effekt saknas", "soft");
+      body.appendChild(tags);
       var actions = document.createElement("div");
       actions.className = "ls-actions";
       if (!mapReady || map) {

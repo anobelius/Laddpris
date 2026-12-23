@@ -89,7 +89,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=d2691633">
+  <link rel="stylesheet" href="style.css?v=7cee6d69">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=9ec5b480">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -171,17 +171,24 @@
         <button type="button" class="btn" id="ls-locate">Visa laddare nära mig</button>
         <form id="ls-search" class="ls-search" role="search">
           <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
+          <svg class="ls-search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
           <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
-          <button type="submit" class="btn btn-secondary">Sök</button>
+          <button type="submit" class="btn">Sök</button>
         </form>
-        <label class="ls-check"><input type="checkbox" id="ls-fast"> Bara snabbladdare (DC)</label>
+        <label class="toggle ls-toggle"><span>Bara snabbladdare <small>DC</small></span><input type="checkbox" role="switch" id="ls-fast"></label>
       </div>
       <p class="status" id="ls-status" role="status" aria-live="polite">Tryck på ”Visa laddare nära mig” eller sök på en ort.</p>
       <div class="ls-map-wrap">
         <div id="ls-map" class="ls-map ls-map-off" data-lib="vendor/maplibre/maplibre-gl.js?v=a649b394">Kartan visas här</div>
         <button type="button" class="btn ls-here" id="ls-here" hidden>Visa närmaste här</button>
       </div>
-      <p class="hint ls-legend"><span class="ls-dot fast" aria-hidden="true"></span> Snabbladdare <span class="ls-dot" aria-hidden="true"></span> Vanlig laddare <span class="ls-dot me" aria-hidden="true"></span> Du. Siffrorna visar flera laddare på samma ställe – tryck för att zooma in. Uppgifter från OpenStreetMap, uppdateras varje vecka – nya stationer kan saknas och kartan visar inte om laddaren är ledig.</p>
+      <ul class="ls-legend" aria-label="Förklaring till kartan">
+        <li><span class="ls-dot fast" aria-hidden="true"></span>Snabbladdare</li>
+        <li><span class="ls-dot" aria-hidden="true"></span>Vanlig laddare</li>
+        <li><span class="ls-dot me" aria-hidden="true"></span>Du</li>
+        <li><span class="ls-num" aria-hidden="true">12</span>Flera laddare – tryck för att zooma in</li>
+      </ul>
+      <p class="hint ls-source">Från OpenStreetMap, uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
     </section>
 
     <section class="card" id="ls-results" hidden>
@@ -194,7 +201,7 @@
       <h2>Ladda billigare</h2>
       <p>Snabbladdning kostar ofta flera gånger mer än att ladda hemma. Läs <a href="snabbladdning">vad snabbladdning kostar</a> och när ett abonnemang lönar sig, eller räkna ut <a href="./">vad det kostar att ladda hemma</a> med dagens elpris.</p>
       <h2 id="fragor">Vanliga frågor</h2>
-      <details class="faq"><summary>Var kommer uppgifterna om laddstationerna från?</summary><p>Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga.</p></details>
+      <details class="faq"><summary>Var kommer uppgifterna om laddstationerna från?</summary><p>Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. Elladda.nu hämtar uppgifterna en gång i veckan. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga.</p></details>
       <details class="faq"><summary>Visar kartan om laddaren är ledig?</summary><p>Nej. Kartan visar var laddstationerna finns, inte om de är lediga eller fungerar just nu. Det ser du i operatörens app, till exempel den du betalar med.</p></details>
       <details class="faq"><summary>Vad är skillnaden mellan snabbladdare och vanlig laddare?</summary><p>Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund.</p></details>
       <details class="faq"><summary>Sparar Elladda.nu min position?</summary><p>Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Elladda.nu eller någon annan.</p></details>
@@ -249,9 +256,9 @@
       </div>
     </div>
   </footer>
-  <script src="laddstationer.js?v=49c880e8"></script>
+  <script src="laddstationer.js?v=60c23780"></script>
   <script src="siffror.js?v=f2b8d773"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Var kommer uppgifterna om laddstationerna från?","acceptedAnswer":{"@type":"Answer","text":"Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga."}},{"@type":"Question","name":"Visar kartan om laddaren är ledig?","acceptedAnswer":{"@type":"Answer","text":"Nej. Kartan visar var laddstationerna finns, inte om de är lediga eller fungerar just nu. Det ser du i operatörens app, till exempel den du betalar med."}},{"@type":"Question","name":"Vad är skillnaden mellan snabbladdare och vanlig laddare?","acceptedAnswer":{"@type":"Answer","text":"Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund."}},{"@type":"Question","name":"Sparar Elladda.nu min position?","acceptedAnswer":{"@type":"Answer","text":"Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Elladda.nu eller någon annan."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Var kommer uppgifterna om laddstationerna från?","acceptedAnswer":{"@type":"Answer","text":"Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. Elladda.nu hämtar uppgifterna en gång i veckan. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga."}},{"@type":"Question","name":"Visar kartan om laddaren är ledig?","acceptedAnswer":{"@type":"Answer","text":"Nej. Kartan visar var laddstationerna finns, inte om de är lediga eller fungerar just nu. Det ser du i operatörens app, till exempel den du betalar med."}},{"@type":"Question","name":"Vad är skillnaden mellan snabbladdare och vanlig laddare?","acceptedAnswer":{"@type":"Answer","text":"Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund."}},{"@type":"Question","name":"Sparar Elladda.nu min position?","acceptedAnswer":{"@type":"Answer","text":"Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Elladda.nu eller någon annan."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"Laddstationer","item":"https://www.elladda.nu/laddstationer"}]}</script>
 </body>
 </html>
