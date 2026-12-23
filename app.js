@@ -1528,7 +1528,7 @@
       smart = got > 0 ? cost / got : null;
     }
 
-    renderPerMil(slots, s, smart);
+    renderPerMil(slots, s, smart, best, energy);
     var monthAvg = monthAvgSpot(s.area, data);
     var fixedOre = s.contractFixed;
 
@@ -1625,19 +1625,29 @@
   }
 
   // Kostnad per mil: elbil (smart laddning och ladda nu) mot bensinbil.
-  function renderPerMil(slots, s, smartSpot) {
+  function renderPerMil(slots, s, smartSpot, best, energy) {
     var now = Date.now();
     var withVat = { power: s.power, vat: true, fees: 0 };
     var current = slots.filter(function (sl) {
       return sl.start.getTime() <= now && sl.end.getTime() > now;
     })[0];
+    var nowSpot = current ? effectivePrice(current.spot, withVat) : null;
+    // Samma laddning som i resultatet ovan: snittpriset för hela laddningen om den startar nu,
+    // och för den billigaste starttiden. Annars kunde "laddar nu" (bara kvartens pris) se
+    // billigare ut än smart laddning (snittet över flera timmar).
+    if (energy > 0) {
+      var runNow = simulate(slots, now, energy, withVat);
+      if (runNow) nowSpot = runNow.cost / energy;
+      var runBest = best && simulate(slots, best.start.getTime(), energy, withVat);
+      if (runBest) smartSpot = Math.min(runBest.cost / energy, runNow ? runNow.cost / energy : Infinity);
+    }
     var kwhPerMil = s.kwhPerMil * useFactor(s) / lossFactor(s);
     var grid = s.fees / 100;
     var rows;
     if (s.contract === "hour") {
       rows = [
         { name: "Elbil, smart laddning", spot: smartSpot },
-        { name: "Elbil, laddar nu", spot: current ? effectivePrice(current.spot, withVat) : null },
+        { name: "Elbil, laddar nu", spot: nowSpot },
         { name: "Bensinbil", petrol: true },
         { name: "Dieselbil", diesel: true }
       ];
