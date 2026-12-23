@@ -47,6 +47,7 @@
 
   function fmtKm(d) {
     if (d < 1) return Math.max(10, Math.round(d * 100) * 10) + " m";
+    if (d >= 1000) return Math.round(d).toLocaleString("sv-SE") + " km";
     return d.toFixed(d < 10 ? 1 : 0).replace(".", ",") + " km";
   }
 
@@ -77,10 +78,14 @@
     return fmtKm(km(origin, s.pos)) + (originKind === "place" ? " från " + originName : " från kartans mitt");
   }
 
+  function kwText(s) {
+    return s.maxKw ? (s.maxKw >= 10 ? Math.round(s.maxKw) : String(s.maxKw).replace(".", ",")) + " kW" : "";
+  }
+
   function popupHtml(s) {
     var d = distText(s);
     return '<div class="ls-pop">' +
-      '<span class="ls-pop-kind ' + (s.fast ? "fast" : "slow") + '">' + (s.fast ? "Snabbladdare" : "Laddare") + "</span>" +
+      '<span class="ls-pop-kind ' + (s.fast ? "fast" : "slow") + '">' + (s.fast ? "Snabbladdare" : "Laddare") + (kwText(s) ? " · " + kwText(s) : "") + "</span>" +
       "<strong>" + esc(s.name) + "</strong>" +
       (d ? '<span class="ls-pop-dist">' + esc(d) + "</span>" : "") +
       (infoText(s) ? "<p>" + esc(infoText(s)) + "</p>" : "") +
@@ -165,9 +170,9 @@
       source: "ls",
       filter: ["has", "point_count"],
       layout: {
-        "text-field": ["get", "point_count_abbreviated"],
+        "text-field": ["to-string", ["get", "point_count"]], // "1043" i stället för engelska "1k"
         "text-font": ["Noto Sans Bold"],
-        "text-size": 13,
+        "text-size": ["step", ["get", "point_count"], 13, 1000, 12],
         "text-allow-overlap": true
       },
       paint: { "text-color": "#fff" }
@@ -400,7 +405,7 @@
       }
       var tags = document.createElement("p");
       tags.className = "ls-tags";
-      var kwTxt = s.maxKw ? (s.maxKw >= 10 ? Math.round(s.maxKw) : String(s.maxKw).replace(".", ",")) + " kW" : "";
+      var kwTxt = kwText(s);
       var tag = function (text, cls) {
         var t = document.createElement("span");
         t.className = "ls-tag" + (cls ? " " + cls : "");
@@ -482,7 +487,9 @@
     origin = pos;
     originKind = kind;
     originName = name || "";
-    ready.then(function () { showNearest(true); });
+    ready.then(function () { showNearest(true); }, function () {
+      setStatus("Kunde inte ladda laddstationerna just nu. Ladda om sidan och försök igen.", true);
+    });
   }
 
   function setMe(pos) {
@@ -535,22 +542,27 @@
 
   // ---------- Sök ort eller adress ----------
 
+  var searchNo = 0;
+
   $("ls-search").addEventListener("submit", function (e) {
     e.preventDefault();
     var q = $("ls-place").value.trim();
     if (!q) { $("ls-place").focus(); return; }
+    var mine = ++searchNo;
     setStatus("Söker efter " + q + " …");
     var url = NOMINATIM + "?format=jsonv2&limit=1&countrycodes=se&accept-language=sv&q=" + encodeURIComponent(q);
     fetch(url).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status);
       return r.json();
     }).then(function (res) {
+      if (mine !== searchNo) return;
       if (!res.length) {
         setStatus("Hittade ingen plats som heter " + q + ". Prova en annan stavning eller en större ort.", true);
         return;
       }
       nearestFrom([parseFloat(res[0].lat), parseFloat(res[0].lon)], "place", res[0].name || q);
     }).catch(function () {
+      if (mine !== searchNo) return;
       setStatus("Kunde inte söka efter platsen just nu. Försök igen om en stund.", true);
     });
   });
