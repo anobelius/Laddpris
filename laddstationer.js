@@ -393,7 +393,14 @@
       body.appendChild(head);
       var p = document.createElement("p");
       p.className = "ls-info";
-      p.textContent = (s.fast ? "Snabbladdare · " : "") + (infoText(s) || "Uppgifter om uttag saknas");
+      // Laddeffekten först, så att man ser direkt om det är snabbladdning.
+      if (s.maxKw) {
+        var kw = document.createElement("span");
+        kw.className = "ls-kw" + (s.fast ? " fast" : "");
+        kw.textContent = (s.maxKw >= 10 ? Math.round(s.maxKw) : String(s.maxKw).replace(".", ",")) + " kW";
+        p.appendChild(kw);
+      }
+      p.append((s.fast ? "Snabbladdare · " : "") + (infoText(s) || (s.maxKw ? "Uppgifter om uttag saknas" : "Uppgifter om uttag och effekt saknas")));
       body.appendChild(p);
       var actions = document.createElement("div");
       actions.className = "ls-actions";
