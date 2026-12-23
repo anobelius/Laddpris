@@ -504,7 +504,7 @@ function calculator(area) {
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
           <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
-          <small class="hint" id="fees-hint">Tomt fält = ca 80 öre/kWh. Fyll i ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter.</small>
+          <small class="hint" id="fees-hint">Ett vanligt snitt. Byt till ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter.</small>
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
