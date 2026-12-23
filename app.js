@@ -533,7 +533,8 @@
     var pw = s.powerSel || (s.powerRaw != null ? s.powerRaw : s.power);
     if ($("power").querySelector('option[value="' + pw + '"]')) $("power").value = String(pw);
     // Förr var påslaget 0 som standard; nu 80 öre. Sparat 0 från den tiden byts ut.
-    if (typeof s.feesRaw === "string") $("fees").value = s.feesRaw;
+    // Ett tomt sparat fält betyder standardvärdet, som nu står ifyllt.
+    if (typeof s.feesRaw === "string") { if (s.feesRaw.trim() !== "") $("fees").value = s.feesRaw; }
     else if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
     if (typeof s.losses === "boolean") $("losses").checked = s.losses;
     if (typeof s.winter === "boolean") $("winter").checked = s.winter;
@@ -897,7 +898,9 @@
     if ($("ready")) $("ready").parentNode.classList.toggle("is-empty", !$("ready").value);
     $("fees-hint").textContent = s.feesGuess
       ? "Tomt fält = ca " + FEES_GUESS + " öre/kWh. Fyll i ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter."
-      : "Inkl. moms, utan fasta månadsavgifter.";
+      : $("fees").value === $("fees").defaultValue
+        ? "Ett vanligt snitt. Byt till ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter."
+        : "Inkl. moms, utan fasta månadsavgifter.";
 
     if (!s.area) {
       $("results").hidden = true;
