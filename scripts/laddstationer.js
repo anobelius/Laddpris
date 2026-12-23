@@ -2,7 +2,7 @@
 /* Elladda – hämtar alla laddstationer för elbil i Sverige till data/laddstationer.json.
  *
  * Källa: OpenStreetMap via Overpass API (data under ODbL, © OpenStreetMap-bidragsgivare).
- * Körs varje vecka av .github/workflows/laddstationer.yml och kan köras för hand:
+ * Körs en gång i veckan av .github/workflows/laddstationer.yml (nytt försök natten efter om det misslyckas) och kan köras för hand:
  *   node scripts/laddstationer.js
  * Kartsidan (laddstationer.html) läser bara den sparade filen, så besökarens
  * position aldrig behöver skickas någonstans. */
@@ -78,7 +78,10 @@ function describe(el) {
   if (maxKw && !socketKw) sockets.push("upp till " + kwText(maxKw));
 
   const operator = (t.operator || t.network || t.brand || "").trim();
-  const name = (t.name || t["name:sv"] || operator || "Laddstation").trim();
+  // Utan namn och operatör: adressen eller orten säger mer än bara "Laddstation".
+  const street = t["addr:street"] ? (t["addr:street"] + (t["addr:housenumber"] ? " " + t["addr:housenumber"] : "")) : "";
+  const place = street || t["addr:place"] || t["addr:city"] || "";
+  const name = (t.name || t["name:sv"] || operator || (place ? "Laddstation, " + place : "Laddstation")).trim();
   const extra = [];
   if (/^\d+$/.test(t.capacity || "")) extra.push(t.capacity + (t.capacity === "1" ? " laddplats" : " laddplatser"));
   if (t.opening_hours === "24/7") extra.push("Öppet dygnet runt");
@@ -98,8 +101,9 @@ function describe(el) {
 }
 
 // Overpass-servrarna är ibland tillfälligt överbelastade (502, eller en XML-felsida i stället för JSON).
-// Prova alla servrar; misslyckas alla, vänta och försök igen (högst tre omgångar).
-const ROUNDS = 3, WAIT_MIN = [2, 5];
+// Prova alla servrar; misslyckas alla, vänta och försök igen. Avbrotten kan vara längre än några
+// minuter, så väntan ökar (5, 15 och 30 min). Misslyckas allt försöker arbetsflödet igen natten efter.
+const ROUNDS = 4, WAIT_MIN = [5, 15, 30];
 async function fetchAll() {
   let lastErr;
   for (let round = 0; round < ROUNDS; round++) {
@@ -141,6 +145,44 @@ async function fetchOnce() {
   throw lastErr;
 }
 
+// Samma laddstation finns ibland flera gånger i OpenStreetMap (t.ex. en punkt per laddstolpe).
+// Stationer inom 40 m med samma operatör (eller samma namn) slås ihop till en.
+const SAME_M = 40;
+function dedupe(stations) {
+  const key = (s) => (s[3] || s[2]).toLowerCase();
+  const cell = (lat, lon) => Math.floor(lat / 0.0004) + ":" + Math.floor(lon / 0.0008);
+  const grid = new Map(), kept = [];
+  const metres = (a, b) => {
+    const dy = (a[0] - b[0]) * 111320, dx = (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180);
+    return Math.sqrt(dx * dx + dy * dy);
+  };
+  const generic = (n) => /^laddstation\b/i.test(n);
+  for (const s of stations) {
+    const k = key(s), [cy, cx] = cell(s[0], s[1]).split(":").map(Number);
+    let twin = null;
+    for (let dy = -1; dy <= 1 && !twin; dy++) for (let dx = -1; dx <= 1 && !twin; dx++) {
+      for (const o of grid.get((cy + dy) + ":" + (cx + dx)) || []) {
+        if (key(o) === k && metres(o, s) < SAME_M) { twin = o; break; }
+      }
+    }
+    if (!twin) {
+      kept.push(s);
+      const c = cell(s[0], s[1]);
+      if (!grid.has(c)) grid.set(c, []);
+      grid.get(c).push(s);
+      continue;
+    }
+    // Behåll de bästa uppgifterna från båda.
+    if (generic(twin[2]) && !generic(s[2])) twin[2] = s[2];
+    if (!twin[3] && s[3]) twin[3] = s[3];
+    if (s[4].length > twin[4].length) twin[4] = s[4];
+    twin[5] = Math.max(twin[5], s[5]);
+    twin[6] = twin[6] || s[6];
+    if (s[7].length > twin[7].length) twin[7] = s[7];
+  }
+  return kept;
+}
+
 (async () => {
   const elements = await fetchAll();
   const seen = new Set();
@@ -153,6 +195,9 @@ async function fetchOnce() {
     if (s) stations.push(s);
   }
   stations.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const merged = dedupe(stations);
+  console.log("Slog ihop", stations.length - merged.length, "dubbletter.");
+  stations.length = 0; stations.push(...merged);
   if (stations.length < MIN_COUNT) {
     console.error("Bara", stations.length, "laddstationer – behåller den gamla filen.");
     process.exit(1);

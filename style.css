@@ -1357,3 +1357,36 @@ html:not([data-theme="dark"]) .settings-panel input[type="number"], html:not([da
 
 /* Nedräkningen bredvid Ångra efter en återställning. */
 .reset-count { display: inline-block; min-width: 3.2em; padding: 1px 8px; margin-left: 4px; border-radius: 999px; background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--brand-dark); font-size: .85rem; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Laddeffekten i listan över laddstationer. */
+.ls-kw { display: inline-block; margin-right: 6px; padding: 0 7px; border-radius: 999px; background: color-mix(in srgb, #0f766e 14%, transparent); color: var(--brand-dark); font-weight: 700; font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ls-kw.fast { background: color-mix(in srgb, #c2410c 16%, transparent); color: #9a3412; }
+html[data-theme="dark"] .ls-kw.fast { color: #fdba74; }
+
+/* Kartsidan: sökruta med förstoringsglas och knappen i samma ruta */
+.ls-search { position: relative; align-items: center; gap: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 4px; min-height: 52px; }
+.ls-search:focus-within { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 18%, transparent); }
+.ls-search-icon { flex: none; margin: 0 2px 0 10px; color: var(--muted); }
+.ls-search input[type="search"] { border: 0; background: transparent; box-shadow: none; padding: 8px 8px; min-height: 42px; }
+.ls-search input[type="search"]:focus-visible { outline: none; }
+.ls-search .btn { min-height: 42px; border-radius: 10px; padding: 0 18px; }
+/* Bara snabbladdare: samma reglage som i kalkylatorn */
+.ls-toggle { flex: 1 1 100%; border-bottom: 0; padding: 6px 0 0; }
+/* Förklaringen under kartan som små brickor */
+.ls-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; padding: 0; }
+.ls-legend li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 6px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); font-size: .85rem; color: var(--text); }
+.ls-legend .ls-dot, .ls-legend .ls-dot.fast { margin: 0; }
+.ls-num { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 999px; background: #0f766e; color: #fff; font-size: .7rem; font-weight: 700; }
+.ls-source { margin: 8px 0 0; font-size: .85rem; }
+/* Listan: avstånd som bricka, operatör på egen rad, uppgifter som brickor */
+.ls-item-head { align-items: flex-start; }
+.ls-dist { flex: none; padding: 2px 9px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--text); font-size: .82rem; font-weight: 600; }
+.ls-op { margin: 2px 0 0; color: var(--muted); font-size: .88rem; }
+.ls-tags { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0 8px; }
+.ls-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; background: var(--bg); border: 1px solid var(--line); color: var(--text); font-size: .82rem; line-height: 1.55; }
+.ls-tag.soft { color: var(--muted); }
+.ls-tag.ls-kw { margin: 0; border-color: transparent; background: color-mix(in srgb, #0f766e 14%, transparent); color: var(--brand-dark); font-weight: 700; }
+.ls-tag.ls-kw.fast { background: color-mix(in srgb, #c2410c 16%, transparent); color: #9a3412; }
+html[data-theme="dark"] .ls-tag.ls-kw.fast { color: #fdba74; }
+.ls-tag.fast-txt { border-color: color-mix(in srgb, #c2410c 35%, transparent); color: #9a3412; }
+html[data-theme="dark"] .ls-tag.fast-txt { color: #fdba74; }

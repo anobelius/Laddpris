@@ -2106,7 +2106,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
 
 const FAQ_KARTA = [
   ["Var kommer uppgifterna om laddstationerna från?",
-    "Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga."],
+    "Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. Elladda.nu hämtar uppgifterna en gång i veckan. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga."],
   ["Visar kartan om laddaren är ledig?",
     "Nej. Kartan visar var laddstationerna finns, inte om de är lediga eller fungerar just nu. Det ser du i operatörens app, till exempel den du betalar med."],
   ["Vad är skillnaden mellan snabbladdare och vanlig laddare?",
@@ -2139,17 +2139,24 @@ written.push(page({
         <button type="button" class="btn" id="ls-locate">Visa laddare nära mig</button>
         <form id="ls-search" class="ls-search" role="search">
           <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
+          <svg class="ls-search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
           <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
-          <button type="submit" class="btn btn-secondary">Sök</button>
+          <button type="submit" class="btn">Sök</button>
         </form>
-        <label class="ls-check"><input type="checkbox" id="ls-fast"> Bara snabbladdare (DC)</label>
+        <label class="toggle ls-toggle"><span>Bara snabbladdare <small>DC</small></span><input type="checkbox" role="switch" id="ls-fast"></label>
       </div>
       <p class="status" id="ls-status" role="status" aria-live="polite">Tryck på ”Visa laddare nära mig” eller sök på en ort.</p>
       <div class="ls-map-wrap">
         <div id="ls-map" class="ls-map ls-map-off" data-lib="${ver("vendor/maplibre/maplibre-gl.js")}">Kartan visas här</div>
         <button type="button" class="btn ls-here" id="ls-here" hidden>Visa närmaste här</button>
       </div>
-      <p class="hint ls-legend"><span class="ls-dot fast" aria-hidden="true"></span> Snabbladdare <span class="ls-dot" aria-hidden="true"></span> Vanlig laddare <span class="ls-dot me" aria-hidden="true"></span> Du. Siffrorna visar flera laddare på samma ställe – tryck för att zooma in. Uppgifter från OpenStreetMap, uppdateras varje vecka – nya stationer kan saknas och kartan visar inte om laddaren är ledig.</p>
+      <ul class="ls-legend" aria-label="Förklaring till kartan">
+        <li><span class="ls-dot fast" aria-hidden="true"></span>Snabbladdare</li>
+        <li><span class="ls-dot" aria-hidden="true"></span>Vanlig laddare</li>
+        <li><span class="ls-dot me" aria-hidden="true"></span>Du</li>
+        <li><span class="ls-num" aria-hidden="true">12</span>Flera laddare – tryck för att zooma in</li>
+      </ul>
+      <p class="hint ls-source">Från OpenStreetMap, uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
     </section>
 
     <section class="card" id="ls-results" hidden>
