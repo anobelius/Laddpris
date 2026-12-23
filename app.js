@@ -1552,7 +1552,10 @@
     var out = $("compare-summary");
     out.textContent = "";
     if (!monthKwh) {
-      out.textContent = "Fyll i hur långt du kör per månad.";
+      var go = document.createElement("button");
+      go.type = "button"; go.className = "link-btn"; go.setAttribute("data-goto", "cmp-mil");
+      go.textContent = "Fyll i hur långt du kör per månad";
+      out.append(go, ".");
     } else if (smart == null) {
       out.textContent = "Dagens priser behövs för jämförelsen. Försök igen om en stund.";
     } else {
@@ -1755,16 +1758,26 @@
     var top = box.getBoundingClientRect().top;
     if (top < hh + 8) scrollBy({ top: top - hh - 12, behavior: smooth() });
   });
-  // En knapp i den ihopfällda raden öppnar inställningarna vid just det valet.
-  if ($("settings-summary")) $("settings-summary").addEventListener("click", function (e) {
-    var chip = e.target.closest("[data-goto]");
-    if (!chip) return;
-    setCollapsed(false);
+  // En knapp i den ihopfällda raden (eller en genväg längre ner, t.ex. till körsträckan)
+  // öppnar inställningarna vid just det valet.
+  document.addEventListener("click", function (e) {
+    var chip = e.target.closest && e.target.closest("[data-goto]");
+    if (!chip || !$(chip.getAttribute("data-goto"))) return;
+    var fromChip = !!chip.closest("#settings-summary");
+    // En genväg längre ner hoppar direkt till fältet: rutan vecklas ut långt ovanför, så ingen glidning.
+    if (fromChip) setCollapsed(false); else if (form.classList.contains("collapsed")) applyCollapsed(false);
     var target = $(chip.getAttribute("data-goto"));
     var box = target.closest(".field, .toggle, .card") || target;
-    box.scrollIntoView({ block: box.id === "area-card" ? "start" : "center", behavior: smooth() });
     var input = box.querySelector('input:checked, input:not([type="hidden"]), select') || target;
-    if (input.focus) input.focus({ preventScroll: true });
+    var go = function () {
+      box.scrollIntoView({ block: box.id === "area-card" ? "start" : "center", behavior: smooth() });
+      if (input.focus) input.focus({ preventScroll: true });
+    };
+    if (fromChip) go();
+    else {
+      box.scrollIntoView({ block: "center" });
+      if (input.focus) input.focus({ preventScroll: true });
+    }
   });
 
   form.querySelectorAll("[data-collapse]").forEach(function (b) {
