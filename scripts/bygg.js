@@ -385,7 +385,7 @@ function areaPicker(selected, ownVat, day) {
             </div>
             <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}</svg>
           </div>
-          ${ownVat ? "" : `<label class="check area-vat" hidden><input type="checkbox" id="area-vat" checked> Visa priserna inkl. moms</label>`}
+          ${ownVat ? "" : `<label class="check area-vat" hidden><input type="checkbox" id="area-vat" checked> Visa elområdenas priser inkl. moms</label>`}
           <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
 }
 
@@ -1334,7 +1334,7 @@ const FAQ_EB = [
   ["Är det billigare att köra elbil än bensinbil?",
     "Ja, räknat på drivmedel nästan alltid. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil med ett totalt elpris på 2 kr per kWh, inklusive laddförluster. En bensinbil som drar 0,65 liter per mil kostar runt 12 kr per mil med bensin för 18,40 kr litern (december 2026). Skillnaden minskar om du snabbladdar mycket."],
   ["Hur mycket sparar man per år med elbil?",
-    "Kör du 1 500 mil om året och laddar hemma sparar du ofta runt 12 000 kronor om året i drivmedel jämfört med en bensinbil, med priserna i december 2026. Använd räknaren på sidan för att räkna med din bil, din körsträcka och dagens elpris."],
+    "Kör du 1 500 mil om året och laddar hemma sparar du ofta runt 12 000 kronor om året i drivmedel jämfört med en bensinbil, med priserna i december 2026. Använd räknaren på sidan för att räkna med din bil, din körsträcka och ditt elpris."],
   ["Vad händer om man snabbladdar mycket?",
     "Snabbladdning kostar ofta 5–7,50 kr per kWh utan abonnemang. Laddar du bara på snabbladdare kan elbilen kosta ungefär lika mycket per mil som en bensinbil. Läs mer i guiden om vad snabbladdning kostar."],
   ["Vilka andra kostnader skiljer sig?",
@@ -1346,7 +1346,7 @@ const FAQ_EB = [
 written.push(page({
   file: "elbil-eller-bensinbil.html",
   title: `Elbil eller bensinbil – Vad kostar det per mil? | ${NAME}`,
-  description: "Räkna ut vad det kostar att köra elbil jämfört med bensinbil och dieselbil per mil, månad och år – med dagens elpris för din bil.",
+  description: "Räkna ut vad det kostar att köra elbil jämfört med bensinbil och dieselbil per mil, månad och år – för din bil och ditt elområde.",
   active: "guide",
   scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("elbensin.js")}"></script>`,
   jsonld: {
@@ -1356,7 +1356,7 @@ written.push(page({
   },
   body: `  <main class="wrap prose">
     <h1>Elbil eller bensinbil – vad kostar det att köra?</h1>
-    <p class="lead">En elbil kostar ofta en tredjedel så mycket per mil som en bensinbil – om du laddar hemma. Räkna på din bil med dagens elpris och se vad du sparar per månad och år.</p>${updatedLine("elbil-eller-bensinbil.html")}
+    <p class="lead">En elbil kostar ofta en tredjedel så mycket per mil som en bensinbil – om du laddar hemma. Räkna på din bil och ditt elområde och se vad du sparar per månad och år.</p>${updatedLine("elbil-eller-bensinbil.html")}
 
     <nav class="toc" aria-label="Innehåll">
       <a href="#raknare">Räkna på din bil</a>
@@ -1407,7 +1407,7 @@ written.push(page({
           <div class="input-unit" style="--u:5"><input id="eb-dpm" type="number" min="0.1" max="3" step="0.05" value="0.55" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
         </div>
       </form>
-      <p class="hint" id="eb-el-note">Hämtar dagens elpris…</p>
+      <p class="hint" id="eb-el-note">Hämtar elpriset…</p>
       <ul class="cmp-rows" id="eb-rows" data-needs-car></ul>
       <p class="summary" id="eb-summary" data-needs-car></p>
       <p class="hint">Bara drivmedel – inte skatt, försäkring, service eller värdeminskning. Elbilen räknas med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning. Bensin- och dieselpriset är ungefärliga listpriser i december 2026 – ändra till priset vid din mack.</p>
@@ -2073,7 +2073,7 @@ written.push(page({
     <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och påslag. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.</p>
 
     <h2>Hur exakt är det?</h2>
-    <p>Beräkningarna är uppskattningar. Batteristorlekarna är ungefärliga, laddförlusterna varierar och bilen laddar ofta långsammare när batteriet närmar sig fullt. Se resultatet som en vägledning, inte som en exakt kostnad.</p>
+    <p>Beräkningarna är uppskattningar. Bilarnas förbrukning är ungefärliga värden för blandad körning, räknade från batteriet. De innehåller inte laddförluster (det gör tillverkarnas WLTP-värden), så förlusterna läggs på en gång, inte två. Batteristorlekarna är ungefärliga, laddförlusterna varierar och bilen laddar ofta långsammare när batteriet närmar sig fullt. Se resultatet som en vägledning, inte som en exakt kostnad.</p>
 
 ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>${NAME} är gratis att använda. För att täcka kostnaderna innehåller sajten annonslänkar, till exempel till tjänster där du kan jämföra elavtal. Om du klickar på en sådan länk och tecknar ett avtal kan ${NAME} få provision från företaget. Det kostar inget extra för dig.</p>

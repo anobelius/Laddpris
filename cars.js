@@ -9,6 +9,8 @@
  * fas: 2 betyder 2 × 16 A: 7,2 kW från en 3-fasbox men bara 3,6 kW från en 1-fasbox.
  * dc: ungefärlig tid i minuter för snabbladdning 10–80 % under goda förhållanden,
  * avrundad till 5 minuter (tillverkarens uppgifter och oberoende tester).
+ * mil är förbrukningen från batteriet, utan laddförluster (WLTP-förbrukningen innehåller dem och
+ * ska inte användas här – då räknas förlusterna två gånger).
  * kwh och mil är kontrollerade mot ev-database.org (dec 2026). Där en modell finns
  * med flera batterier avser värdet versionen som namnet anger. Bilarna från
  * 2026-12-18 (fler Tesla, Mercedes-Benz, Volvo, Škoda, Audi och Toyota) kontrollerades 2026-12-23.
@@ -359,3 +361,17 @@ window.VOLTLADD_CARS = [
   { id: "zeekr-7x-long-range", brand: "Zeekr", model: "7X Long Range", kwh: 95, mil: 1.9, ac: 22, dc: 15 },
   { id: "zeekr-x", brand: "Zeekr", model: "X", kwh: 60, mil: 1.8, ac: 11, dc: 20 }
 ];
+/* Vinter: bilen drar mer el (kupévärme, kallt batteri, vinterdäck) och laddförlusterna hemma
+ * ökar eftersom batteriet värms under laddningen. Samma påslag på alla sidor. */
+window.VOLTLADD_WINTER = {
+  mild: { use: 1.2, loss: 0.87, name: "mild" },
+  cold: { use: 1.35, loss: 0.85, name: "kall" },
+  harsh: { use: 1.55, loss: 0.82, name: "sträng" }
+};
+/* Vinterläget som besökaren valt i kalkylatorn på startsidan, eller null. Används av guidernas räknare. */
+window.voltladdWinter = function () {
+  try {
+    var s = JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {};
+    return s.winter ? window.VOLTLADD_WINTER[s.winterLevel] || window.VOLTLADD_WINTER.mild : null;
+  } catch (e) { return null; }
+};

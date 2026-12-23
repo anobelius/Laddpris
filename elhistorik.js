@@ -64,8 +64,9 @@
 
   function agg(area, keyLen, vat) {
     var out = {}, order = [];
+    var t = today();
     data[area].forEach(function (v, i) {
-      if (v == null) return;
+      if (v == null || isoAt(i) > t) return; // morgondagens priser räknas inte in i "hittills"
       var k = isoAt(i).slice(0, keyLen);
       if (!out[k]) { out[k] = { s: 0, n: 0 }; order.push(k); }
       out[k].s += v * (vat ? 1.25 : 1); out[k].n++;
@@ -102,7 +103,9 @@
     var PL = 30, PR = 8, PT = 26, PB = 40;
     var vals = items.map(function (x) { return x.v; }), n = vals.length;
     var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
-    var avg = vals.reduce(function (s, v) { return s + v; }, 0) / n;
+    var core = opt.future && n > 1 ? vals.slice(0, -1) : vals; // snitt, högst och lägst utan morgondagen
+    var avg = core.reduce(function (s, v) { return s + v; }, 0) / core.length;
+    var cMin = Math.min.apply(null, core), cMax = Math.max.apply(null, core);
     var step = niceStep(Math.max(max - Math.min(0, min), 1));
     var lo = Math.min(0, Math.floor(min / step) * step), hi = Math.ceil(max / step) * step;
     if (hi === max) hi += step / 2;
@@ -150,11 +153,11 @@
     }
     pill(PL + 30, ay, "snitt " + Math.round(avg), "avg");
 
-    var iMax = vals.indexOf(max), iMin = vals.lastIndexOf(min);
+    var iMax = core.indexOf(cMax), iMin = core.lastIndexOf(cMin);
     svg.appendChild(svgEl("circle", { cx: pts[iMax][0], cy: pts[iMax][1], r: 4.5, "class": "lc-dot high" }));
     svg.appendChild(svgEl("circle", { cx: pts[iMin][0], cy: pts[iMin][1], r: 4.5, "class": "lc-dot low" }));
-    pill(pts[iMax][0], pts[iMax][1] - 15, Math.round(max) + " öre", "high");
-    pill(pts[iMin][0], Math.min(pts[iMin][1] + 17, H - PB + 4), Math.round(min) + " öre", "low");
+    pill(pts[iMax][0], pts[iMax][1] - 15, Math.round(cMax) + " öre", "high");
+    pill(pts[iMin][0], Math.min(pts[iMin][1] + 17, H - PB + 4), Math.round(cMin) + " öre", "low");
 
     var lastRight = -1e9, endLeft = W;
     var lastLabel = label(items[n - 1], n - 1);
@@ -225,20 +228,22 @@
     var f = vat ? 1.25 : 1;
 
     // Senaste 30 dagarna
+    // 30 dagar till och med idag; morgondagen visas streckad i diagrammet men räknas inte in i snittet.
+    var future = data.end > today();
     var arr = data[area], n = arr.length, days = [];
-    for (var i = Math.max(0, n - 30); i < n; i++) if (arr[i] != null) days.push({ k: isoAt(i), v: arr[i] * f });
+    for (var i = Math.max(0, n - (future ? 31 : 30)); i < n; i++) if (arr[i] != null) days.push({ k: isoAt(i), v: arr[i] * f });
     days.forEach(function (d) {
       var p = d.k.split("-");
       d.title = Number(p[2]) + " " + MONTHS[Number(p[1]) - 1];
     });
     $("days-title").textContent = "Senaste 30 dagarna – " + area;
-    var sum = days.reduce(function (s, d) { return s + d.v; }, 0);
-    var dmin = days.reduce(function (b, d) { return d.v < b.v ? d : b; }, days[0]);
-    var dmax = days.reduce(function (b, d) { return d.v > b.v ? d : b; }, days[0]);
-    $("d-avg").textContent = ore(sum / days.length);
+    var past = future && days.length > 1 ? days.slice(0, -1) : days;
+    var sum = past.reduce(function (s, d) { return s + d.v; }, 0);
+    var dmin = past.reduce(function (b, d) { return d.v < b.v ? d : b; }, past[0]);
+    var dmax = past.reduce(function (b, d) { return d.v > b.v ? d : b; }, past[0]);
+    $("d-avg").textContent = ore(sum / past.length);
     $("d-min").textContent = ore(dmin.v); $("d-min-t").textContent = dmin.title;
     $("d-max").textContent = ore(dmax.v); $("d-max-t").textContent = dmax.title;
-    var future = data.end > today();
     chart($("days-chart"), days, function (x, i) {
       var p = x.k.split("-"), day = Number(p[2]);
       if (i === days.length - 1) return future ? "imorgon" : day + " " + MON[Number(p[1]) - 1];
@@ -246,7 +251,8 @@
       return (days.length - 1 - i) % 6 === 0 ? (day <= 6 ? day + " " + MON[Number(p[1]) - 1] : String(day)) : "";
     }, { future: future, key: area });
     $("days-note").textContent = "Dygnets snittpris i öre/kWh " + (vat ? "inkl. moms" : "exkl. moms") +
-      ", utan nätavgift, energiskatt och elhandlarens påslag." + (data.end > today() ? " Streckad sista bit: imorgon." : "");
+      ", utan nätavgift, energiskatt och elhandlarens påslag. Snittet gäller " + past[0].title + "–" + past[past.length - 1].title + "." +
+      (future ? " Streckad sista bit: imorgon, som inte är inräknad." : "");
 
     // Månader
     var months = agg(area, 7, vat);

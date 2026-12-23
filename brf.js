@@ -54,10 +54,13 @@
     if (!hasCar("brf-pick")) return;
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
     var mil = num("brf-mil", 125);
-    var kwh = mil * car.mil / LOSS;
+    // Vinterläget från startsidan gäller per månad; årsbeloppet räknas utan.
+    var w = window.voltladdWinter();
+    var yearKwh = mil * car.mil / LOSS, kwh = w ? mil * car.mil * w.use / w.loss : yearKwh;
+    var price = num("brf-price", 2.5), fee = num("brf-fee", 0), pub = num("brf-public", 5);
     var rows = [
-      ["Föreningens laddplats", kwh * num("brf-price", 2.5) + num("brf-fee", 0), "Pris per kWh + månadsavgift"],
-      ["Publik laddning", kwh * num("brf-public", 5), "Snabb- eller destinationsladdning"]
+      ["Föreningens laddplats", kwh * price + fee, "Pris per kWh + månadsavgift", yearKwh * price + fee],
+      ["Publik laddning", kwh * pub, "Snabb- eller destinationsladdning", yearKwh * pub]
     ];
     var max = Math.max(rows[0][1], rows[1][1]) || 1;
     var list = $("brf-rows");
@@ -70,7 +73,7 @@
       var c = document.createElement("strong"); c.textContent = kr(r[1]) + "/mån";
       t.append(n, c);
       var s = document.createElement("small");
-      s.textContent = kr(Math.round(r[1]) * 12) + "/år · " + (mil ? kr2(r[1] / mil) + "/mil · " : "") + r[2];
+      s.textContent = kr(r[3] * 12) + "/år · " + (mil ? kr2(r[1] / mil) + "/mil · " : "") + r[2];
       var bar = document.createElement("div"); bar.className = "cmp-bar";
       var f = document.createElement("i"); f.style.width = (r[1] / max * 100) + "%";
       bar.appendChild(f);
@@ -78,7 +81,8 @@
       list.appendChild(li);
     });
     $("brf-note").textContent = mil + " mil/månad med " + car.brand + " " + car.model + " ≈ " +
-      Math.round(kwh) + " kWh inklusive laddförluster.";
+      Math.round(kwh) + " kWh inklusive laddförluster" + (w ? " och " + w.name + " vinter, som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : ".") +
+      " Laddförlusterna räknas som vid vanlig laddning (AC, ca " + Math.round((1 - (w ? w.loss : LOSS)) * 100) + " %). Snabbladdar du är de lägre, ca 5 %.";
   }
   sel.addEventListener("change", render);
   $("brf-form").addEventListener("input", render);
