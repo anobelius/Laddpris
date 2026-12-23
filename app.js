@@ -1016,7 +1016,8 @@
       } else {
         // Billigast att ladda direkt: ett kort i stället för två med samma belopp.
         setSingle(true);
-        $("best-title").textContent = ready && ready.tooLate ? "Ladda nu – snabbast klar" : "Ladda nu – billigast just nu";
+        $("best-title").textContent = ready && ready.tooLate ? "Ladda nu – snabbast klar" : "Ladda nu";
+        $("best-level").hidden = !!(ready && ready.tooLate);
         summary.textContent = info + ".";
       }
       setRemind(best.start.getTime() > now + 1000
@@ -1057,6 +1058,8 @@
   function setSingle(on) {
     $("now-card").hidden = on;
     $("now-card").parentNode.classList.toggle("single", on);
+    // Märket "Billigast just nu" visas bara när ett ensamt kort säger att det är billigast att ladda nu.
+    if (!on) $("best-level").hidden = true;
   }
 
   // Med månads- eller fastprisavtal flyttas jämförelsen av elavtal upp direkt efter grafen.
