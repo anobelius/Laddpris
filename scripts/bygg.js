@@ -297,7 +297,7 @@ function header(active, abs) {
 
 const LINK_GROUPS = [
   ["Elpris", [["elpris-se1.html", "SE1 Luleå"], ["elpris-se2.html", "SE2 Sundsvall"], ["elpris-se3.html", "SE3 Stockholm"], ["elpris-se4.html", "SE4 Malmö"], ["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"]]],
-  ["Räkna och jämför", [["index.html", "Laddkalkylator"], ["bilar.html", "Laddkostnad per bil"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
+  ["Räkna och jämför", [["index.html", "Laddkalkylator"], ["bilar.html", "Alla elbilar"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
   ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["elavtal-elbil.html", "Välja elavtal"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"], ["elbil-vinter.html", "Elbil på vintern"]]],
   [NAME, [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
 ];
@@ -331,7 +331,7 @@ ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. 
 
 // Brödsmulor för Google (BreadcrumbList). Bilsidor: Start › Alla bilar › bilen.
 const CRUMBS = {
-  "bilar.html": "Laddkostnad per bil", "elpris-imorgon.html": "Elpris imorgon", "elpris-historik.html": "Elprishistorik",
+  "bilar.html": "Alla elbilar", "elpris-imorgon.html": "Elpris imorgon", "elpris-historik.html": "Elprishistorik",
   "elpris-se1.html": "Elpris SE1", "elpris-se2.html": "Elpris SE2", "elpris-se3.html": "Elpris SE3", "elpris-se4.html": "Elpris SE4",
   "ladda-bostadsratt.html": "Ladda i bostadsrätt", "elbil-eller-bensinbil.html": "Elbil eller bensinbil", "elbil-vinter.html": "Elbil på vintern", "snabbladdning.html": "Snabbladdning",
   "effektavgift.html": "Effektavgift", "elavtal-elbil.html": "Elavtal för elbil", "laddbox.html": "Laddbox", "guide.html": "Guide", "om.html": "Om sajten", "laddstationer.html": "Laddstationer"
