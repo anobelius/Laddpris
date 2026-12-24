@@ -105,10 +105,10 @@
     var w = window.voltladdWinter();
     var elCost = function (use, loss) { return car.mil * use * ((1 - share) * el / loss + share * fast / (noLoss ? 1 : LOSS_FAST)); };
     var homeLoss = noLoss ? 1 : LOSS_HOME;
-    var elMil = w ? elCost(w.use, noLoss ? 1 : w.loss) : elCost(1, homeLoss), elYear = elCost(1, homeLoss);
+    var elMil = w ? elCost(window.voltladdUse(w, car), noLoss ? 1 : w.loss) : elCost(1, homeLoss), elYear = elCost(1, homeLoss);
     var rows = [
       ["Elbil: " + car.brand + " " + car.model, elMil,
-        (car.mil * (w ? w.use : 1)).toLocaleString("sv-SE", { maximumFractionDigits: 2 }) + " kWh/mil" + (share > 0 ? ", " + Math.round(share * 100) + " % snabbladdat" : ", laddas hemma")],
+        (car.mil * window.voltladdUse(w, car)).toLocaleString("sv-SE", { maximumFractionDigits: 2 }) + " kWh/mil" + (share > 0 ? ", " + Math.round(share * 100) + " % snabbladdat" : ", laddas hemma")],
       ["Bensinbil", petrol * lpm, lpm.toLocaleString("sv-SE") + " l/mil à " + petrol.toLocaleString("sv-SE") + " kr"],
       ["Dieselbil", diesel * dpm, dpm.toLocaleString("sv-SE") + " l/mil à " + diesel.toLocaleString("sv-SE") + " kr"]
     ];

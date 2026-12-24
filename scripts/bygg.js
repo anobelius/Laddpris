@@ -66,6 +66,7 @@ vm.runInNewContext(fs.readFileSync(path.join(ROOT, "cars.js"), "utf8"), carSandb
 // Versionsnummer på css/js så att besökare får nya filer direkt efter en ändring.
 const ver = (f) => f + "?v=" + require("crypto").createHash("md5").update(fs.readFileSync(path.join(ROOT, f))).digest("hex").slice(0, 8);
 const CARS = carSandbox.window.VOLTLADD_CARS;
+const WINTER = carSandbox.window.VOLTLADD_WINTER;
 const POPULAR = CARS.filter((c) => c.popular);
 const carName = (c) => `${c.brand} ${c.model}`;
 const carFile = (c) => `ladda-${c.id}.html`;
@@ -1497,7 +1498,7 @@ written.push(page({
 
 const FAQ_VINTER = [
   ["Hur mycket kortare blir räckvidden på vintern?",
-    "Räkna med ungefär 20–30 procent kortare räckvidd i minusgrader, och upp till 35–40 procent i sträng kyla runt −20 grader. Det beror mest på att kupén ska värmas och att ett kallt batteri är trögare. Bilar med värmepump tappar ofta mindre."],
+    "Räkna med ungefär 10 procent kortare räckvidd runt noll, 20–25 procent vid −10 grader och 30–35 procent i sträng kyla runt −20 grader, jämfört med bilens snitt över året. Jämfört med tillverkarens WLTP-siffra blir skillnaden större. Det beror mest på att kupén ska värmas och att ett kallt batteri är trögare. Bilar med värmepump tappar ofta mindre."],
   ["Kan batteriet frysa sönder?",
     "Nej, inte i svensk vinter. Bilens batterisystem håller koll på temperaturen och värmer batteriet vid behov. Kylan gör däremot att bilen kan begränsa laddeffekten och regenereringen tills batteriet blivit varmare."],
   ["Ska jag ladda till 100 procent på vintern?",
@@ -1511,8 +1512,8 @@ const FAQ_VINTER = [
 ];
 
 {
-  const vMil = 1.8, vF = 1.35, vMon = 125;
-  const vLoss = 0.85; // laddförluster vid −10 °C, som vinterläget i kalkylatorn
+  const vMil = 1.8, vF = WINTER.cold.use, vMon = 125;
+  const vLoss = WINTER.cold.loss; // laddförluster vid −10 °C, som vinterläget i kalkylatorn
   const sumKr = (vMil / LOSS) * EXPRIS, winKr = (vMil * vF / vLoss) * EXPRIS, win25 = (vMil * vF / vLoss) * 2.5;
   written.push(page({
     file: "elbil-vinter.html",
@@ -1534,7 +1535,7 @@ const FAQ_VINTER = [
     </nav>
 
     <h2 id="rackvidd">Hur mycket kortare blir räckvidden?</h2>
-    <p>Räkna med ungefär <strong>20–30 procent kortare räckvidd</strong> i minusgrader, och upp till 35–40 procent i sträng kyla runt −20 grader. Skillnaden mellan bilar är stor – en bil med värmepump tappar ofta mindre än en utan.</p>
+    <p>Räkna med ungefär <strong>10 procent kortare räckvidd</strong> runt noll, <strong>20–25 procent</strong> vid −10 grader och 30–35 procent i sträng kyla runt −20 grader, jämfört med bilens snitt över året. Jämfört med tillverkarens WLTP-siffra blir skillnaden större. Skillnaden mellan bilar är stor – en bil med värmepump tappar ofta mindre än en utan.</p>
     <ul>
       <li><strong>Kupén ska värmas.</strong> En bensinmotor ger spillvärme gratis, men elbilen måste ta värmen från batteriet.</li>
       <li><strong>Kallt batteri är trögare.</strong> Bilen behöver ofta värma batteriet, och regenereringen när du bromsar kan vara begränsad tills det blivit varmt.</li>
@@ -1546,15 +1547,13 @@ const FAQ_VINTER = [
     <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Slå på <strong>Räkna med vinter</strong> i inställningarna och välj hur kallt det är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
     <div class="table-scroll">
       <table class="price-table sn-table">
-        <thead><tr><th scope="col">Vinter</th><th scope="col">Mer el</th><th scope="col">Kortare räckvidd</th></tr></thead>
+        <thead><tr><th scope="col">Kortare räckvidd</th><th scope="col">Med värmepump</th><th scope="col">Utan värmepump</th></tr></thead>
         <tbody>
-          <tr><td>Mild (0 °C)</td><td>ca 20 %</td><td>ca 17 %</td></tr>
-          <tr><td>Kall (−10 °C)</td><td>ca 35 %</td><td>ca 26 %</td></tr>
-          <tr><td>Sträng (−20 °C)</td><td>ca 55 %</td><td>ca 35 %</td></tr>
+          ${[["Mild (0 °C)", "mild"], ["Kall (−10 °C)", "cold"], ["Sträng (−20 °C)", "harsh"]].map(([t, k]) => { const w = WINTER[k], p = (u) => `ca ${Math.round((1 - 1 / u) * 100)} %`; return `<tr><td>${t}</td><td>${p(w.use)}</td><td>${p(w.useNoHp)}</td></tr>`; }).join("\n          ")}
         </tbody>
       </table>
     </div>
-    <p class="hint">Jämfört med blandad körning i milt väder. Laddförlusterna ökar också, från cirka 10 procent till 13, 15 respektive 18 procent, eftersom batteriet värms under laddningen. Korta resor drar ännu mer. Hur mycket just din bil drar beror bland annat på värmepump, körsätt och om du förvärmer.</p>
+    <p class="hint">Jämfört med blandad körning i snitt över året. Kalkylatorn vet vilka bilar som saknar värmepump. Är värmepump tillval och din bil saknar den drar den mer än vad som visas. Laddförlusterna ökar också, från cirka 10 procent till 13, 15 respektive 18 procent, eftersom batteriet värms under laddningen. Korta resor drar ännu mer. Hur mycket just din bil drar beror också på körsätt, fart och om du förvärmer.</p>
     <p class="cta-row"><a class="btn" href="./#vinter">Räkna med vinter i kalkylatorn</a></p>
 
     <h2 id="laddning">Laddning i kyla</h2>
@@ -1575,12 +1574,12 @@ const FAQ_VINTER = [
     </ol>
 
     <h2 id="kostnad">Vad kostar vintern extra?</h2>
-    <p>Vintern blir dyrare av två skäl: bilen drar mer el, och elpriset är ofta högre på vintern. Ett exempel med en bil som drar ${fmt(vMil, 1)} kWh/mil i milt väder (ca ${fmt(vMil / LOSS, 1)} kWh med laddförluster) och kör ${vMon} mil i månaden:</p>
+    <p>Vintern blir dyrare av två skäl: bilen drar mer el, och elpriset är ofta högre på vintern. Ett exempel med en bil med värmepump som drar ${fmt(vMil, 1)} kWh/mil i snitt över året (ca ${fmt(vMil / LOSS, 1)} kWh med laddförluster) och kör ${vMon} mil i månaden:</p>
     <div class="table-scroll">
       <table class="price-table sn-table">
         <thead><tr><th scope="col">Läge</th><th scope="col">Per mil</th><th scope="col">Per månad</th></tr></thead>
         <tbody>
-          <tr><td>Milt väder, el ${fmt(EXPRIS, 2)} kr/kWh</td><td>${fmt(sumKr, 2)} kr</td><td>${fmt(sumKr * vMon)} kr</td></tr>
+          <tr><td>Snitt över året, el ${fmt(EXPRIS, 2)} kr/kWh</td><td>${fmt(sumKr, 2)} kr</td><td>${fmt(sumKr * vMon)} kr</td></tr>
           <tr><td>−10 °C, el ${fmt(EXPRIS, 2)} kr/kWh</td><td>${fmt(winKr, 2)} kr</td><td>${fmt(winKr * vMon)} kr</td></tr>
           <tr><td>−10 °C, el 2,50 kr/kWh</td><td>${fmt(win25, 2)} kr</td><td>${fmt(win25 * vMon)} kr</td></tr>
         </tbody>

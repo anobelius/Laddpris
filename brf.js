@@ -56,7 +56,7 @@
     var mil = num("brf-mil", 125);
     // Vinterläget från startsidan gäller per månad; årsbeloppet räknas utan.
     var w = window.voltladdWinter();
-    var yearKwh = mil * car.mil / LOSS, kwh = w ? mil * car.mil * w.use / w.loss : yearKwh;
+    var yearKwh = mil * car.mil / LOSS, kwh = w ? mil * car.mil * window.voltladdUse(w, car) / w.loss : yearKwh;
     var price = num("brf-price", 2.5), fee = num("brf-fee", 0), pub = num("brf-public", 5);
     var rows = [
       ["Föreningens laddplats", kwh * price + fee, "Pris per kWh + månadsavgift", yearKwh * price + fee],
