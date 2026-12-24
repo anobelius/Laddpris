@@ -26,6 +26,8 @@
  * med högre effekt (t.ex. Kona/e-Niro med 11 kW på tre faser från ca 2021).
  * 2026-12-24 kom ytterligare 67 poster: modeller som saknades och äldre batteriversioner som
  * finns registrerade i Sverige, med värden från ev-database.org. Bilar utan dc kan inte snabbladda.
+ * Samma dag delades nio poster upp: nyare versioner med annat batteri eller annan förbrukning fick egna
+ * poster (id med kWh, årtal eller AWD). De äldre behöll sina id:n och har årtal i namnet.
  * Jaguar (2026-12-24): I-Pace från ev-database.org, gäller både EV320 och EV400 (samma batteri);
  * 11 kW på tre faser från årsmodell 2021. Type 01 väntas gå att beställa i början av 2027 och levereras
  * senare samma år: kwh, ac och dc är uppgifter från presentationen, mil är uppskattad (ca 80 % av den
@@ -126,8 +128,10 @@ window.VOLTLADD_CARS = [
   { id: "fiat-grande-panda-44-kwh", brand: "Fiat", model: "Grande Panda 44 kWh", kwh: 44, mil: 1.7, ac: 7.4, acAlt: 11, fas: 1, dc: 30, vp: 0 },
   { id: "fiat-grande-panda-54-kwh", brand: "Fiat", model: "Grande Panda 54 kWh", kwh: 53, mil: 1.7, ac: 11, dc: 35, vp: 0 },
   { id: "ford-capri-extended-range", brand: "Ford", model: "Capri Extended Range", kwh: 79, mil: 1.7, ac: 11, dc: 30 },
+  { id: "ford-capri-extended-range-awd", brand: "Ford", model: "Capri Extended Range AWD", kwh: 77, mil: 1.75, ac: 11, dc: 28 },
   { id: "ford-capri-standard-range", brand: "Ford", model: "Capri Standard Range", kwh: 58, mil: 1.65, ac: 11, dc: 25 },
   { id: "ford-explorer-extended-range", brand: "Ford", model: "Explorer Extended Range", kwh: 79, mil: 1.8, ac: 11, dc: 30 },
+  { id: "ford-explorer-extended-range-awd", brand: "Ford", model: "Explorer Extended Range AWD", kwh: 77, mil: 1.8, ac: 11, dc: 28 },
   { id: "ford-explorer-standard-range", brand: "Ford", model: "Explorer Standard Range", kwh: 58, mil: 1.75, ac: 11, dc: 25 },
   { id: "ford-mustang-mach-e-extended-range", brand: "Ford", model: "Mustang Mach-E Extended Range", kwh: 88, mil: 1.85, ac: 11, dc: 35, vp: 0 },
   { id: "ford-mustang-mach-e-gt", brand: "Ford", model: "Mustang Mach-E GT", kwh: 91, mil: 2.1, ac: 11, dc: 35, vp: 0 },
@@ -356,8 +360,11 @@ window.VOLTLADD_CARS = [
   { id: "suzuki-e-vitara-49-kwh", brand: "Suzuki", model: "e Vitara 49 kWh", kwh: 48, mil: 1.75, ac: 11, dc: 45 },
   { id: "suzuki-e-vitara-61-kwh", brand: "Suzuki", model: "e Vitara 61 kWh", kwh: 60, mil: 1.8, ac: 11, dc: 45 },
   { id: "tesla-model-3-long-range", brand: "Tesla", model: "Model 3 Long Range", kwh: 75, mil: 1.45, ac: 11, dc: 25, popular: true },
-  { id: "tesla-model-3-performance", brand: "Tesla", model: "Model 3 Performance", kwh: 75, mil: 1.55, ac: 11, dc: 25 },
-  { id: "tesla-model-3-rwd", brand: "Tesla", model: "Model 3 RWD", kwh: 57, mil: 1.4, ac: 11, dc: 25 },
+  { id: "tesla-model-3-performance", brand: "Tesla", model: "Model 3 Performance (2024–2025)", kwh: 75, mil: 1.55, ac: 11, dc: 25 },
+  { id: "tesla-model-3-performance-79-kwh", brand: "Tesla", model: "Model 3 Performance", kwh: 79, mil: 1.5, ac: 11, dc: 28 },
+  { id: "tesla-model-3-premium-awd", brand: "Tesla", model: "Model 3 Premium AWD", kwh: 79, mil: 1.4, ac: 11, dc: 28 },
+  { id: "tesla-model-3-rwd", brand: "Tesla", model: "Model 3 RWD (2021–2025)", kwh: 57, mil: 1.4, ac: 11, dc: 25 },
+  { id: "tesla-model-3-rwd-60-kwh", brand: "Tesla", model: "Model 3 RWD", kwh: 60, mil: 1.3, ac: 11, dc: 24 },
   { id: "tesla-model-3-standard-range-plus", brand: "Tesla", model: "Model 3 Standard Range Plus (2019–2021)", kwh: 50, mil: 1.5, ac: 11, dc: 25, vp: 0 },
   { id: "tesla-model-s-100d", brand: "Tesla", model: "Model S 100D (2017–2019)", kwh: 95, mil: 1.95, ac: 16.5, dc: 40, vp: 0 },
   { id: "tesla-model-s-60", brand: "Tesla", model: "Model S 60 (2016–2017)", kwh: 62, mil: 1.8, ac: 11, dc: 30, vp: 0 },
@@ -370,7 +377,8 @@ window.VOLTLADD_CARS = [
   { id: "tesla-model-x-90d", brand: "Tesla", model: "Model X 90D (2016–2017)", kwh: 86, mil: 2.15, ac: 11, dc: 40, vp: 0 },
   { id: "tesla-model-x-long-range", brand: "Tesla", model: "Model X Long Range", kwh: 95, mil: 1.95, ac: 11, dc: 30 },
   { id: "tesla-model-y-long-range", brand: "Tesla", model: "Model Y Long Range", kwh: 75, mil: 1.65, ac: 11, dc: 25, popular: true },
-  { id: "tesla-model-y-performance", brand: "Tesla", model: "Model Y Performance", kwh: 75, mil: 1.75, ac: 11, dc: 25 },
+  { id: "tesla-model-y-performance", brand: "Tesla", model: "Model Y Performance (2022–2025)", kwh: 75, mil: 1.75, ac: 11, dc: 25 },
+  { id: "tesla-model-y-performance-79-kwh", brand: "Tesla", model: "Model Y Performance", kwh: 79, mil: 1.7, ac: 11, dc: 28 },
   { id: "tesla-model-y-rwd", brand: "Tesla", model: "Model Y RWD", kwh: 60, mil: 1.6, ac: 11, dc: 25 },
   { id: "tesla-model-y-rwd-2022", brand: "Tesla", model: "Model Y RWD (2022–2025)", kwh: 57, mil: 1.65, ac: 11, dc: 25 },
   { id: "toyota-bz4x", brand: "Toyota", model: "bZ4X", kwh: 69, mil: 1.8, ac: 11, acAlt: 22, dc: 30 },
@@ -388,14 +396,16 @@ window.VOLTLADD_CARS = [
   { id: "volkswagen-id-3-50-kwh", brand: "Volkswagen", model: "ID.3 50 kWh", kwh: 50, mil: 1.6, ac: 11, dc: 25 },
   { id: "volkswagen-id-3-77-kwh", brand: "Volkswagen", model: "ID.3 77 kWh (2021–2023)", kwh: 77, mil: 1.7, ac: 11, dc: 35 },
   { id: "volkswagen-id-3-79-kwh", brand: "Volkswagen", model: "ID.3 79 kWh", kwh: 79, mil: 1.6, ac: 11, dc: 30 },
-  { id: "volkswagen-id-3-pro", brand: "Volkswagen", model: "ID.3 Pro", kwh: 58, mil: 1.7, ac: 11, dc: 30 },
+  { id: "volkswagen-id-3-pro", brand: "Volkswagen", model: "ID.3 Pro (2020–2024)", kwh: 58, mil: 1.7, ac: 11, dc: 30 },
+  { id: "volkswagen-id-3-pro-2024", brand: "Volkswagen", model: "ID.3 Pro (2024–2026)", kwh: 59, mil: 1.6, ac: 11, dc: 25 },
   { id: "volkswagen-id-4-pro", brand: "Volkswagen", model: "ID.4 Pro", kwh: 77, mil: 1.8, ac: 11, dc: 30, popular: true },
   { id: "volkswagen-id-4-pure", brand: "Volkswagen", model: "ID.4 Pure (2021–2023)", kwh: 52, mil: 1.8, ac: 7.2, fas: 2, enfas: 7.2, dc: 50 },
   { id: "volkswagen-id-5-gtx", brand: "Volkswagen", model: "ID.5 GTX (2022–2023)", kwh: 77, mil: 1.9, ac: 11, dc: 35 },
   { id: "volkswagen-id-5-gtx-2023", brand: "Volkswagen", model: "ID.5 GTX (2023–2025)", kwh: 77, mil: 1.8, ac: 11, dc: 30 },
   { id: "volkswagen-id-5-pro", brand: "Volkswagen", model: "ID.5 Pro (2022–2023)", kwh: 77, mil: 1.8, ac: 11, dc: 25 },
   { id: "volkswagen-id-5-pro-2023", brand: "Volkswagen", model: "ID.5 Pro (2023–2025)", kwh: 77, mil: 1.65, ac: 11, dc: 30 },
-  { id: "volkswagen-id-5-pure", brand: "Volkswagen", model: "ID.5 Pure", kwh: 52, mil: 1.65, ac: 11, dc: 25 },
+  { id: "volkswagen-id-5-pure", brand: "Volkswagen", model: "ID.5 Pure (2024–2026)", kwh: 52, mil: 1.65, ac: 11, dc: 25 },
+  { id: "volkswagen-id-5-pure-58-kwh", brand: "Volkswagen", model: "ID.5 Pure (2026)", kwh: 58, mil: 1.65, ac: 11, dc: 25 },
   { id: "volkswagen-id-7-59-kwh", brand: "Volkswagen", model: "ID.7 59 kWh", kwh: 59, mil: 1.6, ac: 11, dc: 25 },
   { id: "volkswagen-id-7-86-kwh", brand: "Volkswagen", model: "ID.7 86 kWh", kwh: 86, mil: 1.65, ac: 11, dc: 30 },
   { id: "volkswagen-id-7-pro", brand: "Volkswagen", model: "ID.7 Pro", kwh: 77, mil: 1.6, ac: 11, dc: 25, popular: true },
@@ -422,7 +432,8 @@ window.VOLTLADD_CARS = [
   { id: "volvo-ex60-p10-awd", brand: "Volvo", model: "EX60 P10 AWD", kwh: 91, mil: 1.8, ac: 22, acAlt: 11, dc: 16 },
   { id: "volvo-ex60-p12-awd", brand: "Volvo", model: "EX60 P12 AWD", kwh: 112, mil: 1.8, ac: 22, acAlt: 11, dc: 19 },
   { id: "volvo-ex60-p6", brand: "Volvo", model: "EX60 P6", kwh: 80, mil: 1.75, ac: 22, acAlt: 11, dc: 16 },
-  { id: "volvo-ex90", brand: "Volvo", model: "EX90", kwh: 107, mil: 2.1, ac: 11, dc: 30 },
+  { id: "volvo-ex90", brand: "Volvo", model: "EX90 (2024–2025)", kwh: 107, mil: 2.1, ac: 11, dc: 30 },
+  { id: "volvo-ex90-102-kwh", brand: "Volvo", model: "EX90", kwh: 102, mil: 2.15, ac: 11, dc: 22 },
   { id: "volvo-ex90-single-motor", brand: "Volvo", model: "EX90 Single Motor", kwh: 88, mil: 2.05, ac: 11, dc: 25 },
   { id: "volvo-xc40-recharge-single-motor", brand: "Volvo", model: "XC40 Recharge Single Motor (2021–2022)", kwh: 67, mil: 2.15, ac: 11, dc: 25 },
   { id: "volvo-xc40-recharge-twin", brand: "Volvo", model: "XC40 Recharge Twin (2020–2021)", kwh: 75, mil: 2.25, ac: 11, dc: 35 },
