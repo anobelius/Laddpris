@@ -35,7 +35,7 @@
  * vp: 0 betyder att bilen saknar värmepump enligt ev-database.org och drar mer i kyla. Finns värmepump
  * bara i vissa årsmodeller av samma post räknas bilen som utan.
  * prel: true visar en rad på bilens sida om att uppgifterna är preliminära.
- * bild: bilens bild, bilder/<bild>.webp (840 px bred) och bilder/<bild>-liten.webp (176 px, listan på bilar.html). */
+ * bild: bilens bild, bilder/<bild>.webp (600 px bred) och bilder/<bild>-liten.webp (176 px, listan på bilar.html). */
 window.VOLTLADD_CARS = [
   { id: "abarth-500e", brand: "Abarth", model: "500e", kwh: 37, mil: 1.65, ac: 11, dc: 25, vp: 0 },
   { id: "abarth-600e", brand: "Abarth", model: "600e", kwh: 51, mil: 1.8, ac: 11, dc: 30 },

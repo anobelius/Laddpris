@@ -11,7 +11,7 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 - `omrade.js` – elområdesväljaren (kalkylatorn, elpris imorgon och elprishistorik): klickbar Sverigekarta och spotpriset just nu i alla elområden. Kartan ligger i `scripts/elomraden.json` (Natural Earth via entsoe-py, MIT – se `scripts/elomraden-LICENSE.txt`) och ritas in av `scripts/bygg.js`
 - `prisgraf.js` – prisgrafen i kalkylatorn och på elpris imorgon: SVG-linje per kvart med färg efter pris, markering för nu och bästa laddfönster, visare med pris och tid
 - `marken/<märke>.webp` – märkesloggor (frilagda, 72 px höga). `MONO` i `scripts/bygg.js` anger mörka loggor som ljusas upp i mörkt läge. Märken utan logga får en förkortningsbricka
-- `bilder/<bild>.webp` och `bilder/<bild>-liten.webp` – frilagda bilbilder (840 och 176 px breda), kopplade med `bild` i `cars.js`.
+- `bilder/<bild>.webp` och `bilder/<bild>-liten.webp` – frilagda bilbilder (600 och 176 px breda), kopplade med `bild` i `cars.js`.
 - `style.css` – design
 - `index.html`, `elpris-se1–4.html`, `elpris-imorgon.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `laddbox.html`, `effektavgift.html`, `ladda-bostadsratt.html`, `elpris-historik.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
 - Adresserna visas utan `.html` (t.ex. `www.elladda.nu/bilar`); GitHub Pages serverar `bilar.html` på `/bilar`. `bygg.js` skriver om alla interna länkar, canonical och sitemap därefter. Gamla `.html`-länkar fungerar fortfarande.

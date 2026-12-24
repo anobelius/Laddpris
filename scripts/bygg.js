@@ -120,7 +120,7 @@ const carImg = (c, small, attrs) => {
   if (!c.bild) return "";
   const f = `bilder/${c.bild}${small ? "-liten" : ""}.webp`;
   if (!fs.existsSync(path.join(ROOT, f))) throw new Error(`Bilden ${f} saknas (${c.id})`);
-  return `<img src="${f}" width="${small ? 176 : 840}" height="${small ? 73 : 350}" ${attrs}>`;
+  return `<img src="${f}" width="${small ? 176 : 600}" height="${small ? 73 : 250}" ${attrs}>`;
 };
 const brandTag = (brand) => {
   const size = logoSize(brand);
@@ -469,7 +469,7 @@ function calculator(area, carFacts) {
           <p class="hint">Osäker på vilken version du har? <a href="${TS_LOOKUP}" target="_blank" rel="noopener">Sök på ditt registreringsnummer hos Transportstyrelsen</a> <span aria-hidden="true">↗</span></p>
           <figure class="calc-photo" id="car-photo" hidden>
             ${CAR_OUTLINE("car-outline")}
-            <img id="car-photo-img" class="car-img" width="840" height="350" alt="" hidden>
+            <img id="car-photo-img" class="car-img" width="600" height="250" alt="" hidden>
           </figure>
         </div>
 
