@@ -993,7 +993,7 @@
     $("fees-hint").textContent = s.feesGuess
       ? "Tomt fält = ca " + FEES_GUESS + " öre/kWh. Fyll i ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter."
       : $("fees").value === $("fees").defaultValue
-        ? "Ett vanligt snitt. Byt till ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter."
+        ? "Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. Byt till ditt eget från elräkningen, utan fasta månadsavgifter och effektavgift."
         : "Inkl. moms, utan fasta månadsavgifter.";
 
     if (!s.area) {
@@ -1107,7 +1107,7 @@
 
     if (s.fees) {
       feesNote("Kostnaden räknas på elpriset" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
-        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ", "ändra beloppet här", ".");
+        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ", "ändra beloppet här", ". Har ditt nätbolag tidstariff kan den billigaste tiden bli en annan.");
     } else {
       feesNote("Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") +
         "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – ", "lägg in dem här", " för att se hela kostnaden.");
@@ -1280,7 +1280,7 @@
     if (s.contract === "hour") {
       note.textContent = "Priset ändras varje kvart. Kalkylatorn visar när det är billigast att ladda.";
     } else if (s.contract === "fixed") {
-      note.textContent = "Skriv in elpriset per kWh i ditt avtal, inkl. moms. Ingår påslaget redan i ditt fasta pris, sänk då Nätavgift, skatt och påslag nedan så att det inte räknas två gånger.";
+      note.textContent = "Skriv in elpriset per kWh i ditt avtal, inkl. moms. Ingår elhandlarens påslag redan i priset, dra då av det från priset (ca 9 öre om du har kvar de förvalda 80 örena nedan), så att det inte räknas två gånger.";
     } else {
       loadMonthFile();
       var m = monthAvgSpot(s.area, currentSlots);
@@ -1293,13 +1293,13 @@
   }
 
   // Texten under "Så räknas kostnaden", med en genväg till fältet för nätavgift, skatt och påslag.
-  function feesNote(before, link, after) {
+  function feesNote(before, link, after, target) {
     var el = $("fees-note");
     if (el.textContent === before + link + after) return; // behåll knappen (och fokus) när inget ändrats
     var b = document.createElement("button");
     b.type = "button";
     b.className = "link-btn";
-    b.setAttribute("data-goto", "fees");
+    b.setAttribute("data-goto", target || "fees");
     b.textContent = link;
     el.textContent = "";
     el.append(before, b, after);
@@ -1335,7 +1335,7 @@
     }
     if (s.contract === "fixed") {
       feesNote("Kostnaden räknas på ditt fasta elpris plus " + num(s.fees, 1) + " öre/kWh för nätavgift, energiskatt och påslag. Ingår påslaget redan i ditt fasta pris, ",
-        "sänk beloppet här", ".");
+        "dra av det från priset här", ".", "contract-fixed");
     } else {
       feesNote("Kostnaden räknas på månadens snittpris hittills" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
         " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ", "ändra beloppet här", ". Det slutliga månadspriset blir klart när månaden är slut.");
@@ -1735,7 +1735,7 @@
       (monthKwh ? ", ca " + duration(Math.min(24, monthKwh / 30 / s.power)) + " per dygn" : "") + " – laddar du direkt när du kommer hem blir kvartspris dyrare. " +
       (s.fees
         ? "Beloppen är inkl. moms och " + num(s.fees, 1) + " öre/kWh för nätavgift, energiskatt och påslag, men utan fasta månadsavgifter." +
-          (fixedOre ? " Ingår påslaget redan i ditt fasta pris är fast pris lite billigare än vad som visas." : "")
+          (fixedOre ? " Ingår påslaget redan i ditt fasta pris, dra av det från priset, annars visas fast pris lite för dyrt." : "")
         : "Priserna är inkl. moms men utan nätavgift, energiskatt, påslag och månadsavgift.");
   }
 
@@ -1950,7 +1950,7 @@
     if (fromChip) setCollapsed(false); else if (form.classList.contains("collapsed")) applyCollapsed(false);
     var target = $(chip.getAttribute("data-goto"));
     var box = target.closest(".field, .toggle, .card") || target;
-    var input = box.querySelector('input:checked, input:not([type="hidden"]), select') || target;
+    var input = target.type === "number" ? target : box.querySelector('input:checked, input:not([type="hidden"]), select') || target;
     var go = function () {
       box.scrollIntoView({ block: box.id === "area-card" ? "start" : "center", behavior: smooth() });
       if (input.focus) input.focus({ preventScroll: true });
