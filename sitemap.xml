@@ -486,12 +486,22 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://www.elladda.nu/ladda-ford-capri-extended-range-awd</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://www.elladda.nu/ladda-ford-capri-standard-range</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
     <loc>https://www.elladda.nu/ladda-ford-explorer-extended-range</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.elladda.nu/ladda-ford-explorer-extended-range-awd</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
   </url>
@@ -1641,7 +1651,22 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://www.elladda.nu/ladda-tesla-model-3-performance-79-kwh</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.elladda.nu/ladda-tesla-model-3-premium-awd</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://www.elladda.nu/ladda-tesla-model-3-rwd</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.elladda.nu/ladda-tesla-model-3-rwd-60-kwh</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
   </url>
@@ -1707,6 +1732,11 @@
   </url>
   <url>
     <loc>https://www.elladda.nu/ladda-tesla-model-y-performance</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.elladda.nu/ladda-tesla-model-y-performance-79-kwh</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
   </url>
@@ -1801,6 +1831,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://www.elladda.nu/ladda-volkswagen-id-3-pro-2024</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://www.elladda.nu/ladda-volkswagen-id-4-pro</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
@@ -1832,6 +1867,11 @@
   </url>
   <url>
     <loc>https://www.elladda.nu/ladda-volkswagen-id-5-pure</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.elladda.nu/ladda-volkswagen-id-5-pure-58-kwh</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
   </url>
@@ -1967,6 +2007,11 @@
   </url>
   <url>
     <loc>https://www.elladda.nu/ladda-volvo-ex90</loc>
+    <lastmod>2026-12-24</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.elladda.nu/ladda-volvo-ex90-102-kwh</loc>
     <lastmod>2026-12-24</lastmod>
     <changefreq>monthly</changefreq>
   </url>
