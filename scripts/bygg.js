@@ -952,7 +952,7 @@ written.push(page({
   body: `  <main class="wrap">
     <section class="intro">
       <h1>Vad kostar det att ladda olika elbilar?</h1>
-      <p>Ungefärlig laddkostnad från 20 till 80 procent och kostnad per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Välj en bil för att räkna med dagens elpris.</p>
+      <p>Ungefärlig laddkostnad från 20 till 80 procent och kostnad per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Tryck på ett märke och välj din bil för att räkna med dagens elpris.</p>
     </section>
 
     <div class="field car-filter">
@@ -961,22 +961,17 @@ written.push(page({
       <small class="hint" id="car-filter-status" role="status" aria-live="polite"></small>
     </div>
 
-    <nav class="brand-jump" aria-label="Hoppa till märke">
-      ${[...new Set(CARS.map((c) => c.brand))].map((b) => `<a href="#marke-${brandSlug(b)}">${b}</a>`).join("\n      ")}
-    </nav>
-
-    <div class="table-scroll card">
-      <table class="price-table car-table">
-        <thead><tr><th>Modell</th><th class="col-kwh">Batteri</th><th>20–80 %</th><th>Per mil</th></tr></thead>
-        <tbody>
-          ${((seenBrand) => CARS.map((c) => {
-            const nb = `<span class="visually-hidden">${c.brand} </span>${c.model.replace(/-/g, "\u2011")}`; // bryt inte rader vid bindestreck
-            const label = `<a href="${carFile(c)}">${nb}</a>`;
-            const first = !seenBrand.has(c.brand) && seenBrand.add(c.brand);
-            return `<tr data-id="${c.id}"${first ? ` id="marke-${brandSlug(c.brand)}"` : ""}><td><span class="car-cell">${carImg(c, true, `class="car-thumb" alt="" loading="lazy"`)}<span>${brandTag(c.brand)}${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
-          }).join("\n          "))(new Set())}
-        </tbody>
-      </table>
+    <div class="brand-list card">
+      ${[...new Set(CARS.map((c) => c.brand))].sort((a, b) => a.localeCompare(b, "sv")).map((b) => {
+        const cars = CARS.filter((c) => c.brand === b);
+        // name gör att bara ett märke är öppet i taget även utan JavaScript.
+        return `<details class="brand" name="marke" id="marke-${brandSlug(b)}">
+        <summary><span class="brand-mark">${brandTag(b)}</span><h2>${b}</h2><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>
+        <ul>
+          ${cars.map((c) => `<li data-id="${c.id}"><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" alt="" loading="lazy"`)}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
+        </ul>
+      </details>`;
+      }).join("\n      ")}
     </div>
     <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
 
@@ -987,13 +982,44 @@ written.push(page({
   <script>
   (function () {
     var input = document.getElementById("car-filter"), status = document.getElementById("car-filter-status");
-    var rows = Array.prototype.slice.call(document.querySelectorAll(".car-table tbody tr"));
+    var brands = Array.prototype.slice.call(document.querySelectorAll(".brand")), before = null;
+    var bilar = function (n) { return n + (n === 1 ? " bil" : " bilar"); };
+    // Sökningen kan öppna flera märken, så här sköts "ett i taget" av koden i stället för name.
+    brands.forEach(function (d) {
+      d.removeAttribute("name");
+      d.querySelector("summary").addEventListener("click", function (e) {
+        if (before) return; // under en sökning får flera vara öppna
+        e.preventDefault();
+        var open = !d.open, y = d.getBoundingClientRect().top;
+        brands.forEach(function (o) { o.open = open && o === d; });
+        // Stängs ett märke längre upp flyttas sidan: håll kvar det tryckta märket på samma plats.
+        window.scrollBy({ top: d.getBoundingClientRect().top - y, behavior: "instant" });
+        // Adressen minns märket, så att det är öppet när man går tillbaka från en bil.
+        history.replaceState(null, "", open ? "#" + d.id : location.pathname + location.search);
+      });
+    });
+    function fromHash() {
+      var d = document.getElementById(location.hash.slice(1));
+      if (!d || brands.indexOf(d) < 0) return;
+      brands.forEach(function (o) { o.open = o === d; });
+      d.scrollIntoView();
+    }
+    window.addEventListener("hashchange", fromHash);
+    fromHash();
     input.addEventListener("input", function () {
       var hits = window.voltladdFindCars(input.value), n = hits ? hits.length : 0, show = {};
       (hits || []).forEach(function (c) { show[c.id] = true; });
-      document.querySelector(".brand-jump").hidden = !!hits;
-      rows.forEach(function (r) { r.hidden = !!hits && !show[r.getAttribute("data-id")]; });
-      status.textContent = hits ? (n ? n + (n === 1 ? " bil" : " bilar") : "Ingen bil matchar – prova bara märket eller modellen.") : "";
+      if (hits && !before) before = brands.filter(function (d) { return d.open; });
+      brands.forEach(function (d) {
+        var k = 0, all = d.querySelectorAll("li");
+        all.forEach(function (li) { li.hidden = !!hits && !show[li.getAttribute("data-id")]; if (!li.hidden) k++; });
+        d.hidden = !k;
+        d.open = hits ? k > 0 : before ? before.indexOf(d) >= 0 : d.open;
+        d.querySelector(".brand-count").textContent = bilar(k);
+      });
+      if (!hits) before = null;
+      status.textContent = hits ? (n ? bilar(n) : "Ingen bil matchar – prova bara märket eller modellen.") : "";
+      document.querySelector(".brand-list").hidden = !!hits && !n;
     });
   })();
   </script>`

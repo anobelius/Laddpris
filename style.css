@@ -497,7 +497,6 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .price-table th:first-child, .price-table td:first-child { text-align: left; }
 .price-table th { font-size: .8rem; color: var(--muted); font-weight: 600; }
 .price-table tr:last-child td { border-bottom: 0; }
-.car-table td:first-child { white-space: normal; }
 .sn-table td:first-child { white-space: normal; }
 
 /* Elpris imorgon */
@@ -631,19 +630,11 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 }
 
 /* Bilkort och biltabell */
-.car-cell { display: flex; align-items: center; gap: 10px; }
 .car-card { overflow: hidden; }
 
 /* Finjusteringar */
 .bar:first-child .v { left: 0; }
 .bar:last-child .v { right: 0; }
-.car-kwh { display: none; }
-@media (max-width: 560px) {
-  .car-table .col-kwh { display: none; }
-  .car-kwh { display: block; font-size: .78rem; color: var(--muted); }
-  .car-table td, .car-table th { padding-left: 6px; padding-right: 6px; }
-  .car-table td:first-child a, .car-table td:first-child > .car-cell > span { hyphens: none; overflow-wrap: normal; }
-}
 nav a { white-space: nowrap; }
 @media (max-width: 380px) {
   .logo { font-size: 1.05rem; gap: 6px; }
@@ -652,10 +643,6 @@ nav a { white-space: nowrap; }
   nav a { padding: 6px 7px; font-size: .88rem; }
 }
 
-@media (max-width: 400px) {
-  .car-table { font-size: .9rem; }
-  .car-table .car-cell { gap: 6px; }
-}
 
 /* Övergångar vid byte av elområde */
 @supports selector(:has(a)) {
@@ -716,7 +703,6 @@ html[data-theme="dark"] .brand-tag { background: hsl(var(--h) calc(var(--s) * .5
 .card-brand { display: flex; align-items: center; }
 .eyebrow .brand-tag { font-size: .7rem; }
 .eyebrow .unit { text-transform: none; }
-.car-table .brand-tag { margin-right: 5px; }
 .area-card .brand-tag { font-size: .66rem; color: hsl(var(--h) var(--s) 27%); }
 html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%); }
 .card-brand { gap: 0; min-height: 1.4em; }
@@ -727,7 +713,31 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 .calc-photo .car-img { max-width: 230px; margin: 26px auto 0; }
 .car-thumb { flex: none; width: 88px; height: auto; }
 @media (max-width: 560px) { .car-thumb { width: 64px; } }
-@media (max-width: 360px) { .car-table .car-cell:has(.car-thumb), .car-table .car-thumb { display: block; } }
+/* Alla elbilar: en rad per märke som fälls ut */
+.brand-list { padding: 0; overflow: hidden; }
+.brand { border-top: 1px solid var(--line); scroll-margin-top: 64px; }
+.brand:first-child, .brand[hidden]:first-child + .brand { border-top: 0; }
+.brand > summary { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 16px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.brand > summary::-webkit-details-marker { display: none; }
+.brand > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 0; border: solid var(--brand); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.brand[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+.brand[open] > summary { background: var(--brand-soft); }
+.brand > summary:focus-visible, .brand li a:focus-visible { outline: 2px solid var(--brand); outline-offset: -3px; }
+.brand h2 { flex: 1; margin: 0; font-size: 1.02rem; line-height: 1.2; }
+.brand small { color: var(--muted); font-size: .82rem; }
+.brand-mark { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 28px; }
+.brand-mark .brand-logo { height: auto; max-width: 38px; max-height: 28px; margin: 0; vertical-align: 0; }
+.brand ul { list-style: none; margin: 0; padding: 0; }
+.brand li { border-top: 1px solid var(--line); }
+.brand li a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; color: var(--text); text-decoration: none; }
+.brand-car { flex: 1; min-width: 0; line-height: 1.3; }
+.brand-model { display: block; color: var(--brand-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.brand-cost { flex: none; text-align: right; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.brand-cost small { display: block; }
+html[data-theme="dark"] .brand-model { color: var(--brand); }
+@media (hover: hover) { .brand > summary:hover, .brand li a:hover { background: var(--brand-soft); } }
+@media (max-width: 360px) { .brand > summary, .brand li a { padding-left: 12px; padding-right: 12px; gap: 9px; } .brand .car-thumb { width: 50px; } }
+@media (prefers-reduced-motion: reduce) { .brand > summary::after { transition: none; } }
 /* Ljust/mörkt läge */
 .header-inner > nav { margin-left: auto; }
 .header-inner { position: relative; }
@@ -863,7 +873,6 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 
 /* Märkesloggor */
 .brand-logo { display: inline-block; height: 1.35em; width: auto; max-width: 3.2em; object-fit: contain; vertical-align: -.35em; margin-right: 7px; }
-.car-table .brand-logo { height: 1.2em; margin-right: 6px; }
 .card-brand .brand-logo { height: 1.5em; }
 .eyebrow .brand-logo { height: 2em; vertical-align: -.7em; }
 html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg); }
@@ -956,17 +965,9 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .ls-pop-dir { font-weight: 600; color: #0b5952; }
 .card.prose > h2:first-child { margin-top: 0; }
 
-/* Bilar: hoppa till märke */
-.brand-jump { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
 .car-filter { margin: 0 0 12px; }
 .car-filter input { width: 100%; }
 .car-filter .hint:empty { display: none; }
-.brand-jump a {
-  padding: 5px 10px; border: 1px solid var(--line); border-radius: 999px;
-  background: var(--card); color: inherit; text-decoration: none; font-size: .875rem;
-}
-.brand-jump a:hover, .brand-jump a:focus-visible { border-color: currentColor; }
-.car-table tr[id] { scroll-margin-top: 72px; }
 
 /* Elområdesväljare med karta */
 .area-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; max-width: 520px; }
