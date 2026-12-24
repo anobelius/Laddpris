@@ -887,7 +887,8 @@ for (const c of CARS) {
       <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} kWh</strong><small>användbar kapacitet</small></div>
       <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil">ca ${c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} kWh/mil</strong><small id="car-facts-mil-note">blandad körning</small></div>
       <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range">ca ${fmt(range)} mil</strong><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
-    </div>
+    </div>${c.prel ? `
+    <p class="hint">Bilen har inte börjat levereras. Uppgifterna är preliminära, och förbrukning och räckvidd är uppskattade.</p>` : ""}
 
     ${calculator(null)}
 
