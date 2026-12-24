@@ -278,7 +278,7 @@
             <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
             <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
             <label class="check"><input type="checkbox" id="power-dc" name="power-dc"> Laddboxen ger likström (DC)</label>
-            <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger.</small>
+            <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger, upp till vad bilen klarar i snitt.</small>
           </div>
           <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning">Räkna på snabbladdning →</a></small>
         </div>
@@ -492,7 +492,7 @@
   </footer>
   <script src="cars.js?v=4b2f0c87"></script>
   <script src="prisgraf.js?v=9d3fdd42"></script>
-  <script src="app.js?v=3c72e600"></script>
+  <script src="app.js?v=3def0ce7"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar elen idag i SE3?","acceptedAnswer":{"@type":"Answer","text":"Dagens elpris i SE3 visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer."}},{"@type":"Question","name":"När är elen billigast i SE3?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. I diagrammet ovan ser du när det är billigast i SE3, och väljer du bil räknar Elladda.nu ut den billigaste tiden att ladda."}},{"@type":"Question","name":"Vilka orter ligger i elområde SE3?","acceptedAnswer":{"@type":"Answer","text":"Elområde SE3 omfattar bland annat Stockholm, Göteborg, Uppsala, Västerås och Örebro. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen."}},{"@type":"Question","name":"När kommer morgondagens elpris för SE3?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och Elladda.nu räknar ut den billigaste tiden att ladda i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Vad kostar det att ladda elbilen i SE3?","acceptedAnswer":{"@type":"Answer","text":"Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka 80 kronor vid ett totalt elpris på 2 kr per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i SE3."}}]}</script>

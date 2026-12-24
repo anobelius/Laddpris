@@ -497,7 +497,7 @@ function calculator(area) {
             <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
             <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
             <label class="check"><input type="checkbox" id="power-dc" name="power-dc"> Laddboxen ger likström (DC)</label>
-            <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger.</small>
+            <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger, upp till vad bilen klarar i snitt.</small>
           </div>
           <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning.html">Räkna på snabbladdning →</a></small>
         </div>
