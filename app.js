@@ -290,6 +290,19 @@
     if (input) input.value = carLabel($("car").value);
   }
 
+  // Märkets logga som bild, eller null om den saknas i marken/.
+  function brandLogo(brand) {
+    var slug = brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+    if (!LOGOS[slug]) return null;
+    var img = document.createElement("img");
+    img.className = "brand-logo" + (MONO[brand] ? " mono" : "");
+    img.src = "marken/" + slug + ".webp";
+    img.alt = "";
+    img.setAttribute("aria-hidden", "true");
+    img.onerror = function () { img.remove(); };
+    return img;
+  }
+
   function openSuggest() {
     var input = $("car-search");
     var q = input.value.trim();
@@ -313,16 +326,8 @@
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", "false");
       li.setAttribute("data-id", c.id);
-      var slug = c.brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-      if (LOGOS[slug]) {
-        var img = document.createElement("img");
-        img.className = "brand-logo" + (MONO[c.brand] ? " mono" : "");
-        img.src = "marken/" + slug + ".webp";
-        img.alt = "";
-        img.setAttribute("aria-hidden", "true");
-        img.onerror = function () { img.remove(); };
-        li.appendChild(img);
-      }
+      var img = brandLogo(c.brand);
+      if (img) li.appendChild(img);
       var name = document.createElement("span");
       name.className = "sug-name";
       name.textContent = c.brand + " " + c.model;
@@ -423,6 +428,27 @@
     var fig = $("car-photo");
     if (!fig) return;
     fig.hidden = !!($("car").value || document.querySelector("[data-car]"));
+  }
+
+  // Startsidan: den valda bilens logga, batteri, förbrukning och räckvidd – samma siffror som på bilens sida.
+  // Döljs för "Annan bil", där bara batteriet är känt.
+  function renderCarFacts() {
+    var box = $("car-facts");
+    if (!box) return;
+    var c = findCar($("car").value);
+    box.hidden = !c;
+    if (!c || box.getAttribute("data-id") === c.id) return;
+    box.setAttribute("data-id", c.id);
+    var logo = brandLogo(c.brand);
+    $("car-facts-logo").textContent = "";
+    if (logo) $("car-facts-logo").appendChild(logo);
+    $("car-facts-name").textContent = c.brand + " " + c.model;
+    $("car-facts-kwh").textContent = "ca " + num(c.kwh) + " kWh";
+    $("car-facts-mil").textContent = "ca " + c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + " kWh/mil";
+    $("car-facts-range").textContent = "ca " + num(c.kwh / c.mil, 0) + " mil";
+    var a = $("car-facts-link");
+    a.href = "ladda-" + c.id;
+    a.textContent = "Mer om " + c.brand + " " + c.model + " →";
   }
 
   // Laddeffekt med hänsyn till bilen. Laddboxens val: 2,3/3,7/7,4 kW är 1-fas,
@@ -911,6 +937,7 @@
 
   function render() {
     renderPhoto();
+    renderCarFacts();
     var s = readSettings();
     $("from-out").textContent = s.from + " %";
     $("to-out").textContent = s.to + " %";

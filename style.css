@@ -484,6 +484,11 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .fact span { font-size: .78rem; color: var(--muted); font-weight: 600; }
 .fact strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 .fact small { font-size: .75rem; color: var(--muted); }
+/* Startsidan: fakta om den valda bilen */
+.car-facts { margin: 24px 0; }
+.car-facts-head { display: flex; align-items: center; margin: 0 0 10px; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; }
+.car-facts-head .brand-logo { display: block; height: 1.8em; margin-right: 10px; }
+.car-facts-more { margin: 10px 0 0; font-size: .92rem; }
 .area-card .car-model { font-size: 1.05rem; line-height: 1.25; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table-scroll.card { padding: 6px 12px; }
