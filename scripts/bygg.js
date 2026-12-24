@@ -821,7 +821,7 @@ const PRICES = [1, 1.5, 2, 2.5]; // kr/kWh totalt
 // 11 och 22 kW är 3-fas; en bil som bara laddar på en fas får en fas av dem.
 const carPower = (box, c) => {
   if (c.fas === 1) return Math.min(box === 11 ? 3.7 : box === 22 ? 7.4 : box, c.ac);
-  if (c.fas === 2 && box <= 7.4) return Math.min(box, c.ac / 2);
+  if (c.fas === 2 && box <= 7.4) return Math.min(box, c.enfas || c.ac / 2);
   return Math.min(box, c.ac);
 };
 const hrs = (h) => {
@@ -906,7 +906,7 @@ for (const c of CARS) {
       </div>
 
       <h2>Hur lång tid tar det att ladda en ${name}?</h2>
-      <p>Ungefärlig laddtid hemma${c.dc ? " och på snabbladdare" : ""}. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
+      <p>Ungefärlig laddtid hemma${c.dc ? " och på snabbladdare" : ""}. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.enfas ? ` En 1-fasladdbox på 32 A och en vanlig laddbox på 3 × 16 A (11 kW) laddar ungefär lika snabbt, ${fmt(c.enfas, 1)} kW.` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
       <div class="table-scroll">
         <table class="price-table lb-table lb-times">
           <thead><tr><th>Laddning</th><th>20–80 %</th><th>0–100 %</th></tr></thead>

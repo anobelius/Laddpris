@@ -7,6 +7,7 @@
  * ac: största laddeffekt med växelström (kW) i standardutförande. fas: 1 betyder att
  * bilen bara laddar på en fas – då ger en laddbox på 3 × 16 A bara ca 3,7 kW.
  * fas: 2 betyder 2 × 16 A: 7,2 kW från en 3-fasbox men bara 3,6 kW från en 1-fasbox.
+ * enfas: högsta effekt (kW) från en 1-fasbox för en 2-fasbil som klarar mer än så (32 A på en fas).
  * acAlt: effekt (kW) i en annan version av samma bil, beroende på årsmodell och utrustning
  * (ev-database.org och tillverkarnas uppgifter, dec 2026). Över 7,4 kW är trefas.
  * dc: ungefärlig tid i minuter för snabbladdning 10–80 % under goda förhållanden,
@@ -49,7 +50,7 @@ window.VOLTLADD_CARS = [
   { id: "audi-e-tron-55-quattro", brand: "Audi", model: "e-tron 55 quattro (2019–2022)", kwh: 87, mil: 2.35, ac: 11, dc: 25 },
   { id: "audi-e-tron-gt-quattro", brand: "Audi", model: "e-tron GT quattro", kwh: 97, mil: 1.8, ac: 11, dc: 15 },
   { id: "audi-e-tron-gt-quattro-2021", brand: "Audi", model: "e-tron GT quattro (2021–2024)", kwh: 84, mil: 2.0, ac: 11, dc: 19 },
-  { id: "audi-q4-e-tron-35", brand: "Audi", model: "Q4 e-tron 35 (2021–2023)", kwh: 52, mil: 1.8, ac: 7.2, fas: 2, dc: 35 },
+  { id: "audi-q4-e-tron-35", brand: "Audi", model: "Q4 e-tron 35 (2021–2023)", kwh: 52, mil: 1.8, ac: 7.2, fas: 2, enfas: 7.2, dc: 35 },
   { id: "audi-q4-e-tron-45", brand: "Audi", model: "Q4 e-tron 45", kwh: 77, mil: 1.8, ac: 11, dc: 30, popular: true },
   { id: "audi-q4-e-tron-59-kwh", brand: "Audi", model: "Q4 e-tron (59 kWh)", kwh: 59, mil: 1.75, ac: 11, dc: 25 },
   { id: "audi-q4-sportback-e-tron-45", brand: "Audi", model: "Q4 Sportback e-tron 45", kwh: 77, mil: 1.75, ac: 11, dc: 30 },
@@ -383,13 +384,13 @@ window.VOLTLADD_CARS = [
   { id: "volkswagen-e-golf", brand: "Volkswagen", model: "e-Golf (2017–2020)", kwh: 32, mil: 1.7, ac: 7.2, fas: 2, dc: 35 },
   { id: "volkswagen-e-up-2014", brand: "Volkswagen", model: "e-up! (2014–2016)", kwh: 16, mil: 1.7, ac: 3.6, fas: 1, dc: 25, vp: 0 },
   { id: "volkswagen-e-up", brand: "Volkswagen", model: "e-up! (2019–2023)", kwh: 32, mil: 1.6, ac: 7.2, fas: 2, dc: 50, vp: 0 },
-  { id: "volkswagen-id-3-45-kwh", brand: "Volkswagen", model: "ID.3 45 kWh (2021–2022)", kwh: 45, mil: 1.65, ac: 7.2, fas: 2, dc: 30 },
+  { id: "volkswagen-id-3-45-kwh", brand: "Volkswagen", model: "ID.3 45 kWh (2021–2022)", kwh: 45, mil: 1.65, ac: 7.2, fas: 2, enfas: 7.2, dc: 30 },
   { id: "volkswagen-id-3-50-kwh", brand: "Volkswagen", model: "ID.3 50 kWh", kwh: 50, mil: 1.6, ac: 11, dc: 25 },
   { id: "volkswagen-id-3-77-kwh", brand: "Volkswagen", model: "ID.3 77 kWh (2021–2023)", kwh: 77, mil: 1.7, ac: 11, dc: 35 },
   { id: "volkswagen-id-3-79-kwh", brand: "Volkswagen", model: "ID.3 79 kWh", kwh: 79, mil: 1.6, ac: 11, dc: 30 },
   { id: "volkswagen-id-3-pro", brand: "Volkswagen", model: "ID.3 Pro", kwh: 58, mil: 1.7, ac: 11, dc: 30 },
   { id: "volkswagen-id-4-pro", brand: "Volkswagen", model: "ID.4 Pro", kwh: 77, mil: 1.8, ac: 11, dc: 30, popular: true },
-  { id: "volkswagen-id-4-pure", brand: "Volkswagen", model: "ID.4 Pure (2021–2023)", kwh: 52, mil: 1.8, ac: 7.2, fas: 2, dc: 50 },
+  { id: "volkswagen-id-4-pure", brand: "Volkswagen", model: "ID.4 Pure (2021–2023)", kwh: 52, mil: 1.8, ac: 7.2, fas: 2, enfas: 7.2, dc: 50 },
   { id: "volkswagen-id-5-gtx", brand: "Volkswagen", model: "ID.5 GTX (2022–2023)", kwh: 77, mil: 1.9, ac: 11, dc: 35 },
   { id: "volkswagen-id-5-gtx-2023", brand: "Volkswagen", model: "ID.5 GTX (2023–2025)", kwh: 77, mil: 1.8, ac: 11, dc: 30 },
   { id: "volkswagen-id-5-pro", brand: "Volkswagen", model: "ID.5 Pro (2022–2023)", kwh: 77, mil: 1.8, ac: 11, dc: 25 },
