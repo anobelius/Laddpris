@@ -182,6 +182,25 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
       apply(saved() || (mq && mq.matches ? "dark" : "light"));
       if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) apply(e.matches ? "dark" : "light"); });
       document.addEventListener("DOMContentLoaded", function () { apply(d.getAttribute("data-theme")); });
+      // Vid omladdning börjar sidan högst upp. Annars hoppar webbläsaren till den gamla platsen innan
+      // elpriserna har hämtats, och hamnar fel. En del webbläsare hoppar ändå, även flera gånger medan
+      // sidan växer, så den hålls högst upp tills besökaren rör den (högst 5 s). Länkar med # rörs inte.
+      try {
+        var nav = performance.getEntriesByType("navigation")[0];
+        if (nav && nav.type === "reload" && !location.hash) {
+          var acts = ["touchstart", "wheel", "keydown", "mousedown"];
+          var top = function () { if (window.scrollY > 0) window.scrollTo(0, 0); };
+          var stop = function () {
+            window.removeEventListener("scroll", top);
+            acts.forEach(function (n) { window.removeEventListener(n, stop, true); });
+          };
+          history.scrollRestoration = "manual";
+          window.addEventListener("pagehide", function () { history.scrollRestoration = "auto"; });
+          window.addEventListener("scroll", top);
+          acts.forEach(function (n) { window.addEventListener(n, stop, { capture: true, passive: true }); });
+          setTimeout(stop, 5000);
+        }
+      } catch (e) { /* äldre webbläsare */ }
       document.addEventListener("click", function (e) {
         if (!e.target.closest || !e.target.closest(".theme-toggle")) return;
         var t = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
