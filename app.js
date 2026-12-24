@@ -458,7 +458,11 @@
     $("car-facts-mil").textContent = "ca " + mil12(c.mil * useFactor(s)) + " kWh/mil";
     $("car-facts-mil-note").textContent = w ? w.name + " vinter" : "blandad körning";
     $("car-facts-range").textContent = "ca " + num(c.kwh / (c.mil * useFactor(s)), 0) + " mil";
-    $("car-facts-range-note").textContent = w ? "annars ca " + range + " mil" : "kortare vintertid";
+    // Räckvidden gäller fullt batteri. Raden under visar hur långt man kommer på den valda laddnivån.
+    var soc = $("car-facts-range-soc"), part = s.to > 0 && s.to < 100;
+    soc.hidden = !part;
+    if (part) soc.textContent = "ca " + num(c.kwh * s.to / 100 / (c.mil * useFactor(s)), 0) + " mil vid " + num(s.to, 0) + "\u00a0%";
+    $("car-facts-range-note").textContent = w ? "ca " + range + " mil utan vinter" : "kortare vintertid";
   }
 
   // Laddeffekt med hänsyn till bilen. Laddboxens val: 2,3/3,7/7,4 kW är 1-fas,
