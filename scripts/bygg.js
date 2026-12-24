@@ -98,8 +98,7 @@ const BRAND_TAG = {
   "Omoda": ["OMO", 30, "20%"], "Opel": ["OPEL", 50, "70%"], "Peugeot": ["PEU", 220, "25%"],
   "Porsche": ["POR", 40, "40%"], "Rolls-Royce": ["RR", 260, "20%"], "Smart": ["SMART", 180, "15%"],
   "Subaru": ["SUB", 215, "65%"], "Suzuki": ["SUZ", 355, "60%"], "XPeng": ["XP", 180, "25%"],
-  "Zeekr": ["ZEEKR", 220, "15%"], "DS": ["DS", 350, "30%"], "GWM": ["GWM", 0, "50%"], "Honda": ["HONDA", 0, "65%"],
-  "Hongqi": ["HQ", 355, "60%"], "Jaguar": ["JAG", 145, "35%"], "Seat": ["SEAT", 10, "60%"], "VinFast": ["VIN", 210, "45%"]
+  "Zeekr": ["ZEEKR", 220, "15%"]
 };
 // Märkesloggor i marken/<slug>.webp (från användaren). MONO = svart/mörk logga som ljusas upp i mörkt läge.
 const brandSlug = (brand) => brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");

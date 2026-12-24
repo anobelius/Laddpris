@@ -359,14 +359,6 @@
   "hash": "8e74fbf586184c446e316c1cf3c33a76",
   "date": "2026-12-24"
  },
- "ladda-ds-3-e-tense-50-kwh-crossback.html": {
-  "hash": "6a2810da5e7e741bc0852b7809d8b34a",
-  "date": "2026-12-24"
- },
- "ladda-ds-3-e-tense-54-kwh.html": {
-  "hash": "539432aa199328b92d82e192fb3af9fd",
-  "date": "2026-12-24"
- },
  "ladda-ferrari-luce.html": {
   "hash": "472b5b2b252e68c46abdbec90a9cde76",
   "date": "2026-12-24"
@@ -437,34 +429,6 @@
  },
  "ladda-genesis-gv70-electrified.html": {
   "hash": "09c03e14c12935f48f1fe553885eced3",
-  "date": "2026-12-24"
- },
- "ladda-gwm-ora-03-48-kwh-funky-cat.html": {
-  "hash": "7f52c1d8e43416fbbfcb83540474bf7f",
-  "date": "2026-12-24"
- },
- "ladda-gwm-ora-03-63-kwh-funky-cat.html": {
-  "hash": "4d1be1ce39f75da2f68aaf72dddeee4a",
-  "date": "2026-12-24"
- },
- "ladda-honda-e.html": {
-  "hash": "df7ad9fe21713795e1ba6bc103d71eee",
-  "date": "2026-12-24"
- },
- "ladda-honda-e-ny1.html": {
-  "hash": "7a89b53b2d79b5568666b2d266093bb8",
-  "date": "2026-12-24"
- },
- "ladda-hongqi-e-hs9-120-kwh.html": {
-  "hash": "0d0b650fc4c6235816c03efbb12fb280",
-  "date": "2026-12-24"
- },
- "ladda-hongqi-e-hs9-84-kwh.html": {
-  "hash": "f4babc0ff4bac348adf43dd53dc71e9f",
-  "date": "2026-12-24"
- },
- "ladda-hongqi-e-hs9-99-kwh.html": {
-  "hash": "5c48b45dc20631a6102176f5fda65d6c",
   "date": "2026-12-24"
  },
  "ladda-hyundai-inster-long-range.html": {
@@ -549,10 +513,6 @@
  },
  "ladda-jaecoo-5-ev.html": {
   "hash": "f5d71c66a833e4e98aeb058be09cb206",
-  "date": "2026-12-24"
- },
- "ladda-jaguar-i-pace.html": {
-  "hash": "3a65dfe14210f780bc98d827c61a7715",
   "date": "2026-12-24"
  },
  "ladda-jeep-avenger-electric.html": {
@@ -1235,10 +1195,6 @@
   "hash": "f475a3982037a7a2d2ebcbfc64d4bf70",
   "date": "2026-12-24"
  },
- "ladda-seat-mii-electric.html": {
-  "hash": "e53c40ff195b2bece68ea37a6ecf5ea1",
-  "date": "2026-12-24"
- },
  "ladda-skoda-citigo-e-iv.html": {
   "hash": "27f54835c1448789435edc513f48d43b",
   "date": "2026-12-24"
@@ -1437,14 +1393,6 @@
  },
  "ladda-toyota-urban-cruiser-49-kwh.html": {
   "hash": "246cf5cb2e61fbac21659b2d26e88988",
-  "date": "2026-12-24"
- },
- "ladda-vinfast-vf-6-eco.html": {
-  "hash": "7153581a0e474a4f9d8fb38beba28093",
-  "date": "2026-12-24"
- },
- "ladda-vinfast-vf-6-plus.html": {
-  "hash": "2df14853151efaf6d57d5045f5d7861f",
   "date": "2026-12-24"
  },
  "ladda-volkswagen-e-golf-2014.html": {
@@ -1692,7 +1640,7 @@
   "date": "2026-12-24"
  },
  "bilar.html": {
-  "hash": "2d69d42f00d3a22662da2fcc7578fc97",
+  "hash": "52003437239e8924bfb9ac4332e9b4e8",
   "date": "2026-12-24"
  },
  "elpris-imorgon.html": {

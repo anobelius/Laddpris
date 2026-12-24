@@ -23,7 +23,7 @@
  * Äldre begagnade elbilar (tillagda 2026-12-20, årtal i modellnamnet) har kwh, mil, ac och
  * dc från ev-database.org. ac avser standardutförandet; vissa exemplar har ombordladdare
  * med högre effekt (t.ex. Kona/e-Niro med 11 kW på tre faser från ca 2021).
- * 2026-12-24 kom ytterligare 80 poster: modeller som saknades och äldre batteriversioner som
+ * 2026-12-24 kom ytterligare 67 poster: modeller som saknades och äldre batteriversioner som
  * finns registrerade i Sverige, med värden från ev-database.org. Bilar utan dc kan inte snabbladda. */
 window.VOLTLADD_CARS = [
   { id: "abarth-500e", brand: "Abarth", model: "500e", kwh: 37, mil: 1.65, ac: 11, dc: 25 },
@@ -111,8 +111,6 @@ window.VOLTLADD_CARS = [
   { id: "cupra-tavascan-77-kwh", brand: "Cupra", model: "Tavascan 77 kWh", kwh: 77, mil: 1.7, ac: 11, dc: 30 },
   { id: "dacia-spring", brand: "Dacia", model: "Spring", kwh: 24, mil: 1.45, ac: 6.6, fas: 1, dc: 30 },
   { id: "denza-z9-gt", brand: "Denza", model: "Z9 GT", kwh: 120, mil: 2.2, ac: 11, dc: 10 },
-  { id: "ds-3-e-tense-50-kwh-crossback", brand: "DS", model: "3 E-Tense 50 kWh (Crossback)", kwh: 46, mil: 1.8, ac: 7.4, fas: 1, dc: 30 },
-  { id: "ds-3-e-tense-54-kwh", brand: "DS", model: "3 E-Tense 54 kWh", kwh: 51, mil: 1.7, ac: 11, dc: 30 },
   { id: "ferrari-luce", brand: "Ferrari", model: "Luce", kwh: 115, mil: 2.0, ac: 22, dc: 25 },
   { id: "fiat-500e-24-kwh", brand: "Fiat", model: "500e 24 kWh", kwh: 21, mil: 1.6, ac: 11, dc: 25 },
   { id: "fiat-500e-42-kwh", brand: "Fiat", model: "500e 42 kWh", kwh: 37, mil: 1.6, ac: 11, dc: 25 },
@@ -131,13 +129,6 @@ window.VOLTLADD_CARS = [
   { id: "genesis-g80-electrified", brand: "Genesis", model: "G80 Electrified", kwh: 90, mil: 1.85, ac: 11, dc: 25 },
   { id: "genesis-gv60", brand: "Genesis", model: "GV60", kwh: 80, mil: 1.9, ac: 11, dc: 15 },
   { id: "genesis-gv70-electrified", brand: "Genesis", model: "GV70 Electrified", kwh: 80, mil: 2.1, ac: 11, dc: 15 },
-  { id: "gwm-ora-03-48-kwh-funky-cat", brand: "GWM", model: "ORA 03 48 kWh (Funky Cat)", kwh: 45, mil: 1.75, ac: 11, dc: 45 },
-  { id: "gwm-ora-03-63-kwh-funky-cat", brand: "GWM", model: "ORA 03 63 kWh (Funky Cat)", kwh: 59, mil: 1.75, ac: 11, dc: 50 },
-  { id: "honda-e", brand: "Honda", model: "e", kwh: 29, mil: 1.7, ac: 6.6, fas: 1, dc: 40 },
-  { id: "honda-e-ny1", brand: "Honda", model: "e:Ny1", kwh: 62, mil: 1.85, ac: 11, dc: 45 },
-  { id: "hongqi-e-hs9-120-kwh", brand: "Hongqi", model: "E-HS9 120 kWh", kwh: 112, mil: 2.45, ac: 11, dc: 45 },
-  { id: "hongqi-e-hs9-84-kwh", brand: "Hongqi", model: "E-HS9 84 kWh", kwh: 77, mil: 2.4, ac: 11, dc: 30 },
-  { id: "hongqi-e-hs9-99-kwh", brand: "Hongqi", model: "E-HS9 99 kWh", kwh: 90, mil: 2.45, ac: 11, dc: 35 },
   { id: "hyundai-inster-long-range", brand: "Hyundai", model: "Inster Long Range", kwh: 46, mil: 1.55, ac: 11, dc: 30 },
   { id: "hyundai-inster-standard-range", brand: "Hyundai", model: "Inster Standard Range", kwh: 39, mil: 1.55, ac: 11, dc: 30 },
   { id: "hyundai-ioniq-3-42-kwh", brand: "Hyundai", model: "Ioniq 3 42 kWh", kwh: 41, mil: 1.6, ac: 11, dc: 30 },
@@ -159,7 +150,6 @@ window.VOLTLADD_CARS = [
   { id: "hyundai-kona-electric-64-kwh", brand: "Hyundai", model: "Kona Electric 64 kWh (2018–2023)", kwh: 64, mil: 1.65, ac: 7.2, acAlt: 10.5, fas: 1, dc: 45 },
   { id: "hyundai-kona-electric-65-kwh", brand: "Hyundai", model: "Kona Electric 65 kWh", kwh: 65, mil: 1.7, ac: 11, dc: 40 },
   { id: "jaecoo-5-ev", brand: "Jaecoo", model: "5 EV", kwh: 59, mil: 1.8, ac: 11, dc: 35 },
-  { id: "jaguar-i-pace", brand: "Jaguar", model: "I-Pace", kwh: 85, mil: 2.25, ac: 7.4, acAlt: 11, fas: 1, dc: 45 },
   { id: "jeep-avenger-electric", brand: "Jeep", model: "Avenger Electric", kwh: 51, mil: 1.65, ac: 11, dc: 30 },
   { id: "jeep-compass-electric-74-kwh", brand: "Jeep", model: "Compass Electric 74 kWh", kwh: 74, mil: 2.0, ac: 11, dc: 35 },
   { id: "jeep-compass-electric-97-kwh", brand: "Jeep", model: "Compass Electric 97 kWh", kwh: 96, mil: 2.05, ac: 11, dc: 30 },
@@ -330,7 +320,6 @@ window.VOLTLADD_CARS = [
   { id: "renault-zoe-41-kwh", brand: "Renault", model: "Zoe 41 kWh (2016–2019)", kwh: 41, mil: 1.65, ac: 22 },
   { id: "renault-zoe-ze50", brand: "Renault", model: "Zoe ZE50 52 kWh (2019–2024)", kwh: 52, mil: 1.65, ac: 22, dc: 55 },
   { id: "rolls-royce-spectre", brand: "Rolls-Royce", model: "Spectre", kwh: 112, mil: 2.2, ac: 22, dc: 30 },
-  { id: "seat-mii-electric", brand: "Seat", model: "Mii electric", kwh: 32, mil: 1.6, ac: 7.2, fas: 2, dc: 50 },
   { id: "skoda-citigo-e-iv", brand: "Škoda", model: "Citigo e iV", kwh: 32, mil: 1.6, ac: 7.2, fas: 2, dc: 50 },
   { id: "skoda-elroq-50", brand: "Škoda", model: "Elroq 50", kwh: 52, mil: 1.7, ac: 11, dc: 25 },
   { id: "skoda-elroq-60", brand: "Škoda", model: "Elroq 60", kwh: 58, mil: 1.7, ac: 11, dc: 25 },
@@ -381,8 +370,6 @@ window.VOLTLADD_CARS = [
   { id: "toyota-c-hr-plus-58-kwh", brand: "Toyota", model: "C-HR+ 58 kWh", kwh: 54, mil: 1.65, ac: 11, dc: 30 },
   { id: "toyota-urban-cruiser", brand: "Toyota", model: "Urban Cruiser 61 kWh", kwh: 60, mil: 1.8, ac: 11, dc: 45 },
   { id: "toyota-urban-cruiser-49-kwh", brand: "Toyota", model: "Urban Cruiser 49 kWh", kwh: 48, mil: 1.75, ac: 11, dc: 45 },
-  { id: "vinfast-vf-6-eco", brand: "VinFast", model: "VF 6 Eco", kwh: 60, mil: 1.9, ac: 7.4, fas: 1, dc: 30 },
-  { id: "vinfast-vf-6-plus", brand: "VinFast", model: "VF 6 Plus", kwh: 60, mil: 1.9, ac: 11, dc: 30 },
   { id: "volkswagen-e-golf-2014", brand: "Volkswagen", model: "e-Golf (2014–2016)", kwh: 21, mil: 1.65, ac: 3.6, fas: 1, dc: 20 },
   { id: "volkswagen-e-golf", brand: "Volkswagen", model: "e-Golf (2017–2020)", kwh: 32, mil: 1.7, ac: 7.2, fas: 2, dc: 35 },
   { id: "volkswagen-e-up-2014", brand: "Volkswagen", model: "e-up! (2014–2016)", kwh: 16, mil: 1.7, ac: 3.6, fas: 1, dc: 25 },
