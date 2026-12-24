@@ -398,8 +398,8 @@ const HAS_ADS = Object.values(AFFILIATE).some(Boolean);
 // Kartan: Natural Earth via entsoe-py (MIT), förenklad i scripts/elomraden.json. Priserna fylls i av omrade.js.
 const AREA_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, "elomraden.json"), "utf8"));
 // Skenet runt det valda området. Safari kan inte CSS-skuggor på delar av en SVG, så det ritas med ett
-// SVG-filter på en kopia (<use>) överst, så att det syns även över grannområdena.
-const mapGlow = (id, attr) => `<filter id="${id}-glow" filterUnits="userSpaceOnUse" x="-50" y="-50" width="${AREA_MAP.w + 100}" height="${AREA_MAP.h + 100}"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feFlood class="glow-color"/><feComposite in2="b" operator="in" result="c"/><feComposite in="c" in2="SourceAlpha" operator="out"/></filter>${Object.keys(AREAS).map((a) => `<use class="glow" ${attr}="${a}" href="#${id}-${a}" filter="url(#${id}-glow)"/>`).join("")}`;
+// SVG-filter på en kopia (<use>) överst, så att området och skenet täcker grannområdenas kanter.
+const mapGlow = (id, attr) => `<filter id="${id}-glow" filterUnits="userSpaceOnUse" x="-50" y="-50" width="${AREA_MAP.w + 100}" height="${AREA_MAP.h + 100}"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feFlood class="glow-color"/><feComposite in2="b" operator="in" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${Object.keys(AREAS).map((a) => `<use class="glow" ${attr}="${a}" href="#${id}-${a}" filter="url(#${id}-glow)"/>`).join("")}`;
 function areaPicker(selected, ownVat, day) {
   const items = Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === selected ? " checked" : ""}><span><span class="area-name"><b>${a}</b><span class="area-city">${AREAS[a].city}</span></span><span class="area-now" data-now="${a}"></span></span></label>`).join("\n              ");
   const paths = Object.keys(AREAS).map((a) => `<path id="am-${a}" data-area-map="${a}" d="${AREA_MAP.d[a]}"/>`).join("");
