@@ -1105,11 +1105,13 @@
       $("cost-now-sub").textContent = "Inget pris för just nu";
     }
 
-    var where = form.classList.contains("collapsed") ? "via knappen Ändra ovan" : "under Laddning ovan";
-    $("fees-note").textContent = s.fees
-      ? "Kostnaden räknas på elpriset" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
-        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ändra " + where + "."
-      : "Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") + "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – lägg in dem " + where + " för att se hela kostnaden.";
+    if (s.fees) {
+      feesNote("Kostnaden räknas på elpriset" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
+        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ", "ändra beloppet här", ".");
+    } else {
+      feesNote("Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") +
+        "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – ", "lägg in dem här", " för att se hela kostnaden.");
+    }
     var summary = $("summary");
     if (best) {
       var startTxt = best.start.getTime() <= now + 1000 ? "nu" : hm(best.start);
@@ -1290,6 +1292,19 @@
     }
   }
 
+  // Texten under "Så räknas kostnaden", med en genväg till fältet för nätavgift, skatt och påslag.
+  function feesNote(before, link, after) {
+    var el = $("fees-note");
+    if (el.textContent === before + link + after) return; // behåll knappen (och fokus) när inget ändrats
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "link-btn";
+    b.setAttribute("data-goto", "fees");
+    b.textContent = link;
+    el.textContent = "";
+    el.append(before, b, after);
+  }
+
   // Månads- eller fastprisavtal: samma pris dygnet runt. Visar kostnaden och vad samma laddning
   // hade kostat med kvartspris vid det billigaste tillfället.
   function renderContract(s, data, slots, now, energy, best, info) {
@@ -1318,10 +1333,13 @@
       }
       summary.append(info + ".");
     }
-    $("fees-note").textContent = s.contract === "fixed"
-      ? "Kostnaden räknas på ditt fasta elpris plus " + num(s.fees, 1) + " öre/kWh för nätavgift, energiskatt och påslag. Ingår påslaget redan i ditt fasta pris, sänk det beloppet under Laddning."
-      : "Kostnaden räknas på månadens snittpris hittills" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
-        " öre/kWh för nätavgift, energiskatt och påslag. Det slutliga månadspriset blir klart när månaden är slut.";
+    if (s.contract === "fixed") {
+      feesNote("Kostnaden räknas på ditt fasta elpris plus " + num(s.fees, 1) + " öre/kWh för nätavgift, energiskatt och påslag. Ingår påslaget redan i ditt fasta pris, ",
+        "sänk beloppet här", ".");
+    } else {
+      feesNote("Kostnaden räknas på månadens snittpris hittills" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
+        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ", "ändra beloppet här", ". Det slutliga månadspriset blir klart när månaden är slut.");
+    }
     $("best-title").textContent = "Med kvartspris";
     setRemind(null);
     if (best) {
