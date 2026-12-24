@@ -721,6 +721,13 @@ html[data-theme="dark"] .brand-tag { background: hsl(var(--h) calc(var(--s) * .5
 html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%); }
 .card-brand { gap: 0; min-height: 1.4em; }
 .calc-photo { margin: -14px 0 0; text-align: center; }
+/* Bilbilder: frilagda, så de fungerar på både ljus och mörk bakgrund */
+.car-img { display: block; width: 100%; max-width: 300px; height: auto; margin: 4px auto 14px; }
+.car-img[hidden] { display: none; }
+.calc-photo .car-img { max-width: 230px; margin: 26px auto 0; }
+.car-thumb { flex: none; width: 88px; height: auto; }
+@media (max-width: 560px) { .car-thumb { width: 64px; } }
+@media (max-width: 360px) { .car-table .car-cell:has(.car-thumb), .car-table .car-thumb { display: block; } }
 /* Ljust/mörkt läge */
 .header-inner > nav { margin-left: auto; }
 .header-inner { position: relative; }
