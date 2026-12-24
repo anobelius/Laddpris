@@ -710,6 +710,7 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 /* Bilbilder: frilagda, så de fungerar på både ljus och mörk bakgrund */
 .car-img { display: block; width: 100%; max-width: 300px; height: auto; margin: 4px auto 14px; }
 .car-img[hidden] { display: none; }
+.car-img-note { margin: -8px 0 14px; text-align: center; font-size: .78rem; color: var(--muted); }
 .calc-photo .car-img { max-width: 230px; margin: 26px auto 0; }
 .car-thumb { flex: none; width: 88px; height: auto; }
 @media (max-width: 560px) { .car-thumb { width: 64px; } }
