@@ -379,6 +379,7 @@ window.VOLTLADD_CARS = [
   { id: "tesla-model-y-long-range", brand: "Tesla", model: "Model Y Long Range", kwh: 75, mil: 1.65, ac: 11, dc: 25, popular: true },
   { id: "tesla-model-y-performance", brand: "Tesla", model: "Model Y Performance (2022–2025)", kwh: 75, mil: 1.75, ac: 11, dc: 25 },
   { id: "tesla-model-y-performance-79-kwh", brand: "Tesla", model: "Model Y Performance", kwh: 79, mil: 1.7, ac: 11, dc: 28 },
+  { id: "tesla-model-y-premium-awd", brand: "Tesla", model: "Model Y Premium AWD", kwh: 79, mil: 1.65, ac: 11, dc: 28 },
   { id: "tesla-model-y-rwd", brand: "Tesla", model: "Model Y RWD", kwh: 60, mil: 1.6, ac: 11, dc: 25 },
   { id: "tesla-model-y-rwd-2022", brand: "Tesla", model: "Model Y RWD (2022–2025)", kwh: 57, mil: 1.65, ac: 11, dc: 25 },
   { id: "toyota-bz4x", brand: "Toyota", model: "bZ4X", kwh: 69, mil: 1.8, ac: 11, acAlt: 22, dc: 30 },
