@@ -314,7 +314,9 @@
     $("hist-end").setAttribute("datetime", data.end);
   }
 
-  var saved = settings().area;
+  // En länk som gäller ett visst område (?omrade=SE4) går före det sparade valet, men ändrar det inte.
+  var linked = (/[?&]omrade=(SE[1-4])\b/.exec(location.search) || [])[1];
+  var saved = linked || settings().area;
   if (AREAS.indexOf(saved) >= 0) document.querySelector('input[name="area"][value="' + saved + '"]').checked = true;
   $("hist-form").addEventListener("change", render);
   $("hist-form").addEventListener("submit", function (e) { e.preventDefault(); });

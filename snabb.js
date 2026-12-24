@@ -65,14 +65,14 @@
     var costs = function (use, loss) {
       var batt = mil * car.mil * use;         // kWh till batteriet per månad
       var homeKwh = batt * (1 - share) / loss, fastKwh = batt * share / LOSS_FAST;
-      return [batt / loss * home, homeKwh * home + fastKwh * drop, homeKwh * home + fastKwh * sub + (share > 0 ? fee : 0)];
+      return [batt / loss * home, homeKwh * home + fastKwh * drop, homeKwh * home + fastKwh * sub + fee]; // avgiften betalas även utan snabbladdning
     };
     var w = window.voltladdWinter();
     var year = costs(1, LOSS_HOME), month = w ? costs(w.use, w.loss) : year;
     var rows = [
       ["Allt hemma", month[0], "Bara hemmaladdning"],
       ["Med snabbladdning utan abonnemang", month[1], Math.round(share * 100) + " % snabbladdat, " + drop.toLocaleString("sv-SE") + " kr/kWh"],
-      ["Med snabbladdning och abonnemang", month[2], Math.round(share * 100) + " % snabbladdat, " + sub.toLocaleString("sv-SE") + " kr/kWh + " + kr(fee) + "/mån"]
+      [share > 0 ? "Med snabbladdning och abonnemang" : "Med abonnemang som inte används", month[2], Math.round(share * 100) + " % snabbladdat, " + sub.toLocaleString("sv-SE") + " kr/kWh + " + kr(fee) + "/mån"]
     ];
     var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1;
     var min = Math.min.apply(null, rows.slice(1).map(function (r) { return r[1]; }));
