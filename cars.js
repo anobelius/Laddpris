@@ -24,7 +24,11 @@
  * dc från ev-database.org. ac avser standardutförandet; vissa exemplar har ombordladdare
  * med högre effekt (t.ex. Kona/e-Niro med 11 kW på tre faser från ca 2021).
  * 2026-12-24 kom ytterligare 67 poster: modeller som saknades och äldre batteriversioner som
- * finns registrerade i Sverige, med värden från ev-database.org. Bilar utan dc kan inte snabbladda. */
+ * finns registrerade i Sverige, med värden från ev-database.org. Bilar utan dc kan inte snabbladda.
+ * Jaguar (2026-12-24): I-Pace från ev-database.org, gäller både EV320 och EV400 (samma batteri);
+ * 11 kW på tre faser från årsmodell 2021. Type 01 går att beställa men levereras först 2027: kwh, ac
+ * och dc är tillverkarens uppgifter, mil är uppskattad (ca 80 % av WLTP-räckvidden 72 mil) och ska
+ * bytas när ev-database.org har bilen. */
 window.VOLTLADD_CARS = [
   { id: "abarth-500e", brand: "Abarth", model: "500e", kwh: 37, mil: 1.65, ac: 11, dc: 25 },
   { id: "abarth-600e", brand: "Abarth", model: "600e", kwh: 51, mil: 1.8, ac: 11, dc: 30 },
@@ -150,6 +154,8 @@ window.VOLTLADD_CARS = [
   { id: "hyundai-kona-electric-64-kwh", brand: "Hyundai", model: "Kona Electric 64 kWh (2018–2023)", kwh: 64, mil: 1.65, ac: 7.2, acAlt: 10.5, fas: 1, dc: 45 },
   { id: "hyundai-kona-electric-65-kwh", brand: "Hyundai", model: "Kona Electric 65 kWh", kwh: 65, mil: 1.7, ac: 11, dc: 40 },
   { id: "jaecoo-5-ev", brand: "Jaecoo", model: "5 EV", kwh: 59, mil: 1.8, ac: 11, dc: 35 },
+  { id: "jaguar-i-pace", brand: "Jaguar", model: "I-Pace (2018–2025)", kwh: 85, mil: 2.25, ac: 7.4, acAlt: 11, fas: 1, dc: 45 },
+  { id: "jaguar-type-01", brand: "Jaguar", model: "Type 01", kwh: 118, mil: 2.05, ac: 22, dc: 22 },
   { id: "jeep-avenger-electric", brand: "Jeep", model: "Avenger Electric", kwh: 51, mil: 1.65, ac: 11, dc: 30 },
   { id: "jeep-compass-electric-74-kwh", brand: "Jeep", model: "Compass Electric 74 kWh", kwh: 74, mil: 2.0, ac: 11, dc: 35 },
   { id: "jeep-compass-electric-97-kwh", brand: "Jeep", model: "Compass Electric 97 kWh", kwh: 96, mil: 2.05, ac: 11, dc: 30 },
