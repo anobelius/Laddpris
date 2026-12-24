@@ -582,7 +582,7 @@ function calculator(area, carFacts) {
         <div class="fact-grid">
           <div class="card fact"><span>Batteri</span><strong id="car-facts-kwh"></strong><small>användbar kapacitet</small></div>
           <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil"></strong><small id="car-facts-mil-note">blandad körning</small></div>
-          <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range"></strong><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
+          <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range"></strong><small>fullt batteri</small><small id="car-facts-range-soc" hidden></small><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
         </div>
         <p class="car-facts-more"><a id="car-facts-link" href="bilar.html">Mer om bilen →</a></p>
       </section>` : ""}
@@ -887,7 +887,7 @@ for (const c of CARS) {
     <div class="fact-grid">
       <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} kWh</strong><small>användbar kapacitet</small></div>
       <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil">ca ${c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} kWh/mil</strong><small id="car-facts-mil-note">blandad körning</small></div>
-      <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range">ca ${fmt(range)} mil</strong><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
+      <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range">ca ${fmt(range)} mil</strong><small>fullt batteri</small><small id="car-facts-range-soc">ca ${fmt(c.kwh * 0.8 / c.mil)} mil vid 80\u00a0%</small><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
     </div>${c.prel ? `
     <p class="hint">Bilen har inte börjat levereras. Uppgifterna är preliminära, och förbrukning och räckvidd är uppskattade.</p>` : ""}
 
