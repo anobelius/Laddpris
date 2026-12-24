@@ -97,7 +97,8 @@
     // En laddning 10–80 % på resan
     var e1080 = car.kwh * 0.7 / LOSS_FAST;
     var even = drop > sub ? fee / (drop - sub) : Infinity;
-    $("sn-note").textContent = "En snabbladdning 10–80 % i en " + car.brand + " " + car.model + " (ca " +
+    $("sn-note").textContent = (car.dc ? "" : "Obs: " + car.brand + " " + car.model + " kan inte snabbladda med likström (CCS eller CHAdeMO), så beloppen för snabbladdning är bara teoretiska. ") +
+      "En snabbladdning 10–80 % i en " + car.brand + " " + car.model + " (ca " +
       Math.round(e1080) + " kWh) kostar ungefär " + kr(e1080 * drop) + " utan abonnemang och " +
       kr(e1080 * sub) + " med abonnemang. Samma mängd hemma kostar ca " + kr(car.kwh * 0.7 / (w ? w.loss : LOSS_HOME) * home) + "." +
       (isFinite(even) ? " Abonnemanget lönar sig om du snabbladdar mer än ca " + Math.round(even) + " kWh i månaden." : "") +
