@@ -396,7 +396,8 @@ function ssMap() {
   return `<svg class="ss-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}</svg>`;
 }
 
-function calculator(area) {
+// carFacts: rutan med den valda bilens logga och fakta (bara startsidan; bilsidorna har den högst upp).
+function calculator(area, carFacts) {
   return `<section class="calc-settings" aria-labelledby="settings-title">
       <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
       <form id="settings" class="settings settings-split" autocomplete="off">
@@ -555,7 +556,16 @@ function calculator(area) {
         <button type="button" class="btn btn-secondary remind-btn" id="remind-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.84V3.5a1.5 1.5 0 0 0-3 0v.66A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>Påminn mig</button>
         <small class="hint">Välj Påminnelser i menyn och lägg till tiden.</small>
       </div>
-      <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>${carFacts ? `
+      <section class="car-facts car-only" id="car-facts" aria-labelledby="car-facts-name" hidden>
+        <h2 class="car-facts-head"><span id="car-facts-logo"></span><span id="car-facts-name"></span></h2>
+        <div class="fact-grid">
+          <div class="card fact"><span>Batteri</span><strong id="car-facts-kwh"></strong><small>användbar kapacitet</small></div>
+          <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil"></strong><small>blandad körning</small></div>
+          <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range"></strong><small><a href="elbil-vinter.html">kortare vintertid</a></small></div>
+        </div>
+        <p class="car-facts-more"><a id="car-facts-link" href="bilar.html">Mer om bilen →</a></p>
+      </section>` : ""}
       <article class="card" id="chart-card">
         <div class="card-head">
           <h2>Elpriset idag och imorgon</h2>
@@ -728,7 +738,7 @@ written.push(page({
       <p><span class="intro-how">Välj elområde, bil och laddnivå – </span>${NAME} räknar ut vad laddningen kostar just nu och när det är billigast idag och i natt.</p>
     </section>
 
-    ${calculator(null)}
+    ${calculator(null, true)}
 
     <section class="more">
       <h2>Så laddar du billigare</h2>
