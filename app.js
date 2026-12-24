@@ -467,7 +467,7 @@
 
   // Laddeffekt med hänsyn till bilen. Laddboxens val: 2,3/3,7/7,4 kW är 1-fas,
   // 11 och 22 kW är 3-fas (16 resp. 32 A). En 1-fasbil får bara en fas av dem.
-  // En 2-fasbil (fas: 2, e-Golf och e-up!) får halva sin effekt från en 1-fasbox.
+  // En 2-fasbil (fas: 2, e-Golf och e-up!) får halva sin effekt från en 1-fasbox, om inte enfas anger mer.
   // own: "Egen effekt" med precis den effekt som en annan version av bilen har (acAlt) räknas med den versionen.
   function carPower(box, car, own) {
     if (!car || !car.ac) return box;
@@ -476,7 +476,7 @@
       var perPhase = box === 11 ? 3.7 : box === 22 ? 7.4 : box;
       return Math.min(perPhase, car.ac);
     }
-    if (car.fas === 2 && box <= 7.4) return Math.min(box, car.ac / 2);
+    if (car.fas === 2 && box <= 7.4) return Math.min(box, car.enfas || car.ac / 2);
     return Math.min(box, car.ac);
   }
 
@@ -1009,7 +1009,7 @@
           // Enfasbilar tar bara en av laddboxens tre faser.
           capB.textContent = capCar.brand + " " + capCar.model + " laddar bara på en fas.";
           capEl.append(capB, " Med " + num(s.powerRaw) + "\u00a0kW blir det därför " + num(s.power) + "\u00a0kW.");
-        } else if (capCar.fas === 2 && s.powerRaw <= 7.4) {
+        } else if (capCar.fas === 2 && !capCar.enfas && s.powerRaw <= 7.4) {
           capB.textContent = capCar.brand + " " + capCar.model + " laddar på två faser.";
           capEl.append(capB, " Med en 1-fasladdbox på " + num(s.powerRaw) + "\u00a0kW blir det därför högst " + num(s.power) + "\u00a0kW.");
         } else {
