@@ -444,11 +444,21 @@
     if (logo) $("car-facts-logo").appendChild(logo);
     $("car-facts-name").textContent = c.brand + " " + c.model;
     $("car-facts-kwh").textContent = "ca " + num(c.kwh) + " kWh";
-    $("car-facts-mil").textContent = "ca " + c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + " kWh/mil";
-    $("car-facts-range").textContent = "ca " + num(c.kwh / c.mil, 0) + " mil";
     var a = $("car-facts-link");
     a.href = "ladda-" + c.id;
     a.textContent = "Mer om " + c.brand + " " + c.model + " →";
+  }
+  // Förbrukning och räckvidd i faktarutorna (startsidan och bilsidorna) följer vinterläget.
+  // Batteriet är detsamma: kylan räknas som högre förbrukning, som i resten av kalkylatorn.
+  function renderCarUse(s) {
+    var c = findCar(s.car), w = winterOf(s);
+    if (!c || !$("car-facts-mil")) return;
+    var range = num(c.kwh / c.mil, 0);
+    $("car-facts-mil").textContent = "ca " + (w ? num(c.mil * w.use, 1)
+      : c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 })) + " kWh/mil";
+    $("car-facts-mil-note").textContent = w ? w.name + " vinter" : "blandad körning";
+    $("car-facts-range").textContent = "ca " + num(c.kwh / (c.mil * useFactor(s)), 0) + " mil";
+    $("car-facts-range-note").textContent = w ? "annars ca " + range + " mil" : "kortare vintertid";
   }
 
   // Laddeffekt med hänsyn till bilen. Laddboxens val: 2,3/3,7/7,4 kW är 1-fas,
@@ -937,8 +947,9 @@
 
   function render() {
     renderPhoto();
-    renderCarFacts();
     var s = readSettings();
+    renderCarFacts();
+    renderCarUse(s);
     $("from-out").textContent = s.from + " %";
     $("to-out").textContent = s.to + " %";
     $("soc-hint").textContent = "Batteriets laddnivå i procent, som bilen visar." +

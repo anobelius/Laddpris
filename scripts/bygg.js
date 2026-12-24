@@ -561,8 +561,8 @@ function calculator(area, carFacts) {
         <h2 class="car-facts-head"><span id="car-facts-logo"></span><span id="car-facts-name"></span></h2>
         <div class="fact-grid">
           <div class="card fact"><span>Batteri</span><strong id="car-facts-kwh"></strong><small>användbar kapacitet</small></div>
-          <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil"></strong><small>blandad körning</small></div>
-          <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range"></strong><small><a href="elbil-vinter.html">kortare vintertid</a></small></div>
+          <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil"></strong><small id="car-facts-mil-note">blandad körning</small></div>
+          <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range"></strong><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
         </div>
         <p class="car-facts-more"><a id="car-facts-link" href="bilar.html">Mer om bilen →</a></p>
       </section>` : ""}
@@ -866,8 +866,8 @@ for (const c of CARS) {
 
     <div class="fact-grid">
       <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} kWh</strong><small>användbar kapacitet</small></div>
-      <div class="card fact"><span>Förbrukning</span><strong>ca ${c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} kWh/mil</strong><small>blandad körning</small></div>
-      <div class="card fact"><span>Räckvidd</span><strong>ca ${fmt(range)} mil</strong><small><a href="elbil-vinter.html">kortare vintertid</a></small></div>
+      <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil">ca ${c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} kWh/mil</strong><small id="car-facts-mil-note">blandad körning</small></div>
+      <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range">ca ${fmt(range)} mil</strong><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
     </div>
 
     ${calculator(null)}
