@@ -993,16 +993,17 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .area-map { display: block; height: 228px; width: auto; overflow: visible; }
 .area-map path {
   fill: color-mix(in srgb, var(--muted) 30%, var(--card));
-  stroke: var(--card); stroke-width: 1.4; stroke-linejoin: round;
+  stroke: var(--panel-bg, var(--card)); stroke-width: 1.4; stroke-linejoin: round;
   cursor: pointer; transition: fill .25s;
 }
-.area-map path:hover { fill: color-mix(in srgb, var(--brand) 45%, var(--card)); }
+/* Bara med mus: på mobil hänger :hover kvar på det senast tryckta området */
+@media (hover: hover) { .area-map path:hover { fill: color-mix(in srgb, var(--brand) 45%, var(--card)); } }
 .area-pick:has(input[value="SE1"]:checked) [data-area-map="SE1"],
 .area-pick:has(input[value="SE2"]:checked) [data-area-map="SE2"],
 .area-pick:has(input[value="SE3"]:checked) [data-area-map="SE3"],
-.area-pick:has(input[value="SE4"]:checked) [data-area-map="SE4"] { fill: var(--brand); }
+.area-pick:has(input[value="SE4"]:checked) [data-area-map="SE4"] { fill: var(--brand); stroke: none; }
 /* Det valda området lyser (filtret ligger i kartans SVG, se mapGlow i scripts/bygg.js) */
-.area-map .glow, .ss-map .glow { display: none; pointer-events: none; }
+.area-map .glow, .ss-map .glow { display: none; pointer-events: none; fill: var(--brand); }
 .glow-color { flood-color: #14b8a6; flood-opacity: .7; }
 :root[data-theme="dark"] .glow-color { flood-color: #2dd4bf; }
 .area-pick:has(input[value="SE1"]:checked) [data-area-glow="SE1"],
@@ -1238,8 +1239,8 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .ss-mapbtn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .ss-map { display: block; height: 128px; width: auto; overflow: visible; }
 .ss-map path { fill: color-mix(in srgb, var(--muted) 30%, transparent); stroke: var(--panel-bg, var(--card)); stroke-width: 2; transition: fill .3s; }
-.ss-map path.on { fill: var(--brand); }
-.ss-mapbtn:hover .ss-map path:not(.on) { fill: color-mix(in srgb, var(--brand) 30%, transparent); }
+.ss-map path.on { fill: var(--brand); stroke: none; }
+@media (hover: hover) { .ss-mapbtn:hover .ss-map path:not(.on) { fill: color-mix(in srgb, var(--brand) 30%, transparent); } }
 .ss-chip small { color: var(--muted); font-weight: 500; font-size: .82rem; white-space: nowrap; }
 .ss-chip:hover { border-color: var(--brand); }
 .ss-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
