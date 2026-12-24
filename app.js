@@ -467,7 +467,7 @@
 
   // Laddeffekt med hänsyn till bilen. Laddboxens val: 2,3/3,7/7,4 kW är 1-fas,
   // 11 och 22 kW är 3-fas (16 resp. 32 A). En 1-fasbil får bara en fas av dem.
-  // En 2-fasbil (fas: 2, e-Golf och e-up!) får halva sin effekt från en 1-fasbox, om inte enfas anger mer.
+  // En 2-fasbil (fas: 2, t.ex. e-up!) får halva sin effekt från en 1-fasbox, om inte enfas anger mer.
   // own: "Egen effekt" med precis den effekt som en annan version av bilen har (acAlt) räknas med den versionen.
   function carPower(box, car, own) {
     if (!car || !car.ac) return box;

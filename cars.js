@@ -381,7 +381,7 @@ window.VOLTLADD_CARS = [
   { id: "toyota-urban-cruiser", brand: "Toyota", model: "Urban Cruiser 61 kWh", kwh: 60, mil: 1.8, ac: 11, dc: 45 },
   { id: "toyota-urban-cruiser-49-kwh", brand: "Toyota", model: "Urban Cruiser 49 kWh", kwh: 48, mil: 1.75, ac: 11, dc: 45 },
   { id: "volkswagen-e-golf-2014", brand: "Volkswagen", model: "e-Golf (2014–2016)", kwh: 21, mil: 1.65, ac: 3.6, fas: 1, dc: 20 },
-  { id: "volkswagen-e-golf", brand: "Volkswagen", model: "e-Golf (2017–2020)", kwh: 32, mil: 1.7, ac: 7.2, fas: 2, dc: 35 },
+  { id: "volkswagen-e-golf", brand: "Volkswagen", model: "e-Golf (2017–2020)", kwh: 32, mil: 1.7, ac: 7.2, fas: 2, enfas: 7.2, dc: 35 },
   { id: "volkswagen-e-up-2014", brand: "Volkswagen", model: "e-up! (2014–2016)", kwh: 16, mil: 1.7, ac: 3.6, fas: 1, dc: 25, vp: 0 },
   { id: "volkswagen-e-up", brand: "Volkswagen", model: "e-up! (2019–2023)", kwh: 32, mil: 1.6, ac: 7.2, fas: 2, dc: 50, vp: 0 },
   { id: "volkswagen-id-3-45-kwh", brand: "Volkswagen", model: "ID.3 45 kWh (2021–2022)", kwh: 45, mil: 1.65, ac: 7.2, fas: 2, enfas: 7.2, dc: 30 },
