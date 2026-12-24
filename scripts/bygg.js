@@ -115,6 +115,13 @@ const logoSize = (brand) => {
   }
   return [72, 72];
 };
+// Bilbilder i bilder/ (från användaren), angivna med "bild" i cars.js. Bygget stannar om en fil saknas.
+const carImg = (c, small, attrs) => {
+  if (!c.bild) return "";
+  const f = `bilder/${c.bild}${small ? "-liten" : ""}.webp`;
+  if (!fs.existsSync(path.join(ROOT, f))) throw new Error(`Bilden ${f} saknas (${c.id})`);
+  return `<img src="${f}" width="${small ? 176 : 840}" height="${small ? 73 : 350}" ${attrs}>`;
+};
 const brandTag = (brand) => {
   const size = logoSize(brand);
   if (size) return `<img class="brand-logo${MONO.has(brand) ? " mono" : ""}" src="${ver("marken/" + brandSlug(brand) + ".webp")}" alt="" width="${size[0]}" height="${size[1]}" aria-hidden="true">`;
@@ -462,6 +469,7 @@ function calculator(area, carFacts) {
           <p class="hint">Osäker på vilken version du har? <a href="${TS_LOOKUP}" target="_blank" rel="noopener">Sök på ditt registreringsnummer hos Transportstyrelsen</a> <span aria-hidden="true">↗</span></p>
           <figure class="calc-photo" id="car-photo" hidden>
             ${CAR_OUTLINE("car-outline")}
+            <img id="car-photo-img" class="car-img" width="840" height="350" alt="" hidden>
           </figure>
         </div>
 
@@ -886,7 +894,8 @@ for (const c of CARS) {
       <h1>Vad kostar det att ladda en ${name}?</h1>
       <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. <span class="intro-how">Välj elområde och laddnivå nedan – </span>${NAME} räknar ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
     </section>
-
+${c.bild ? `    ${carImg(c, false, `class="car-img" alt="${esc(name)}" fetchpriority="high"`)}
+` : ""}
     <div class="fact-grid">
       <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} kWh</strong><small>användbar kapacitet</small></div>
       <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil">ca ${c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} kWh/mil</strong><small id="car-facts-mil-note">blandad körning</small></div>
@@ -964,7 +973,7 @@ written.push(page({
             const nb = `<span class="visually-hidden">${c.brand} </span>${c.model.replace(/-/g, "\u2011")}`; // bryt inte rader vid bindestreck
             const label = `<a href="${carFile(c)}">${nb}</a>`;
             const first = !seenBrand.has(c.brand) && seenBrand.add(c.brand);
-            return `<tr data-id="${c.id}"${first ? ` id="marke-${brandSlug(c.brand)}"` : ""}><td><span class="car-cell"><span>${brandTag(c.brand)}${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
+            return `<tr data-id="${c.id}"${first ? ` id="marke-${brandSlug(c.brand)}"` : ""}><td><span class="car-cell">${carImg(c, true, `class="car-thumb" alt="" loading="lazy"`)}<span>${brandTag(c.brand)}${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
           }).join("\n          "))(new Set())}
         </tbody>
       </table>

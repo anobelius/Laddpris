@@ -423,11 +423,24 @@
     });
   }
 
-  // Ingen bil vald än: visa en bilkontur. När en bil är vald döljs den.
+  // Visar bilens bild (bild i cars.js) i en <img>, eller döljer den om bilen saknar bild.
+  function setCarImg(img, c) {
+    var src = c && c.bild ? "bilder/" + c.bild + ".webp" : "";
+    img.hidden = !src;
+    if (!src || img.getAttribute("src") === src) return;
+    img.onerror = function () { img.hidden = true; };
+    img.src = src;
+  }
+
+  // Ingen bil vald än: visa en bilkontur. När en bil är vald visas dess bild, om det finns en.
   function renderPhoto() {
     var fig = $("car-photo");
     if (!fig) return;
-    fig.hidden = !!($("car").value || document.querySelector("[data-car]"));
+    var id = $("car").value, c = findCar(id);
+    fig.hidden = !!document.querySelector("[data-car]") || !!(id && !(c && c.bild));
+    if (fig.hidden) return;
+    fig.querySelector(".car-outline").toggleAttribute("hidden", !!id);
+    setCarImg($("car-photo-img"), c);
   }
 
   // Startsidan: den valda bilens logga, batteri, förbrukning och räckvidd – samma siffror som på bilens sida.
