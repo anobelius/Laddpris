@@ -63,7 +63,7 @@
   });
   var noLoss = saved.losses === false;
   var feesTxt = fees.toLocaleString("sv-SE", { maximumFractionDigits: 1 });
-  var fixed = saved.contract === "fixed" && saved.contractFixed > 0 ? saved.contractFixed : 0;
+  var fixed = saved.contract === "fixed" && isFinite(parseFloat(saved.contractFixedRaw)) ? saved.contractFixed || 0 : null;
 
   // Har besökaren valt fast pris används det. Annars snittpriset i elområdet de senaste 365 dagarna, inkl. moms, plus nätavgift m.m. Ett enskilt
   // dygns pris vore missvisande när resultatet visas per år.
@@ -71,7 +71,7 @@
   $("eb-el").addEventListener("input", function () { elTouched = true; });
   var today = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   var dayNo = function (iso) { return Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5; };
-  if (fixed) {
+  if (fixed != null) {
     $("eb-el").value = ((fixed + fees) / 100).toFixed(2);
     $("eb-el-note").textContent = "Ifyllt med ditt fasta pris, " + fixed.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) +
       " öre/kWh, plus " + feesTxt + " öre för nätavgift, energiskatt och påslag. Ändra om du vill.";

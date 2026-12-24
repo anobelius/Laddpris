@@ -96,6 +96,8 @@
       (car.fas === 1 ? " på en fas, så en 3-fasladdbox ger bara en fas av effekten."
         : car.fas === 2 ? " på två faser, så en 1-fasladdbox ger högst " + (car.ac / 2).toLocaleString("sv-SE") + " kW."
         : ", och en laddbox med högre effekt än så gör ingen skillnad.") +
+      (car.acAlt ? " Bilen finns även med " + car.acAlt.toLocaleString("sv-SE") + " kW" +
+        (car.acAlt > 7.4 ? "; då tar 20–80 % ca " + dur(energy / car.acAlt) + " på en 3-fasladdbox som ger minst den effekten" : "") + ". Kontrollera vilken din har." : "") +
       (w ? " Räknat med " + w.name + " vinter, som du valt på startsidan." : "");
   }
   sel.addEventListener("change", render);

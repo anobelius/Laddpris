@@ -83,13 +83,13 @@
     return h + ":00–" + String(next).padStart(2, "0") + ":00";
   }
 
-  var shownArea = null;
+  var shownArea = null, linked = null;
   function render() {
     var area = currentArea();
     var vat = $("vat").checked;
     var today = stockholmDate(new Date());
     var tomorrow = addDays(today, 1);
-    saveArea(area);
+    if (!linked) saveArea(area);
     $("status").textContent = "Hämtar elpriser…";
     $("status").classList.remove("error");
 
@@ -206,11 +206,16 @@
   }
 
   // Förval: elområde från kalkylatorn
-  var saved = settings().area;
+  // En länk som gäller ett visst område (?omrade=SE4) går före det sparade valet, men ändrar det inte.
+  linked = (/[?&]omrade=(SE[1-4])\b/.exec(location.search) || [])[1];
+  var saved = linked || settings().area;
   if (AREAS.indexOf(saved) >= 0) {
     document.querySelector('input[name="area"][value="' + saved + '"]').checked = true;
   }
-  $("prices-form").addEventListener("change", render);
+  $("prices-form").addEventListener("change", function (e) {
+    if (e.target.name === "area") linked = null; // ett eget val sparas som vanligt
+    render();
+  });
   $("prices-form").addEventListener("submit", function (e) { e.preventDefault(); });
 
   render();

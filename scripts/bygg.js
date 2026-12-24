@@ -138,7 +138,7 @@ const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><def
 // GitHub Pages serverar bilar.html på /bilar, så filerna heter fortfarande .html.
 const pageUrl = (file) => SITE + "/" + (file === "index.html" ? "" : file.replace(/\.html$/, ""));
 const cleanLinks = (html) =>
-  html.replace(/href="(\/?)([a-z0-9-]+)\.html(#[^"]*)?"/g, (m, slash, name, hash = "") =>
+  html.replace(/href="(\/?)([a-z0-9-]+)\.html((?:\?[^"#]*)?(?:#[^"]*)?)"/g, (m, slash, name, hash = "") =>
     name === "index" ? `href="${slash || "./"}${hash}"` : `href="${slash}${name}${hash}"`
   );
 
@@ -594,7 +594,7 @@ function calculator(area) {
         <p class="hint" id="month-hint"></p>
         <div class="mbars" id="month-bars"></div>
         <p class="summary" id="month-summary"></p>
-        <p class="hint">Spotpris inkl. moms, utan nätavgift, energiskatt och påslag. <a href="elpris-historik.html">Se hela elprishistoriken →</a></p>
+        <p class="hint">Spotpris inkl. moms, utan nätavgift, energiskatt och påslag. <a href="elpris-historik.html${area ? `?omrade=${area}` : ""}">Se hela elprishistoriken →</a></p>
       </article>
 
       <article class="card car-only" id="compare-card">
@@ -686,7 +686,7 @@ const INDEX_FAQ = [
   ["När kommer morgondagens elpris?",
     `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar ${NAME} även de billigaste tiderna i natt och imorgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
   ["Ingår nätavgift och skatt i priserna?",
-    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och elhandlarens påslag. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.`]
+    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre i kommuner med nedsatt skatt i norra Sverige). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.`]
 ];
 
 const areaFaq = (area, info) => [
@@ -768,7 +768,7 @@ for (const [area, info] of Object.entries(AREAS)) {
       <h2>Om elområde ${area}</h2>
       <p>${info.text}</p>
       <p>Priserna ovan är spotpriser från elbörsen. Morgondagens priser publiceras vanligtvis runt kl. 13, och då visar ${NAME} även de billigaste timmarna i natt och imorgon.</p>
-      <p><a href="elpris-imorgon.html">Se elpriset imorgon för ${area}, timme för timme →</a><br><a href="elpris-historik.html">Elprishistorik för ${area} – per månad och år →</a></p>
+      <p><a href="elpris-imorgon.html?omrade=${area}">Se elpriset imorgon för ${area}, timme för timme →</a><br><a href="elpris-historik.html?omrade=${area}">Elprishistorik för ${area} – per månad och år →</a></p>
       <p><a href="guide.html">Tips: så laddar du elbilen billigast →</a></p>
     </section>
 
@@ -814,6 +814,12 @@ for (const c of CARS) {
     ["Laddbox 3\u2011fas 16\u00a0A", 11, pBox],
     ...(c.ac >= 22 ? [["Laddbox 3\u2011fas 32\u00a0A", 22, carPower(22, c)]] : [])
   ];
+  // Andra versioner av bilen har en annan inbyggd laddare (acAlt i cars.js).
+  if (c.acAlt) {
+    const box = c.acAlt > 11 ? ["Laddbox 3\u2011fas 32\u00a0A", 22] : c.acAlt > 7.4 ? ["Laddbox 3\u2011fas 16\u00a0A", 11] : ["Laddbox 1\u2011fas 32\u00a0A", 7.4];
+    timeRows.push([`${box[0]}, version med ${kwTxt(c.acAlt)}`, box[1], c.acAlt]);
+  }
+  const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, beroende på årsmodell och utrustning – kontrollera vilken din har. I kalkylatorn räknar du med den versionen genom att välja Egen laddeffekt och skriva ${fmt(c.acAlt, c.acAlt % 1 ? 1 : 0)}.` : "";
   const faq = [
     [`Vad kostar det att ladda en ${name}?`,
       `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan.`],
@@ -867,7 +873,7 @@ for (const c of CARS) {
       </div>
 
       <h2>Hur lång tid tar det att ladda en ${name}?</h2>
-      <p>Ungefärlig laddtid hemma och på snabbladdare. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
+      <p>Ungefärlig laddtid hemma och på snabbladdare. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
       <div class="table-scroll">
         <table class="price-table lb-table lb-times">
           <thead><tr><th>Laddning</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
@@ -1449,7 +1455,7 @@ written.push(page({
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ_EB.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
 
-    <p class="hint">Exemplen är ungefärliga och gäller priser i december 2026. Elpriset i räknaren hämtas automatiskt från dagens priser.</p>
+    <p class="hint">Exemplen är ungefärliga och gäller priser i december 2026. Elpriset i räknaren är snittet i ditt elområde de senaste 365 dagarna, om du inte har valt fast pris.</p>
     <p class="cta-row"><a class="btn" href="./">Se dagens laddkostnad</a></p>
   </main>`
 }));
@@ -1617,8 +1623,8 @@ written.push(page({
     <p>Priserna ändras ofta. <strong>Kontrollera alltid priset i operatörens app eller på laddaren</strong> innan du börjar ladda.</p>
 
     <h2 id="abonnemang">När lönar sig ett abonnemang?</h2>
-    <p>Ett abonnemang sänker priset per kWh mot en fast månadsavgift. <strong>Tumregel: det lönar sig om du snabbladdar mer än ungefär 50 kWh i månaden</strong> – ungefär en laddning från 10 till 80 procent i en mellanstor elbil. Snabbladdar du sällan är det billigare att betala per tillfälle. Kan du avsluta abonnemanget månadsvis kan du ha det bara de månader du åker långt.</p>
-    <p>Vill du räkna exakt: dela månadsavgiften med hur mycket billigare varje kWh blir. Exempel: 135 kr ÷ (6,50 − 3,90 kr) ≈ 52 kWh i månaden. Räknaren nedan gör det åt dig.</p>
+    <p>Ett abonnemang sänker priset per kWh mot en fast månadsavgift. <strong>Gränsen är månadsavgiften delad med hur mycket billigare varje kWh blir</strong>, så den skiljer sig mycket mellan operatörer. Snabbladdar du sällan är det billigare att betala per tillfälle. Kan du avsluta abonnemanget månadsvis kan du ha det bara de månader du åker långt.</p>
+    <p>Två räkneexempel: 135 kr ÷ (6,50 − 3,90 kr) ≈ 52 kWh i månaden, ungefär en laddning från 10 till 80 procent i en mellanstor elbil. Är rabatten liten går gränsen högre: 79 kr ÷ (3,40 − 2,72 kr) ≈ 116 kWh. Jämför priserna på samma laddare och tid på dygnet. Räknaren nedan gör det åt dig.</p>
 
     <h2 id="raknare">Räkna på din bil</h2>
     <div class="card">
@@ -1724,7 +1730,7 @@ written.push(page({
     <p>En elbil som laddar med 11 kW är ofta det som drar mest i hela huset. Om laddningen sker samtidigt som spisen, tvättmaskinen och värmen är igång kan toppen – och avgiften – bli betydligt högre.</p>
 
     <h2 id="lage">Läget 2026: alla har inte effektavgift</h2>
-    <p>Tidigare skulle alla elnätsbolag vara tvungna att införa effektavgift senast 2027. I mars 2026 stoppade regeringen det kravet, och Energimarknadsinspektionen har fått i uppdrag att ta fram ett nytt förslag. Nu bestämmer varje nätbolag själv. Ellevio, ett av de största nätbolagen, tog till exempel bort sin effektavgift för villakunder den 1 juni 2026, medan andra nätbolag har kvar sin.</p>
+    <p>Tidigare skulle alla elnätsbolag vara tvungna att införa effektavgift senast 2027. I mars 2026 stoppade regeringen det kravet och gav Energimarknadsinspektionen i uppdrag att upphäva föreskrifterna senast den 30 juni 2026 och att lämna ett nytt förslag. Nu bestämmer varje nätbolag själv. Ellevio, ett av de största nätbolagen, tog till exempel bort sin effektavgift för villakunder den 1 juni 2026, medan andra nätbolag har kvar sin.</p>
     <p><strong>Så tar du reda på vad som gäller för dig:</strong> titta på din elnätsfaktura eller på ditt nätbolags prislista. Står det &rdquo;effektavgift&rdquo;, &rdquo;effekttariff&rdquo; eller ett pris i kr/kW har du effektavgift.</p>
 
     <h2 id="rakna">Räkna på din laddning</h2>
@@ -2070,7 +2076,7 @@ written.push(page({
     <p>Elpriserna sätts numera per kvart. ${NAME} använder kvartspriserna i beräkningen när de finns, och timpriser annars.</p>
 
     <h2>Var kommer elpriserna ifrån?</h2>
-    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och 80 öre/kWh för nätavgift, energiskatt och påslag. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.</p>
+    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och ett förvalt belopp på 80 öre/kWh för nätavgift, energiskatt och påslag. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.</p>
 
     <h2>Hur exakt är det?</h2>
     <p>Beräkningarna är uppskattningar. Bilarnas förbrukning är ungefärliga värden för blandad körning, räknade från batteriet. De innehåller inte laddförluster (det gör tillverkarnas WLTP-värden), så förlusterna läggs på en gång, inte två. Batteristorlekarna är ungefärliga, laddförlusterna varierar och bilen laddar ofta långsammare när batteriet närmar sig fullt. Se resultatet som en vägledning, inte som en exakt kostnad.</p>
