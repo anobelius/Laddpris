@@ -68,7 +68,7 @@
       return [batt / loss * home, homeKwh * home + fastKwh * drop, homeKwh * home + fastKwh * sub + fee]; // avgiften betalas även utan snabbladdning
     };
     var w = window.voltladdWinter();
-    var year = costs(1, LOSS_HOME), month = w ? costs(w.use, w.loss) : year;
+    var year = costs(1, LOSS_HOME), month = w ? costs(window.voltladdUse(w, car), w.loss) : year;
     var rows = [
       ["Allt hemma", month[0], "Bara hemmaladdning"],
       ["Med snabbladdning utan abonnemang", month[1], Math.round(share * 100) + " % snabbladdat, " + drop.toLocaleString("sv-SE") + " kr/kWh"],

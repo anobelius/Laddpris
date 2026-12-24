@@ -70,7 +70,7 @@
     var w = window.voltladdWinter();   // vinterläget från startsidan
     var loss = w ? w.loss : LOSS;
     var energy = car.kwh * 0.6 / loss; // 20–80 %
-    var daily = 4 * car.mil * (w ? w.use : 1) / loss; // 4 mil per dag
+    var daily = 4 * car.mil * window.voltladdUse(w, car) / loss; // 4 mil per dag
     var body = $("lb-rows");
     body.innerHTML = "";
     POWERS.forEach(function (p) {

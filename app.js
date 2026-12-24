@@ -19,8 +19,8 @@
   function winterOf(s) { return s.winter ? WINTER[s.winterLevel] || WINTER.mild : null; }
   // Andel av elen från nätet som hamnar i batteriet.
   function lossFactor(s) { var w = winterOf(s); return s.losses ? (w ? w.loss : LOSS_FACTOR) : 1; }
-  // Förbrukningen i förhållande till blandad körning i milt väder.
-  function useFactor(s) { var w = winterOf(s); return w ? w.use : 1; }
+  // Förbrukningen i vinterläget i förhållande till årssnittet, beroende på om bilen har värmepump.
+  function useFactor(s) { return window.voltladdUse(winterOf(s), findCar(s.car)); }
   function extrasText(s, and) {
     var parts = [];
     if (s.losses) parts.push("laddförluster");
@@ -450,12 +450,12 @@
   }
   // Förbrukning och räckvidd i faktarutorna (startsidan och bilsidorna) följer vinterläget.
   // Batteriet är detsamma: kylan räknas som högre förbrukning, som i resten av kalkylatorn.
+  function mil12(v) { return v.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 }); }
   function renderCarUse(s) {
     var c = findCar(s.car), w = winterOf(s);
     if (!c || !$("car-facts-mil")) return;
     var range = num(c.kwh / c.mil, 0);
-    $("car-facts-mil").textContent = "ca " + (w ? num(c.mil * w.use, 1)
-      : c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 })) + " kWh/mil";
+    $("car-facts-mil").textContent = "ca " + mil12(c.mil * useFactor(s)) + " kWh/mil";
     $("car-facts-mil-note").textContent = w ? w.name + " vinter" : "blandad körning";
     $("car-facts-range").textContent = "ca " + num(c.kwh / (c.mil * useFactor(s)), 0) + " mil";
     $("car-facts-range-note").textContent = w ? "annars ca " + range + " mil" : "kortare vintertid";
@@ -811,10 +811,10 @@
     $("winter-field").hidden = !s.winter;
     var w = winterOf(s);
     if (!w) return;
-    var more = Math.round((w.use - 1) * 100), range = Math.round((1 - 1 / w.use) * 100);
-    var car = findCar(s.car);
+    var car = findCar(s.car), use = useFactor(s);
+    var more = Math.round((use - 1) * 100), range = Math.round((1 - 1 / use) * 100);
     $("winter-note").textContent = "Bilen drar ca " + more + " % mer el" +
-      (car ? " (ca " + num(car.mil * w.use, 1) + " i stället för " + num(car.mil, 1) + " kWh/mil)" : "") +
+      (car ? " (ca " + mil12(car.mil * use) + " i stället för " + mil12(car.mil) + " kWh/mil)" : "") +
       " och räckvidden blir ca " + range + " % kortare." +
       (s.losses ? " Laddförlusterna ökar till ca " + Math.round((1 - w.loss) * 100) + " %, eftersom batteriet värms under laddningen." : "") +
       " Förvärmer du bilen medan den laddar blir skillnaden mindre.";
