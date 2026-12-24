@@ -1003,7 +1003,7 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
 .area-pick:has(input[value="SE4"]:checked) [data-area-map="SE4"] { fill: var(--brand); }
 /* Det valda området lyser (filtret ligger i kartans SVG, se mapGlow i scripts/bygg.js) */
 .area-map .glow, .ss-map .glow { display: none; pointer-events: none; }
-.glow-color { flood-color: #14b8a6; }
+.glow-color { flood-color: #14b8a6; flood-opacity: .7; }
 :root[data-theme="dark"] .glow-color { flood-color: #2dd4bf; }
 .area-pick:has(input[value="SE1"]:checked) [data-area-glow="SE1"],
 .area-pick:has(input[value="SE2"]:checked) [data-area-glow="SE2"],
