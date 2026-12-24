@@ -303,7 +303,8 @@ function footer(abs) {
       <div class="footer-fine">
         <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
 ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
-` : ""}      </div>
+` : ""}        <p>© 2026 ${NAME}. Texter, design och kod får inte kopieras utan tillstånd.</p>
+      </div>
     </div>
   </footer>`;
 }
