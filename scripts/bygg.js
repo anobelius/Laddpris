@@ -895,7 +895,6 @@ for (const c of CARS) {
       <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. <span class="intro-how">Välj elområde och laddnivå nedan – </span>${NAME} räknar ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
     </section>
 ${c.bild ? `    ${carImg(c, false, `class="car-img" alt="${esc(name)}" fetchpriority="high"`)}
-    <p class="car-img-note">AI-illustration. Detaljer kan skilja sig från din bil, särskilt mellan årsmodeller.</p>
 ` : ""}
     <div class="fact-grid">
       <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} kWh</strong><small>användbar kapacitet</small></div>
