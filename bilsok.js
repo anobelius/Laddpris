@@ -51,6 +51,8 @@
     hits.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
     return hits.map(function (h) { return h.car; });
   }
+  // Alla bilar som matchar sökningen, eller null om den är tom. Används av listan på bilar.html.
+  window.voltladdFindCars = function (q) { return words(q).length ? suggest(q) : null; };
   function label(id) {
     for (var i = 0; i < CARS.length; i++) if (CARS[i].id === id) return CARS[i].brand + " " + CARS[i].model;
     return "";
