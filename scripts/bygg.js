@@ -813,7 +813,7 @@ for (const c of CARS) {
     ["Laddbox 1\u2011fas 16\u00a0A", 3.7, carPower(3.7, c)],
     ...(c.fas ? [["Laddbox 1\u2011fas 32\u00a0A", 7.4, carPower(7.4, c)]] : []),
     ["Laddbox 3\u2011fas 16\u00a0A", 11, pBox],
-    ...(c.ac >= 22 ? [["Laddbox 3\u2011fas 32\u00a0A", 22, carPower(22, c)]] : [])
+    ...(c.ac > 11 ? [["Laddbox 3\u2011fas 32\u00a0A", 22, carPower(22, c)]] : [])
   ];
   // Andra versioner av bilen har en annan inbyggd laddare (acAlt i cars.js).
   if (c.acAlt) {
@@ -827,6 +827,7 @@ for (const c of CARS) {
     [`Hur lång tid tar det att ladda en ${name} hemma?`,
       `Från 20 till 80 procent tar det ungefär ${hrs(e2080 / pBox)} med en laddbox på 11 kW${pBox < 11 ? (c.fas === 1 ? `, eftersom bilen bara laddar på en fas med ungefär ${fmt(pBox, 1)} kW` : `, eftersom bilen tar emot högst ungefär ${fmt(pBox, 1)} kW växelström`) : ""}, och ungefär ${hrs(e2080 / 2.3)} från ett vanligt uttag. En full laddning från tomt tar ungefär ${hrs(eFull / pBox)} med laddboxen.`],
     [`Hur snabbt kan man snabbladda en ${name}?`,
+      !c.dc ? `${name} kan inte snabbladda med likström (CCS eller CHAdeMO). Den laddar i stället med växelström, upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW på en publik laddstolpe med Typ 2-uttag. Från 20 till 80 procent tar det då ungefär ${hrs(e2080 / c.ac)}.` :
       `På en snabbladdare tar det ungefär ${c.dc} minuter att ladda ${name} från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.`],
     [`Vad kostar det att köra en mil med en ${name}?`,
       `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan.`]
@@ -874,17 +875,17 @@ for (const c of CARS) {
       </div>
 
       <h2>Hur lång tid tar det att ladda en ${name}?</h2>
-      <p>Ungefärlig laddtid hemma och på snabbladdare. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
+      <p>Ungefärlig laddtid hemma${c.dc ? " och på snabbladdare" : ""}. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
       <div class="table-scroll">
         <table class="price-table lb-table lb-times">
           <thead><tr><th>Laddning</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
           <tbody class="time-rows">
             ${timeRows.map(([label, box, kw]) => `<tr><td>${label}<small class="lb-limit">${kwTxt(box)}${kw < box ? ` – bilen tar ${kwTxt(kw)}` : ""}</small></td><td>${hrs(e2080 / kw)}</td><td>${hrs(eFull / kw)}</td></tr>`).join("\n            ")}
-            <tr><td>Snabbladdare<small class="lb-limit">10–80 %</small></td><td colspan="2">${c.dc} min</td></tr>
+            <tr><td>Snabbladdare<small class="lb-limit">10–80 %</small></td><td colspan="2">${c.dc ? `${c.dc} min` : "går inte"}</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="hint">Hemma räknat med cirka 10 procent laddförluster. Snabbladdningstiden gäller under goda förhållanden med varmt batteri – i <a href="elbil-vinter.html">kyla</a> eller på en svagare laddare tar det längre tid. Över 80 procent laddar bilen långsamt. Läs om <a href="snabbladdning.html">vad snabbladdning kostar</a>.</p>
+      <p class="hint">Hemma räknat med cirka 10 procent laddförluster.${c.dc ? ` Snabbladdningstiden gäller under goda förhållanden med varmt batteri – i <a href="elbil-vinter.html">kyla</a> eller på en svagare laddare tar det längre tid.` : ""} Över 80 procent laddar bilen långsamt. Läs om <a href="snabbladdning.html">vad snabbladdning kostar</a>.</p>
 
       <h2>Vanliga frågor</h2>
       ${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n      ")}
@@ -903,7 +904,7 @@ for (const c of CARS) {
 written.push(page({
   file: "bilar.html",
   title: `Vad kostar det att ladda elbilen? Alla bilar | ${NAME}`,
-  description: "Laddkostnad, batteristorlek och kostnad per mil för alla elbilar som säljs nya i Sverige. Jämför vad det kostar att ladda olika elbilar.",
+  description: "Laddkostnad, batteristorlek och kostnad per mil för över 400 elbilar, både nya och begagnade. Jämför vad det kostar att ladda olika elbilar.",
   active: "",
   body: `  <main class="wrap">
     <section class="intro">

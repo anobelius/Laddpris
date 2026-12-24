@@ -468,7 +468,7 @@
     var powerRaw = customPower
       ? Math.min(400, Math.max(0.5, parseFloat(String($("power-custom").value).replace(",", ".")) || 11))
       : Number(powerSel);
-    var dc = customPower && $("power-dc").checked;
+    var dc = customPower && $("power-dc").checked && !(carObj && !carObj.dc); // bilar utan dc kan bara ladda med växelström
     var dcMax = dc ? dcAverage(carObj, lossFactor({ losses: $("losses").checked, winter: $("winter").checked,
       winterLevel: (form.querySelector('input[name="winter-level"]:checked') || {}).value })) : null;
     return {
@@ -481,6 +481,7 @@
       powerSel: powerSel,
       powerCustom: $("power-custom").value,
       powerDc: $("power-dc").checked,
+      dcActive: dc,
       powerRaw: powerRaw,
       contract: (form.querySelector('input[name="contract"]:checked') || {}).value || "hour",
       contractFixed: numOrNull("contract-fixed"), // null = tomt fält; 0 är ett giltigt pris
@@ -933,7 +934,7 @@
     if ($("ready")) $("ready").parentNode.classList.toggle("is-empty", !$("ready").value);
     // Bilens inbyggda laddare sätter taket: tona ner effekter som inte gör skillnad, och förklara
     // när den valda effekten är högre än bilen klarar.
-    var capCar = findCar(s.car), capDc = s.powerSel === "custom" && s.powerDc;
+    var capCar = findCar(s.car), capDc = s.dcActive;
     form.querySelectorAll('input[name="power-pick"]').forEach(function (r) {
       var v = Number(r.value);
       r.closest("label").classList.toggle("over", !!capCar && !capDc && !r.checked && v > 0 && carPower(v, capCar) < v);
@@ -955,6 +956,10 @@
           capD.textContent = "Teoretisk laddtid.";
           capEl.append(capD, " Räknat med konstant effekt. I verkligheten avtar effekten under laddningen, så det tar längre tid.");
         }
+      }
+      if (capCar && !capCar.dc && s.powerSel === "custom" && s.powerDc) {
+        capEl.hidden = false;
+        capEl.append(capCar.brand + " " + capCar.model + " kan inte ladda med likström, så vi räknar med växelström. ");
       }
       if (limited) {
         var capB = document.createElement("strong");
@@ -1071,7 +1076,7 @@
     }
 
     var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + "\u00a0kW" +
-      (s.power < s.powerRaw ? (s.powerSel === "custom" && s.powerDc ? " i snitt" : " (bilen klarar inte mer)") : "");
+      (s.power < s.powerRaw ? (s.dcActive ? " i snitt" : " (bilen klarar inte mer)") : "");
 
     // Morgondagens priser saknas (före ca kl. 13): nattens priser är okända, så förslaget gäller bara
     // det som syns hittills. Inte när klartiden ligger inom de priser som redan syns – då spelar natten ingen roll.
