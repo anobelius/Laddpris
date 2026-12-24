@@ -940,7 +940,7 @@ written.push(page({
             const nb = `<span class="visually-hidden">${c.brand} </span>${c.model.replace(/-/g, "\u2011")}`; // bryt inte rader vid bindestreck
             const label = `<a href="${carFile(c)}">${nb}</a>`;
             const first = !seenBrand.has(c.brand) && seenBrand.add(c.brand);
-            return `<tr${first ? ` id="marke-${brandSlug(c.brand)}"` : ""}><td><span class="car-cell"><span>${brandTag(c.brand)}${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
+            return `<tr data-id="${c.id}"${first ? ` id="marke-${brandSlug(c.brand)}"` : ""}><td><span class="car-cell"><span>${brandTag(c.brand)}${label}<small class="car-kwh">${c.kwh} kWh</small></span></span></td><td class="col-kwh">${c.kwh} kWh</td><td>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</td><td>${fmt((c.mil / LOSS) * EXPRIS, 2)} kr</td></tr>`;
           }).join("\n          "))(new Set())}
         </tbody>
       </table>
@@ -949,17 +949,18 @@ written.push(page({
 
   </main>`,
   scripts: `
+  <script src="${ver("cars.js")}"></script>
+  <script src="${ver("bilsok.js")}"></script>
   <script>
   (function () {
     var input = document.getElementById("car-filter"), status = document.getElementById("car-filter-status");
     var rows = Array.prototype.slice.call(document.querySelectorAll(".car-table tbody tr"));
-    var norm = function (t) { return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[\s\u2011-]+/g, ""); };
-    var keys = rows.map(function (r) { return norm(r.querySelector("a").textContent); });
     input.addEventListener("input", function () {
-      var q = norm(input.value), n = 0;
-      document.querySelector(".brand-jump").hidden = !!q;
-      rows.forEach(function (r, i) { var hit = !q || keys[i].indexOf(q) >= 0; r.hidden = !hit; if (hit) n++; });
-      status.textContent = q ? (n ? n + (n === 1 ? " bil" : " bilar") : "Ingen bil matchar – prova bara märket eller modellen.") : "";
+      var hits = window.voltladdFindCars(input.value), n = hits ? hits.length : 0, show = {};
+      (hits || []).forEach(function (c) { show[c.id] = true; });
+      document.querySelector(".brand-jump").hidden = !!hits;
+      rows.forEach(function (r) { r.hidden = !!hits && !show[r.getAttribute("data-id")]; });
+      status.textContent = hits ? (n ? n + (n === 1 ? " bil" : " bilar") : "Ingen bil matchar – prova bara märket eller modellen.") : "";
     });
   })();
   </script>`
