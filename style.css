@@ -518,7 +518,8 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .intro:has(> .car-facts:not([hidden])) { text-align: center; } /* även för bilar utan bild */
 .car-specs-note a { white-space: nowrap; text-decoration: none; }
 .car-specs-note a::after { content: "\00a0›"; }
-.intro-car .car-facts-head { display: none; } /* loggan och namnet står redan ovanför bilbilden */
+.intro-car :is(.car-facts-head, .car-facts > .car-pick) { display: none; } /* loggan och namnet står redan ovanför bilbilden */
+.intro .car-pick { display: block; margin: 26px 0 6px; color: var(--muted); font-size: .85rem; font-weight: 500; letter-spacing: 0; text-align: center; }
 .car-facts-head a { color: inherit; text-decoration: none; }
 .car-facts-head { display: flex; align-items: center; justify-content: center; margin: 0 0 16px; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; }
 .car-facts-head .brand-logo { display: block; height: 1.8em; margin-right: 10px; }
@@ -786,7 +787,7 @@ html[data-theme="dark"] :is(.calc-photo, .brand) .ai-note { color: #86868b; }
 /* Startsidan: din bil under rubriken */
 .hero-car { display: block; color: var(--text); font-weight: 600; font-size: 1.06rem; letter-spacing: -.01em; text-decoration: none; margin-bottom: 4px; }
 .hero-car .car-img { margin: 10px auto 0; }
-#hero-car-name { margin-top: 26px; display: flex; align-items: center; justify-content: center; gap: 10px; }
+#hero-car-name { margin-top: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
 #hero-car-name .brand-logo { flex: none; height: 1.8em; margin: 0; }
 .hero-car:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 16px; }
 @media (prefers-reduced-motion: no-preference) {
@@ -1194,27 +1195,12 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 
 /* Ihopfällda inställningar */
 .settings.collapsed .collapsible { display: none; }
-.settings-summary { display: grid; gap: 12px; }
-.ss-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.settings-summary { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; padding-bottom: 12px; }
+.settings-summary[hidden] { display: none; }
+.ss-line { min-width: 0; margin: 0; font-size: .92rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.4; }
+.ss-line span { display: inline-block; max-width: 100%; }
 .settings-summary .ss-edit { flex: 0 0 auto; width: auto; min-height: 40px; padding: 0 18px; background: var(--brand-soft); border-color: transparent !important; }
-.ss-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.ss-chip {
-  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 10px 6px 6px; max-width: 100%;
-  border: 1px solid transparent; border-radius: 13px; background: var(--fill);
-  color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; text-align: left; cursor: pointer;
-  transition: border-color .15s;
-}
-.ss-body { display: flex; align-items: center; gap: 6px; }
-.ss-chip .ss-txt { letter-spacing: -.015em; }
-.ss-body .ss-chips { flex: 1; min-width: 0; }
-/* Smala mobiler: rutan får inte bli bredare än skärmen, och priset i chipet får bryta rad. */
-#settings-summary { min-width: 0; grid-template-columns: minmax(0, 1fr); }
-.ss-title { min-width: 0; }
-.ss-txt { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 6px; min-width: 0; line-height: 1.25; }
-.ss-txt > span { min-width: 0; max-width: 100%; }
-.ss-chip small { color: var(--muted); font-weight: 500; font-size: .82rem; white-space: nowrap; }
-.ss-chip:hover { border-color: var(--brand); }
-.ss-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.settings-summary .ss-edit::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); } /* hela raden går att trycka på */
 #car-card { scroll-margin-top: 72px; }
 #car-card:focus { outline: none; }
 .car-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
@@ -1395,13 +1381,17 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
 
 /* Knappar och brickor trycks in lite när man rör dem. */
 @media (prefers-reduced-motion: no-preference) {
-  .btn, .share-btn, .ss-chip, .hero-car, a.area-card, .segmented label, .menu-toggle {
+  .btn, .share-btn, .hero-car, a.area-card, .segmented label, .menu-toggle {
     transition: scale .35s cubic-bezier(.2, .9, .25, 1.3), background .2s, border-color .2s;
   }
-  .btn:active, .share-btn:active, .ss-chip:active, .hero-car:active, a.area-card:active, .segmented label:active, .menu-toggle:active {
+  .btn:active, .share-btn:active, .hero-car:active, a.area-card:active, .segmented label:active, .menu-toggle:active {
     scale: .95; transition-duration: .1s;
   }
   .brand li a:active { background: var(--fill); }
+  /* Hela raden trycks in. Krymper bara knappen krymper också dess tryckyta, och trycket på raden går förlorat. */
+  .settings-summary { transition: scale .35s cubic-bezier(.2, .9, .25, 1.3); }
+  .settings-summary:active { scale: .98; transition-duration: .1s; }
+  .settings-summary .ss-edit, .settings-summary .ss-edit:active { scale: none; }
 }
 
 /* Guiderna: samma lugna, centrerade början som på startsidan. */
@@ -1416,12 +1406,6 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
 
 @media (max-width: 380px) { .prose .table-scroll:not(.card) .price-table :is(th, td), .more .table-scroll:not(.card) .price-table :is(th, td) { padding-left: 5px; padding-right: 5px; } }
 
-/* Dina inställningar: en lista med val och pil. */
-.settings-summary .ss-chips { display: block; }
-.settings-summary .ss-chip { position: relative; display: flex; width: 100%; min-height: 46px; padding: 7px 17px 7px 0; border: 0; border-radius: 0; background: none; font-size: .92rem; }
-.settings-summary .ss-chip + .ss-chip::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 1px solid var(--line); }
-.settings-summary .ss-chip::after { content: ""; position: absolute; right: 3px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid var(--muted); border-width: 2px 2px 0 0; opacity: .6; transform: rotate(45deg); }
-.settings-summary .ss-chip .ss-txt { letter-spacing: -.025em; }
 .cmp-form > .toggle, .cmp-form > label:not(.label) { min-height: 50px; margin: 0; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .settings-panel .power-seg::before { transition: none; } }
 @media (max-width: 350px) { .contract-seg span { font-size: .88rem; letter-spacing: -.02em; } }

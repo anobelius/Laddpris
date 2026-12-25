@@ -173,7 +173,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=445ab5c7">
+  <link rel="stylesheet" href="style.css?v=a6ea081c">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -280,13 +280,9 @@
         </div>
 
         <div class="card settings-summary" id="settings-summary" hidden>
-          <div class="ss-head">
-            <h3 class="panel-title ss-title">Dina inställningar</h3>
-            <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="area-card car-card">Ändra</button>
-          </div>
-          <div class="ss-body">
-            <div class="ss-chips" id="settings-summary-text"></div>
-          </div>
+          <h3 class="visually-hidden">Dina inställningar</h3>
+          <p class="ss-line" id="settings-summary-text"></p>
+          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="area-card car-card" aria-describedby="settings-summary-text">Ändra</button>
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">
@@ -601,7 +597,7 @@
   </footer>
   <script src="cars.js?v=dccc936e"></script>
   <script src="prisgraf.js?v=b903eeb6"></script>
-  <script src="app.js?v=d047cd44"></script>
+  <script src="app.js?v=9e44e4e1"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Smart #5 Premium?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Smart #5 Premium från 20 till 80 procent kräver ungefär 63 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 125 kronor. En full laddning från tomt kostar cirka 209 kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Smart #5 Premium hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 5 h 40 min med en laddbox på 11 kW, och ungefär 27 h från ett vanligt uttag. En full laddning från tomt tar ungefär 9 h 30 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Smart #5 Premium?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 20 minuter att ladda Smart #5 Premium från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Smart #5 Premium?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 2,00 kWh per mil kostar det cirka 4,44 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}}]}</script>
