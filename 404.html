@@ -28,7 +28,7 @@
       function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
       function apply(t) {
         d.setAttribute("data-theme", t);
-        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0e1513" : "#0f766e";
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#000000" : "#0f766e";
         var b = document.querySelector(".theme-toggle");
         if (b) b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
       }
@@ -108,7 +108,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="/style.css?v=0b0102fd">
+  <link rel="stylesheet" href="/style.css?v=45bfbd1b">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
