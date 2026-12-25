@@ -210,6 +210,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
           setTimeout(stop, 5000);
         }
       } catch (e) { /* äldre webbläsare */ }
+      document.addEventListener("touchstart", function () {}, { passive: true }); // Safari på iPhone: slår på :active i style.css
       document.addEventListener("click", function (e) {
         if (!e.target.closest || !e.target.closest(".theme-toggle")) return;
         var t = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -752,6 +753,8 @@ const written = [];
 
 written.push(page({
   file: "index.html",
+  // Ingen sidövergång till startsidan: den visas först när sparade val är inlästa (.ater).
+  css: "\n  <style>@view-transition { navigation: none; }</style>",
   title: `${NAME} – När är det billigast att ladda elbilen?`,
   description: "Se dagens elpriser och räkna ut vad det kostar att ladda din elbil nu – och när det är billigast att ladda idag och i natt. Gratis för SE1–SE4.",
   active: "start",
@@ -897,7 +900,7 @@ for (const c of CARS) {
     <section class="intro intro-car">
       <p class="eyebrow">${brandLabel(c.brand)}</p>
       <h1>Vad kostar det att ladda en ${name}?</h1>
-${c.bild ? `      ${carImg(c, false, `class="car-img" alt="${esc(name)}" fetchpriority="high"`)}
+${c.bild ? `      ${carImg(c, false, `class="car-img" style="view-transition-name:bil-${c.id}" alt="${esc(name)}" fetchpriority="high"`)}
 ` : ""}      <p><span class="intro-how">Välj elområde och laddnivå. </span>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
     </section>
     <div class="fact-grid">
@@ -972,7 +975,7 @@ written.push(page({
         return `<details class="brand" name="marke" id="marke-${brandSlug(b)}">
         <summary><span class="brand-mark">${brandTag(b)}</span><h2>${b}</h2><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>
         <ul>
-          ${cars.map((c) => `<li data-id="${c.id}"><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" alt="" loading="lazy"`)}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
+          ${cars.map((c) => `<li data-id="${c.id}"><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`)}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
         </ul>
       </details>`;
       }).join("\n      ")}
