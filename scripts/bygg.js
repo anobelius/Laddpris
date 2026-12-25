@@ -290,15 +290,15 @@ function header(active, abs) {
         <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
       <div class="site-menu" id="site-menu" hidden>
+        <nav class="menu-nav" aria-label="Meny">
+          ${linkGroups(abs, "meny")}
+        </nav>
         <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Mörkt läge">
           <svg class="ikon i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
           <svg class="ikon i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21 15.4a.6.6 0 0 0-.7-.8z"/></svg>
           <span class="t-light">Ljust läge</span><span class="t-dark">Mörkt läge</span>
           <span class="switch" aria-hidden="true"></span>
         </button>
-        <nav class="menu-nav" aria-label="Meny">
-          ${menuGroups(abs)}
-        </nav>
       </div>
     </div>
   </header>`;
@@ -319,32 +319,6 @@ function linkGroups(abs, prefix) {
             ${links.map(([href, text]) => `<li><a href="${href === "index.html" ? (abs ? "/" : "./") : p + href}">${text}</a></li>`).join("\n            ")}
           </ul>
         </div>`).join("\n        ");
-}
-
-// Menyn: elområdena som fyra knappar, resten som listor med ikon (symbolerna finns i ikoner.svg).
-const MENU_ICONS = {
-  "elpris-imorgon.html": ["imorgon", "rod"], "elpris-historik.html": ["historik", "bla"],
-  "index.html": ["kalkylator", "orange"], "bilar.html": ["bil", "teal"], "snabbladdning.html": ["blixt", "gron"],
-  "elbil-eller-bensinbil.html": ["bensin", "gra"], "laddstationer.html": ["karta", "rod"],
-  "guide.html": ["tips", "gul"], "laddbox.html": ["laddbox", "gron"], "elavtal-elbil.html": ["avtal", "lila"], "effektavgift.html": ["effekt", "orange"],
-  "ladda-bostadsratt.html": ["hus", "bla"], "elbil-vinter.html": ["vinter", "cyan"], "om.html": ["om", "gra"], "om.html#kontakt": ["kontakt", "bla"]
-};
-function menuGroups(abs) {
-  const p = abs ? "/" : "";
-  const url = (href) => href === "index.html" ? (abs ? "/" : "./") : p + href;
-  const sprite = p + ver("ikoner.svg");
-  return LINK_GROUPS.map(([title, links], i) => {
-    const areas = links.filter(([h]) => /-se\d/.test(h)), rest = links.filter(([h]) => !/-se\d/.test(h));
-    return `<div class="menu-group">
-          <h2 id="meny-${i}">${title}</h2>${areas.length ? `
-          <ul class="menu-areas" aria-labelledby="meny-${i}">
-            ${areas.map(([href, text]) => `<li><a href="${url(href)}"><strong>${text.split(" ")[0]}</strong> <small>${text.split(" ")[1]}</small></a></li>`).join("\n            ")}
-          </ul>` : ""}
-          <ul class="menu-list" aria-labelledby="meny-${i}">
-            ${rest.map(([href, text]) => `<li><a href="${url(href)}"><svg class="ikon f-${MENU_ICONS[href][1]}" aria-hidden="true" focusable="false"><use href="${sprite}#${MENU_ICONS[href][0]}"/></svg><span>${text}</span></a></li>`).join("\n            ")}
-          </ul>
-        </div>`;
-  }).join("\n        ");
 }
 
 function footer(abs) {
