@@ -764,8 +764,11 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 .intro-car .car-img { margin: 18px auto 14px; }
 .car-img[hidden] { display: none; }
 /* Märkningen av AI-bilderna ska synas vid varje bild. Ta inte bort den. */
-.ai-note { display: block; margin: 0; color: var(--muted); font-size: .75rem; font-weight: 400; letter-spacing: 0; line-height: 1.4; text-align: center; }
+.ai-note { display: block; margin: 0; color: var(--muted); font-size: .6875rem; font-weight: 400; letter-spacing: 0; line-height: 1.4; text-align: center; }
 .ai-note[hidden] { display: none; }
+/* Så mörk den kan bli i mörkt läge och ändå gå att läsa (kontrast minst 4,5). */
+html[data-theme="dark"] .ai-note { color: #7c7c80; }
+html[data-theme="dark"] :is(.calc-photo, .brand) .ai-note { color: #86868b; }
 .intro-car > .ai-note { margin: -8px 0 16px; }
 .brand .ai-note { padding: 10px 16px 2px; text-align: left; }
 .more > .ai-note { margin: -6px 0 10px; text-align: left; }
