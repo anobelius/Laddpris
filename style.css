@@ -313,7 +313,7 @@ html[data-theme="dark"] .stat-best { background: var(--brand-soft); color: var(-
 html[data-theme="dark"] .stat-best h2, html[data-theme="dark"] .stat-best .sub { color: var(--muted); }
 html[data-theme="dark"] .stat-best .big { color: var(--brand); }
 /* "Billigast just nu" på den gröna rutan i ljust läge: vitt märke som syns mot märkesfärgen. */
-html:not([data-theme="dark"]) .stat-best .level { --c: #fff; color: #fff; background: rgba(255, 255, 255, .18); }
+html:not([data-theme="dark"]) .stat-best .level { --c: #fff; color: #fff; background: rgba(0, 0, 0, .18); }
 
 .summary {
   margin: 16px 0 0;
@@ -1372,7 +1372,10 @@ html[data-theme="dark"] .ls-tag.ls-kw.fast { color: #fdba74; }
 html[data-theme="dark"] .ls-tag.fast-txt { color: #fdba74; }
 
 /* Laddeffekt över bilens tak: nedtonad knapp och en förklaring under knapparna */
-.power-seg label.over span { opacity: .5; }
+/* Ingen opacity: texten måste gå att läsa. Streckad kant och grå text räcker som nedtoning. */
+.power-seg label.over span { color: var(--muted); font-weight: 500; }
+.power-seg label.over input:not(:checked) + span { background: transparent; border-style: dashed; }
+.power-seg label.over span small { font-weight: 400; }
 .power-cap { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--brand) 9%, transparent); font-size: .9rem; color: var(--text); }
 .power-cap[hidden] { display: none; }
 .power-cap strong { color: var(--brand-dark); }
