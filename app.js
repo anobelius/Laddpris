@@ -891,52 +891,27 @@
       " Förvärmer du bilen medan den laddar blir skillnaden mindre.";
   }
 
-  // Ihopfällda inställningar: för den som redan har valt bil visas valen som knappar.
-  // Varje knapp öppnar inställningarna vid just det valet.
-  var GOTO = { area: "area-card", car: "car-search", soc: "from", power: "power-label", contract: "contract-label", winter: "vinter", ready: "ready" };
+  // Ihopfällda inställningar: valen på en rad, och Ändra öppnar allt. Bara det som inte redan
+  // syns ovanför tas med: bilens namn på start- och bilsidorna, området på elområdessidorna.
   function renderSettingsSummary(s) {
     var out = $("settings-summary-text");
     if (!out) return;
-    var areaInput = form.querySelector('input[name="area"][value="' + s.area + '"]');
-    var city = areaInput && areaInput.closest("label").querySelector(".area-city");
-    var cur = currentSlots && currentSlots.slots.filter(function (sl) {
-      return sl.start.getTime() <= Date.now() && sl.end.getTime() > Date.now();
-    })[0];
-    var areaVatBox = $("area-vat");
-    var areaVat = !areaVatBox || areaVatBox.checked;
-    var name = s.car === "custom" ? "Annan bil, " + num(s.battery) + "\u00a0kWh" : carLabel(s.car).replace(/ \(\d{4}[^)]*\)$/, "");
-    var ct = s.contract === "fixed" ? "Fast pris" + (s.contractFixed != null ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : "")
-      : s.contract === "month" ? "Månadspris" : "Kvartspris";
-    var chips = [
-      // Följer rutan "Visa priserna inkl. moms" under elområdena, som rutorna där gör.
-      ["area", s.area ? s.area + (city ? " " + city.textContent : "") : "Välj elområde", s.area && cur ? ore(cur.spot * (areaVat ? 1.25 : 1)) + (areaVat ? " inkl. moms" : " exkl. moms") : ""],
-      ["car", name, ""],
-      ["soc", s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", "batteri"],
-      ["power", num(s.powerRaw) + "\u00a0kW", "laddeffekt"],
-      ["contract", ct, ""]
-    ];
-    if (s.ready) chips.push(["ready", "Klar " + s.ready, ""]);
-    if (s.winter) chips.push(["winter", "Vinter", winterOf(s).name]);
-    // Bygg bara om när något ändrats, så att fokus inte tappas vid minutuppdateringen.
-    var key = JSON.stringify(chips);
+    var parts = [], shown = findCar(s.car) && ($("car-facts") || document.querySelector("[data-car]"));
+    if (!document.querySelector("[data-area]")) parts.push(s.area || "Välj elområde");
+    if (!shown) parts.push(s.car === "custom" ? "Annan bil, " + num(s.battery) + "\u00a0kWh" : carLabel(s.car).replace(/ \(\d{4}[^)]*\)$/, ""));
+    parts.push(s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", num(s.powerRaw) + "\u00a0kW");
+    if (s.contract === "fixed") parts.push("Fast pris" + (s.contractFixed != null ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : ""));
+    if (s.contract === "month") parts.push("Månadspris");
+    if (s.ready) parts.push("Klar " + s.ready);
+    if (s.winter) parts.push("Vinter");
+    var key = parts.join("|");
     if (out.getAttribute("data-key") === key) return;
     out.setAttribute("data-key", key);
-    out.innerHTML = "";
-    chips.forEach(function (c) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "ss-chip";
-      b.setAttribute("data-goto", GOTO[c[0]]);
-      // Namn och tillägg (t.ex. priset) ligger på en rad om det får plats, annars på två.
-      var txt = document.createElement("span");
-      txt.className = "ss-txt";
-      var t = document.createElement("span");
-      t.textContent = c[1];
-      txt.appendChild(t);
-      if (c[2]) { var sm = document.createElement("small"); sm.textContent = c[2]; txt.appendChild(sm); }
-      b.appendChild(txt);
-      b.setAttribute("aria-label", "Ändra: " + c[1] + (c[2] ? ", " + c[2] : ""));
-      out.appendChild(b);
+    out.textContent = "";
+    parts.forEach(function (t, i) {
+      var el = document.createElement("span"); // en del bryts aldrig mitt i, punkten följer med delen före
+      el.textContent = t + (i < parts.length - 1 ? " ·" : "");
+      out.append(el, " ");
     });
   }
   // Öppna och stäng inställningarna mjukt. Bara transform och opacity animeras (FLIP): allt nedanför
@@ -2025,29 +2000,17 @@
     var top = (rubrik && rubrik.getClientRects().length ? rubrik : box).getBoundingClientRect().top;
     if (top < hh + 8) scrollBy({ top: top - hh - 12, behavior: smooth() });
   });
-  // En knapp i den ihopfällda raden (eller en genväg längre ner, t.ex. till körsträckan)
-  // öppnar inställningarna vid just det valet.
+  // En genväg längre ner (t.ex. till körsträckan) öppnar inställningarna vid just det valet.
   document.addEventListener("click", function (e) {
     var chip = e.target.closest && e.target.closest("[data-goto]");
     if (!chip || !$(chip.getAttribute("data-goto"))) return;
-    var fromChip = !!chip.closest("#settings-summary");
-    // En genväg längre ner hoppar direkt till fältet: rutan vecklas ut långt ovanför, så ingen glidning.
-    if (fromChip) setCollapsed(false); else if (form.classList.contains("collapsed")) applyCollapsed(false);
+    // Hoppa direkt till fältet: rutan vecklas ut långt ovanför, så ingen glidning.
+    if (form.classList.contains("collapsed")) applyCollapsed(false);
     var target = $(chip.getAttribute("data-goto"));
     var box = target.closest(".field, .toggle, .card") || target;
     var input = target.type === "number" ? target : box.querySelector('input:checked, input:not([type="hidden"]), select') || target;
-    var go = function () {
-      // Inställningarna glider fortfarande på plats (setCollapsed). Räkna med platsen där de stannar.
-      var glid = new DOMMatrixReadOnly(getComputedStyle(form.closest("section") || form).transform).m42;
-      var r = box.getBoundingClientRect(), topp = box.id === "area-card" ? parseFloat(getComputedStyle(box).scrollMarginTop) || 0 : (innerHeight - r.height) / 2;
-      scrollBy({ top: r.top - glid - topp, behavior: smooth() });
-      if (input.focus) input.focus({ preventScroll: true });
-    };
-    if (fromChip) go();
-    else {
-      box.scrollIntoView({ block: "center" });
-      if (input.focus) input.focus({ preventScroll: true });
-    }
+    box.scrollIntoView({ block: "center" });
+    if (input.focus) input.focus({ preventScroll: true });
   });
 
   form.querySelectorAll("[data-collapse]").forEach(function (b) {

@@ -501,13 +501,9 @@ function calculator(area) {
         </div>
 
         <div class="card settings-summary" id="settings-summary" hidden>
-          <div class="ss-head">
-            <h3 class="panel-title ss-title">Dina inställningar</h3>
-            <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="area-card car-card">Ändra</button>
-          </div>
-          <div class="ss-body">
-            <div class="ss-chips" id="settings-summary-text"></div>
-          </div>
+          <h3 class="visually-hidden">Dina inställningar</h3>
+          <p class="ss-line" id="settings-summary-text"></p>
+          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="area-card car-card" aria-describedby="settings-summary-text">Ändra</button>
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">
@@ -809,11 +805,13 @@ written.push(page({
       <h1>Vad kostar det att ladda elbilen?</h1>
       <p><span class="intro-how">Välj elområde och bil. </span>Se vad laddningen kostar just nu och när det är billigast.</p>
       <a class="hero-car" id="hero-car" href="bilar.html" hidden>
+        <small class="car-pick">Vald bil</small>
         <span id="hero-car-name"></span>
         <img id="hero-car-img" class="car-img" width="600" height="250" alt="">
         ${AI_NOTE}
       </a>
       <section class="car-facts" id="car-facts" aria-labelledby="car-facts-name" hidden>
+        <p class="car-pick">Vald bil</p>
         <h2 class="car-facts-head"><span id="car-facts-logo"></span><a id="car-facts-name" href="bilar.html"></a></h2>
         <dl class="car-specs">
           <div><dt>Räckvidd</dt><dd id="car-facts-range"></dd></div>
