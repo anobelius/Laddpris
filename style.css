@@ -1038,7 +1038,7 @@ html[data-theme="dark"] .area-list input:checked + span :is(.area-city, .area-un
 .area-map { display: block; height: 228px; width: auto; overflow: visible; }
 .area-map path {
   fill: color-mix(in srgb, var(--muted) 30%, var(--card));
-  stroke: var(--panel-bg, var(--card)); stroke-width: 1.4; stroke-linejoin: round;
+  stroke: none;
   cursor: pointer; transition: fill .25s;
 }
 /* Bara med mus: på mobil hänger :hover kvar på det senast tryckta området */
@@ -1259,7 +1259,7 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .ss-mapbtn { order: 2; flex: none; padding: 4px; margin: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; }
 .ss-mapbtn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .ss-map { display: block; height: 128px; width: auto; overflow: visible; }
-.ss-map path { fill: color-mix(in srgb, var(--muted) 30%, transparent); stroke: var(--panel-bg, var(--card)); stroke-width: 2; transition: fill .3s; }
+.ss-map path { fill: color-mix(in srgb, var(--muted) 30%, transparent); transition: fill .3s; }
 .ss-map path.on { fill: var(--brand); stroke: none; }
 @media (hover: hover) { .ss-mapbtn:hover .ss-map path:not(.on) { fill: color-mix(in srgb, var(--brand) 30%, transparent); } }
 .ss-chip small { color: var(--muted); font-weight: 500; font-size: .82rem; white-space: nowrap; }
