@@ -630,6 +630,19 @@
     } catch (e) { /* privat läge */ }
   }
 
+  // "Ladda till" ligger alltid minst ett steg över "Batteri nu". Drar man "Ladda till" för lågt stannar
+  // den där. Drar man "Batteri nu" för högt följer "Ladda till" med, och går tillbaka om man ångrar
+  // sig innan man släpper (toBefore).
+  var SOC_STEP = 5, toBefore = null;
+  function keepSocOrder(moved) {
+    var from = $("from"), to = $("to");
+    if (Number(from.value) > 100 - SOC_STEP) from.value = 100 - SOC_STEP;
+    if (moved === from) {
+      if (toBefore === null) toBefore = Number(to.value);
+      to.value = Math.max(toBefore, Number(from.value) + SOC_STEP);
+    } else if (Number(to.value) < Number(from.value) + SOC_STEP) to.value = Number(from.value) + SOC_STEP;
+  }
+
   function restoreSettings() {
     var s;
     try { s = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"); } catch (e) { s = null; }
@@ -640,6 +653,7 @@
     if (s.customBattery) $("battery").value = s.customBattery;
     if (s.from != null) $("from").value = s.from;
     if (s.to != null) $("to").value = s.to;
+    keepSocOrder(null);
     if (s.powerCustom) $("power-custom").value = s.powerCustom;
     if (typeof s.powerDc === "boolean") $("power-dc").checked = s.powerDc;
     var pw = s.powerSel || (s.powerRaw != null ? s.powerRaw : s.power);
@@ -2052,10 +2066,12 @@
       location.href = "elpris-" + e.target.value.toLowerCase();
       return;
     }
+    if (e.target.id === "from" || e.target.id === "to") keepSocOrder(e.target);
     if (e.target.name === "area") refresh(false);
     else render();
   });
   form.addEventListener("change", function (e) {
+    if (e.target.id === "from") toBefore = null; // släppt
     if (e.target.name === "area") refresh(false);
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); });
