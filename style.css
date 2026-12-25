@@ -1422,7 +1422,7 @@ html[data-theme="dark"] .segmented:not(.power-seg) input:checked + span small { 
    Webbläsare utan stöd visar allt stilla som förut. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    #results > .card, #results > .result-grid, .car-facts, .more > h2, .more > .steps, .more > .area-grid {
+    #results > .card, #results > .result-grid, .car-facts, .more > h2 { /* inget som kan glida över en länk */
       animation: rutan-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%;
     }
     @keyframes rutan-in { from { transform: translateY(44px) scale(.965); } to { transform: none; } }
