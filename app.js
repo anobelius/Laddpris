@@ -1218,9 +1218,6 @@
         $("best-title").textContent = ready && ready.tooLate ? "Ladda nu – snabbast klar" : unsure ? "Billigast hittills idag" : "Ladda nu";
         $("best-level").hidden = !!(ready && ready.tooLate) || unsure;
       }
-      setRemind(best.start.getTime() > now + 1000
-        ? "Ladda bilen " + dayWord(best.start, data.today) + " kl. " + hm(best.start) + " (klar " + endAt(best.end, best.start, data.today) + ")"
-        : null);
       // Klartid: när laddningen senast måste starta, eller att den inte hinner.
       if (ready && ready.tooLate) {
         big = leadLine("Hinner inte bli klar till " + readyDay(ready.at, data.today) + " kl. " + s.ready + ".");
@@ -1240,7 +1237,6 @@
       $("cost-best").removeAttribute("data-v");
       $("cost-best").textContent = "–";
       $("cost-best-sub").textContent = data.hasTomorrow ? "Längre än tillgängliga elpriser" : "Morgondagens priser saknas ännu";
-      setRemind(null);
       big = leadLine("Elpriserna räcker inte hela laddningen.");
       if (!data.hasTomorrow) rows.push("Morgondagens priser kommer vanligtvis runt kl.\u00a013.");
     }
@@ -1424,7 +1420,6 @@
         " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ", "ändra beloppet här", ". Det slutliga månadspriset blir klart när månaden är slut.");
     }
     $("best-title").textContent = "Med kvartspris";
-    setRemind(null);
     if (best) {
       setVal($("cost-best"), best.cost, kr);
       $("cost-best-sub").textContent = "Om du laddar " + (best.start.getTime() <= now + 1000 ? "nu" : dayWord(best.start, data.today) + " kl. " + hm(best.start)) +
@@ -1501,20 +1496,6 @@
       document.body.removeChild(ta);
     });
   }
-  // "Påminn mig": öppnar mobilens delningsmeny, där Påminnelser finns. En webbsida kan inte
-  // själv skapa en påminnelse med tid, så tiden står i texten och läggs till i appen.
-  var remindText = null;
-  function setRemind(text) {
-    remindText = text;
-    if ($("remind")) $("remind").hidden = !text || !navigator.share;
-  }
-  if ($("remind-btn")) $("remind-btn").addEventListener("click", function () {
-    if (!remindText || !navigator.share) return;
-    countShare("paminnelse");
-    $("remind-hint").hidden = false;
-    navigator.share({ text: remindText }).catch(function () {});
-  });
-
   (function initShare() {
     if (!$("share")) return;
     var nat = $("share-native");
