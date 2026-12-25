@@ -485,7 +485,7 @@ function areaPicker(selected, ownVat, day) {
             </div>
             <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}${mapGlow("am", "data-area-glow")}</svg>
           </div>
-          ${ownVat ? "" : `<label class="check area-vat" hidden><input type="checkbox" id="area-vat" checked> Visa elområdenas priser inkl. moms</label>`}
+          ${ownVat ? "" : `<label class="toggle check area-vat" hidden><span>Visa elområdenas priser inkl. moms</span><input type="checkbox" role="switch" id="area-vat" checked></label>`}
           <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
 }
 
@@ -598,7 +598,7 @@ function calculator(area, carFacts) {
           <div class="custom-power" id="custom-power-field" hidden>
             <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
             <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
-            <label class="check"><input type="checkbox" id="power-dc" name="power-dc"> Laddboxen ger likström (DC)</label>
+            <label class="toggle check"><span>Laddboxen ger likström (DC)</span><input type="checkbox" role="switch" id="power-dc" name="power-dc"></label>
             <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger, upp till vad bilen klarar i snitt.</small>
           </div>
           <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning.html">Räkna på snabbladdning →</a></small>
@@ -1134,7 +1134,7 @@ written.push(page({
           <span class="label" id="area-label">Elområde</span>
           ${areaPicker("SE3", true, "tomorrow")}
         </div>
-        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priserna inkl. moms</label>
+        <label class="toggle check"><span>Visa priserna inkl. moms</span><input type="checkbox" role="switch" id="vat" name="vat" checked></label>
       </form>
     </section>
 
@@ -1370,7 +1370,7 @@ if (HIST) {
           <span class="label" id="area-label">Elområde</span>
           ${areaPicker("SE3", true)}
         </div>
-        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priserna inkl. moms</label>
+        <label class="toggle check"><span>Visa priserna inkl. moms</span><input type="checkbox" role="switch" id="vat" name="vat" checked></label>
       </form>
     </section>
 
@@ -1892,7 +1892,7 @@ written.push(page({
             <option value="22">22 kW</option>
           </select>
         </div>
-        <label class="check" style="grid-column: 1 / -1"><input type="checkbox" id="ef-night" checked> Nattimmar räknas till halva effekten</label>
+        <label class="toggle check" style="grid-column: 1 / -1"><span>Nattimmar räknas till halva effekten</span><input type="checkbox" role="switch" id="ef-night" checked></label>
       </form>
       <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista.</p>
       <ul class="cmp-rows" id="ef-rows"></ul>

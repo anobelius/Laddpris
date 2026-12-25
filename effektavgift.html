@@ -178,7 +178,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=d35e18c4">
+  <link rel="stylesheet" href="style.css?v=1a4f2f24">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -290,7 +290,7 @@
             <option value="22">22 kW</option>
           </select>
         </div>
-        <label class="check" style="grid-column: 1 / -1"><input type="checkbox" id="ef-night" checked> Nattimmar räknas till halva effekten</label>
+        <label class="toggle check" style="grid-column: 1 / -1"><span>Nattimmar räknas till halva effekten</span><input type="checkbox" role="switch" id="ef-night" checked></label>
       </form>
       <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista.</p>
       <ul class="cmp-rows" id="ef-rows"></ul>
