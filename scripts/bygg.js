@@ -597,10 +597,6 @@ function calculator(area, carFacts) {
       <article class="card" id="chart-card">
         <div class="card-head">
           <h2>Elpriset idag och imorgon</h2>
-          <div class="legend">
-            <span><i class="sw sw-line"></i>Elpris</span>
-            <span><i class="sw sw-best"></i>Bästa laddfönster</span>
-          </div>
         </div>
         <div class="pgraf" id="chart"></div>
         <p class="summary chart-best" id="chart-best" hidden></p>
