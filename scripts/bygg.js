@@ -594,12 +594,13 @@ function calculator(area, carFacts) {
         </article>
       </div>
 
-      <p class="summary car-only" id="summary"></p>
-      <div class="remind car-only" id="remind" hidden>
-        <button type="button" class="btn btn-secondary remind-btn" id="remind-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2.2c.8 0 1.5.6 1.6 1.4 2.7.7 4.6 3 4.6 6v3.6c0 .7.3 1.4.8 1.9l.9 1c.7.8.2 2-.9 2H5c-1.100 0-1.600-1.200-.9-2l.9-1c.5-.5.8-1.200.8-1.900V9.600c0-3 1.900-5.300 4.600-6 .1-.8.8-1.400 1.600-1.400zM9.400 19.600h5.200a2.600 2.600 0 0 1-5.200 0z"/></svg>Påminn mig</button>
-        <small class="hint">Välj Påminnelser i menyn och lägg till tiden.</small>
+      <div class="card facts car-only" id="facts">
+        <div id="summary"></div>
+        <div id="remind" hidden>
+          <button type="button" class="fact-row fact-btn" id="remind-btn"><svg class="ikon ikon-remind" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2c.8 0 1.5.6 1.6 1.4 2.7.7 4.6 3 4.6 6v3.6c0 .7.3 1.4.8 1.9l.9 1c.7.8.2 2-.9 2H5c-1.100 0-1.600-1.200-.9-2l.9-1c.5-.5.8-1.200.8-1.900V9.600c0-3 1.900-5.300 4.600-6 .1-.8.8-1.400 1.600-1.400zM9.400 19.600h5.200a2.600 2.600 0 0 1-5.200 0z"/></svg><span class="fact-txt"><span>Påminn mig</span><small>Välj Påminnelser och lägg till tiden</small></span></button>
+        </div>
+        <details class="calc-info"><summary class="fact-row fact-btn"><svg class="ikon" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M5 8.500h14M5 15.500h14"/></svg><span class="fact-txt">Så räknas kostnaden</span></summary><p class="hint fees-note" id="fees-note"></p></details>
       </div>
-      <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
       <article class="card" id="chart-card">
         <div class="card-head">
           <h2>Elpriset idag och imorgon</h2>
