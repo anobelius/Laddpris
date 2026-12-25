@@ -896,9 +896,6 @@
     ];
     if (s.ready) chips.push(["ready", "Klar " + s.ready, ""]);
     if (s.winter) chips.push(["winter", "Vinter", winterOf(s).name]);
-    document.querySelectorAll("[data-ss-area]").forEach(function (pth) {
-      pth.classList.toggle("on", pth.getAttribute("data-ss-area") === s.area);
-    });
     // Bygg bara om när något ändrats, så att fokus inte tappas vid minutuppdateringen.
     var key = JSON.stringify(chips);
     if (out.getAttribute("data-key") === key) return;
@@ -1986,8 +1983,6 @@
     // – om elområdet också är valt, annars måste det väljas först.
     startCollapsed = !!form.querySelector('input[name="area"]:checked');
   }
-  // På elområdessidorna syns den stora elområdesrutan alltid – ingen extra karta i raden.
-  if (pageArea && document.querySelector(".ss-mapbtn")) document.querySelector(".ss-mapbtn").hidden = true;
   showChosen();
   // Länken "Räkna med vinter" (./#vinter) från vintersidan: slå på vinterläget och visa valet.
   var askWinter = location.hash === "#vinter";
