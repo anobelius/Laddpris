@@ -865,12 +865,12 @@ for (const [area, info] of Object.entries(AREAS)) {
       <p><a href="guide.html">Tips: så laddar du elbilen billigast →</a></p>
     </section>
 
-    ${faqHtml(areaFaq(area, info), `Vanliga frågor om elpriset i ${area}`)}
-
     <section class="more">
       <h2>Andra elområden</h2>
       ${areaCards(area)}
     </section>
+
+    ${faqHtml(areaFaq(area, info), `Vanliga frågor om elpriset i ${area}`)}
   </main>`
   }));
 }
@@ -979,16 +979,18 @@ ${c.bild ? `      ${carImg(c, false, `class="car-img" style="view-transition-nam
         </table>
       </div>
       <p class="hint">Hemma räknat med cirka 10 procent laddförluster.${c.dc ? ` Snabbladdningstiden gäller under goda förhållanden med varmt batteri – i <a href="elbil-vinter.html">kyla</a> eller på en svagare laddare tar det längre tid.` : ""} Över 80 procent laddar bilen långsamt. Läs om <a href="snabbladdning.html">vad snabbladdning kostar</a>.</p>
-
-      <h2>Vanliga frågor</h2>
-      ${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n      ")}
-      <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller, versioner, körsätt och väder.</p>
     </section>
 
     <section class="more">
       <h2>Fler elbilar</h2>
       ${carCards(others)}
       <p class="go"><a href="bilar.html">Se alla bilar →</a></p>
+    </section>
+
+    <section class="more prose">
+      <h2>Vanliga frågor</h2>
+      ${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n      ")}
+      <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller, versioner, körsätt och väder.</p>
     </section>
   </main>`
   }));
@@ -2134,8 +2136,8 @@ written.push(page({
       <a href="#laddbox">Laddbox eller uttag</a>
       <a href="#laddniva">Rätt laddnivå</a>
       <a href="#effektavgift">Håll koll på effekten</a>
-      <a href="#fragor">Vanliga frågor</a>
       <a href="#fler-guider">Fler guider</a>
+      <a href="#fragor">Vanliga frågor</a>
     </nav>
 
     <h2 id="ratt-tid">1. Ladda när elen är billig</h2>
@@ -2163,9 +2165,6 @@ written.push(page({
     <h2 id="effektavgift">6. Håll koll på effektavgiften</h2>
     <p>Vissa nätbolag tar betalt efter dina högsta effekttoppar, så kallad effektavgift. Laddar du med hög effekt samtidigt som spisen, tvättmaskinen och värmen är igång kan nätavgiften bli dyrare. Ladda hellre på natten, eller sänk laddeffekten om du har effektavgift. Alla nätbolag har inte effektavgift. <a href="effektavgift.html">Läs mer och räkna på effektavgiften →</a></p>
 
-    <h2 id="fragor">Vanliga frågor</h2>
-    ${FAQ.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
-
     <h2 id="fler-guider">Fler guider</h2>
     <ul class="guide-list">
       <li><a href="laddbox.html">Laddbox – vilken ska du välja?</a></li>
@@ -2176,6 +2175,9 @@ written.push(page({
       <li><a href="snabbladdning.html">Vad kostar snabbladdning?</a></li>
       <li><a href="elbil-eller-bensinbil.html">Elbil eller bensinbil?</a></li>
     </ul>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${FAQ.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
 
     <p class="cta-row"><a class="btn" href="./">Räkna ut din laddkostnad</a></p>
   </main>`
