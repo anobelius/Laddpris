@@ -179,6 +179,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
   <link rel="manifest" href="${p}site.webmanifest">
   <script>
     (function () {
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car) document.documentElement.classList.add("ater"); } catch (e) {}
       var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
       function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
       function apply(t) {
@@ -481,11 +482,11 @@ function calculator(area, carFacts) {
         <div class="field-row">
           <div class="field">
             <label class="label" for="from">Batteri nu <output id="from-out" for="from">20 %</output></label>
-            <input id="from" name="from" type="range" min="0" max="100" step="5" value="20">
+            <input id="from" name="from" type="range" min="0" max="100" step="5" value="20" style="--p:.2">
           </div>
           <div class="field">
             <label class="label" for="to">Ladda till <output id="to-out" for="to">80 %</output></label>
-            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80">
+            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80" style="--p:.8">
           </div>
         </div>
         <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
@@ -766,6 +767,10 @@ written.push(page({
   body: `  <main class="wrap">
     <section class="intro">
       <h1>Vad kostar det att ladda elbilen?</h1>
+      <a class="hero-car" id="hero-car" href="bilar.html" hidden>
+        <img id="hero-car-img" class="car-img" width="600" height="250" alt="">
+        <span id="hero-car-name"></span>
+      </a>
       <p><span class="intro-how">Välj elområde och bil. </span>Se vad laddningen kostar just nu och när det är billigast.</p>
     </section>
 

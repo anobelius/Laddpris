@@ -24,6 +24,7 @@
   <link rel="manifest" href="/site.webmanifest">
   <script>
     (function () {
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car) document.documentElement.classList.add("ater"); } catch (e) {}
       var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
       function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
       function apply(t) {
@@ -108,7 +109,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="/style.css?v=b75016c8">
+  <link rel="stylesheet" href="/style.css?v=6fd1aea7">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
