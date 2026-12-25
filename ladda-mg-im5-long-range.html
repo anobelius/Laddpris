@@ -173,7 +173,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=4962f1ae">
+  <link rel="stylesheet" href="style.css?v=2f771a95">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -406,16 +406,19 @@
         <h2>Välj din bil</h2>
         <p>Välj bilmodell ovan, så räknar vi ut vad laddningen kostar och när det är billigast att ladda.</p>
       </article>
-      <div class="result-grid car-only">
-        <article class="card stat" id="now-card">
-          <div class="stat-head"><h2 id="now-title">Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
-          <p class="big" id="cost-now">–</p>
-          <p class="sub" id="cost-now-sub"></p>
-        </article>
-        <article class="card stat stat-best">
+      <div class="card result-grid car-only" id="result-card">
+        <article class="stat stat-best" id="best-card">
           <div class="stat-head"><h2 id="best-title">Billigast idag/i natt</h2><span class="level level-low" id="best-level" hidden>Billigast just nu</span></div>
           <p class="big" id="cost-best">–</p>
+          <p class="per-mil" id="best-mil" hidden></p>
+          <p class="best-time" id="best-time" hidden></p>
           <p class="sub" id="cost-best-sub"></p>
+        </article>
+        <article class="stat" id="now-card">
+          <div class="stat-head"><h2 id="now-title">Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
+          <p class="big" id="cost-now">–</p>
+          <p class="per-mil" id="now-mil" hidden></p>
+          <p class="sub" id="cost-now-sub"></p>
         </article>
       </div>
 
@@ -601,8 +604,8 @@
     </div>
   </footer>
   <script src="cars.js?v=dccc936e"></script>
-  <script src="prisgraf.js?v=b903eeb6"></script>
-  <script src="app.js?v=c348fdd4"></script>
+  <script src="prisgraf.js?v=1a4e9442"></script>
+  <script src="app.js?v=08d62787"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en MG IM5 Long Range?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en MG IM5 Long Range från 20 till 80 procent kräver ungefär 64 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 128 kronor. En full laddning från tomt kostar cirka 213 kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en MG IM5 Long Range hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 5 h 50 min med en laddbox på 11 kW, och ungefär 28 h från ett vanligt uttag. En full laddning från tomt tar ungefär 9 h 40 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en MG IM5 Long Range?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 15 minuter att ladda MG IM5 Long Range från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en MG IM5 Long Range?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,85 kWh per mil kostar det cirka 4,11 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}}]}</script>

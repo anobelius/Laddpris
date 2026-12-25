@@ -626,16 +626,19 @@ function calculator(area) {
         <h2>Välj din bil</h2>
         <p>Välj bilmodell ovan, så räknar vi ut vad laddningen kostar och när det är billigast att ladda.</p>
       </article>
-      <div class="result-grid car-only">
-        <article class="card stat" id="now-card">
-          <div class="stat-head"><h2 id="now-title">Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
-          <p class="big" id="cost-now">–</p>
-          <p class="sub" id="cost-now-sub"></p>
-        </article>
-        <article class="card stat stat-best">
+      <div class="card result-grid car-only" id="result-card">
+        <article class="stat stat-best" id="best-card">
           <div class="stat-head"><h2 id="best-title">Billigast idag/i natt</h2><span class="level level-low" id="best-level" hidden>Billigast just nu</span></div>
           <p class="big" id="cost-best">–</p>
+          <p class="per-mil" id="best-mil" hidden></p>
+          <p class="best-time" id="best-time" hidden></p>
           <p class="sub" id="cost-best-sub"></p>
+        </article>
+        <article class="stat" id="now-card">
+          <div class="stat-head"><h2 id="now-title">Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
+          <p class="big" id="cost-now">–</p>
+          <p class="per-mil" id="now-mil" hidden></p>
+          <p class="sub" id="cost-now-sub"></p>
         </article>
       </div>
 
