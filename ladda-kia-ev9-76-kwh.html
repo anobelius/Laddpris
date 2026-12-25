@@ -108,7 +108,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=d3c5f4e3">
+  <link rel="stylesheet" href="style.css?v=b75016c8">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -179,12 +179,11 @@
   </header>
 
   <main class="wrap" data-car="kia-ev9-76-kwh">
-    <section class="intro">
+    <section class="intro intro-car">
       <p class="eyebrow"><img class="brand-logo mono" src="marken/kia.webp?v=0f0421ee" alt="" width="200" height="47" aria-hidden="true"><span>Kia</span></p>
       <h1>Vad kostar det att ladda en Kia EV9 76 kWh?</h1>
-      <p>Kia EV9 76 kWh har ett användbart batteri på ungefär 73 kWh. <span class="intro-how">Välj elområde och laddnivå nedan – </span>Elladda.nu räknar ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
+      <p><span class="intro-how">Välj elområde och laddnivå. </span>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
     </section>
-
     <div class="fact-grid">
       <div class="card fact"><span>Batteri</span><strong>ca 73 kWh</strong><small>användbar kapacitet</small></div>
       <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil">ca 2,1 kWh/mil</strong><small id="car-facts-mil-note">blandad körning</small></div>
@@ -391,7 +390,7 @@
         </div>
         <span class="share-done" id="share-done" role="status" aria-live="polite"></span>
       </div>
-      <p class="hint save-tip car-only">Dina val sparas i webbläsaren. Lägg sidan på hemskärmen, så ser du direkt nästa gång när det är billigast att ladda.</p>
+      <p class="hint save-tip car-only">Dina val sparas till nästa gång. Lägg gärna sidan på hemskärmen.</p>
 
       
 
@@ -435,7 +434,7 @@
         </form>
         <ul class="cmp-rows" id="permil-rows"></ul>
         <p class="summary" id="permil-summary"></p>
-        <p class="hint"><a href="elbil-eller-bensinbil">Se hela jämförelsen per månad och år →</a></p>
+        <p class="go"><a href="elbil-eller-bensinbil">Se hela jämförelsen per månad och år →</a></p>
         <details class="calc-info"><summary>Så räknar vi</summary><p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensin- och dieselpriset till dagens pris vid din mack.</p><p class="hint" id="permil-note"></p></details>
       </article>
     </section>
@@ -481,14 +480,14 @@
     <section class="more">
       <h2>Fler elbilar</h2>
       <div class="area-grid">
-        <a class="area-card car-card" href="ladda-kia-e-niro-39-kwh"><span class="card-brand"><img class="brand-logo mono" src="marken/kia.webp?v=0f0421ee" alt="" width="200" height="47" aria-hidden="true"><span>Kia</span></span><strong class="car-model">e-Niro 39 kWh (2020–2022)</strong><small>39 kWh · laddkostnad →</small></a>
-        <a class="area-card car-card" href="ladda-kia-e-niro-64-kwh"><span class="card-brand"><img class="brand-logo mono" src="marken/kia.webp?v=0f0421ee" alt="" width="200" height="47" aria-hidden="true"><span>Kia</span></span><strong class="car-model">e-Niro 64 kWh (2018–2022)</strong><small>64 kWh · laddkostnad →</small></a>
-        <a class="area-card car-card" href="ladda-kia-e-soul-39-kwh"><span class="card-brand"><img class="brand-logo mono" src="marken/kia.webp?v=0f0421ee" alt="" width="200" height="47" aria-hidden="true"><span>Kia</span></span><strong class="car-model">e-Soul 39 kWh (2020–2022)</strong><small>39 kWh · laddkostnad →</small></a>
-        <a class="area-card car-card" href="ladda-audi-q4-e-tron-45"><span class="card-brand"><img class="brand-logo" src="marken/audi.webp?v=8d4a167f" alt="" width="200" height="70" aria-hidden="true"><span>Audi</span></span><strong class="car-model">Q4 e-tron 45</strong><small>77 kWh · laddkostnad →</small></a>
-        <a class="area-card car-card" href="ladda-bmw-ix1-xdrive30"><span class="card-brand"><img class="brand-logo" src="marken/bmw.webp?v=6b8fd8a9" alt="" width="72" height="72" aria-hidden="true"><span>BMW</span></span><strong class="car-model">iX1 xDrive30</strong><small>65 kWh · laddkostnad →</small></a>
-        <a class="area-card car-card" href="ladda-mercedes-benz-eqa-250"><span class="card-brand"><img class="brand-logo" src="marken/mercedes-benz.webp?v=b259b8c0" alt="" width="72" height="72" aria-hidden="true"><span>Mercedes-Benz</span></span><strong class="car-model">EQA 250+</strong><small>70 kWh · laddkostnad →</small></a>
+        <a class="area-card car-card" href="ladda-kia-e-niro-39-kwh"><span class="card-brand"><img class="brand-logo mono" src="marken/kia.webp?v=0f0421ee" alt="" width="200" height="47" aria-hidden="true"><span>Kia</span></span><strong class="car-model">e-Niro 39 kWh (2020–2022)</strong><small>39 kWh →</small></a>
+        <a class="area-card car-card" href="ladda-kia-e-niro-64-kwh"><span class="card-brand"><img class="brand-logo mono" src="marken/kia.webp?v=0f0421ee" alt="" width="200" height="47" aria-hidden="true"><span>Kia</span></span><strong class="car-model">e-Niro 64 kWh (2018–2022)</strong><small>64 kWh →</small></a>
+        <a class="area-card car-card" href="ladda-kia-e-soul-39-kwh"><span class="card-brand"><img class="brand-logo mono" src="marken/kia.webp?v=0f0421ee" alt="" width="200" height="47" aria-hidden="true"><span>Kia</span></span><strong class="car-model">e-Soul 39 kWh (2020–2022)</strong><small>39 kWh →</small></a>
+        <a class="area-card car-card" href="ladda-audi-q4-e-tron-45"><span class="card-brand"><img class="brand-logo" src="marken/audi.webp?v=8d4a167f" alt="" width="200" height="70" aria-hidden="true"><span>Audi</span></span><strong class="car-model">Q4 e-tron 45</strong><small>77 kWh →</small></a>
+        <a class="area-card car-card" href="ladda-bmw-ix1-xdrive30"><span class="card-brand"><img class="brand-logo" src="marken/bmw.webp?v=6b8fd8a9" alt="" width="72" height="72" aria-hidden="true"><span>BMW</span></span><strong class="car-model">iX1 xDrive30</strong><small>65 kWh →</small></a>
+        <a class="area-card car-card" href="ladda-mercedes-benz-eqa-250"><span class="card-brand"><img class="brand-logo" src="marken/mercedes-benz.webp?v=b259b8c0" alt="" width="72" height="72" aria-hidden="true"><span>Mercedes-Benz</span></span><strong class="car-model">EQA 250+</strong><small>70 kWh →</small></a>
       </div>
-      <p><a href="bilar">Se alla bilar →</a></p>
+      <p class="go"><a href="bilar">Se alla bilar →</a></p>
     </section>
   </main>
 
@@ -543,7 +542,7 @@
   </footer>
   <script src="cars.js?v=dccc936e"></script>
   <script src="prisgraf.js?v=9d3fdd42"></script>
-  <script src="app.js?v=9bafee90"></script>
+  <script src="app.js?v=1b988a9f"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Kia EV9 76 kWh?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Kia EV9 76 kWh från 20 till 80 procent kräver ungefär 49 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 97 kronor. En full laddning från tomt kostar cirka 162 kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Kia EV9 76 kWh hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 4 h 30 min med en laddbox på 11 kW, och ungefär 21 h från ett vanligt uttag. En full laddning från tomt tar ungefär 7 h 20 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Kia EV9 76 kWh?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 20 minuter att ladda Kia EV9 76 kWh från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Kia EV9 76 kWh?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 2,10 kWh per mil kostar det cirka 4,67 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}}]}</script>

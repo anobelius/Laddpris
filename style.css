@@ -179,7 +179,7 @@ main:has(#settings.collapsed) .intro-how { display: none; }
   padding: 20px;
   margin: 16px 0;
 }
-.card h2 { margin: 0 0 12px; font-size: 1.05rem; }
+.card h2 { margin: 0 0 12px; font-size: 1.35rem; line-height: 1.2; letter-spacing: -.025em; text-wrap: balance; }
 .card-head {
   display: flex;
   flex-wrap: wrap;
@@ -262,8 +262,8 @@ input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px;
   flex-direction: column;
   align-items: center;
   padding: 8px 4px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   font-weight: 700;
   background: var(--fill);
   transition: background .15s, border-color .15s;
@@ -301,12 +301,13 @@ html[data-theme="dark"] .status.error { background: #3a1416; color: #ffb4b6; }
 .stat h2 { font-size: .9rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
 .stat .big {
   margin: 0;
-  font-size: clamp(1.8rem, 7vw, 2.4rem);
-  font-weight: 800;
-  letter-spacing: -.02em;
+  font-size: clamp(2.5rem, 11.5vw, 3.2rem);
+  line-height: 1.08;
+  font-weight: 700;
+  letter-spacing: -.045em;
   font-variant-numeric: tabular-nums;
 }
-.stat .sub { margin: 4px 0 0; color: var(--muted); font-size: .9rem; }
+.stat .sub { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
 .stat-best { background: var(--brand); color: #fff; }
 .stat-best h2, .stat-best .sub { color: rgba(255, 255, 255, .93); }
 html[data-theme="dark"] .stat-best { background: var(--brand-soft); color: var(--text); }
@@ -317,7 +318,6 @@ html:not([data-theme="dark"]) .stat-best .level { --c: #fff; color: #fff; backgr
 
 .summary {
   margin: 16px 0 0;
-  padding: 0 4px;
   font-size: 1.02rem;
 }
 
@@ -403,7 +403,7 @@ html:not([data-theme="dark"]) .stat-best .level { --c: #fff; color: #fff; backgr
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-style: dashed;
+  border: 1px dashed var(--line);
 }
 .ad h2 { margin: 4px 0 2px; }
 .ad p { margin: 0; color: var(--muted); }
@@ -439,7 +439,9 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 
 /* Prose (Om-sidan) */
 .prose h1 { margin: 18px 0 14px; font-size: clamp(1.9rem, 8.6vw, 2.9rem); line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
-.prose h2 { font-size: 1.15rem; margin: 28px 0 6px; }
+.prose h2 { font-size: 1.5rem; line-height: 1.18; letter-spacing: -.03em; margin: 44px 0 10px; text-wrap: balance; }
+.prose h3 { letter-spacing: -.01em; }
+.more.prose h2:not(:first-child) { margin-top: 44px; }
 .prose p, .prose li { color: var(--text); }
 .prose .lead { color: var(--muted); font-size: 1.05rem; }
 
@@ -450,23 +452,18 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .cmp-form .input-unit { max-width: none; }
 .cmp-form .input-unit input { padding-right: calc(var(--u, 6) * .58em + 22px); }
 .mil-field { margin-top: 14px; }
-.cmp-rows { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
-.cmp-rows li {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--fill);
-}
-.cmp-rows li.best { border-color: var(--brand); background: var(--brand-soft); }
+.cmp-rows { list-style: none; margin: 14px 0 0; padding: 0; }
+.cmp-rows li { padding: 16px 0; }
+.cmp-rows li + li { border-top: 1px solid var(--line); }
+.cmp-rows li.best .cmp-top strong, .cmp-rows li.cheapest .cmp-top strong { color: var(--brand); }
 .cmp-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .cmp-name { font-weight: 700; }
-.cmp-top strong { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmp-top strong { font-size: 1.15rem; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cmp-rows small { color: var(--muted); font-size: .8rem; }
-.cmp-bar { height: 6px; border-radius: 3px; background: var(--line); margin-top: 6px; overflow: hidden; }
+.cmp-bar { height: 6px; border-radius: 3px; background: var(--fill); margin-top: 10px; overflow: hidden; }
 .cmp-bar i { display: block; height: 100%; background: var(--muted); border-radius: 3px; }
 .cmp-rows li.best .cmp-bar i { background: var(--brand); }
-/* Jämförelsen av elavtal: rutan = ditt valda avtal, grön stapel + etikett = billigast. */
-.cmp-rows li.mine { border-color: var(--brand); background: var(--brand-soft); }
+/* Jämförelsen av elavtal: etiketten "Ditt avtal" visar det valda, grön stapel + etikett = billigast. */
 .cmp-rows li.cheapest .cmp-bar i { background: var(--brand); }
 .cmp-mine.cmp-cheap { background: var(--brand); border-color: var(--brand); color: #fff; }
 html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
@@ -485,16 +482,22 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 #compare-summary { margin: 12px 0 6px; padding: 0; }
 
 /* Bilsidor */
-.fact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 8px 0 0; }
-.fact-grid .card { margin: 0; padding: 12px 14px; display: flex; flex-direction: column; }
+/* Bilens uppgifter: en ruta med tre kolumner och tunna linjer emellan */
+.fact-grid { display: grid; grid-template-columns: repeat(3, 1fr); margin: 8px 0 0; padding: 18px 4px; border-radius: var(--radius); background: var(--card); }
+.fact-grid .card { margin: 0; padding: 0 8px; display: flex; flex-direction: column; align-items: center; text-align: center; border-radius: 0; background: none; }
+.fact-grid .card + .card { border-left: 1px solid var(--line); }
 .fact span { font-size: .78rem; color: var(--muted); font-weight: 600; }
-.fact strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.fact strong { font-size: 1.15rem; line-height: 1.25; margin: 2px 0; letter-spacing: -.02em; text-wrap: balance; font-variant-numeric: tabular-nums; }
 .fact small { font-size: .75rem; color: var(--muted); }
 /* Startsidan: fakta om den valda bilen */
 .car-facts { margin: 24px 0; }
 .car-facts-head { display: flex; align-items: center; margin: 0 0 10px; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; }
 .car-facts-head .brand-logo { display: block; height: 1.8em; margin-right: 10px; }
-.car-facts-more { margin: 10px 0 0; font-size: .92rem; }
+/* Länkar som står ensamma på en rad: utan understrykning. Länkar inne i text behåller sin. */
+.go { margin: 14px 0 0; }
+.go a { text-decoration: none; font-weight: 500; }
+.go a:hover { text-decoration: underline; }
+.more > p.go { margin: 16px 0 0; }
 .area-card .car-model { font-size: 1.05rem; line-height: 1.25; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table-scroll.card { padding: 6px 12px; }
@@ -535,23 +538,22 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .lb-table:not(.lb-times) td:last-child, .lb-table:not(.lb-times) th:last-child { text-align: left; }
 
 /* Statistik */
-.stats3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stats3 { display: grid; grid-template-columns: repeat(3, 1fr); }
 .stats3 > div {
   display: flex; flex-direction: column;
-  padding: 10px 12px;
-  background: var(--fill);
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  padding: 2px 4px;
+  text-align: center;
   min-width: 0;
 }
+.stats3 > div + div { border-left: 1px solid var(--line); }
 .stats3 span { font-size: .78rem; color: var(--muted); font-weight: 600; }
-.stats3 strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.stats3 strong { font-size: 1.4rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .stats3 small { font-size: .75rem; color: var(--muted); }
 
 /* Innehållssektioner */
 .eyebrow { margin: 0 0 4px !important; font-weight: 700; color: var(--brand) !important; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
-.more { margin: 32px 0 8px; }
-.more h2 { font-size: 1.25rem; margin: 0 0 6px; letter-spacing: -.01em; }
+.more { margin: 52px 0 8px; }
+.more h2 { font-size: 1.6rem; line-height: 1.15; margin: 0 0 10px; letter-spacing: -.03em; text-wrap: balance; }
 .more > p { color: var(--muted); margin: 0 0 12px; }
 .area-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 .area-card {
@@ -585,15 +587,18 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 }
 .prose h2[id] { scroll-margin-top: 72px; }
 .prose .ad h2 { margin: 4px 0 2px; font-size: 1.05rem; }
-.faq {
-  border-radius: 16px;
-  background: var(--card);
-  padding: 12px 16px;
-  margin: 8px 0;
-}
-.card .faq { background: var(--fill); }
-.faq summary { cursor: pointer; font-weight: 700; }
-.faq p { margin: 8px 0 0; }
+/* Frågorna: en samlad lista med tunna linjer, pilen till höger */
+.faq { background: var(--card); padding: 0 18px; margin: 0; }
+.faq:not(.faq + .faq) { border-radius: var(--radius) var(--radius) 0 0; margin-top: 12px; }
+.faq:not(:has(+ .faq)) { border-bottom-left-radius: var(--radius); border-bottom-right-radius: var(--radius); margin-bottom: 16px; }
+.faq + .faq > summary { border-top: 1px solid var(--line); }
+.card .faq { padding: 0; }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 0; cursor: pointer; font-weight: 600; line-height: 1.35; list-style: none; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+.faq[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+@media (prefers-reduced-motion: reduce) { .faq summary::after { transition: none; } }
+.faq p { margin: 0 0 18px; color: var(--muted); }
 .cta-row { margin: 28px 0 8px; }
 
 .notfound { text-align: center; padding: 32px 0; }
@@ -626,12 +631,6 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
   .ad { flex-direction: column; align-items: stretch; }
   .btn { width: 100%; }
   nav a { padding: 6px 7px; font-size: .88rem; }
-  .stats3 { gap: 6px; }
-  .fact-grid { gap: 6px; }
-  .fact-grid .card { padding: 10px; }
-  .fact strong { font-size: .92rem; }
-  .stats3 > div { padding: 8px; }
-  .stats3 strong { font-size: 1rem; }
 }
 
 /* Bilkort och biltabell */
@@ -662,7 +661,7 @@ nav a { white-space: nowrap; }
   left: calc(var(--idx, 0) * (100% + 6px) / var(--n, 4));
   width: calc((100% - (var(--n, 4) - 1) * 6px) / var(--n, 4));
   border: 1px solid var(--brand);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--brand-soft);
   transition: left .45s cubic-bezier(.2, .9, .25, 1.15);
 }
@@ -712,9 +711,13 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 .card-brand { gap: 0; min-height: 1.4em; }
 .calc-photo { margin: -14px 0 0; text-align: center; }
 /* Bilbilder: frilagda, så de fungerar på både ljus och mörk bakgrund */
-.car-img { display: block; width: 100%; max-width: 300px; height: auto; margin: 4px auto 14px; }
+.car-img { display: block; width: 100%; max-width: 440px; height: auto; margin: 0 auto; }
+/* Bilsidorna: märke, rubrik och bild centrerat, bilen så stor som får plats */
+.intro-car { text-align: center; }
+.intro-car .card-brand, .intro-car .eyebrow { justify-content: center; }
+.intro-car .car-img { margin: 18px auto 14px; }
 .car-img[hidden] { display: none; }
-.calc-photo .car-img { max-width: 230px; margin: 26px auto 0; }
+.calc-photo .car-img { max-width: 290px; margin: 26px auto 0; }
 .car-thumb { flex: none; width: 88px; height: auto; }
 @media (max-width: 560px) { .car-thumb { width: 64px; } }
 /* Alla elbilar: en rad per märke som fälls ut */
@@ -867,7 +870,7 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .car-outline { display: block; width: 100%; max-width: 270px; height: auto; aspect-ratio: 19 / 10; margin: 0 auto; fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
 .car-outline[hidden] { display: none; }
 @media (max-width: 560px) { .car-outline { max-width: 230px; } }
-.pick-card { text-align: center; border-style: dashed; }
+.pick-card { text-align: center; }
 .pick-card h2 { margin-bottom: 4px; }
 .pick-card p { margin: 0; color: var(--muted); }
 .pick-box { display: flex; align-items: center; gap: 14px; margin: 12px 0 4px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px; }
@@ -896,8 +899,8 @@ html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg);
 }
 .share-btn:hover { border-color: var(--brand); color: var(--brand-dark); }
 .share-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-#share-native { background: var(--brand); border-color: var(--brand); color: #fff; }
-#share-native:hover { background: var(--brand-dark); color: #fff; }
+#share-native { background: var(--brand-soft); border-color: transparent; color: var(--brand-dark); }
+#share-native:hover { border-color: var(--brand); }
 .share-done { font-size: .85rem; color: var(--brand-dark); font-weight: 600; }
 .share-main { gap: 8px; }
 .share-more { display: flex; flex-wrap: wrap; gap: 8px; flex-basis: 100%; }
@@ -908,11 +911,10 @@ html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg);
 .calc-info { margin: 6px 0 0; }
 .calc-info > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; list-style: none; color: var(--brand-dark); font-size: .88rem; font-weight: 600; }
 .calc-info > summary::-webkit-details-marker { display: none; }
-.calc-info > summary::after { content: "▸"; transition: transform .2s; }
-.calc-info[open] > summary::after { transform: rotate(90deg); }
+.calc-info > summary::after { content: ""; width: 6px; height: 6px; margin: -3px 0 0 3px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); transition: transform .2s; }
+.calc-info[open] > summary::after { transform: translateY(3px) rotate(225deg); }
 .calc-info > p { margin: 4px 0 0; }
 html[data-theme="dark"] .calc-info > summary { color: var(--brand); }
-html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hover { color: #06211d; }
 
 /* Laddstationer – karta */
 .ls-tools { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
@@ -984,8 +986,8 @@ html[data-theme="dark"] #share-native, html[data-theme="dark"] #share-native:hov
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
   background: var(--fill);
   transition: background .2s, border-color .2s, box-shadow .2s;
 }
@@ -1316,9 +1318,6 @@ html[data-theme="dark"] .step-n { --step-ink: #06211d; }
 #settings:not(.collapsed) { gap: 30px; }
 #settings:not(.collapsed) #area-card { padding-top: 26px; }
 #settings:not(.collapsed) #car-card { padding-top: 26px; }
-#settings:not(.collapsed) #car-card::before {
-  content: ""; position: absolute; left: 50%; top: -31px; height: 30px; border-left: 2px dashed var(--brand); opacity: .7;
-}
 /* Rubriken "Inställningar" med Fäll ihop står överst i elområdesrutan; ihopfällt visas sammanfattningen i stället. */
 #settings.collapsed .panel-head { display: none; }
 /* Märket "1 · Elområde" ersätter rubriken i rutan (den finns kvar för skärmläsare) */

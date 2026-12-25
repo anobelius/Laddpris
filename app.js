@@ -1554,8 +1554,8 @@
     chart._area = area;
 
     var notes = [];
-    notes.push("Pris i öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") +
-      ", utan nätavgift, energiskatt och påslag. Dra fingret över grafen för att se priset.");
+    notes.push("Öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") +
+      ", utan nätavgift, energiskatt och påslag. Dra i grafen för att se priset.");
     $("chart-note").textContent = notes.join(" ");
     renderStamp(data);
     renderCheapAlert(slots, now, data);
@@ -1565,8 +1565,8 @@
   function renderStamp(data) {
     var el = $("price-stamp");
     if (!el) return;
-    el.textContent = "Priser hämtade kl. " + hm(new Date(data.fetched || Date.now())) + " från elprisetjustnu.se. " +
-      (data.hasTomorrow ? "Morgondagens priser är med." : "Morgondagens priser kommer vanligtvis runt kl. 13.");
+    el.textContent = "Hämtat kl. " + hm(new Date(data.fetched || Date.now())) + ". " +
+      (data.hasTomorrow ? "Morgondagens priser är med." : "Morgondagens priser kommer runt kl. 13.");
   }
 
   // Extremt billig el (spotpris inkl. moms under 5 öre/kWh, eller minuspris) under resten av perioden.
@@ -1749,6 +1749,7 @@
       }
       var bar = document.createElement("div");
       bar.className = "cmp-bar";
+      bar.hidden = r.month == null;
       var fill = document.createElement("i");
       fill.style.width = r.month == null ? "0" : Math.max(2, Math.max(r.month, 0) / maxMonth * 100) + "%";
       bar.appendChild(fill);
