@@ -763,6 +763,12 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 .intro-car .card-brand, .intro-car .eyebrow { justify-content: center; }
 .intro-car .car-img { margin: 18px auto 14px; }
 .car-img[hidden] { display: none; }
+/* Märkningen av AI-bilderna ska synas vid varje bild. Ta inte bort den. */
+.ai-note { display: block; margin: 0; color: var(--muted); font-size: .75rem; font-weight: 400; letter-spacing: 0; line-height: 1.4; text-align: center; }
+.ai-note[hidden] { display: none; }
+.intro-car > .ai-note { margin: -8px 0 16px; }
+.brand .ai-note { padding: 10px 16px 2px; text-align: left; }
+.more > .ai-note { margin: -6px 0 10px; text-align: left; }
 /* Startsidan: din bil under rubriken */
 .hero-car { display: block; color: var(--text); font-weight: 600; font-size: 1.06rem; letter-spacing: -.01em; text-decoration: none; margin-bottom: 4px; }
 .hero-car .car-img { margin: 10px auto 0; }

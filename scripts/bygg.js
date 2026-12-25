@@ -113,6 +113,9 @@ const logoSize = (brand) => {
   }
   return [72, 72];
 };
+// Bilbilderna är AI-genererade och ser äkta ut. De ska märkas där de visas (EU:s AI-förordning, artikel 50): AI_NOTE.
+const AI_NOTE = `<small class="ai-note">AI-genererad bild</small>`;
+const AI_NOTES = `<p class="ai-note">Bilderna är AI-genererade.</p>`;
 // Bilbilder i bilder/ (från användaren), angivna med "bild" i cars.js. Bygget stannar om en fil saknas.
 const carImg = (c, small, attrs) => {
   if (!c.bild) return "";
@@ -522,6 +525,7 @@ function calculator(area) {
           <figure class="calc-photo" id="car-photo" hidden>
             ${CAR_OUTLINE("car-outline")}
             <img id="car-photo-img" class="car-img" width="600" height="250" alt="" hidden>
+            <small class="ai-note" id="car-photo-ai" hidden>AI-genererad bild</small>
           </figure>
         </div>
 
@@ -807,6 +811,7 @@ written.push(page({
       <a class="hero-car" id="hero-car" href="bilar.html" hidden>
         <span id="hero-car-name"></span>
         <img id="hero-car-img" class="car-img" width="600" height="250" alt="">
+        ${AI_NOTE}
       </a>
       <section class="car-facts" id="car-facts" aria-labelledby="car-facts-name" hidden>
         <h2 class="car-facts-head"><span id="car-facts-logo"></span><a id="car-facts-name" href="bilar.html"></a></h2>
@@ -942,6 +947,7 @@ for (const c of CARS) {
       <p class="eyebrow">${brandLabel(c.brand)}</p>
       <h1>Vad kostar det att ladda en ${name}?</h1>
 ${c.bild ? `      ${carImg(c, false, `class="car-img" style="view-transition-name:bil-${c.id}" alt="${esc(name)}" fetchpriority="high"`)}
+      ${AI_NOTE}
 ` : ""}      <p><span class="intro-how">Välj elområde och laddnivå. </span>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
     </section>
     <div class="fact-grid">
@@ -980,7 +986,8 @@ ${c.bild ? `      ${carImg(c, false, `class="car-img" style="view-transition-nam
     </section>
 
     <section class="more">
-      <h2>Fler elbilar</h2>
+      <h2>Fler elbilar</h2>${others.some((c) => c.bild) ? `
+      ${AI_NOTES}` : ""}
       ${carCards(others)}
       <p class="go"><a href="bilar.html">Se alla bilar →</a></p>
     </section>
@@ -1016,14 +1023,15 @@ written.push(page({
         const cars = CARS.filter((c) => c.brand === b);
         // name gör att bara ett märke är öppet i taget även utan JavaScript.
         return `<details class="brand" name="marke" id="marke-${brandSlug(b)}">
-        <summary><span class="brand-mark">${brandTag(b)}</span><h2>${b}</h2><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>
+        <summary><span class="brand-mark">${brandTag(b)}</span><h2>${b}</h2><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
+        ${AI_NOTES}` : ""}
         <ul>
           ${cars.map((c) => `<li data-id="${c.id}"><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`)}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
         </ul>
       </details>`;
       }).join("\n      ")}
     </div>
-    <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Bilbilderna är AI-illustrationer. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
+    <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
 
   </main>`,
   scripts: `
