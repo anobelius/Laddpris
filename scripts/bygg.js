@@ -251,6 +251,38 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         var btn = document.querySelector(".menu-toggle");
         if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { menu(false); btn.focus(); }
       });
+      // Frågor, "Så räknar vi" och bilmärkena vecklas ut och ihop mjukt. Görs här eftersom Safari inte kan
+      // animera till innehållets höjd med bara CSS. Trycker man igen mitt i vänder rörelsen där den är.
+      window.vik = function (el, open) {
+        var from = el.getBoundingClientRect().height, kids = [].slice.call(el.children, 1);
+        var see = el._vik && kids[0] ? getComputedStyle(kids[0]).opacity : open ? 0 : 1;
+        if (el._vik) { el._vik.forEach(function (a) { a.onfinish = null; a.cancel(); }); el._vik = null; }
+        el.classList.toggle("viker", !open);
+        if (!el.animate || !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.open = open; el.classList.remove("viker"); return;
+        }
+        el.open = open;
+        var to = el.getBoundingClientRect().height;
+        el.open = true;
+        el.style.overflow = "hidden";
+        var t = { duration: Math.min(550, 320 + Math.abs(to - from) * .25), easing: "cubic-bezier(.32,.72,0,1)", fill: "both" };
+        var size = el.animate([{ height: from + "px", boxSizing: "border-box" }, { height: to + "px", boxSizing: "border-box" }], t);
+        el._vik = [size].concat(kids.map(function (k) { return k.animate([{ opacity: see }, { opacity: open ? 1 : 0 }], t); }));
+        size.onfinish = function () {
+          el.open = open;
+          el.classList.remove("viker");
+          el.style.overflow = "";
+          el._vik.forEach(function (a) { a.cancel(); });
+          el._vik = null;
+        };
+      };
+      document.addEventListener("click", function (e) {
+        var s = e.target.closest && e.target.closest(".faq > summary, .calc-info > summary");
+        if (!s || e.defaultPrevented) return;
+        e.preventDefault();
+        var el = s.parentNode;
+        window.vik(el, !el.open || el.classList.contains("viker"));
+      });
       // Sidfoten på mobilen: rubrikerna blir knappar som fäller ut sina länkar. På dator, och utan skript, syns allt.
       document.addEventListener("DOMContentLoaded", function () {
         var nav = document.querySelector(".footer-nav");
@@ -1022,10 +1054,17 @@ written.push(page({
       d.querySelector("summary").addEventListener("click", function (e) {
         if (before) return; // under en sökning får flera vara öppna
         e.preventDefault();
-        var open = !d.open, y = d.getBoundingClientRect().top;
-        brands.forEach(function (o) { o.open = open && o === d; });
+        var open = !d.open || d.classList.contains("viker"), y = d.getBoundingClientRect().top;
+        // Märken längre upp stängs direkt (se nedan), det tryckta och de längre ner rör sig mjukt.
+        var above = true;
+        brands.forEach(function (o) {
+          if (o === d) above = false;
+          else if (o.open && above) o.open = false;
+          else if (o.open) window.vik(o, false);
+        });
         // Stängs ett märke längre upp flyttas sidan: håll kvar det tryckta märket på samma plats.
         window.scrollBy({ top: d.getBoundingClientRect().top - y, behavior: "instant" });
+        window.vik(d, open);
         // Adressen minns märket, så att det är öppet när man går tillbaka från en bil.
         history.replaceState(null, "", open ? "#" + d.id : location.pathname + location.search);
       });
@@ -1129,7 +1168,7 @@ written.push(page({
     <section class="more">
       <h2>Ladda elbilen när det är billigast</h2>
       <p>Kalkylatorn räknar ut vilket sammanhängande laddfönster som blir billigast i natt och imorgon – och vad laddningen kostar.</p>
-      <p><a class="btn" href="./">Räkna ut din laddkostnad</a></p>
+      <p class="cta-row"><a class="btn" href="./">Räkna ut din laddkostnad</a></p>
     </section>
 
     <section class="more prose">

@@ -643,11 +643,15 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .card .faq { padding: 0; }
 .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 16px 0; cursor: pointer; font-weight: 600; line-height: 1.35; list-style: none; }
 .faq summary::-webkit-details-marker { display: none; }
-.faq summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
-.faq[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+.faq summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .35s cubic-bezier(.32, .72, 0, 1); }
+.faq[open]:not(.viker) > summary::after { transform: translateY(4px) rotate(225deg); }
 @media (prefers-reduced-motion: reduce) { .faq summary::after { transition: none; } }
 .faq p { margin: 0 0 18px; color: var(--muted); }
-.cta-row { margin: 28px 0 8px; }
+.cta-row { margin: 32px 0 12px; text-align: center; }
+/* Knappen sist på sidorna: så bred som texten, i mitten, samma djupa gröna i ljust och mörkt läge. */
+.cta-row .btn { width: auto; min-height: 44px; font-weight: 600; letter-spacing: -.01em; }
+html[data-theme="dark"] .cta-row .btn { background: #0f766e; color: #fff; }
+html[data-theme="dark"] .cta-row .btn:hover { background: #12867d; }
 
 .notfound { text-align: center; padding: 32px 0; }
 .big404 { font-size: 5rem; font-weight: 800; color: var(--brand); margin: 0; line-height: 1; letter-spacing: -.04em; }
@@ -797,8 +801,8 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 .brand:first-child, .brand[hidden]:first-child + .brand { border-top: 0; }
 .brand > summary { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 8px 16px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
 .brand > summary::-webkit-details-marker { display: none; }
-.brand > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 0; border: solid var(--brand); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
-.brand[open] > summary::after { transform: translateY(4px) rotate(225deg); }
+.brand > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 0; border: solid var(--brand); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .35s cubic-bezier(.32, .72, 0, 1); }
+.brand[open]:not(.viker) > summary::after { transform: translateY(4px) rotate(225deg); }
 .brand[open] > summary { background: var(--brand-soft); }
 .brand > summary:focus-visible, .brand li a:focus-visible { outline: 2px solid var(--brand); outline-offset: -3px; }
 .brand h2 { flex: 1; margin: 0; font-size: 1.02rem; line-height: 1.2; }
@@ -956,8 +960,8 @@ html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg);
 .calc-info { margin: 6px 0 0; }
 .calc-info > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; cursor: pointer; list-style: none; color: var(--brand-dark); font-size: .88rem; font-weight: 600; }
 .calc-info > summary::-webkit-details-marker { display: none; }
-.calc-info > summary::after { content: ""; width: 6px; height: 6px; margin: -3px 0 0 3px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); transition: transform .2s; }
-.calc-info[open] > summary::after { transform: translateY(3px) rotate(225deg); }
+.calc-info > summary::after { content: ""; width: 6px; height: 6px; margin: -3px 0 0 3px; border: solid currentColor; border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); transition: transform .35s cubic-bezier(.32, .72, 0, 1); }
+.calc-info[open]:not(.viker) > summary::after { transform: translateY(3px) rotate(225deg); }
 .calc-info > p { margin: 4px 0 0; }
 html[data-theme="dark"] .calc-info > summary { color: var(--brand); }
 
@@ -1404,18 +1408,6 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
     scale: .95; transition-duration: .1s;
   }
   .brand li a:active { background: var(--fill); }
-}
-
-/* Frågor och svar vecklas ut mjukt. */
-@media (prefers-reduced-motion: no-preference) {
-  @supports (interpolate-size: allow-keywords) {
-    .faq, .calc-info { interpolate-size: allow-keywords; }
-    .faq::details-content, .calc-info::details-content {
-      height: 0; opacity: 0; overflow: clip;
-      transition: height .4s cubic-bezier(.3, .8, .2, 1), opacity .3s, content-visibility .4s allow-discrete;
-    }
-    .faq[open]::details-content, .calc-info[open]::details-content { height: auto; opacity: 1; }
-  }
 }
 
 /* Guiderna: samma lugna, centrerade början som på startsidan. */
