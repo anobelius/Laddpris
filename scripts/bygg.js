@@ -243,6 +243,27 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         var btn = document.querySelector(".menu-toggle");
         if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { menu(false); btn.focus(); }
       });
+      // Sidfoten på mobilen: rubrikerna blir knappar som fäller ut sina länkar. På dator, och utan skript, syns allt.
+      document.addEventListener("DOMContentLoaded", function () {
+        var nav = document.querySelector(".footer-nav");
+        if (!nav || !window.matchMedia) return;
+        var mq = matchMedia("(max-width: 760px)");
+        function fold() {
+          nav.classList.toggle("fold", mq.matches);
+          nav.querySelectorAll(".footer-col").forEach(function (col) {
+            var h = col.querySelector("h2"), name = h.textContent;
+            col.classList.remove("open");
+            h.textContent = mq.matches ? "" : name;
+            if (!mq.matches) return;
+            var b = document.createElement("button");
+            b.type = "button"; b.textContent = name; b.setAttribute("aria-expanded", "false");
+            b.addEventListener("click", function () { b.setAttribute("aria-expanded", String(col.classList.toggle("open"))); });
+            h.appendChild(b);
+          });
+        }
+        fold();
+        if (mq.addEventListener) mq.addEventListener("change", fold);
+      });
       // Loggan "laddar": hover/fokus på dator, tryck på mobil. Startar om varje gång.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       var ZAP_MS = 820;
@@ -330,14 +351,14 @@ function footer(abs) {
   const cols = linkGroups(abs, "fot");
   return `<footer class="site-footer">
     <div class="wrap">
-      <nav class="footer-nav" aria-label="Sidfot">
-        ${cols}
-      </nav>
       <div class="footer-fine">
         <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
 ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
-` : ""}        <p>© 2026 ${NAME}. Texter, design och kod får inte kopieras utan tillstånd.</p>
-      </div>
+` : ""}      </div>
+      <nav class="footer-nav" aria-label="Sidfot">
+        ${cols}
+      </nav>
+      <p class="footer-copy">© 2026 ${NAME}. Texter, design och kod får inte kopieras utan tillstånd.</p>
     </div>
   </footer>`;
 }

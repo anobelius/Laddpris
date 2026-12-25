@@ -88,6 +88,27 @@
         var btn = document.querySelector(".menu-toggle");
         if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { menu(false); btn.focus(); }
       });
+      // Sidfoten på mobilen: rubrikerna blir knappar som fäller ut sina länkar. På dator, och utan skript, syns allt.
+      document.addEventListener("DOMContentLoaded", function () {
+        var nav = document.querySelector(".footer-nav");
+        if (!nav || !window.matchMedia) return;
+        var mq = matchMedia("(max-width: 760px)");
+        function fold() {
+          nav.classList.toggle("fold", mq.matches);
+          nav.querySelectorAll(".footer-col").forEach(function (col) {
+            var h = col.querySelector("h2"), name = h.textContent;
+            col.classList.remove("open");
+            h.textContent = mq.matches ? "" : name;
+            if (!mq.matches) return;
+            var b = document.createElement("button");
+            b.type = "button"; b.textContent = name; b.setAttribute("aria-expanded", "false");
+            b.addEventListener("click", function () { b.setAttribute("aria-expanded", String(col.classList.toggle("open"))); });
+            h.appendChild(b);
+          });
+        }
+        fold();
+        if (mq.addEventListener) mq.addEventListener("change", fold);
+      });
       // Loggan "laddar": hover/fokus på dator, tryck på mobil. Startar om varje gång.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       var ZAP_MS = 820;
@@ -115,7 +136,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=4c0e9d8a">
+  <link rel="stylesheet" href="style.css?v=0ada3d3c">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -267,6 +288,9 @@
 
   <footer class="site-footer">
     <div class="wrap">
+      <div class="footer-fine">
+        <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
+      </div>
       <nav class="footer-nav" aria-label="Sidfot">
         <div class="footer-col">
           <h2 id="fot-0">Elpris</h2>
@@ -308,10 +332,7 @@
           </ul>
         </div>
       </nav>
-      <div class="footer-fine">
-        <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
-        <p>© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
-      </div>
+      <p class="footer-copy">© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
     </div>
   </footer>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Hur mycket kortare blir räckvidden på vintern?","acceptedAnswer":{"@type":"Answer","text":"Räkna med ungefär 10 procent kortare räckvidd runt noll, 20–25 procent vid −10 grader och 30–35 procent i sträng kyla runt −20 grader, jämfört med bilens snitt över året. Jämfört med tillverkarens WLTP-siffra blir skillnaden större. Det beror mest på att kupén ska värmas och att ett kallt batteri är trögare. Bilar med värmepump tappar ofta mindre."}},{"@type":"Question","name":"Kan batteriet frysa sönder?","acceptedAnswer":{"@type":"Answer","text":"Nej, inte i svensk vinter. Bilens batterisystem håller koll på temperaturen och värmer batteriet vid behov. Kylan gör däremot att bilen kan begränsa laddeffekten och regenereringen tills batteriet blivit varmare."}},{"@type":"Question","name":"Ska jag ladda till 100 procent på vintern?","acceptedAnswer":{"@type":"Answer","text":"Till vardags räcker det oftast att ladda till 80–90 procent, som annars. Inför en lång resa i kyla är det bra att ladda fullt strax före avresan, så att batteriet dessutom är varmt när du åker. Undvik att låta bilen stå länge med väldigt låg laddnivå i sträng kyla."}},{"@type":"Question","name":"Vad händer om jag fastnar i en bilkö i snöstorm?","acceptedAnswer":{"@type":"Answer","text":"En elbil som står still drar el bara till värme och elektronik, ofta i storleksordningen 1–3 kW. Med en ordentlig laddnivå kan den därför hålla kupén varm i många timmar. Ha gärna lite marginal i batteriet när det är risk för oväder, precis som du skulle ha bensin i tanken."}},{"@type":"Question","name":"Lönar det sig att förvärma bilen?","acceptedAnswer":{"@type":"Answer","text":"Ja, om bilen är inkopplad. Då tas värmen från elnätet i stället för batteriet, och du startar med varm kupé och varmare batteri, vilket ger längre räckvidd. Ställ in avresetiden i bilens app så sköts det automatiskt."}},{"@type":"Question","name":"Varför laddar bilen långsammare när det är kallt?","acceptedAnswer":{"@type":"Answer","text":"Ett kallt batteri tål inte lika hög laddeffekt, så bilen sänker effekten för att skona det. På snabbladdare går det därför ofta långsammare i kyla. Många bilar kan förvärma batteriet om du väljer laddstationen som mål i bilens navigation."}}]}</script>
