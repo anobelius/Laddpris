@@ -1447,11 +1447,12 @@ html[data-theme="dark"] .segmented:not(.power-seg) input:checked + span small { 
   ::view-transition-old(root) { animation-duration: .14s; } /* den gamla sidan bleknar först */
   /* Bilar som bara finns i listan bleknar lika fort. Bilen man tryckte på finns på båda sidorna: den lilla
      bilden ligger kvar helt synlig under den stora, som kan bli färdigladdad först på vägen. */
-  ::view-transition-old(*):only-child { animation-duration: .14s; }
   .car-thumb, .intro-car .car-img { view-transition-class: bil; }
-  ::view-transition-old(*.bil):not(:only-child) { animation: none; opacity: 1; }
-  ::view-transition-new(*.bil):not(:only-child) { animation: bil-fram .3s both; mix-blend-mode: normal; }
+  ::view-transition-old(*.bil) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-old(*.bil):only-child { animation: bil-bort .14s both; }
+  ::view-transition-new(*.bil) { animation: bil-fram .3s both; mix-blend-mode: normal; }
   @keyframes bil-fram { from { opacity: 0; } }
+  @keyframes bil-bort { to { opacity: 0; } }
 }
 
 /* Knappar och brickor trycks in lite när man rör dem. */
