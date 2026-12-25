@@ -1519,22 +1519,14 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
 
 /* Ikoner: vit symbol på en färgad, rundad bricka. */
 .ikon { flex: none; box-sizing: border-box; width: 26px; height: 26px; padding: 5px; border-radius: 7.5px; color: #fff; background: linear-gradient(#a3a3a9, #7c7c82); overflow: visible; }
-.ikon-area { background: linear-gradient(#4da3ff, #0a6ff0); }
-.ikon-car { background: linear-gradient(#22a598, #0f766e); }
-.ikon-soc { padding: 3.5px; background: linear-gradient(#4cd264, #28a745); }
-.ikon-power { background: linear-gradient(#ffb340, #f58a07); }
-.ikon-contract { background: linear-gradient(#8280f0, #5452c9); }
-.ikon-ready { background: linear-gradient(#ff6b62, #e5352b); }
-.ikon-winter { background: linear-gradient(#64c8f5, #1f98d6); }
-.ikon-installningar { width: 30px; height: 30px; border-radius: 8.5px; }
 .ikon.i-sun { background: linear-gradient(#ffb340, #f58a07); }
 .ikon.i-moon { background: linear-gradient(#8280f0, #5452c9); }
 @media (max-width: 380px) { .prose .table-scroll:not(.card) .price-table :is(th, td), .more .table-scroll:not(.card) .price-table :is(th, td) { padding-left: 5px; padding-right: 5px; } }
 
-/* Dina inställningar: en lista med ikon, val och pil, som i Inställningar på telefonen. */
+/* Dina inställningar: en lista med val och pil. */
 .settings-summary .ss-chips { display: block; }
-.settings-summary .ss-chip { position: relative; display: flex; width: 100%; min-height: 46px; padding: 7px 17px 7px 0; gap: 11px; border: 0; border-radius: 0; background: none; font-size: .92rem; }
-.settings-summary .ss-chip + .ss-chip::before { content: ""; position: absolute; top: 0; left: 37px; right: 0; border-top: 1px solid var(--line); }
+.settings-summary .ss-chip { position: relative; display: flex; width: 100%; min-height: 46px; padding: 7px 17px 7px 0; border: 0; border-radius: 0; background: none; font-size: .92rem; }
+.settings-summary .ss-chip + .ss-chip::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 1px solid var(--line); }
 .settings-summary .ss-chip::after { content: ""; position: absolute; right: 3px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid var(--muted); border-width: 2px 2px 0 0; opacity: .6; transform: rotate(45deg); }
 .settings-summary .ss-map { height: 164px; }
 .settings-summary .ss-chip .ss-txt { letter-spacing: -.025em; }

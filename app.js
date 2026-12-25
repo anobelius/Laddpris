@@ -872,25 +872,6 @@
 
   // Ihopfällda inställningar: för den som redan har valt bil visas valen som knappar.
   // Varje knapp öppnar inställningarna vid just det valet.
-  // Vita, egenritade symboler på en färgad bricka (färgerna: .ikon-* i style.css).
-  function hole(d) { return '<path fill-rule="evenodd" d="' + d + '"/>'; }
-  var ICONS = {
-    area: '<path d="M20.2 2.9 3.4 9.9c-.9.4-.8 1.6.1 1.9l6.6 2.1 2.1 6.6c.3.9 1.5 1 1.9.1l7-16.8c.3-.6-.3-1.2-.9-.9z"/>',
-    car: hole("M6.2 5.6A2.4 2.4 0 0 1 8.5 4h7a2.4 2.4 0 0 1 2.3 1.6L19.4 10A2.5 2.5 0 0 1 21 12.4V19a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1v-1.2H6.6V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6.6A2.5 2.5 0 0 1 4.6 10z" +
-      "M6.8 9.7h10.4l-1.2-3.4a.8.8 0 0 0-.7-.5H8.7a.8.8 0 0 0-.7.5zM6.8 12.3a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM17.2 12.3a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"),
-    power: '<path d="M13.6 2.2 5 13.4a.6.6 0 0 0 .5 1h5.2l-1.3 7c-.1.6.6.9 1 .5L19 10.6a.6.6 0 0 0-.5-1h-5.2l1.3-6.9c.1-.6-.6-.9-1-.5z"/>',
-    contract: hole("M7.5 2.5h9A2.5 2.5 0 0 1 19 5v14a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19V5a2.5 2.5 0 0 1 2.5-2.5zM8.3 7v1.7h7.4V7zM8.3 11.1v1.7h7.4v-1.7zM8.3 15.2v1.7h4.4v-1.7z"),
-    ready: hole("M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM11.1 6.5h1.8v5.1l3.2 1.9-.9 1.6-4.1-2.4z"),
-    winter: '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.2 4l2.8 2 2.8-2M9.2 20l2.8-2 2.8 2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>'
-  };
-  // Batteriet visar laddningen: fylld del = nuvarande nivå, ljusare del = det som laddas.
-  function socIcon(from, to) {
-    var w = function (p) { return (13 * p / 100).toFixed(2); };
-    return '<rect x="1.3" y="6" width="18.4" height="12" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
-      '<path d="M21.2 10v4c1-.3 1.6-1.1 1.6-2s-.6-1.7-1.6-2z"/>' +
-      '<rect x="4" y="8.7" width="' + w(to) + '" height="6.6" rx="1.4" opacity=".5"/>' +
-      '<rect x="4" y="8.7" width="' + w(from) + '" height="6.6" rx="1.4"/>';
-  }
   var GOTO = { area: "area-card", car: "car-search", soc: "from", power: "power-label", contract: "contract-label", winter: "vinter", ready: "ready" };
   function renderSettingsSummary(s) {
     var out = $("settings-summary-text");
@@ -909,8 +890,8 @@
       // Följer rutan "Visa priserna inkl. moms" under elområdena, som rutorna där gör.
       ["area", s.area ? s.area + (city ? " " + city.textContent : "") : "Välj elområde", s.area && cur ? ore(cur.spot * (areaVat ? 1.25 : 1)) + (areaVat ? " inkl. moms" : " exkl. moms") : ""],
       ["car", name, ""],
-      ["soc", s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", ""],
-      ["power", num(s.powerRaw) + "\u00a0kW", ""],
+      ["soc", s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", "batteri"],
+      ["power", num(s.powerRaw) + "\u00a0kW", "laddeffekt"],
       ["contract", ct, ""]
     ];
     if (s.ready) chips.push(["ready", "Klar " + s.ready, ""]);
@@ -928,7 +909,6 @@
       b.type = "button";
       b.className = "ss-chip";
       b.setAttribute("data-goto", GOTO[c[0]]);
-      b.innerHTML = '<svg class="ikon ikon-' + c[0] + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + (c[0] === "soc" ? socIcon(s.from, Math.max(s.from, s.to)) : ICONS[c[0]]) + "</svg>";
       // Namn och tillägg (t.ex. priset) ligger på en rad om det får plats, annars på två.
       var txt = document.createElement("span");
       txt.className = "ss-txt";
