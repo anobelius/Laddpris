@@ -99,7 +99,9 @@
       // Frågor, "Så räknar vi" och bilmärkena vecklas ut och ihop mjukt. Görs här eftersom Safari inte kan
       // animera till innehållets höjd med bara CSS. Trycker man igen mitt i vänder rörelsen där den är.
       window.vik = function (el, open) {
-        var from = el.getBoundingClientRect().height, kids = [].slice.call(el.children, 1);
+        // Beräknad höjd, inte den synliga: korten skalas lite när de glider in vid skroll.
+        var high = function () { return parseFloat(getComputedStyle(el).height); };
+        var from = high(), kids = [].slice.call(el.children, 1);
         var see = el._vik && kids[0] ? getComputedStyle(kids[0]).opacity : open ? 0 : 1;
         if (el._vik) { el._vik.forEach(function (a) { a.onfinish = null; a.cancel(); }); el._vik = null; }
         el.classList.toggle("viker", !open);
@@ -107,7 +109,7 @@
           el.open = open; el.classList.remove("viker"); return;
         }
         el.open = open;
-        var to = el.getBoundingClientRect().height;
+        var to = high();
         el.open = true;
         el.style.overflow = "hidden";
         var t = { duration: Math.min(550, 320 + Math.abs(to - from) * .25), easing: "cubic-bezier(.32,.72,0,1)", fill: "both" };
