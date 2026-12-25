@@ -434,6 +434,7 @@
 
   // Startsidan: den valda bilen stort under rubriken när inställningarna är ihopfällda.
   function renderHero() {
+    renderCarFacts();
     var a = $("hero-car");
     if (!a) return;
     var c = findCar($("car").value);
@@ -458,6 +459,7 @@
   }
 
   // Startsidan: den valda bilens logga, batteri, förbrukning och räckvidd – samma siffror som på bilens sida.
+  // Ligger under bilbilden överst och visas, som den, när inställningarna är hopfällda.
   // Döljs för "Annan bil", där bara batteriet är känt.
   // Stor siffra med enheten liten under: "ca 65" + "kWh".
   function setUnit(el, value, unit) {
@@ -482,7 +484,7 @@
     var box = $("car-facts");
     if (!box) return;
     var c = findCar($("car").value);
-    box.hidden = !c;
+    box.hidden = !c || !form.classList.contains("collapsed");
     if (!c || box.getAttribute("data-id") === c.id) return;
     box.setAttribute("data-id", c.id);
     var logo = brandLogo(c.brand);
@@ -990,7 +992,6 @@
     renderPhoto();
     renderHero();
     var s = readSettings();
-    renderCarFacts();
     renderCarUse(s);
     $("from").style.setProperty("--p", s.from / 100); // den gröna delen av reglaget
     $("to").style.setProperty("--p", s.to / 100);
