@@ -28,7 +28,7 @@
       function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
       function apply(t) {
         d.setAttribute("data-theme", t);
-        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#0e1513" : "#0f766e";
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#000000" : "#0f766e";
         var b = document.querySelector(".theme-toggle");
         if (b) b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
       }
@@ -108,7 +108,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=0b0102fd">
+  <link rel="stylesheet" href="style.css?v=d3c5f4e3">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=9ec5b480">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
