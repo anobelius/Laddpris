@@ -511,10 +511,10 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .car-facts-head { display: flex; align-items: center; margin: 0 0 10px; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; }
 .car-facts-head .brand-logo { display: block; height: 1.8em; margin-right: 10px; }
 /* Länkar som står ensamma på en rad: utan understrykning. Länkar inne i text behåller sin. */
-.go { margin: 14px 0 0; }
-.go a { text-decoration: none; font-weight: 500; }
+.go { margin: 6px 0 0; }
+.go a { display: inline-block; padding: 9px 0; text-decoration: none; font-weight: 500; }
 .go a:hover { text-decoration: underline; }
-.more > p.go { margin: 16px 0 0; }
+.more > p.go { margin: 8px 0 0; }
 .area-card .car-model { font-size: 1.05rem; line-height: 1.25; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table-scroll.card { padding: 6px 12px; }
