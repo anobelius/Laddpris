@@ -487,14 +487,14 @@ function calculator(area, carFacts) {
           <input id="battery" name="battery" type="number" min="5" max="250" step="0.1" value="60" inputmode="decimal">
         </div>
 
-        <div class="field-row">
+        <div class="field-row soc-row">
           <div class="field">
             <label class="label" for="from">Batteri nu <output id="from-out" for="from">20 %</output></label>
             <input id="from" name="from" type="range" min="0" max="100" step="5" value="20" style="--p:.2">
           </div>
           <div class="field">
             <label class="label" for="to">Ladda till <output id="to-out" for="to">80 %</output></label>
-            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80" style="--p:.8">
+            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80" style="--p:.8;--q:.2">
           </div>
         </div>
         <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>

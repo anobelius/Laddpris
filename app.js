@@ -998,6 +998,7 @@
     renderCarUse(s);
     $("from").style.setProperty("--p", s.from / 100); // den gröna delen av reglaget
     $("to").style.setProperty("--p", s.to / 100);
+    $("to").style.setProperty("--q", Math.min(s.from, s.to) / 100); // dämpad del: det som redan finns i batteriet
     $("from-out").textContent = s.from + " %";
     $("to-out").textContent = s.to + " %";
     $("soc-hint").textContent = "Batteriets laddnivå i procent, som bilen visar." +
