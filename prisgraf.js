@@ -33,8 +33,8 @@
     if (!pts.length) return;
     var id = box._pgId || (box._pgId = "pg" + (++uid));
     var W = Math.max(260, box.clientWidth || 320);
-    var H = W < 500 ? 210 : 240;
-    var L = 2, R = 34, T = 22, B = 24; // prisskalan står till höger
+    var H = W < 500 ? 222 : 252;
+    var L = 2, R = 34, T = 36, B = 24; // prisskalan står till höger
     var pw = W - L - R, ph = H - T - B;
 
     var t0 = pts[0].start.getTime(), t1 = pts[pts.length - 1].end.getTime();
@@ -69,8 +69,8 @@
       if (s.slice(3) !== "00") return;
       var h = Number(s.slice(0, 2)), px = x(p.start.getTime());
       if (h === 0 && p.start.getTime() > t0) {
-        el("line", { x1: px, x2: px, y1: T - 6, y2: T + ph, "class": "pg-midnight" }, svg);
-        var dl = el("text", { x: px + 4, y: T - 8, "class": "pg-day" }, svg);
+        el("line", { x1: px, x2: px, y1: 6, y2: T + ph, "class": "pg-midnight" }, svg);
+        var dl = el("text", { x: px + 4, y: 13, "class": "pg-day" }, svg);
         dl.textContent = dayFmt.format(p.start) === firstDay ? "" : "Imorgon";
       }
       if (h % every === 0 && px - L > 8 && W - R - px > 8) {
@@ -79,15 +79,26 @@
       }
     });
 
-    // Mjuk kurva genom timsnitten (kvartspriser slås ihop per timme).
+    // Kvarten just nu och de med lägsta och högsta priset.
+    var nowI = -1, iMin = 0, iMax = 0;
+    pts.forEach(function (p, i) {
+      if (opt.now && p.start.getTime() <= opt.now && opt.now < p.end.getTime()) nowI = i;
+      if (p.price < pts[iMin].price) iMin = i;
+      if (p.price > pts[iMax].price) iMax = i;
+    });
+    // Mjuk kurva genom timsnitten (alla kvartspriser blir för taggigt). I de timmar där ett pris skrivs ut
+    // går den i stället exakt genom den kvarten, så att pricken stämmer med siffran.
+    var exact = [nowI].concat(opt.minmax ? [iMin, iMax] : []);
     var hours = [], hk = null;
-    pts.forEach(function (p) {
+    pts.forEach(function (p, i) {
       var k = Math.floor(p.start.getTime() / 3.6e6), w = p.end - p.start;
-      if (k !== hk) { hours.push({ s: p.start.getTime(), e: p.end.getTime(), sum: 0, w: 0 }); hk = k; }
+      if (k !== hk) { hours.push({ s: p.start.getTime(), sum: 0, w: 0, at: [] }); hk = k; }
       var h = hours[hours.length - 1];
       h.sum += p.price * 100 * w; h.w += w; h.e = p.end.getTime();
+      if (exact.indexOf(i) >= 0) h.at.push([x((p.start.getTime() + p.end.getTime()) / 2), y(p.price * 100)]);
     });
-    var cp = hours.map(function (h) { return [x((h.s + h.e) / 2), y(h.sum / h.w)]; });
+    var cp = [];
+    hours.forEach(function (h) { cp.push.apply(cp, h.at.length ? h.at : [[x((h.s + h.e) / 2), y(h.sum / h.w)]]); });
     cp.unshift([x(t0), cp[0][1]]);
     cp.push([x(t1), cp[cp.length - 1][1]]);
     var d = "M" + cp[0][0].toFixed(1) + " " + cp[0][1].toFixed(1);
@@ -127,12 +138,11 @@
     el("path", { d: d, "class": "pg-line" }, green);
 
     // Det som redan har varit tonas ned; "nu" markeras med linje och punkt.
-    var nowI = -1;
     if (opt.now && opt.now > t0 && opt.now < t1) {
-      var nx = x(opt.now);
+      // Mitt i kvarten som pågår: där är linjen exakt lika hög som priset i rubriken.
+      var nx = nowI >= 0 ? (x(pts[nowI].start.getTime()) + x(pts[nowI].end.getTime())) / 2 : x(opt.now);
       svg.insertBefore(el("rect", { x: L, y: T - 2, width: Math.max(0, nx - L), height: ph + 2, "class": "pg-past" }), plot.nextSibling);
       el("line", { x1: nx, x2: nx, y1: T, y2: T + ph, "class": "pg-nowline" }, svg);
-      pts.some(function (p, i) { if (p.start.getTime() <= opt.now && opt.now < p.end.getTime()) { nowI = i; return true; } return false; });
       if (nowI >= 0) {
         var ny = curveY(nx);
         el("circle", { cx: nx, cy: ny, r: 4.5, "class": "pg-dot" }, svg);
@@ -140,9 +150,8 @@
     }
 
     // Lägsta och högsta priset: bara siffran vid linjen, som i en väderprognos.
+    var maxT = null;
     if (opt.minmax) {
-      var iMin = 0, iMax = 0;
-      pts.forEach(function (p, i) { if (p.price < pts[iMin].price) iMin = i; if (p.price > pts[iMax].price) iMax = i; });
       if (iMin !== iMax) [[iMin, 17], [iMax, -10]].forEach(function (m) {
         var p = pts[m[0]], mx = (x(p.start.getTime()) + x(p.end.getTime())) / 2, my = curveY(mx);
         el("circle", { cx: mx, cy: my, r: 3, "class": "pg-mm-dot" }, svg);
@@ -151,7 +160,9 @@
           if (mx > W - R - 16) { tx = mx - 15; ty = Math.min(my + 6, T + ph - 3); } else ty = my - 10;
         }
         if (nowI >= 0 && Math.abs(tx - nx) < 14) tx = mx < nx && nx > L + 30 ? nx - 15 : nx + 15; // inte på nu-strecket
-        el("text", { x: tx, y: ty, "text-anchor": "middle", "class": "pg-mm" }, svg).textContent = Math.round(p.price * 100);
+        var mt = el("text", { x: tx, y: ty, "text-anchor": "middle", "class": "pg-mm" }, svg);
+        mt.textContent = Math.round(p.price * 100);
+        if (m[0] === iMax) maxT = { el: mt, x: tx, y: ty };
       });
     }
 
@@ -162,7 +173,11 @@
       var bm = Math.max(L + half, Math.min(W - R - half, (bx0 + bx1) / 2)), top = T + ph;
       if (nowI >= 0 && Math.abs(bm - nx) < half + 6 && nx + 6 + half * 2 < W - R) bm = nx + 6 + half; // inte på nu-strecket
       for (var q = bm - half; q <= bm + half; q += 4) top = Math.min(top, curveY(Math.max(L, Math.min(W - R, q))));
-      var by = Math.max(T + 8, top - 26);
+      var by = Math.max(T - 6, top - 26);
+      if (maxT && Math.abs(maxT.x - bm) < half + 14 && Math.abs(maxT.y - by) < 15) {
+        by = T - 6; // högsta priset ligger i vägen: texten upp, och siffran bort om den ändå inte får plats
+        if (maxT.y - by < 14) maxT.el.remove();
+      }
       band.setAttribute("y", by + 6);
       band.setAttribute("height", Math.max(0, T + ph - by - 6));
       el("text", { x: bm, y: by, "text-anchor": "middle", "class": "pg-best-t" }, svg).textContent = bt;

@@ -1069,7 +1069,7 @@ html[data-theme="dark"] :is(.area-map, .ss-map) .glow { filter: none; }
 @media (prefers-reduced-motion: reduce) { .area-map path, .area-list::before { transition: none; } }
 
 /* Prisgraf (prisgraf.js) */
-.pgraf { position: relative; margin-top: 8px; min-height: 268px; touch-action: pan-y; }
+.pgraf { position: relative; margin-top: 8px; min-height: 280px; touch-action: pan-y; }
 .pgraf svg { position: relative; display: block; width: 100%; height: auto; overflow: visible; outline: none; -webkit-user-select: none; user-select: none; }
 .pgraf svg:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 6px; }
 .pg-grid line { stroke: var(--line); stroke-width: 1; }
@@ -1495,8 +1495,5 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
 .summary-lead strong { color: var(--brand-dark); font-weight: inherit; white-space: nowrap; }
 html[data-theme="dark"] .summary-lead strong { color: var(--brand); }
 .summary-row { display: block; color: var(--muted); font-size: .92rem; line-height: 1.45; text-wrap: pretty; }
-.remind { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 4px 6px; }
 /* Samma mjuka gröna knapp som "Ändra" i Dina inställningar */
-.remind-btn, .remind-btn:hover { display: inline-flex; align-items: center; gap: 7px; width: auto; min-height: 44px; padding: 0 18px 0 15px; border-color: transparent !important; background: var(--brand-soft); font-size: .95rem; font-weight: 600; letter-spacing: -.01em; }
-.remind .hint { flex: 1 1 160px; }
 .results > .calc-info { margin: 8px 4px 0; }
