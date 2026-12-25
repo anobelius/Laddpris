@@ -185,8 +185,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
       function apply(t) {
         d.setAttribute("data-theme", t);
         var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#000000" : "#0f766e";
-        var b = document.querySelector(".theme-toggle");
-        if (b) b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+        document.querySelectorAll("[data-set-theme]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme") === t)); });
       }
       // Safari på iPhone (iOS 26) färgar fältet med klockan efter det som ligger överst på sidan. Den genomskinliga
       // toppen läses bara av en gång, så .topp-farg i style.css ligger över den med en hel färg. En ny kopia vid
@@ -219,8 +218,8 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
       } catch (e) { /* äldre webbläsare */ }
       document.addEventListener("touchstart", function () {}, { passive: true }); // Safari på iPhone: slår på :active i style.css
       document.addEventListener("click", function (e) {
-        if (!e.target.closest || !e.target.closest(".theme-toggle")) return;
-        var t = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        var b = e.target.closest && e.target.closest("[data-set-theme]"), t = b && b.getAttribute("data-set-theme");
+        if (!t || t === d.getAttribute("data-theme")) return;
         try { localStorage.setItem(K, t); } catch (err) {}
         apply(t); retint();
       });
@@ -300,12 +299,10 @@ function header(active, abs) {
         <nav class="menu-nav" aria-label="Meny">
           ${linkGroups(abs, "meny")}
         </nav>
-        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Mörkt läge">
-          <svg class="ikon i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
-          <svg class="ikon i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21 15.4a.6.6 0 0 0-.7-.8z"/></svg>
-          <span class="t-light">Ljust läge</span><span class="t-dark">Mörkt läge</span>
-          <span class="switch" aria-hidden="true"></span>
-        </button>
+        <div class="theme-toggle" role="group" aria-label="Utseende">
+          <span class="theme-label" aria-hidden="true">Utseende</span>
+          <span class="theme-seg"><button type="button" data-set-theme="light" aria-pressed="false">Ljust</button><button type="button" data-set-theme="dark" aria-pressed="false">Mörkt</button></span>
+        </div>
       </div>
     </div>
   </header>`;
@@ -415,10 +412,7 @@ const HAS_ADS = Object.values(AFFILIATE).some(Boolean);
 const AREA_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, "elomraden.json"), "utf8"));
 // Skenet runt det valda området. Safari kan inte CSS-skuggor på delar av en SVG, så det ritas med ett
 // SVG-filter på en kopia (<use>) överst, så att området och skenet täcker grannområdenas kanter.
-// I mörkt läge är det valda området tonat uppifrån och ner i stället för helt i den starka färgen, som bländade.
-// Regeln står i sidan och inte i style.css, eftersom url(#…) annars kan läsas som en adress i style.css.
-const mapTone = (id) => `<linearGradient id="${id}-tona" x1="0" y1="0" x2="0" y2="1"><stop class="tona-upp" offset="0"/><stop class="tona-ner" offset="1"/></linearGradient><style>${(id === "ss" ? [".ss-map path.on", ".ss-map .glow"] : [...Object.keys(AREAS).map((a) => `.area-pick:has(input[value="${a}"]:checked) #am-${a}`), ".area-map .glow"]).map((q) => `html[data-theme="dark"] ${q}`).join(",")}{fill:url(#${id}-tona)}</style>`;
-const mapGlow = (id, attr) => `<filter id="${id}-glow" filterUnits="userSpaceOnUse" x="-50" y="-50" width="${AREA_MAP.w + 100}" height="${AREA_MAP.h + 100}"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feFlood class="glow-color"/><feComposite in2="b" operator="in" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${mapTone(id)}${Object.keys(AREAS).map((a) => `<use class="glow" ${attr}="${a}" href="#${id}-${a}" filter="url(#${id}-glow)"/>`).join("")}`;
+const mapGlow = (id, attr) => `<filter id="${id}-glow" filterUnits="userSpaceOnUse" x="-50" y="-50" width="${AREA_MAP.w + 100}" height="${AREA_MAP.h + 100}"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feFlood class="glow-color"/><feComposite in2="b" operator="in" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${Object.keys(AREAS).map((a) => `<use class="glow" ${attr}="${a}" href="#${id}-${a}" filter="url(#${id}-glow)"/>`).join("")}`;
 function areaPicker(selected, ownVat, day) {
   const items = Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === selected ? " checked" : ""}><span><span class="area-name"><b>${a}</b><span class="area-city">${AREAS[a].city}</span></span><span class="area-now" data-now="${a}"></span></span></label>`).join("\n              ");
   const paths = Object.keys(AREAS).map((a) => `<path id="am-${a}" data-area-map="${a}" d="${AREA_MAP.d[a]}"/>`).join("");
@@ -446,7 +440,7 @@ function calculator(area, carFacts) {
         <div class="card settings-card settings-panel" id="area-card">
         <h3 class="step-n">Elområde. <span>Var laddar du?</span></h3>
         <div class="panel-head">
-          <h3 class="panel-title"><svg class="ikon ikon-installningar" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .3.3.5.5.5h4c.3 0 .5-.2.5-.4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Inställningar</h3>
+          <h3 class="panel-title">Inställningar</h3>
           <button type="button" class="ss-collapse" data-collapse hidden>Fäll ihop <span aria-hidden="true">▴</span></button>
         </div>
         <div class="field">
@@ -457,7 +451,7 @@ function calculator(area, carFacts) {
 
         <div class="card settings-summary" id="settings-summary" hidden>
           <div class="ss-head">
-            <h3 class="panel-title ss-title"><svg class="ikon ikon-installningar" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .3.3.5.5.5h4c.3 0 .5-.2.5-.4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Dina inställningar</h3>
+            <h3 class="panel-title ss-title">Dina inställningar</h3>
             <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="area-card car-card">Ändra</button>
           </div>
           <div class="ss-body">

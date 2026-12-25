@@ -854,39 +854,15 @@ html[data-theme="dark"] .site-menu { box-shadow: 0 10px 40px rgba(0, 0, 0, .5); 
 .menu-nav .footer-col a:hover, .menu-nav .footer-col a:focus-visible { color: var(--brand); background: none; }
 .menu-nav .footer-col h2 { margin-bottom: 2px; }
 @media (max-width: 340px) { .menu-nav { grid-template-columns: 1fr; } }
-.theme-toggle {
-  display: flex; align-items: center; gap: 10px;
-  width: 100%;
-  margin-top: 14px; padding: 12px 2px 4px;
-  border: 0; border-top: 1px solid var(--line);
-  background: none;
-  color: var(--text);
-  font: inherit; font-size: .95rem; font-weight: 600;
-  cursor: pointer;
-  text-align: left;
-}
-.theme-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
-.theme-toggle .i-moon { display: none; }
-html[data-theme="dark"] .theme-toggle .i-moon { display: block; }
-html[data-theme="dark"] .theme-toggle .i-sun { display: none; }
-/* Texten säger vilket läge som är på, som symbolen. */
-.theme-toggle .t-dark { display: none; }
-html[data-theme="dark"] .theme-toggle .t-dark { display: inline; }
-html[data-theme="dark"] .theme-toggle .t-light { display: none; }
-.theme-toggle .switch {
-  position: relative; margin-left: auto; flex: none;
-  width: 44px; height: 26px; border-radius: 13px;
-  background: var(--line);
-  transition: background .25s;
-}
-.theme-toggle .switch::after {
-  content: ""; position: absolute; top: 3px; left: 3px;
-  width: 20px; height: 20px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
-  transition: transform .25s ease;
-}
-.theme-toggle[aria-pressed="true"] .switch { background: var(--brand); }
-.theme-toggle[aria-pressed="true"] .switch::after { transform: translateX(18px); }
+.theme-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.theme-label { font-weight: 600; }
+/* Samma grå skena med glidande bricka som Elavtal */
+.theme-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; flex: 0 1 200px; padding: 3px; border-radius: 14px; background: var(--fill); }
+.theme-seg::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 11px; background: var(--pill); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); transition: transform .35s cubic-bezier(.2, .9, .25, 1.1); }
+html[data-theme="dark"] .theme-seg::before { transform: translateX(100%); }
+.theme-seg button { position: relative; min-height: 40px; padding: 0 10px; border: 0; border-radius: 11px; background: none; color: var(--text); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.theme-seg button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .theme-seg::before { transition: none; } }
 @media (max-width: 420px) {
   .logo { font-size: 1.45rem; gap: 8px; }
   .logo-mark { width: 38px; height: 38px; }
@@ -1062,21 +1038,22 @@ html[data-theme="dark"] .area-list input:checked + span :is(.area-city, .area-un
 .area-map { display: block; height: 228px; width: auto; overflow: visible; }
 .area-map path {
   fill: color-mix(in srgb, var(--muted) 30%, var(--card));
-  stroke: var(--panel-bg, var(--card)); stroke-width: 1.4; stroke-linejoin: round;
+  stroke: none;
   cursor: pointer; transition: fill .25s;
 }
 /* Bara med mus: på mobil hänger :hover kvar på det senast tryckta området */
-@media (hover: hover) { .area-map path:hover { fill: color-mix(in srgb, var(--brand) 45%, var(--card)); } }
+@media (hover: hover) { .area-map path:hover { fill: color-mix(in srgb, var(--map-on) 45%, var(--card)); } }
 .area-pick:has(input[value="SE1"]:checked) [data-area-map="SE1"],
 .area-pick:has(input[value="SE2"]:checked) [data-area-map="SE2"],
 .area-pick:has(input[value="SE3"]:checked) [data-area-map="SE3"],
-.area-pick:has(input[value="SE4"]:checked) [data-area-map="SE4"] { fill: var(--brand); stroke: none; }
+.area-pick:has(input[value="SE4"]:checked) [data-area-map="SE4"] { fill: var(--map-on); stroke: none; }
 /* Det valda området lyser (filtret ligger i kartans SVG, se mapGlow i scripts/bygg.js) */
-.area-map .glow, .ss-map .glow { display: none; pointer-events: none; fill: var(--brand); }
+.area-map .glow, .ss-map .glow { display: none; pointer-events: none; fill: var(--map-on); }
 .glow-color { flood-color: #14b8a6; flood-opacity: .7; }
-:root[data-theme="dark"] .glow-color { flood-color: #2dd4bf; flood-opacity: .35; }
-.tona-upp { stop-color: color-mix(in srgb, var(--brand) 75%, var(--card)); }
-.tona-ner { stop-color: color-mix(in srgb, var(--brand) 38%, var(--card)); }
+/* Mörkt läge: en lugn, gråare grön utan sken, eftersom den starka färgen bländade. */
+:root { --map-on: var(--brand); }
+:root[data-theme="dark"] { --map-on: #5b9089; }
+html[data-theme="dark"] :is(.area-map, .ss-map) .glow { filter: none; }
 .area-pick:has(input[value="SE1"]:checked) [data-area-glow="SE1"],
 .area-pick:has(input[value="SE2"]:checked) [data-area-glow="SE2"],
 .area-pick:has(input[value="SE3"]:checked) [data-area-glow="SE3"],
@@ -1283,9 +1260,9 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .ss-mapbtn { order: 2; flex: none; padding: 4px; margin: 0; border: 0; border-radius: 12px; background: none; cursor: pointer; }
 .ss-mapbtn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .ss-map { display: block; height: 128px; width: auto; overflow: visible; }
-.ss-map path { fill: color-mix(in srgb, var(--muted) 30%, transparent); stroke: var(--panel-bg, var(--card)); stroke-width: 2; transition: fill .3s; }
-.ss-map path.on { fill: var(--brand); stroke: none; }
-@media (hover: hover) { .ss-mapbtn:hover .ss-map path:not(.on) { fill: color-mix(in srgb, var(--brand) 30%, transparent); } }
+.ss-map path { fill: color-mix(in srgb, var(--muted) 30%, transparent); transition: fill .3s; }
+.ss-map path.on { fill: var(--map-on); stroke: none; }
+@media (hover: hover) { .ss-mapbtn:hover .ss-map path:not(.on) { fill: color-mix(in srgb, var(--map-on) 30%, transparent); } }
 .ss-chip small { color: var(--muted); font-weight: 500; font-size: .82rem; white-space: nowrap; }
 .ss-chip:hover { border-color: var(--brand); }
 .ss-chip:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
@@ -1517,24 +1494,12 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
 .car-card .card-img { display: block; width: 100%; max-width: 190px; height: auto; margin: 2px auto 10px; }
 .card-img { view-transition-class: bil; }
 
-/* Ikoner: vit symbol på en färgad, rundad bricka. */
-.ikon { flex: none; box-sizing: border-box; width: 26px; height: 26px; padding: 5px; border-radius: 7.5px; color: #fff; background: linear-gradient(#a3a3a9, #7c7c82); overflow: visible; }
-.ikon-area { background: linear-gradient(#4da3ff, #0a6ff0); }
-.ikon-car { background: linear-gradient(#22a598, #0f766e); }
-.ikon-soc { padding: 3.5px; background: linear-gradient(#4cd264, #28a745); }
-.ikon-power { background: linear-gradient(#ffb340, #f58a07); }
-.ikon-contract { background: linear-gradient(#8280f0, #5452c9); }
-.ikon-ready { background: linear-gradient(#ff6b62, #e5352b); }
-.ikon-winter { background: linear-gradient(#64c8f5, #1f98d6); }
-.ikon-installningar { width: 30px; height: 30px; border-radius: 8.5px; }
-.ikon.i-sun { background: linear-gradient(#ffb340, #f58a07); }
-.ikon.i-moon { background: linear-gradient(#8280f0, #5452c9); }
 @media (max-width: 380px) { .prose .table-scroll:not(.card) .price-table :is(th, td), .more .table-scroll:not(.card) .price-table :is(th, td) { padding-left: 5px; padding-right: 5px; } }
 
-/* Dina inställningar: en lista med ikon, val och pil, som i Inställningar på telefonen. */
+/* Dina inställningar: en lista med val och pil. */
 .settings-summary .ss-chips { display: block; }
-.settings-summary .ss-chip { position: relative; display: flex; width: 100%; min-height: 46px; padding: 7px 17px 7px 0; gap: 11px; border: 0; border-radius: 0; background: none; font-size: .92rem; }
-.settings-summary .ss-chip + .ss-chip::before { content: ""; position: absolute; top: 0; left: 37px; right: 0; border-top: 1px solid var(--line); }
+.settings-summary .ss-chip { position: relative; display: flex; width: 100%; min-height: 46px; padding: 7px 17px 7px 0; border: 0; border-radius: 0; background: none; font-size: .92rem; }
+.settings-summary .ss-chip + .ss-chip::before { content: ""; position: absolute; top: 0; left: 0; right: 0; border-top: 1px solid var(--line); }
 .settings-summary .ss-chip::after { content: ""; position: absolute; right: 3px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid var(--muted); border-width: 2px 2px 0 0; opacity: .6; transform: rotate(45deg); }
 .settings-summary .ss-map { height: 164px; }
 .settings-summary .ss-chip .ss-txt { letter-spacing: -.025em; }

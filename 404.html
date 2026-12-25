@@ -30,8 +30,7 @@
       function apply(t) {
         d.setAttribute("data-theme", t);
         var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#000000" : "#0f766e";
-        var b = document.querySelector(".theme-toggle");
-        if (b) b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+        document.querySelectorAll("[data-set-theme]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme") === t)); });
       }
       // Safari på iPhone (iOS 26) färgar fältet med klockan efter det som ligger överst på sidan. Den genomskinliga
       // toppen läses bara av en gång, så .topp-farg i style.css ligger över den med en hel färg. En ny kopia vid
@@ -64,8 +63,8 @@
       } catch (e) { /* äldre webbläsare */ }
       document.addEventListener("touchstart", function () {}, { passive: true }); // Safari på iPhone: slår på :active i style.css
       document.addEventListener("click", function (e) {
-        if (!e.target.closest || !e.target.closest(".theme-toggle")) return;
-        var t = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        var b = e.target.closest && e.target.closest("[data-set-theme]"), t = b && b.getAttribute("data-set-theme");
+        if (!t || t === d.getAttribute("data-theme")) return;
         try { localStorage.setItem(K, t); } catch (err) {}
         apply(t); retint();
       });
@@ -116,7 +115,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="/style.css?v=f84e00c9">
+  <link rel="stylesheet" href="/style.css?v=9a3e29d1">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -177,12 +176,10 @@
           </ul>
         </div>
         </nav>
-        <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Mörkt läge">
-          <svg class="ikon i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
-          <svg class="ikon i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21 15.4a.6.6 0 0 0-.7-.8z"/></svg>
-          <span class="t-light">Ljust läge</span><span class="t-dark">Mörkt läge</span>
-          <span class="switch" aria-hidden="true"></span>
-        </button>
+        <div class="theme-toggle" role="group" aria-label="Utseende">
+          <span class="theme-label" aria-hidden="true">Utseende</span>
+          <span class="theme-seg"><button type="button" data-set-theme="light" aria-pressed="false">Ljust</button><button type="button" data-set-theme="dark" aria-pressed="false">Mörkt</button></span>
+        </div>
       </div>
     </div>
   </header>
