@@ -188,8 +188,24 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         var b = document.querySelector(".theme-toggle");
         if (b) b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
       }
+      // Safari på iPhone (iOS 26) färgar toppen av skärmen efter sidan men behåller den gamla färgen när läget
+      // byts. Ett nytt sidhuvud, en exakt kopia, får Safari att läsa av färgen igen. Menyn förblir öppen.
+      var topT;
+      function retint() {
+        clearTimeout(topT);
+        topT = setTimeout(function () {
+          var h = document.querySelector(".site-header"), m = document.getElementById("site-menu");
+          if (!h || !m) return;
+          var y = m.scrollTop, f = h.contains(document.activeElement) && document.activeElement.classList.contains("theme-toggle");
+          m.style.animation = "none"; // menyn ska inte studsa in en gång till
+          var n = h.cloneNode(true);
+          h.replaceWith(n);
+          m = document.getElementById("site-menu"); m.scrollTop = y;
+          if (f) n.querySelector(".theme-toggle").focus({ preventScroll: true });
+        }, 350); // när knappens reglage har glidit klart
+      }
       apply(saved() || (mq && mq.matches ? "dark" : "light"));
-      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) apply(e.matches ? "dark" : "light"); });
+      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) { apply(e.matches ? "dark" : "light"); retint(); } });
       document.addEventListener("DOMContentLoaded", function () { apply(d.getAttribute("data-theme")); });
       // Vid omladdning börjar sidan högst upp. Annars hoppar webbläsaren till den gamla platsen innan
       // elpriserna har hämtats, och hamnar fel. En del webbläsare hoppar ändå, även flera gånger medan
@@ -215,8 +231,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         if (!e.target.closest || !e.target.closest(".theme-toggle")) return;
         var t = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
         try { localStorage.setItem(K, t); } catch (err) {}
-        d.classList.add("theme-anim"); apply(t);
-        setTimeout(function () { d.classList.remove("theme-anim"); }, 400);
+        apply(t); retint();
       });
       // Menyn (tre streck): öppna/stäng, stäng med Esc, klick utanför eller val av länk.
       function menu(open) {
@@ -224,6 +239,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         if (!btn || !m) return;
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
+        m.style.animation = "";
         m.hidden = !open;
       }
       document.addEventListener("click", function (e) {
@@ -306,7 +322,7 @@ function header(active, abs) {
 
 const LINK_GROUPS = [
   ["Elpris", [["elpris-se1.html", "SE1 Luleå"], ["elpris-se2.html", "SE2 Sundsvall"], ["elpris-se3.html", "SE3 Stockholm"], ["elpris-se4.html", "SE4 Malmö"], ["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"]]],
-  ["Räkna och jämför", [["index.html", "Laddkalkylator"], ["bilar.html", "Alla elbilar"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
+  ["Räkna och jämför", [["index.html", "Kalkylator"], ["bilar.html", "Alla elbilar"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
   ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["elavtal-elbil.html", "Välja elavtal"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"], ["elbil-vinter.html", "Elbil på vintern"]]],
   [NAME, [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
 ];
