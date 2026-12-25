@@ -1208,6 +1208,13 @@
         var b2 = document.createElement("strong");
         b2.textContent = kr(save) + (pct !== null && pct > 0 && pct <= 100 ? " (" + pct + " %)" : "");
         summary.append(b2, ".");
+        // Ett säkert och tydligt råd visas stort, som en rubrik.
+        if (!unsure && !(ready && ready.tooLate) && pct !== null && pct >= 5) {
+          var big = document.createElement("span");
+          big.className = "summary-big";
+          big.append.apply(big, Array.from(summary.childNodes));
+          summary.append(big);
+        }
         if (pct !== null && pct < 5) summary.append(" Skillnaden är liten, så det går nästan lika bra att ladda nu.");
         summary.append(" " + info + ".");
       } else {

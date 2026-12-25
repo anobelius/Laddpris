@@ -55,6 +55,7 @@
           setTimeout(stop, 5000);
         }
       } catch (e) { /* äldre webbläsare */ }
+      document.addEventListener("touchstart", function () {}, { passive: true }); // Safari på iPhone: slår på :active i style.css
       document.addEventListener("click", function (e) {
         if (!e.target.closest || !e.target.closest(".theme-toggle")) return;
         var t = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -109,7 +110,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="/style.css?v=52284a3a">
+  <link rel="stylesheet" href="/style.css?v=e524ec36">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };

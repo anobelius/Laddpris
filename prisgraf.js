@@ -152,7 +152,9 @@
     if (sw) {
       var ay = y(ss / sw);
       el("line", { x1: L, x2: x(dayEnd), y1: ay, y2: ay, "class": "pg-avg" }, svg);
-      pill(L + 2, ay, "snitt " + Math.round(ss / sw), "pg-pill-avg", "start");
+      // Tidigt på dygnet ligger nu-punkten till vänster: då står etiketten till höger.
+      var tidigt = opt.now != null && x(opt.now) > L - 10 && x(opt.now) < L + 80;
+      pill(tidigt ? x(dayEnd) - 2 : L + 2, ay, "snitt " + Math.round(ss / sw), "pg-pill-avg", tidigt ? "end" : "start");
     }
 
     // Det som redan har varit tonas ned; "nu" markeras med linje och punkt.
