@@ -805,8 +805,8 @@ written.push(page({
       <h1>Vad kostar det att ladda elbilen?</h1>
       <p><span class="intro-how">Välj elområde och bil. </span>Se vad laddningen kostar just nu och när det är billigast.</p>
       <a class="hero-car" id="hero-car" href="bilar.html" hidden>
-        <img id="hero-car-img" class="car-img" width="600" height="250" alt="">
         <span id="hero-car-name"></span>
+        <img id="hero-car-img" class="car-img" width="600" height="250" alt="">
       </a>
       <section class="car-facts" id="car-facts" aria-labelledby="car-facts-name" hidden>
         <h2 class="car-facts-head"><span id="car-facts-logo"></span><a id="car-facts-name" href="bilar.html"></a></h2>
