@@ -1550,7 +1550,8 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
 .summary-lead strong { color: var(--brand-dark); font-weight: inherit; white-space: nowrap; }
 html[data-theme="dark"] .summary-lead strong { color: var(--brand); }
 .summary-row { display: block; color: var(--muted); font-size: .92rem; line-height: 1.45; text-wrap: pretty; }
-.remind { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 0 6px; }
-.remind-btn { display: inline-flex; align-items: center; gap: 8px; width: auto; min-height: 42px; padding: 0 18px; }
+.remind { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 4px 6px; }
+/* Samma mjuka gröna knapp som "Ändra" i Dina inställningar */
+.remind-btn, .remind-btn:hover { display: inline-flex; align-items: center; gap: 7px; width: auto; min-height: 44px; padding: 0 18px 0 15px; border-color: transparent !important; background: var(--brand-soft); font-size: .95rem; font-weight: 600; letter-spacing: -.01em; }
 .remind .hint { flex: 1 1 160px; }
 .results > .calc-info { margin: 8px 4px 0; }
