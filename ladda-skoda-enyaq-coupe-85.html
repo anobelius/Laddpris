@@ -173,7 +173,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=a6ea081c">
+  <link rel="stylesheet" href="style.css?v=93aaf5e0">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -247,12 +247,13 @@
       <p class="eyebrow"><img class="brand-logo" src="marken/skoda.webp?v=afbe9852" alt="" width="77" height="72" aria-hidden="true"><span>Škoda</span></p>
       <h1>Vad kostar det att ladda en Škoda Enyaq Coupé 85?</h1>
       <p><span class="intro-how">Välj elområde och laddnivå. </span>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
+      <dl class="car-specs">
+          <div><dt>Räckvidd</dt><dd id="car-facts-range">47 <i>mil</i></dd></div>
+          <div><dt>Batteri</dt><dd id="car-facts-kwh">77 <i>kWh</i></dd></div>
+          <div><dt>Förbrukning</dt><dd id="car-facts-mil">1,65 <i>kWh/mil</i></dd></div>
+        </dl>
+        <p class="car-specs-note"><span id="car-facts-mil-note">Cirkavärden vid blandad körning.</span> <span id="car-facts-range-soc">37 mil vid 80 %.</span> <a id="car-facts-range-note" href="elbil-vinter">Kortare vintertid</a></p>
     </section>
-    <div class="fact-grid">
-      <div class="card fact"><span>Batteri</span><strong>ca 77 <i>kWh</i></strong><small>användbar kapacitet</small></div>
-      <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil">ca 1,65 <i>kWh/mil</i></strong><small id="car-facts-mil-note">blandad körning</small></div>
-      <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range">ca 47 <i>mil</i></strong><small>fullt batteri</small><small id="car-facts-range-soc">ca 37 mil vid 80 %</small><small><a id="car-facts-range-note" href="elbil-vinter">kortare vintertid</a></small></div>
-    </div>
 
     <section class="calc-settings" aria-labelledby="settings-title">
       <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
@@ -596,7 +597,7 @@
   </footer>
   <script src="cars.js?v=dccc936e"></script>
   <script src="prisgraf.js?v=b903eeb6"></script>
-  <script src="app.js?v=9e44e4e1"></script>
+  <script src="app.js?v=f5d16e70"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Škoda Enyaq Coupé 85?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Škoda Enyaq Coupé 85 från 20 till 80 procent kräver ungefär 51 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 103 kronor. En full laddning från tomt kostar cirka 171 kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Škoda Enyaq Coupé 85 hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 4 h 40 min med en laddbox på 11 kW, och ungefär 22 h 30 min från ett vanligt uttag. En full laddning från tomt tar ungefär 7 h 50 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Škoda Enyaq Coupé 85?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 30 minuter att ladda Škoda Enyaq Coupé 85 från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Škoda Enyaq Coupé 85?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,65 kWh per mil kostar det cirka 3,67 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}}]}</script>
