@@ -135,9 +135,7 @@ const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, 
 // ---------- Gemensamma delar ----------
 
 // Loggan: rutan, ett ljussvep (syns bara under animationen), en priskurva och blixten.
-// Namnet bredvid loggan: en span per bokstav så att bokstäverna kan "laddas" en i taget.
-// Skärmläsare läser den dolda texten i stället för bokstäverna.
-const LOGO_NAME = `<span class="logo-name" aria-hidden="true">${[...NAME].map((ch, i) => `<span style="--i:${i}">${ch}</span>`).join("")}</span><span class="visually-hidden">${NAME}</span>`;
+const LOGO_NAME = `<span class="logo-name">${NAME}</span>`;
 // Bara blixten, utan ruta. Samma blixt finns i favicon.svg och scripts/bilder.js.
 const LOGO = `<svg class="logo-mark" viewBox="9 3.4 15.1 21" aria-hidden="true"><path class="logo-bolt" d="M18 4.5 10.2 15.6c-.3.5 0 1.1.6 1.1h4.4l-1.1 6.3c-.1.5.6.8.9.3l7.8-11.1c.3-.5 0-1.1-.6-1.1h-4.4l1.1-6.3c.1-.5-.6-.8-.9-.3z" fill="currentColor"/></svg>`;
 
@@ -305,13 +303,12 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         fold();
         if (mq.addEventListener) mq.addEventListener("change", fold);
       });
-      // Loggan "laddar": hover/fokus på dator, tryck på mobil. Startar om varje gång.
+      // Loggan "laddar": hover/fokus på dator, tryck på mobil. Pågår den redan får den spela klart.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-      var ZAP_MS = 820;
       function zap(a) {
-        if (still || !a) return;
-        a.classList.remove("zap"); void a.offsetWidth; a.classList.add("zap"); a._zs = Date.now();
-        clearTimeout(a._zt); a._zt = setTimeout(function () { a.classList.remove("zap"); }, 1200);
+        if (still || !a || a.classList.contains("zap")) return;
+        a.classList.add("zap");
+        setTimeout(function () { a.classList.remove("zap"); }, 1300);
       }
       function logo(e) { return e.target.closest && e.target.closest(".logo"); }
       document.addEventListener("mouseover", function (e) {
@@ -324,11 +321,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         var a = logo(e);
         if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
         var here = a.pathname.replace(/index([.]html)?$/, "") === location.pathname.replace(/index([.]html)?$/, "");
-        if (here) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-        // Låt animationen spela klart innan sidan byts (den tar ZAP_MS).
-        if (!a.classList.contains("zap")) zap(a);
-        var left = ZAP_MS - (Date.now() - (a._zs || 0));
-        if (left > 60) { e.preventDefault(); setTimeout(function () { location.href = a.href; }, left); }
+        if (here) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); }
       });
     })();
   </script>
