@@ -506,7 +506,9 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 @media (max-width: 350px) { .fact strong { font-size: 1.35rem; } }
 .fact small { font-size: .75rem; color: var(--muted); }
 /* Startsidan: fakta om den valda bilen */
-.car-facts { margin: 24px 0; }
+.car-facts { margin: 18px 0 0; }
+.intro-car .car-facts-head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* namnet står redan under bilbilden */
+.car-facts .car-facts-more { margin: 14px 0 0; font-size: 1rem; }
 .car-facts-head { display: flex; align-items: center; margin: 0 0 10px; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; }
 .car-facts-head .brand-logo { display: block; height: 1.8em; margin-right: 10px; }
 /* Länkar som står ensamma på en rad: utan understrykning. Länkar inne i text behåller sin. */
@@ -764,6 +766,8 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 /* Startsidan: din bil under rubriken */
 .hero-car { display: block; color: var(--text); font-weight: 600; font-size: 1.06rem; letter-spacing: -.01em; text-decoration: none; margin-bottom: 4px; }
 .hero-car .car-img { margin: 14px auto 8px; }
+#hero-car-name { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#hero-car-name .brand-logo { flex: none; height: 1.8em; margin: 0; }
 .hero-car:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   .hero-car:not([hidden]) .car-img { animation: bil-in .8s cubic-bezier(.2, .8, .2, 1) both; }
@@ -1339,7 +1343,7 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
    Webbläsare utan stöd visar allt stilla som förut. */
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    #results > .card, #results > .result-grid, .car-facts, .more > h2 { /* inget som kan glida över en länk */
+    #results > .card, #results > .result-grid, .more > h2 { /* inget som kan glida över en länk */
       animation: rutan-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%;
     }
     @keyframes rutan-in { from { transform: translateY(14px) scale(.965); } to { transform: none; } }

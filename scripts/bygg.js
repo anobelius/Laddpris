@@ -481,8 +481,7 @@ function areaPicker(selected, ownVat, day) {
           <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
 }
 
-// carFacts: rutan med den valda bilens logga och fakta (bara startsidan; bilsidorna har den högst upp).
-function calculator(area, carFacts) {
+function calculator(area) {
   return `<section class="calc-settings" aria-labelledby="settings-title">
       <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
       <form id="settings" class="settings settings-split" autocomplete="off">
@@ -651,16 +650,7 @@ function calculator(area, carFacts) {
           <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
           <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
         </div>
-      </article>${carFacts ? `
-      <section class="car-facts car-only" id="car-facts" aria-labelledby="car-facts-name" hidden>
-        <h2 class="car-facts-head"><span id="car-facts-logo"></span><span id="car-facts-name"></span></h2>
-        <div class="fact-grid">
-          <div class="card fact"><span>Batteri</span><strong id="car-facts-kwh"></strong><small>användbar kapacitet</small></div>
-          <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil"></strong><small id="car-facts-mil-note">blandad körning</small></div>
-          <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range"></strong><small>fullt batteri</small><small id="car-facts-range-soc" hidden></small><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
-        </div>
-        <p class="car-facts-more go"><a id="car-facts-link" href="bilar.html">Mer om bilen →</a></p>
-      </section>` : ""}
+      </article>
 
       <div class="share car-only" id="share">
         <button type="button" class="share-btn share-main" id="share-native" aria-expanded="false" aria-controls="share-more"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 14.5V2.8M8.2 6.4 12 2.6l3.8 3.8M8.5 9.8H7a2 2 0 0 0-2 2v7.4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.4a2 2 0 0 0-2-2h-1.5"/></svg>Dela resultatet</button>
@@ -813,14 +803,23 @@ written.push(page({
   body: `  <main class="wrap">
     <section class="intro">
       <h1>Vad kostar det att ladda elbilen?</h1>
+      <p><span class="intro-how">Välj elområde och bil. </span>Se vad laddningen kostar just nu och när det är billigast.</p>
       <a class="hero-car" id="hero-car" href="bilar.html" hidden>
         <img id="hero-car-img" class="car-img" width="600" height="250" alt="">
         <span id="hero-car-name"></span>
       </a>
-      <p><span class="intro-how">Välj elområde och bil. </span>Se vad laddningen kostar just nu och när det är billigast.</p>
+      <section class="car-facts" id="car-facts" aria-labelledby="car-facts-name" hidden>
+        <h2 class="car-facts-head"><span id="car-facts-logo"></span><span id="car-facts-name"></span></h2>
+        <div class="fact-grid">
+          <div class="card fact"><span>Batteri</span><strong id="car-facts-kwh"></strong><small>användbar kapacitet</small></div>
+          <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil"></strong><small id="car-facts-mil-note">blandad körning</small></div>
+          <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range"></strong><small>fullt batteri</small><small id="car-facts-range-soc" hidden></small><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
+        </div>
+        <p class="car-facts-more go"><a id="car-facts-link" href="bilar.html">Mer om bilen →</a></p>
+      </section>
     </section>
 
-    ${calculator(null, true)}
+    ${calculator(null)}
 
     <section class="more">
       <h2 id="billigare">Så laddar du billigare</h2>
