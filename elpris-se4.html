@@ -116,7 +116,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=c6b8729a">
+  <link rel="stylesheet" href="style.css?v=4dc1a987">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -255,14 +255,14 @@
           <input id="battery" name="battery" type="number" min="5" max="250" step="0.1" value="60" inputmode="decimal">
         </div>
 
-        <div class="field-row">
+        <div class="field-row soc-row">
           <div class="field">
             <label class="label" for="from">Batteri nu <output id="from-out" for="from">20 %</output></label>
             <input id="from" name="from" type="range" min="0" max="100" step="5" value="20" style="--p:.2">
           </div>
           <div class="field">
             <label class="label" for="to">Ladda till <output id="to-out" for="to">80 %</output></label>
-            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80" style="--p:.8">
+            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80" style="--p:.8;--q:.2">
           </div>
         </div>
         <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
@@ -522,7 +522,7 @@
   </footer>
   <script src="cars.js?v=dccc936e"></script>
   <script src="prisgraf.js?v=c1dbcbc2"></script>
-  <script src="app.js?v=ac8f164d"></script>
+  <script src="app.js?v=d414a3da"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar elen idag i SE4?","acceptedAnswer":{"@type":"Answer","text":"Dagens elpris i SE4 visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer."}},{"@type":"Question","name":"När är elen billigast i SE4?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. I diagrammet ovan ser du när det är billigast i SE4, och väljer du bil räknar Elladda.nu ut den billigaste tiden att ladda."}},{"@type":"Question","name":"Vilka orter ligger i elområde SE4?","acceptedAnswer":{"@type":"Answer","text":"Elområde SE4 omfattar bland annat Malmö, Helsingborg, Lund och Kristianstad. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen."}},{"@type":"Question","name":"När kommer morgondagens elpris för SE4?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och Elladda.nu räknar ut den billigaste tiden att ladda i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Vad kostar det att ladda elbilen i SE4?","acceptedAnswer":{"@type":"Answer","text":"Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka 80 kronor vid ett totalt elpris på 2 kr per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i SE4."}}]}</script>

@@ -116,7 +116,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=c6b8729a">
+  <link rel="stylesheet" href="style.css?v=4dc1a987">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -259,14 +259,14 @@
           <input id="battery" name="battery" type="number" min="5" max="250" step="0.1" value="60" inputmode="decimal">
         </div>
 
-        <div class="field-row">
+        <div class="field-row soc-row">
           <div class="field">
             <label class="label" for="from">Batteri nu <output id="from-out" for="from">20 %</output></label>
             <input id="from" name="from" type="range" min="0" max="100" step="5" value="20" style="--p:.2">
           </div>
           <div class="field">
             <label class="label" for="to">Ladda till <output id="to-out" for="to">80 %</output></label>
-            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80" style="--p:.8">
+            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80" style="--p:.8;--q:.2">
           </div>
         </div>
         <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
@@ -551,7 +551,7 @@
   </footer>
   <script src="cars.js?v=dccc936e"></script>
   <script src="prisgraf.js?v=c1dbcbc2"></script>
-  <script src="app.js?v=ac8f164d"></script>
+  <script src="app.js?v=d414a3da"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en BYD Sealion 7 82 kWh?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en BYD Sealion 7 82 kWh från 20 till 80 procent kräver ungefär 55 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 109 kronor. En full laddning från tomt kostar cirka 182 kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en BYD Sealion 7 82 kWh hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 5 h med en laddbox på 11 kW, och ungefär 24 h från ett vanligt uttag. En full laddning från tomt tar ungefär 8 h 20 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en BYD Sealion 7 82 kWh?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 30 minuter att ladda BYD Sealion 7 82 kWh från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en BYD Sealion 7 82 kWh?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,95 kWh per mil kostar det cirka 4,33 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}}]}</script>
