@@ -96,7 +96,7 @@ html[data-theme="dark"] .topp-farg { background-color: #18181a; }
 .logo {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-height: 44px;
   font-weight: 700;
   font-size: 1.12rem;
@@ -108,30 +108,19 @@ html[data-theme="dark"] .topp-farg { background-color: #18181a; }
 .logo { -webkit-tap-highlight-color: transparent; }
 .logo:focus:not(:focus-visible) { outline: none; }
 .logo-mark {
-  width: 26px; height: 26px;
+  width: 18px; height: 25px;
   color: var(--brand);
   flex: none;
+  overflow: visible;
+  margin-top: -2px; /* i linje med versalen i namnet */
 }
-html[data-theme="dark"] .logo-mark { color: #0f766e; }
-.logo-mark, .logo-bolt { transform-box: fill-box; transform-origin: 50% 50%; }
-.logo-sheen { opacity: 0; }
+.logo-bolt { transform-box: fill-box; transform-origin: 50% 50%; }
 .logo-name { white-space: nowrap; }
 .logo-name > span { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
-  /* Loggan "laddar": rutan studsar och lyser, blixten slår ner, priskurvan ritas
-     och laddningen rinner genom bokstäverna i namnet. */
-  .logo.zap .logo-mark { animation: logo-pop .75s cubic-bezier(.3, 1.5, .5, 1) both; }
+  /* Loggan "laddar": blixten slår ner och laddningen rinner genom bokstäverna i namnet. */
   .logo.zap .logo-bolt { animation: logo-bolt .7s cubic-bezier(.2, .8, .3, 1) both; }
-  .logo.zap .logo-wave { stroke-dasharray: 1; animation: logo-wave .7s .1s ease-in-out both; }
-  .logo.zap .logo-sheen { animation: logo-sheen .65s .1s ease-in-out both; }
   .logo.zap .logo-name > span { animation: logo-letter .45s calc(.1s + var(--i) * 28ms) cubic-bezier(.3, 1.4, .5, 1) both; }
-  @keyframes logo-pop {
-    0% { transform: none; }
-    16% { transform: scale(.9) rotate(4deg); }
-    30% { transform: scale(1.14) rotate(-6deg); }
-    56% { transform: scale(1.03) rotate(2deg); }
-    100% { transform: none; }
-  }
   @keyframes logo-bolt {
     0% { transform: none; opacity: 1; }
     14% { transform: translateY(-8px) scale(.8); opacity: 0; }
@@ -141,12 +130,6 @@ html[data-theme="dark"] .logo-mark { color: #0f766e; }
     74% { transform: scale(.97); }
     100% { transform: none; opacity: 1; }
   }
-  @keyframes logo-wave {
-    0% { stroke-dashoffset: 1; stroke-opacity: .9; }
-    65% { stroke-dashoffset: 0; stroke-opacity: .9; }
-    100% { stroke-dashoffset: 0; stroke-opacity: .45; }
-  }
-  @keyframes logo-sheen { 0% { opacity: 1; transform: translateX(0); } 100% { opacity: 1; transform: translateX(60px); } }
   @keyframes logo-letter {
     0% { transform: none; }
     40% { transform: translateY(-5px) scale(1.08); }
