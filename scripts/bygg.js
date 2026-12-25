@@ -230,6 +230,14 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
         m.hidden = !open;
+        // På mobilen täcker menyn hela sidan: då ska sidan bakom varken skrolla eller gå att nå.
+        var full = open && matchMedia("(max-width: 760px)").matches;
+        d.classList.toggle("menu-open", full);
+        document.querySelectorAll("main, .site-footer").forEach(function (el) { el.inert = full; });
+      }
+      if (window.matchMedia) {
+        var menuMq = matchMedia("(max-width: 760px)");
+        if (menuMq.addEventListener) menuMq.addEventListener("change", function () { menu(false); });
       }
       document.addEventListener("click", function (e) {
         if (!e.target.closest) return;
