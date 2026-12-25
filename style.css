@@ -507,7 +507,7 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .fact small { font-size: .75rem; color: var(--muted); }
 /* Startsidan: fakta om den valda bilen */
 .car-facts { margin: 18px 0 0; }
-.intro-car .car-facts-head { display: none; } /* loggan och namnet står redan under bilbilden */
+.intro-car .car-facts-head { display: none; } /* loggan och namnet står redan ovanför bilbilden */
 .car-facts-head a { color: inherit; text-decoration: none; }
 .car-facts-head { display: flex; align-items: center; margin: 0 0 10px; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; }
 .car-facts-head .brand-logo { display: block; height: 1.8em; margin-right: 10px; }
@@ -765,8 +765,8 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 .car-img[hidden] { display: none; }
 /* Startsidan: din bil under rubriken */
 .hero-car { display: block; color: var(--text); font-weight: 600; font-size: 1.06rem; letter-spacing: -.01em; text-decoration: none; margin-bottom: 4px; }
-.hero-car .car-img { margin: 14px auto 8px; }
-#hero-car-name { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.hero-car .car-img { margin: 10px auto 0; }
+#hero-car-name { margin-top: 26px; display: flex; align-items: center; justify-content: center; gap: 10px; }
 #hero-car-name .brand-logo { flex: none; height: 1.8em; margin: 0; }
 .hero-car:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 16px; }
 @media (prefers-reduced-motion: no-preference) {
