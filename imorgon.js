@@ -110,7 +110,6 @@
       var a = avg(hours);
       var sorted = hours.slice().sort(function (x, y) { return x.price - y.price; });
       var min = sorted[0], max = sorted[sorted.length - 1];
-      var cheap = sorted.slice(0, 3), dear = sorted.slice(-3);
 
       var ld = longDate(showing);
       $("day-title").textContent = (rowsT ? ld.charAt(0).toUpperCase() + ld.slice(1) : "Idag, " + ld) + " – " + area + " " + CITY[area];
@@ -121,11 +120,14 @@
           ? "Morgondagens priser har inte kommit än – de brukar publiceras strax efter kl. 13 men kan dröja ibland. Sidan uppdateras automatiskt. Så länge visas dagens priser."
           : "Morgondagens priser är inte publicerade än – de kommer vanligtvis strax efter kl. 13. Så länge visas dagens priser.";
       }
-      $("s-min").textContent = ore(min.price);
-      $("s-min-t").textContent = hourLabel(min.hour);
+      // Lägst och högst per kvart, som på startsidan och i grafen. Tabellen visar timmarnas medelpris.
+      var q = rows.map(function (r) { return { price: Number(r.SEK_per_kWh) * (vat ? 1.25 : 1), t: r.time_start.slice(11, 16) + "–" + r.time_end.slice(11, 16) }; });
+      var qMin = q.reduce(function (b, p) { return p.price < b.price ? p : b; }), qMax = q.reduce(function (b, p) { return p.price > b.price ? p : b; });
+      $("s-min").textContent = ore(qMin.price);
+      $("s-min-t").textContent = qMin.t;
       $("s-avg").textContent = ore(a);
-      $("s-max").textContent = ore(max.price);
-      $("s-max-t").textContent = hourLabel(max.hour);
+      $("s-max").textContent = ore(qMax.price);
+      $("s-max-t").textContent = qMax.t;
 
       // Jämförelse med idag
       var cmp = $("compare-today");
@@ -159,15 +161,21 @@
         bw.append("Billigast att ladda 4 timmar i följd: ", bb, ", i snitt " + ore(best.sum / 4) + "/kWh. Timmarna är markerade i tabellen.");
       }
 
-      // Diagram: mjuk kurva genom timsnitten, exakt kvartspris när man drar över grafen.
+      // Diagram: samma graf som på startsidan, exakt kvartspris när man drar över grafen.
       var pts = rows.map(function (r) {
         return { start: new Date(r.time_start), end: new Date(r.time_end), price: Number(r.SEK_per_kWh) * (vat ? 1.25 : 1) };
       });
+      // Början av timmens första kvart och slutet av dess sista.
+      var inHour = function (k) { return pts.filter(function (p, i) { return rows[i].time_start.slice(11, 13) === hours[k].hour; }); };
+      var ptOf = function (k) { return inHour(k)[0]; };
+      var ptEnd = function (k) { return inHour(k).pop().end; };
       if (window.Prisgraf) {
         window.Prisgraf($("chart"), pts, {
           now: showing === today ? Date.now() : null,
+          minmax: true,
+          best: best && { start: ptOf(best.k).start, end: ptEnd(best.k + 3) },
           animate: shownArea !== area,
-          label: "Linjediagram med elpriset " + (showing === today ? "idag" : "imorgon") + ", från " + ore(min.price) + " till " + ore(max.price) + " per kWh"
+          label: "Linjediagram med elpriset " + (showing === today ? "idag" : "imorgon") + ", från " + ore(qMin.price) + " till " + ore(qMax.price) + " per kWh"
         });
       }
       shownArea = area;
@@ -179,8 +187,6 @@
       tbody.innerHTML = "";
       hours.forEach(function (h) {
         var tr = document.createElement("tr");
-        if (cheap.indexOf(h) >= 0) tr.className = "row-low";
-        if (dear.indexOf(h) >= 0) tr.className = "row-high";
         var hi = hours.indexOf(h);
         if (best && hi >= best.k && hi < best.k + 4) tr.classList.add("row-best");
         var t = document.createElement("td"); t.textContent = hourLabel(h.hour);
@@ -194,8 +200,8 @@
       });
       var quarter = rows.length > 30;
       $("table-note").textContent = "Pris i öre/kWh " + (vat ? "inkl. moms" : "exkl. moms") +
-        ", utan nätavgift, energiskatt och påslag. Grönt = dygnets 3 billigaste timmar, rött = de 3 dyraste." +
-        (best ? " Markerade rader = billigaste 4 timmarna i följd." : "") +
+        ", utan nätavgift, energiskatt och påslag." +
+        (best ? " Gröna rader = billigaste 4 timmarna i följd." : "") +
         (quarter ? " Elpriset sätts per kvart – tabellen visar timmens medelpris." : "");
 
     }).catch(function (err) {

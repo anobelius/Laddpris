@@ -230,6 +230,14 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
         m.hidden = !open;
+        // På mobilen täcker menyn hela sidan: då ska sidan bakom varken skrolla eller gå att nå.
+        var full = open && matchMedia("(max-width: 760px)").matches;
+        d.classList.toggle("menu-open", full);
+        document.querySelectorAll("main, .site-footer").forEach(function (el) { el.inert = full; });
+      }
+      if (window.matchMedia) {
+        var menuMq = matchMedia("(max-width: 760px)");
+        if (menuMq.addEventListener) menuMq.addEventListener("change", function () { menu(false); });
       }
       document.addEventListener("click", function (e) {
         if (!e.target.closest) return;
@@ -242,6 +250,61 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
       document.addEventListener("keydown", function (e) {
         var btn = document.querySelector(".menu-toggle");
         if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { menu(false); btn.focus(); }
+      });
+      // Frågor, "Så räknar vi" och bilmärkena vecklas ut och ihop mjukt. Görs här eftersom Safari inte kan
+      // animera till innehållets höjd med bara CSS. Trycker man igen mitt i vänder rörelsen där den är.
+      window.vik = function (el, open) {
+        // Beräknad höjd, inte den synliga: korten skalas lite när de glider in vid skroll.
+        var high = function () { return parseFloat(getComputedStyle(el).height) || 0; };
+        var from = high(), kids = [].slice.call(el.children, 1);
+        var see = el._vik && kids[0] ? getComputedStyle(kids[0]).opacity : open ? 0 : 1;
+        if (el._vik) { el._vik.forEach(function (a) { a.onfinish = null; a.cancel(); }); el._vik = null; }
+        el.classList.toggle("viker", !open);
+        if (!el.animate || !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.open = open; el.classList.remove("viker"); return;
+        }
+        el.open = open;
+        var to = high();
+        el.open = true;
+        el.style.overflow = "hidden";
+        var t = { duration: Math.min(550, 320 + Math.abs(to - from) * .25), easing: "cubic-bezier(.32,.72,0,1)", fill: "both" };
+        var size = el.animate([{ height: from + "px", boxSizing: "border-box" }, { height: to + "px", boxSizing: "border-box" }], t);
+        el._vik = [size].concat(kids.map(function (k) { return k.animate([{ opacity: see }, { opacity: open ? 1 : 0 }], t); }));
+        size.onfinish = function () {
+          el.open = open;
+          el.classList.remove("viker");
+          el.style.overflow = "";
+          el._vik.forEach(function (a) { a.cancel(); });
+          el._vik = null;
+        };
+      };
+      document.addEventListener("click", function (e) {
+        var s = e.target.closest && e.target.closest(".faq > summary, .calc-info > summary");
+        if (!s || e.defaultPrevented) return;
+        e.preventDefault();
+        var el = s.parentNode;
+        window.vik(el, !el.open || el.classList.contains("viker"));
+      });
+      // Sidfoten på mobilen: rubrikerna blir knappar som fäller ut sina länkar. På dator, och utan skript, syns allt.
+      document.addEventListener("DOMContentLoaded", function () {
+        var nav = document.querySelector(".footer-nav");
+        if (!nav || !window.matchMedia) return;
+        var mq = matchMedia("(max-width: 760px)");
+        function fold() {
+          nav.classList.toggle("fold", mq.matches);
+          nav.querySelectorAll(".footer-col").forEach(function (col) {
+            var h = col.querySelector("h2"), name = h.textContent;
+            col.classList.remove("open");
+            h.textContent = mq.matches ? "" : name;
+            if (!mq.matches) return;
+            var b = document.createElement("button");
+            b.type = "button"; b.textContent = name; b.setAttribute("aria-expanded", "false");
+            b.addEventListener("click", function () { b.setAttribute("aria-expanded", String(col.classList.toggle("open"))); });
+            h.appendChild(b);
+          });
+        }
+        fold();
+        if (mq.addEventListener) mq.addEventListener("change", fold);
       });
       // Loggan "laddar": hover/fokus på dator, tryck på mobil. Startar om varje gång.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -293,7 +356,7 @@ function header(active, abs) {
         ${link("laddstationer.html", "Karta", "karta")}
       </nav>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
-        <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
       </button>
       <div class="site-menu" id="site-menu" hidden>
         <nav class="menu-nav" aria-label="Meny">
@@ -330,14 +393,14 @@ function footer(abs) {
   const cols = linkGroups(abs, "fot");
   return `<footer class="site-footer">
     <div class="wrap">
-      <nav class="footer-nav" aria-label="Sidfot">
-        ${cols}
-      </nav>
       <div class="footer-fine">
         <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
 ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
-` : ""}        <p>© 2026 ${NAME}. Texter, design och kod får inte kopieras utan tillstånd.</p>
-      </div>
+` : ""}      </div>
+      <nav class="footer-nav" aria-label="Sidfot">
+        ${cols}
+      </nav>
+      <p class="footer-copy">© 2026 ${NAME}. Texter, design och kod får inte kopieras utan tillstånd.</p>
     </div>
   </footer>`;
 }
@@ -993,10 +1056,17 @@ written.push(page({
       d.querySelector("summary").addEventListener("click", function (e) {
         if (before) return; // under en sökning får flera vara öppna
         e.preventDefault();
-        var open = !d.open, y = d.getBoundingClientRect().top;
-        brands.forEach(function (o) { o.open = open && o === d; });
+        var open = !d.open || d.classList.contains("viker"), y = d.getBoundingClientRect().top;
+        // Märken längre upp stängs direkt (se nedan), det tryckta och de längre ner rör sig mjukt.
+        var above = true;
+        brands.forEach(function (o) {
+          if (o === d) above = false;
+          else if (o.open && above) o.open = false;
+          else if (o.open) window.vik(o, false);
+        });
         // Stängs ett märke längre upp flyttas sidan: håll kvar det tryckta märket på samma plats.
         window.scrollBy({ top: d.getBoundingClientRect().top - y, behavior: "instant" });
+        window.vik(d, open);
         // Adressen minns märket, så att det är öppet när man går tillbaka från en bil.
         history.replaceState(null, "", open ? "#" + d.id : location.pathname + location.search);
       });
@@ -1100,7 +1170,7 @@ written.push(page({
     <section class="more">
       <h2>Ladda elbilen när det är billigast</h2>
       <p>Kalkylatorn räknar ut vilket sammanhängande laddfönster som blir billigast i natt och imorgon – och vad laddningen kostar.</p>
-      <p><a class="btn" href="./">Räkna ut din laddkostnad</a></p>
+      <p class="cta-row"><a class="btn" href="./">Räkna ut din laddkostnad</a></p>
     </section>
 
     <section class="more prose">
@@ -1312,13 +1382,13 @@ if (HIST) {
         <div><span>Högst</span><strong id="d-max">–</strong><small id="d-max-t"></small></div>
       </div>
       <p class="summary" id="month-summary"></p>
-      <div class="lchart-wrap" id="days-chart" role="img" aria-label="Linjediagram med dygnets snittpris de senaste 30 dagarna"></div>
+      <div class="pgraf" id="days-chart" role="img" aria-label="Linjediagram med dygnets snittpris de senaste 30 dagarna"></div>
       <p class="hint" id="days-note">Dygnets snittpris i öre/kWh, utan nätavgift, energiskatt och elhandlarens påslag.</p>
     </article>
 
     <article class="card">
       <h2 id="months-title">Snittpris per månad – SE3</h2>
-      <div class="lchart-wrap" id="months-chart" role="img" aria-label="Linjediagram med snittpris per månad de senaste två åren"></div>
+      <div class="pgraf" id="months-chart" role="img" aria-label="Linjediagram med snittpris per månad de senaste två åren"></div>
       <p class="hint">De senaste 24 månaderna. Innevarande månad räknas hittills.</p>
     </article>
 
@@ -2207,32 +2277,35 @@ written.push(page({
   body: `  <main class="wrap">
     <section class="intro">
       <h1>Laddstationer nära dig</h1>
-      <p class="lead">Hitta närmaste laddare för elbilen. Visa laddstationer runt dig eller sök på en ort, och välj om du bara vill se snabbladdare.</p>
+      <p class="lead">Sök på en ort eller se laddarna runt dig.</p>
     </section>
 
     <section class="card ls-card" aria-label="Karta över laddstationer">
-      <div class="ls-tools">
-        <button type="button" class="btn" id="ls-locate">Visa laddare nära mig</button>
-        <form id="ls-search" class="ls-search" role="search">
-          <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
-          <svg class="ls-search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
-          <button type="submit" class="btn">Sök</button>
-        </form>
-        <label class="toggle ls-toggle"><span>Bara snabbladdare <small>DC</small></span><input type="checkbox" role="switch" id="ls-fast"></label>
-      </div>
-      <p class="status" id="ls-status" role="status" aria-live="polite">Tryck på ”Visa laddare nära mig” eller sök på en ort.</p>
       <div class="ls-map-wrap">
-        <div id="ls-map" class="ls-map ls-map-off" data-lib="${ver("vendor/maplibre/maplibre-gl.js")}">Kartan visas här</div>
-        <button type="button" class="btn ls-here" id="ls-here" hidden>Visa närmaste här</button>
+        <div class="ls-tools">
+          <form id="ls-search" class="ls-search" role="search">
+            <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
+            <svg class="ls-search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
+            <button type="submit" class="btn">Sök</button>
+          </form>
+          <div class="ls-chips">
+            <button type="button" class="ls-chip" id="ls-locate">Nära mig</button>
+            <label class="ls-chip"><input type="checkbox" role="switch" id="ls-fast" class="visually-hidden">Bara snabbladdare</label>
+          </div>
+        </div>
+        <div id="ls-map" class="ls-map ls-map-off" data-lib="${ver("vendor/maplibre/maplibre-gl.js")}">Laddar kartan …</div>
+        <button type="button" class="ls-chip ls-here" id="ls-here" hidden>Visa närmaste här</button>
       </div>
-      <ul class="ls-legend" aria-label="Förklaring till kartan">
-        <li><span class="ls-dot fast" aria-hidden="true"></span>Snabbladdare</li>
-        <li><span class="ls-dot" aria-hidden="true"></span>Vanlig laddare</li>
-        <li><span class="ls-dot me" aria-hidden="true"></span>Du</li>
-        <li><span class="ls-num" aria-hidden="true">2+</span>Antal laddstationer nära varandra – tryck för att zooma in</li>
-      </ul>
-      <p class="hint ls-source">Från OpenStreetMap, uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
+      <div class="ls-under">
+        <p class="ls-status" id="ls-status" role="status" aria-live="polite">Sök på en ort eller tryck på Nära mig.</p>
+        <ul class="ls-legend" aria-label="Förklaring till kartan">
+          <li><span class="ls-dot fast" aria-hidden="true"></span>Snabbladdare</li>
+          <li><span class="ls-dot" aria-hidden="true"></span>Vanlig laddare</li>
+          <li>Siffra = så många ligger nära varandra</li>
+        </ul>
+        <p class="ls-source">Från OpenStreetMap, uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
+      </div>
     </section>
 
     <section class="card" id="ls-results" hidden>

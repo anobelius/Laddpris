@@ -75,6 +75,14 @@
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
         m.hidden = !open;
+        // På mobilen täcker menyn hela sidan: då ska sidan bakom varken skrolla eller gå att nå.
+        var full = open && matchMedia("(max-width: 760px)").matches;
+        d.classList.toggle("menu-open", full);
+        document.querySelectorAll("main, .site-footer").forEach(function (el) { el.inert = full; });
+      }
+      if (window.matchMedia) {
+        var menuMq = matchMedia("(max-width: 760px)");
+        if (menuMq.addEventListener) menuMq.addEventListener("change", function () { menu(false); });
       }
       document.addEventListener("click", function (e) {
         if (!e.target.closest) return;
@@ -87,6 +95,61 @@
       document.addEventListener("keydown", function (e) {
         var btn = document.querySelector(".menu-toggle");
         if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { menu(false); btn.focus(); }
+      });
+      // Frågor, "Så räknar vi" och bilmärkena vecklas ut och ihop mjukt. Görs här eftersom Safari inte kan
+      // animera till innehållets höjd med bara CSS. Trycker man igen mitt i vänder rörelsen där den är.
+      window.vik = function (el, open) {
+        // Beräknad höjd, inte den synliga: korten skalas lite när de glider in vid skroll.
+        var high = function () { return parseFloat(getComputedStyle(el).height) || 0; };
+        var from = high(), kids = [].slice.call(el.children, 1);
+        var see = el._vik && kids[0] ? getComputedStyle(kids[0]).opacity : open ? 0 : 1;
+        if (el._vik) { el._vik.forEach(function (a) { a.onfinish = null; a.cancel(); }); el._vik = null; }
+        el.classList.toggle("viker", !open);
+        if (!el.animate || !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.open = open; el.classList.remove("viker"); return;
+        }
+        el.open = open;
+        var to = high();
+        el.open = true;
+        el.style.overflow = "hidden";
+        var t = { duration: Math.min(550, 320 + Math.abs(to - from) * .25), easing: "cubic-bezier(.32,.72,0,1)", fill: "both" };
+        var size = el.animate([{ height: from + "px", boxSizing: "border-box" }, { height: to + "px", boxSizing: "border-box" }], t);
+        el._vik = [size].concat(kids.map(function (k) { return k.animate([{ opacity: see }, { opacity: open ? 1 : 0 }], t); }));
+        size.onfinish = function () {
+          el.open = open;
+          el.classList.remove("viker");
+          el.style.overflow = "";
+          el._vik.forEach(function (a) { a.cancel(); });
+          el._vik = null;
+        };
+      };
+      document.addEventListener("click", function (e) {
+        var s = e.target.closest && e.target.closest(".faq > summary, .calc-info > summary");
+        if (!s || e.defaultPrevented) return;
+        e.preventDefault();
+        var el = s.parentNode;
+        window.vik(el, !el.open || el.classList.contains("viker"));
+      });
+      // Sidfoten på mobilen: rubrikerna blir knappar som fäller ut sina länkar. På dator, och utan skript, syns allt.
+      document.addEventListener("DOMContentLoaded", function () {
+        var nav = document.querySelector(".footer-nav");
+        if (!nav || !window.matchMedia) return;
+        var mq = matchMedia("(max-width: 760px)");
+        function fold() {
+          nav.classList.toggle("fold", mq.matches);
+          nav.querySelectorAll(".footer-col").forEach(function (col) {
+            var h = col.querySelector("h2"), name = h.textContent;
+            col.classList.remove("open");
+            h.textContent = mq.matches ? "" : name;
+            if (!mq.matches) return;
+            var b = document.createElement("button");
+            b.type = "button"; b.textContent = name; b.setAttribute("aria-expanded", "false");
+            b.addEventListener("click", function () { b.setAttribute("aria-expanded", String(col.classList.toggle("open"))); });
+            h.appendChild(b);
+          });
+        }
+        fold();
+        if (mq.addEventListener) mq.addEventListener("change", fold);
       });
       // Loggan "laddar": hover/fokus på dator, tryck på mobil. Startar om varje gång.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -115,7 +178,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=ce35f5a3">
+  <link rel="stylesheet" href="style.css?v=d35e18c4">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -132,7 +195,7 @@
         <a href="laddstationer">Karta</a>
       </nav>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
-        <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
       </button>
       <div class="site-menu" id="site-menu" hidden>
         <nav class="menu-nav" aria-label="Meny">
@@ -491,6 +554,9 @@
 
   <footer class="site-footer">
     <div class="wrap">
+      <div class="footer-fine">
+        <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
+      </div>
       <nav class="footer-nav" aria-label="Sidfot">
         <div class="footer-col">
           <h2 id="fot-0">Elpris</h2>
@@ -532,14 +598,11 @@
           </ul>
         </div>
       </nav>
-      <div class="footer-fine">
-        <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
-        <p>© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
-      </div>
+      <p class="footer-copy">© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
     </div>
   </footer>
   <script src="cars.js?v=dccc936e"></script>
-  <script src="prisgraf.js?v=f034d2dd"></script>
+  <script src="prisgraf.js?v=b903eeb6"></script>
   <script src="app.js?v=ca50d562"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>

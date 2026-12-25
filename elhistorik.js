@@ -74,7 +74,9 @@
     return order.map(function (k) { return { k: k, v: out[k].s / out[k].n }; });
   }
 
-  // Linjediagram med tonad yta (SVG, ritas i verklig pixelbredd så att texten håller storleken).
+  // Samma utseende som prisgrafen på startsidan (prisgraf.js och .pg- i style.css): det senaste priset stort
+  // överst, en lugn grå linje, grön prick för nu och bara siffran vid det högsta och lägsta.
+  // Ritas i verklig pixelbredd så att texten håller storleken.
   var NS = "http://www.w3.org/2000/svg";
   function svgEl(tag, attrs, text) {
     var e = document.createElementNS(NS, tag);
@@ -82,9 +84,10 @@
     if (text != null) e.textContent = text;
     return e;
   }
-  function niceStep(span) {
-    var raw = span / 4, pow = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / pow;
-    return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * pow;
+  function niceStep(range) {
+    var steps = [5, 10, 20, 25, 50, 100, 200, 250, 500, 1000];
+    for (var i = 0; i < steps.length; i++) if (range / steps[i] <= 3) return steps[i];
+    return 2000;
   }
   function smooth(pts) {
     var d = "M" + pts[0][0] + "," + pts[0][1];
@@ -94,71 +97,47 @@
     }
     return d;
   }
-  var gid = 0;
   function chart(el, items, label, opt) {
     opt = opt || {};
     el._draw = function () { chart(el, items, label, opt); };
     el.innerHTML = "";
-    var W = Math.max(260, Math.round(el.clientWidth)), H = Math.round(Math.min(260, Math.max(210, W * .4)));
-    var PL = 30, PR = 8, PT = 26, PB = 40;
+    var W = Math.max(260, Math.round(el.clientWidth)), H = W < 500 ? 210 : 240;
+    var L = 6, R = 38, T = 24, B = 24, ph = H - T - B; // prisskalan står till höger
     var vals = items.map(function (x) { return x.v; }), n = vals.length;
     var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
-    var core = opt.future && n > 1 ? vals.slice(0, -1) : vals; // snitt, högst och lägst utan morgondagen
-    var avg = core.reduce(function (s, v) { return s + v; }, 0) / core.length;
-    var cMin = Math.min.apply(null, core), cMax = Math.max.apply(null, core);
-    var step = niceStep(Math.max(max - Math.min(0, min), 1));
-    var lo = Math.min(0, Math.floor(min / step) * step), hi = Math.ceil(max / step) * step;
-    if (hi === max) hi += step / 2;
-    var y = function (v) { return PT + (H - PT - PB) * (1 - (v - lo) / (hi - lo)); };
-    var x = function (i) { return PL + (W - PL - PR) * (n === 1 ? .5 : i / (n - 1)); };
-    var id = "g" + (++gid);
-    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "class": "lchart", "aria-hidden": "true" });
-    var defs = svgEl("defs", {});
-    var grad = svgEl("linearGradient", { id: id, x1: 0, y1: 0, x2: 0, y2: 1 });
-    grad.append(svgEl("stop", { offset: 0, "class": "lc-a0" }), svgEl("stop", { offset: 1, "class": "lc-a1" }));
-    defs.appendChild(grad); svg.appendChild(defs);
+    var nowI = opt.future && n > 1 ? n - 2 : n - 1;
+    var core = vals.slice(0, nowI + 1); // högst och lägst utan morgondagen
+    var step = niceStep(Math.max(max, 0) - Math.min(min, 0) || 1);
+    var lo = Math.min(0, Math.floor(min / step) * step), hi = Math.max(step, Math.ceil(max / step) * step);
+    var y = function (v) { return T + ph * (hi - v) / (hi - lo); };
+    var x = function (i) { return L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)); };
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true" });
 
+    var grid = svgEl("g", { "class": "pg-grid" });
     for (var g = lo; g <= hi + 1e-9; g += step) {
-      var gy = y(g);
-      svg.appendChild(svgEl("line", { x1: PL, x2: W - PR, y1: gy, y2: gy, "class": g === 0 ? "lc-base" : "lc-grid" }));
-      svg.appendChild(svgEl("text", { x: PL - 6, y: gy + 3.5, "class": "lc-ax", "text-anchor": "end" }, Math.round(g)));
+      grid.append(svgEl("line", { x1: L, x2: W - R, y1: y(g), y2: y(g), "class": g === 0 ? "pg-zero" : "" }),
+        svgEl("text", { x: W, y: y(g) + 4, "text-anchor": "end" }, g));
     }
+    svg.appendChild(grid);
 
     var pts = items.map(function (it, i) { return [x(i), y(it.v)]; });
-    var base = y(Math.max(lo, 0));
-    // Tona bara in vid första visningen eller nytt elområde – inte när grafen ritas om.
-    var anim = el._key !== opt.key;
+    // Rita bara fram linjen vid första visningen eller nytt elområde – inte när grafen ritas om.
+    var plot = svgEl("g", { "class": "pg-plot" + (el._key !== opt.key ? " pg-anim" : "") });
     el._key = opt.key;
-    var plot = svgEl("g", { "class": "lc-plot" + (anim ? " lc-anim" : "") });
-    plot.appendChild(svgEl("path", { d: smooth(pts) + "L" + pts[n - 1][0] + "," + base + "L" + pts[0][0] + "," + base + "Z", fill: "url(#" + id + ")" }));
-    var main = opt.future ? pts.slice(0, -1) : pts;
-    if (main.length > 1) plot.appendChild(svgEl("path", { d: smooth(main), "class": "lc-line" }));
-    if (opt.future && n > 1) {
-      plot.appendChild(svgEl("path", { d: smooth(pts.slice(-2)), "class": "lc-line lc-dash" }));
-      plot.appendChild(svgEl("circle", { cx: pts[n - 1][0], cy: pts[n - 1][1], r: 4, "class": "lc-fut" }));
-    }
+    if (nowI > 0) plot.appendChild(svgEl("path", { d: smooth(pts.slice(0, nowI + 1)), "class": "pg-line pg-line-grey" }));
+    if (nowI < n - 1) plot.appendChild(svgEl("path", { d: smooth(pts.slice(nowI)), "class": "pg-line pg-line-grey pg-dash" }));
     svg.appendChild(plot);
+    svg.appendChild(svgEl("circle", { cx: pts[nowI][0], cy: pts[nowI][1], r: 4.5, "class": "pg-dot" }));
 
-    // Snittlinje
-    var ay = y(avg);
-    svg.appendChild(svgEl("line", { x1: PL, x2: W - PR, y1: ay, y2: ay, "class": "lc-avg" }));
-    function pill(cx, cy, text, cls) {
-      var w = text.length * 6.3 + 14;
-      cx = Math.max(PL + w / 2, Math.min(W - PR - w / 2, cx));
-      var gp = svgEl("g", { "class": "lc-pill " + cls });
-      gp.append(svgEl("rect", { x: cx - w / 2, y: cy - 8, width: w, height: 16, rx: 8 }),
-        svgEl("text", { x: cx, y: cy + 3.8, "text-anchor": "middle" }, text));
-      svg.appendChild(gp);
-      return [cx - w / 2, cx + w / 2];
-    }
-    pill(PL + 30, ay, "snitt " + Math.round(avg), "avg");
+    var iMax = core.indexOf(Math.max.apply(null, core)), iMin = core.lastIndexOf(Math.min.apply(null, core));
+    if (iMin !== iMax) [[iMin, 17], [iMax, -10]].forEach(function (m) {
+      var px = pts[m[0]][0], py = pts[m[0]][1], tx = Math.max(L + 10, Math.min(W - R - 12, px)), ty = py + m[1];
+      if (m[1] > 0 && ty > T + ph - 3) ty = py - 10; // nära botten: siffran ovanför i stället
+      if (m[0] !== nowI) svg.appendChild(svgEl("circle", { cx: px, cy: py, r: 3, "class": "pg-mm-dot" }));
+      svg.appendChild(svgEl("text", { x: tx, y: ty, "text-anchor": "middle", "class": "pg-mm" }, Math.round(items[m[0]].v)));
+    });
 
-    var iMax = core.indexOf(cMax), iMin = core.lastIndexOf(cMin);
-    svg.appendChild(svgEl("circle", { cx: pts[iMax][0], cy: pts[iMax][1], r: 4.5, "class": "lc-dot high" }));
-    svg.appendChild(svgEl("circle", { cx: pts[iMin][0], cy: pts[iMin][1], r: 4.5, "class": "lc-dot low" }));
-    pill(pts[iMax][0], pts[iMax][1] - 15, Math.round(cMax) + " öre", "high");
-    pill(pts[iMin][0], Math.min(pts[iMin][1] + 17, H - PB + 4), Math.round(cMin) + " öre", "low");
-
+    var axis = svgEl("g", { "class": "pg-axis" });
     var lastRight = -1e9, endLeft = W;
     var lastLabel = label(items[n - 1], n - 1);
     if (lastLabel) endLeft = x(n - 1) - lastLabel.length * 6.4 - 8;
@@ -169,38 +148,38 @@
       var w = t.length * 6.4, left = anchor === "start" ? x(i) : anchor === "end" ? x(i) - w : x(i) - w / 2;
       if (i < n - 1 && (left < lastRight + 8 || left + w > endLeft)) return; // krockar
       lastRight = left + w;
-      var last = opt.future && i === n - 1;
-      svg.appendChild(svgEl("text", { x: x(i), y: H - 12, "class": "lc-x" + (last ? " fut" : ""), "text-anchor": anchor }, t));
+      axis.appendChild(svgEl("text", { x: x(i), y: H - 6, "text-anchor": anchor }, t));
     });
+    svg.appendChild(axis);
 
-    // Markör och ruta vid tryck/hovring
-    var cursor = svgEl("line", { y1: PT - 6, y2: H - PB, "class": "lc-cur" });
-    var cdot = svgEl("circle", { r: 5, "class": "lc-cdot" });
-    cursor.style.display = cdot.style.display = "none";
+    // Visare som följer fingret/musen. Priset och dagen visas i rubriken.
+    var cursor = svgEl("line", { y1: T, y2: T + ph, "class": "pg-guide", visibility: "hidden" });
+    var cdot = svgEl("circle", { r: 5, "class": "pg-mark", visibility: "hidden" });
     svg.append(cursor, cdot);
-    var tip = document.createElement("div");
-    tip.className = "lc-tip"; tip.hidden = true;
-    el.style.position = "relative";
-    el.append(svg, tip);
+    var head = document.createElement("p"), hk = document.createElement("span"), hv = document.createElement("strong");
+    head.className = "pg-head";
+    head.append(hk, hv);
+    el.append(head, svg);
+    function setHead(name, v) { hk.textContent = name; hv.textContent = ore(v); }
+    function hide() {
+      setHead(opt.now(items[nowI]), items[nowI].v);
+      cursor.setAttribute("visibility", "hidden"); cdot.setAttribute("visibility", "hidden");
+    }
+    hide();
     function show(clientX) {
       var r = svg.getBoundingClientRect();
       var px = (clientX - r.left) * W / r.width;
-      var i = Math.max(0, Math.min(n - 1, Math.round((px - PL) / (W - PL - PR) * (n - 1))));
+      var i = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1))));
       cursor.setAttribute("x1", pts[i][0]); cursor.setAttribute("x2", pts[i][0]);
       cdot.setAttribute("cx", pts[i][0]); cdot.setAttribute("cy", pts[i][1]);
-      cursor.style.display = cdot.style.display = "";
-      tip.innerHTML = "";
-      var s = document.createElement("span"); s.textContent = items[i].title + (opt.future && i === n - 1 ? " (imorgon)" : "");
-      var b = document.createElement("strong"); b.textContent = ore(items[i].v) + "/kWh";
-      tip.append(s, b);
-      tip.hidden = false;
-      var left = pts[i][0] / W * r.width;
-      tip.style.left = Math.max(0, Math.min(r.width - tip.offsetWidth, left - tip.offsetWidth / 2)) + "px";
+      cursor.setAttribute("visibility", "visible"); cdot.setAttribute("visibility", "visible");
+      var name = items[i].title + (i > nowI ? " (imorgon)" : "");
+      setHead(name.charAt(0).toUpperCase() + name.slice(1), items[i].v);
     }
-    function hide() { cursor.style.display = cdot.style.display = "none"; tip.hidden = true; }
     svg.addEventListener("pointermove", function (e) { show(e.clientX); });
     svg.addEventListener("pointerdown", function (e) { show(e.clientX); });
-    svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") hide(); });
+    svg.addEventListener("pointerleave", hide); // även när fingret släpper
+    svg.addEventListener("pointercancel", hide);
     el._w = el.clientWidth;
   }
   var resizeT;
@@ -249,7 +228,7 @@
       if (i === days.length - 1) return future ? "imorgon" : day + " " + MON[Number(p[1]) - 1];
       if (future && i === days.length - 2) return "";
       return (days.length - 1 - i) % 6 === 0 ? (day <= 6 ? day + " " + MON[Number(p[1]) - 1] : String(day)) : "";
-    }, { future: future, key: area });
+    }, { future: future, key: area, now: function (d) { return d.k === today() ? "Idag" : d.title; } });
     $("days-note").textContent = "Dygnets snittpris i öre/kWh " + (vat ? "inkl. moms" : "exkl. moms") +
       ", utan nätavgift, energiskatt och elhandlarens påslag. Snittet gäller " + past[0].title + "–" + past[past.length - 1].title + "." +
       (future ? " Streckad sista bit: imorgon, som inte är inräknad." : "");
@@ -274,7 +253,7 @@
       var mo = Number(x.k.slice(5));
       if (i === last24.length - 1) return MON[mo - 1] + " " + x.k.slice(2, 4);
       return mo === 1 ? "jan " + x.k.slice(2, 4) : (mo % 3 === 1 ? MON[mo - 1] : "");
-    }, { key: area });
+    }, { key: area, now: function (m) { var t = MONTHS[Number(m.k.slice(5)) - 1]; return t.charAt(0).toUpperCase() + t.slice(1) + (m.k === tm ? " hittills" : ""); } });
 
     // Tabeller: alla områden, markera valt område
     var t = today();
