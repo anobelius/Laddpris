@@ -809,13 +809,12 @@ written.push(page({
         <span id="hero-car-name"></span>
       </a>
       <section class="car-facts" id="car-facts" aria-labelledby="car-facts-name" hidden>
-        <h2 class="car-facts-head"><span id="car-facts-logo"></span><span id="car-facts-name"></span></h2>
+        <h2 class="car-facts-head"><span id="car-facts-logo"></span><a id="car-facts-name" href="bilar.html"></a></h2>
         <div class="fact-grid">
           <div class="card fact"><span>Batteri</span><strong id="car-facts-kwh"></strong><small>användbar kapacitet</small></div>
           <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil"></strong><small id="car-facts-mil-note">blandad körning</small></div>
           <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range"></strong><small>fullt batteri</small><small id="car-facts-range-soc" hidden></small><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
         </div>
-        <p class="car-facts-more go"><a id="car-facts-link" href="bilar.html">Mer om bilen →</a></p>
       </section>
     </section>
 

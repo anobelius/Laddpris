@@ -494,9 +494,7 @@
     if (logo) $("car-facts-logo").appendChild(logo);
     $("car-facts-name").textContent = c.brand + " " + c.model;
     setUnit($("car-facts-kwh"), "ca " + num(c.kwh), "kWh");
-    var a = $("car-facts-link");
-    a.href = "ladda-" + c.id;
-    a.textContent = "Mer om " + c.brand + " " + c.model + " →";
+    $("car-facts-name").href = "ladda-" + c.id;
   }
   // Förbrukning och räckvidd i faktarutorna (startsidan och bilsidorna) följer vinterläget.
   // Batteriet är detsamma: kylan räknas som högre förbrukning, som i resten av kalkylatorn.
