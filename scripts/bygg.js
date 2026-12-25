@@ -813,12 +813,7 @@ written.push(page({
       <section class="car-facts" id="car-facts" aria-labelledby="car-facts-name" hidden>
         <p class="car-pick">Vald bil</p>
         <h2 class="car-facts-head"><span id="car-facts-logo"></span><a id="car-facts-name" href="bilar.html"></a></h2>
-        <dl class="car-specs">
-          <div><dt>Räckvidd</dt><dd id="car-facts-range"></dd></div>
-          <div><dt>Batteri</dt><dd id="car-facts-kwh"></dd></div>
-          <div><dt>Förbrukning</dt><dd id="car-facts-mil"></dd></div>
-        </dl>
-        <p class="car-specs-note"><span id="car-facts-mil-note"></span> <span id="car-facts-range-soc" hidden></span> <a id="car-facts-range-note" href="elbil-vinter.html">Kortare vintertid</a></p>
+        ${carSpecs(null)}
       </section>
     </section>
 
@@ -898,7 +893,6 @@ for (const c of CARS) {
   const name = carName(c);
   const e2080 = (c.kwh * 0.6) / LOSS;
   const eFull = c.kwh / LOSS;
-  const range = c.kwh / c.mil;
   const perMil = (p) => (c.mil / LOSS) * p;
   const pBox = carPower(11, c);
   const kwTxt = (v) => fmt(v, v % 1 ? 1 : 0) + "\u00a0kW";
@@ -945,16 +939,12 @@ for (const c of CARS) {
     <section class="intro intro-car">
       <p class="eyebrow">${brandLabel(c.brand)}</p>
       <h1>Vad kostar det att ladda en ${name}?</h1>
+      <p><span class="intro-how">Välj elområde och laddnivå. </span>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
 ${c.bild ? `      ${carImg(c, false, `class="car-img" style="view-transition-name:bil-${c.id}" alt="${esc(name)}" fetchpriority="high"`)}
       ${AI_NOTE}
-` : ""}      <p><span class="intro-how">Välj elområde och laddnivå. </span>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
+` : ""}      ${carSpecs(c)}${c.prel ? `
+      <p class="car-specs-note">Bilen har inte börjat levereras. Uppgifterna är preliminära, och förbrukning och räckvidd är uppskattade.</p>` : ""}
     </section>
-    <div class="fact-grid">
-      <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} <i>kWh</i></strong><small>användbar kapacitet</small></div>
-      <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil">ca ${c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} <i>kWh/mil</i></strong><small id="car-facts-mil-note">blandad körning</small></div>
-      <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range">ca ${fmt(range)} <i>mil</i></strong><small>fullt batteri</small><small id="car-facts-range-soc">ca ${fmt(c.kwh * 0.8 / c.mil)} mil vid 80\u00a0%</small><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
-    </div>${c.prel ? `
-    <p class="hint">Bilen har inte börjat levereras. Uppgifterna är preliminära, och förbrukning och räckvidd är uppskattade.</p>` : ""}
 
     ${calculator(null)}
 
@@ -1433,6 +1423,18 @@ if (HIST) {
     <p class="hint">Snittpriserna är beräknade från spotpriserna hos <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Varje dygn räknas lika i månads- och årssnittet. Det du betalar beror på ditt elavtal, nätavgift och energiskatt.</p>
   </main>`
   }));
+}
+
+// Bilens tre siffror. Startsidan fyller i dem med app.js (c = null), bilsidorna har värdena från början.
+function carSpecs(c) {
+  const v = (n, u) => c ? `${n} <i>${u}</i>` : "";
+  const mil = c && c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+  return `<dl class="car-specs">
+          <div><dt>Räckvidd</dt><dd id="car-facts-range">${c ? v(fmt(c.kwh / c.mil), "mil") : ""}</dd></div>
+          <div><dt>Batteri</dt><dd id="car-facts-kwh">${c ? v(c.kwh.toLocaleString("sv-SE"), "kWh") : ""}</dd></div>
+          <div><dt>Förbrukning</dt><dd id="car-facts-mil">${v(mil, "kWh/mil")}</dd></div>
+        </dl>
+        <p class="car-specs-note"><span id="car-facts-mil-note">${c ? "Cirkavärden vid blandad körning." : ""}</span> <span id="car-facts-range-soc"${c ? "" : " hidden"}>${c ? `${fmt(c.kwh * 0.8 / c.mil)}\u00a0mil vid\u00a080\u00a0%.` : ""}</span> <a id="car-facts-range-note" href="elbil-vinter.html">Kortare vintertid</a></p>`;
 }
 
 // Tecknad bil som visas innan någon bil är vald. Samma vinkel, storlek och plats som bilbilderna i bilder/

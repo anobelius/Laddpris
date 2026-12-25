@@ -504,18 +504,14 @@
     var c = findCar(s.car), w = winterOf(s);
     if (!c || !$("car-facts-mil")) return;
     var range = num(c.kwh / c.mil, 0);
-    // På startsidan står "Cirkavärden" en gång under siffrorna, på bilsidorna "ca" vid varje siffra.
-    var start = !!$("car-facts"), ca = start ? "" : "ca ";
-    setUnit($("car-facts-mil"), ca + mil12(c.mil * useFactor(s)), "kWh/mil");
-    $("car-facts-mil-note").textContent = start
-      ? "Cirkavärden " + (w ? "i " + w.name + " vinter." : "vid blandad körning.")
-      : w ? w.name + " vinter" : "blandad körning";
-    setUnit($("car-facts-range"), ca + num(c.kwh / (c.mil * useFactor(s)), 0), "mil");
-    // Räckvidden gäller fullt batteri. Raden under visar hur långt man kommer på den valda laddnivån.
+    setUnit($("car-facts-mil"), mil12(c.mil * useFactor(s)), "kWh/mil");
+    $("car-facts-mil-note").textContent = "Cirkavärden " + (w ? "i " + w.name + " vinter." : "vid blandad körning.");
+    setUnit($("car-facts-range"), num(c.kwh / (c.mil * useFactor(s)), 0), "mil");
+    // Räckvidden gäller fullt batteri. Texten under visar hur långt man kommer på den valda laddnivån.
     var soc = $("car-facts-range-soc"), part = s.to > 0 && s.to < 100;
     soc.hidden = !part;
-    if (part) soc.textContent = ca + num(c.kwh * s.to / 100 / (c.mil * useFactor(s)), 0) + (start ? "\u00a0mil vid\u00a0" : " mil vid ") + num(s.to, 0) + "\u00a0%" + (start ? "." : "");
-    $("car-facts-range-note").textContent = w ? ca + range + " mil utan vinter" : start ? "Kortare vintertid" : "kortare vintertid";
+    if (part) soc.textContent = num(c.kwh * s.to / 100 / (c.mil * useFactor(s)), 0) + "\u00a0mil vid\u00a0" + num(s.to, 0) + "\u00a0%.";
+    $("car-facts-range-note").textContent = w ? range + " mil utan vinter" : "Kortare vintertid";
   }
 
   // Laddeffekt med hänsyn till bilen. Laddboxens val: 2,3/3,7/7,4 kW är 1-fas,

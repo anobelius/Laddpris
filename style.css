@@ -497,17 +497,10 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 
 /* Bilsidor */
 /* Bilens uppgifter: en ruta med tre kolumner och tunna linjer emellan */
-.fact-grid { display: grid; grid-template-columns: repeat(3, 1fr); margin: 8px 0 0; padding: 18px 4px; border-radius: var(--radius); background: var(--card); }
-.fact-grid .card { margin: 0; padding: 0 8px; display: flex; flex-direction: column; align-items: center; text-align: center; border-radius: 0; background: none; }
-.fact-grid .card + .card { border-left: 1px solid var(--line); }
-.fact span { font-size: .78rem; color: var(--muted); font-weight: 600; }
-.fact strong { font-size: 1.6rem; line-height: 1.15; margin: 4px 0 3px; letter-spacing: -.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.fact strong i { display: block; font-style: normal; font-size: .85rem; letter-spacing: 0; }
-@media (max-width: 350px) { .fact strong { font-size: 1.35rem; } }
-.fact small { font-size: .75rem; color: var(--muted); }
 /* Startsidan: fakta om den valda bilen */
 .car-facts { margin: 22px 0 0; }
-/* Startsidan: bilens tre siffror fritt under bilden, utan ruta. */
+/* Bilens tre siffror fritt under bilden, utan ruta. */
+.intro-car > .car-specs { margin-top: 22px; }
 .car-specs { display: grid; grid-template-columns: auto auto auto; justify-content: space-evenly; margin: 0; text-align: center; }
 .car-specs div { display: flex; flex-direction: column-reverse; }
 .car-specs dt { margin-top: 5px; font-size: .8rem; color: var(--muted); }
@@ -1358,7 +1351,7 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
 
 /* Den som har sparade val: kalkylatorn visas när app.js har fällt ihop inställningarna och satt in bilen (.klar),
    så att innehållet inte hoppar. Efter en sekund visas den ändå. */
-.ater:not(.klar) main:has(#hero-car) { visibility: hidden; animation: visa-anda 0s 1s forwards; }
+.ater:not(.klar) :is(main:has(#hero-car), main[data-car]) { visibility: hidden; animation: visa-anda 0s 1s forwards; }
 @keyframes visa-anda { to { visibility: visible; } }
 
 /* Mjuka övergångar mellan sidorna. Bilen har samma view-transition-name (bil-<id>) i Alla elbilar och på
