@@ -4,6 +4,8 @@
   --text: #1d1d1f;
   --muted: #66666b;
   --line: #e5e5ea;
+  --track: #dcdce1;
+  --pill: #fff; /* den valda delen i segmentknapparna */
   --fill: #f5f5f7; /* ytor inuti rutorna: fält, brickor och knappar */
   --brand: #0f766e;
   --brand-dark: #0b5952;
@@ -25,6 +27,8 @@ html[data-theme="dark"] {
     --text: #f5f5f7;
     --muted: #a1a1a6;
     --line: #38383a;
+    --track: #48484a;
+    --pill: #5a5a5e;
     --fill: #2c2c2e;
     --brand: #2dd4bf;
     --brand-dark: #5eead4;
@@ -80,7 +84,7 @@ a { color: var(--brand); }
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
 }
-@media (prefers-reduced-transparency: reduce) { .site-header { background: var(--card); } }
+@media (prefers-reduced-transparency: reduce) { .site-header, .site-menu { background: var(--card); } }
 .header-inner {
   display: flex;
   align-items: center;
@@ -248,7 +252,20 @@ input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
 .car-suggest .sug-other { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 8px 8px; color: var(--brand-text, var(--brand)); font-weight: 600; }
 #car[hidden] { display: none; }
 
-input[type="range"] { width: 100%; accent-color: var(--brand); min-height: 32px; }
+/* Reglage: tunn linje och stor vit knopp. --p (0–1) sätts i app.js och styr den gröna delen. */
+input[type="range"] {
+  --fyll: calc(14px + (100% - 28px) * var(--p, .5));
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 40px; margin: 0; padding: 0; background: none; cursor: pointer; touch-action: pan-y;
+}
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--brand) 0 0) 0 0 / var(--fyll) 100% no-repeat, var(--track); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
+input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--brand); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -11px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 2px 8px rgba(0, 0, 0, .2); }
+input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 2px 8px rgba(0, 0, 0, .2); }
+input[type="range"]:focus-visible { outline: 0; }
+input[type="range"]:focus-visible::-webkit-slider-thumb { outline: 3px solid var(--brand); outline-offset: 2px; }
+input[type="range"]:focus-visible::-moz-range-thumb { outline: 3px solid var(--brand); outline-offset: 2px; }
 
 .segmented {
   display: grid;
@@ -494,10 +511,10 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .car-facts-head { display: flex; align-items: center; margin: 0 0 10px; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; }
 .car-facts-head .brand-logo { display: block; height: 1.8em; margin-right: 10px; }
 /* Länkar som står ensamma på en rad: utan understrykning. Länkar inne i text behåller sin. */
-.go { margin: 14px 0 0; }
-.go a { text-decoration: none; font-weight: 500; }
+.go { margin: 6px 0 0; }
+.go a { display: inline-block; padding: 9px 0; text-decoration: none; font-weight: 500; }
 .go a:hover { text-decoration: underline; }
-.more > p.go { margin: 16px 0 0; }
+.more > p.go { margin: 8px 0 0; }
 .area-card .car-model { font-size: 1.05rem; line-height: 1.25; }
 .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table-scroll.card { padding: 6px 12px; }
@@ -717,9 +734,17 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 .intro-car .card-brand, .intro-car .eyebrow { justify-content: center; }
 .intro-car .car-img { margin: 18px auto 14px; }
 .car-img[hidden] { display: none; }
+/* Startsidan: din bil under rubriken */
+.hero-car { display: block; color: var(--text); font-weight: 600; font-size: 1.06rem; letter-spacing: -.01em; text-decoration: none; margin-bottom: 4px; }
+.hero-car .car-img { margin: 14px auto 8px; }
+.hero-car:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 16px; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero-car:not([hidden]) .car-img { animation: bil-in .8s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes bil-in { from { opacity: 0; transform: translateX(28px) scale(.97); } to { opacity: 1; transform: none; } }
+}
 .calc-photo .car-img { max-width: 290px; margin: 26px auto 0; }
-.car-thumb { flex: none; width: 88px; height: auto; }
-@media (max-width: 560px) { .car-thumb { width: 64px; } }
+.car-thumb { flex: none; width: 104px; height: auto; }
+@media (max-width: 560px) { .car-thumb { width: 84px; } }
 /* Alla elbilar: en rad per märke som fälls ut */
 .brand-list { padding: 0; overflow: hidden; }
 .brand { border-top: 1px solid var(--line); scroll-margin-top: 64px; }
@@ -738,10 +763,9 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 .brand li { border-top: 1px solid var(--line); }
 .brand li a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; color: var(--text); text-decoration: none; }
 .brand-car { flex: 1; min-width: 0; line-height: 1.3; }
-.brand-model { display: block; color: var(--brand-dark); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.brand-model { display: block; font-weight: 600; letter-spacing: -.01em; }
 .brand-cost { flex: none; text-align: right; line-height: 1.3; font-variant-numeric: tabular-nums; }
 .brand-cost small { display: block; }
-html[data-theme="dark"] .brand-model { color: var(--brand); }
 @media (hover: hover) { .brand > summary:hover, .brand li a:hover { background: var(--brand-soft); } }
 @media (max-width: 360px) { .brand > summary, .brand li a { padding-left: 12px; padding-right: 12px; gap: 9px; } .brand .car-thumb { width: 50px; } }
 @media (prefers-reduced-motion: reduce) { .brand > summary::after { transition: none; } }
@@ -781,7 +805,9 @@ html[data-theme="dark"] .brand-model { color: var(--brand); }
   overflow-y: auto; overscroll-behavior: contain;
   padding: 18px 20px 14px;
   background: var(--card);
-  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--card) 95%, transparent);
+  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   border-radius: var(--radius);
   box-shadow: 0 10px 40px rgba(16, 24, 22, .18);
   z-index: 20;
@@ -1378,3 +1404,32 @@ html[data-theme="dark"] .ls-tag.fast-txt { color: #fdba74; }
 .power-cap { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--brand) 9%, transparent); font-size: .9rem; color: var(--text); }
 .power-cap[hidden] { display: none; }
 .power-cap strong { color: var(--brand-dark); }
+
+/* Elavtal och vinter: en gemensam grå skena där den valda delen är en vit bricka som glider. */
+.settings-panel .segmented:not(.power-seg) { gap: 0; padding: 3px; border-radius: 14px; background: var(--fill); }
+.settings-panel .segmented:not(.power-seg) span { background: transparent; border-color: transparent; border-radius: 11px; }
+.settings-panel .segmented:not(.power-seg) input:checked + span { background: var(--pill); color: var(--text); }
+@supports selector(:has(a)) {
+  .settings-panel .segmented:not(.power-seg) input:checked + span { background: transparent; }
+  .settings-panel .segmented:not(.power-seg)::before {
+    top: 3px; bottom: 3px; left: calc(3px + var(--idx, 0) * (100% - 6px) / var(--n, 4)); width: calc((100% - 6px) / var(--n, 4));
+    border: 0; border-radius: 11px; background: var(--pill); box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
+  }
+}
+html[data-theme="dark"] .segmented:not(.power-seg) input:checked + span small { color: #e5e5ea; }
+
+/* Rutorna glider mjukt på plats när man skrollar. Bara flytt, ingen genomskinlighet, så att texten alltid går att läsa.
+   Webbläsare utan stöd visar allt stilla som förut. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    #results > .card, #results > .result-grid, .car-facts, .more > h2 { /* inget som kan glida över en länk */
+      animation: rutan-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%;
+    }
+    @keyframes rutan-in { from { transform: translateY(44px) scale(.965); } to { transform: none; } }
+  }
+}
+
+/* Den som har sparade val: kalkylatorn visas när app.js har fällt ihop inställningarna och satt in bilen (.klar),
+   så att innehållet inte hoppar. Efter en sekund visas den ändå. */
+.ater:not(.klar) main:has(#settings) { visibility: hidden; animation: visa-anda 0s 1s forwards; }
+@keyframes visa-anda { to { visibility: visible; } }

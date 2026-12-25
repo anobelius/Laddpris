@@ -432,6 +432,20 @@
     img.src = src;
   }
 
+  // Startsidan: den valda bilen stort under rubriken när inställningarna är ihopfällda.
+  function renderHero() {
+    var a = $("hero-car");
+    if (!a) return;
+    var c = findCar($("car").value);
+    var on = !!(c && c.bild) && form.classList.contains("collapsed");
+    a.hidden = !on;
+    a.closest(".intro").classList.toggle("intro-car", on);
+    if (!on) return;
+    setCarImg($("hero-car-img"), c);
+    a.href = "ladda-" + c.id;
+    $("hero-car-name").textContent = c.brand + " " + c.model;
+  }
+
   // Ingen bil vald än: visa en bilkontur. När en bil är vald visas dess bild, om det finns en.
   function renderPhoto() {
     var fig = $("car-photo");
@@ -959,14 +973,18 @@
     // Elområdet fälls ihop tillsammans med bilen – utom på elområdessidorna, som handlar om området.
     $("area-card").hidden = c && !document.querySelector("[data-area]");
     $("settings-edit").setAttribute("aria-expanded", String(!c));
+    renderHero();
     if (currentSlots) render();
   }
 
   function render() {
     renderPhoto();
+    renderHero();
     var s = readSettings();
     renderCarFacts();
     renderCarUse(s);
+    $("from").style.setProperty("--p", s.from / 100); // den gröna delen av reglaget
+    $("to").style.setProperty("--p", s.to / 100);
     $("from-out").textContent = s.from + " %";
     $("to-out").textContent = s.to + " %";
     $("soc-hint").textContent = "Batteriets laddnivå i procent, som bilen visar." +
@@ -1986,6 +2004,7 @@
   var askWinter = location.hash === "#vinter";
   if (askWinter) { $("winter").checked = true; startCollapsed = false; }
   setCollapsed(startCollapsed);
+  document.documentElement.classList.add("klar"); // visar sidan för den som har sparade val, se .ater i style.css
   if (askWinter) addEventListener("load", function () {
     setTimeout(function () { $("vinter").scrollIntoView({ block: "center" }); }, 50);
     // Ta bort #vinter ur adressen så att en omladdning inte slår på vintern igen.
@@ -2027,6 +2046,8 @@
     b.addEventListener("click", function () {
       setCollapsed(true);
       $("settings-edit").focus({ preventScroll: true });
+      // Startsidan: visa bilen högst upp.
+      if ($("hero-car") && !$("hero-car").hidden) { scrollTo(0, 0); return; }
       var top = $("settings-summary").getBoundingClientRect().top;
       if (top < 64 || top > innerHeight - 80) $("settings-summary").scrollIntoView({ block: "center" });
     });
