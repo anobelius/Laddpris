@@ -11,8 +11,6 @@ const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://www.elladda.nu";
-// Transportstyrelsens egen, kostnadsfria sökning på fordonsuppgifter (besökaren söker själv).
-const TS_LOOKUP = "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordons-agaruppgift/sok-fordons-och-agaruppgifter/";
 const NAME = "Elladda.nu";
 const UPDATED = new Date().toISOString().slice(0, 10);
 // Senast uppdaterad på guiderna: ändra datumet när innehållet (regler, priser, fakta) ses över.
@@ -485,7 +483,7 @@ function areaPicker(selected, ownVat, day) {
             </div>
             <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}${mapGlow("am", "data-area-glow")}</svg>
           </div>
-          ${ownVat ? "" : `<label class="check area-vat" hidden><input type="checkbox" id="area-vat" checked> Visa elområdenas priser inkl. moms</label>`}
+          ${ownVat ? "" : `<label class="toggle check area-vat" hidden><span>Visa elområdenas priser inkl. moms</span><input type="checkbox" role="switch" id="area-vat" checked></label>`}
           <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
 }
 
@@ -535,7 +533,6 @@ function calculator(area, carFacts) {
           <select id="car" name="car" hidden aria-hidden="true" tabindex="-1"></select>
           <p class="hint" id="car-search-status" role="status" aria-live="polite"></p>
           <span class="visually-hidden" id="car-chosen-sr" role="status" aria-live="polite"></span>
-          <p class="hint">Osäker på vilken version du har? <a href="${TS_LOOKUP}" target="_blank" rel="noopener">Sök på ditt registreringsnummer hos Transportstyrelsen</a> <span aria-hidden="true">↗</span></p>
           <figure class="calc-photo" id="car-photo" hidden>
             ${CAR_OUTLINE("car-outline")}
             <img id="car-photo-img" class="car-img" width="600" height="250" alt="" hidden>
@@ -598,7 +595,7 @@ function calculator(area, carFacts) {
           <div class="custom-power" id="custom-power-field" hidden>
             <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
             <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
-            <label class="check"><input type="checkbox" id="power-dc" name="power-dc"> Laddboxen ger likström (DC)</label>
+            <label class="toggle check"><span>Laddboxen ger likström (DC)</span><input type="checkbox" role="switch" id="power-dc" name="power-dc"></label>
             <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger, upp till vad bilen klarar i snitt.</small>
           </div>
           <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning.html">Räkna på snabbladdning →</a></small>
@@ -1134,7 +1131,7 @@ written.push(page({
           <span class="label" id="area-label">Elområde</span>
           ${areaPicker("SE3", true, "tomorrow")}
         </div>
-        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priserna inkl. moms</label>
+        <label class="toggle check"><span>Visa priserna inkl. moms</span><input type="checkbox" role="switch" id="vat" name="vat" checked></label>
       </form>
     </section>
 
@@ -1370,7 +1367,7 @@ if (HIST) {
           <span class="label" id="area-label">Elområde</span>
           ${areaPicker("SE3", true)}
         </div>
-        <label class="check"><input type="checkbox" id="vat" name="vat" checked> Visa priserna inkl. moms</label>
+        <label class="toggle check"><span>Visa priserna inkl. moms</span><input type="checkbox" role="switch" id="vat" name="vat" checked></label>
       </form>
     </section>
 
@@ -1463,8 +1460,7 @@ function CAR_OUTLINE(id) {
   ];
   const wheel = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/><ellipse cx="${x - 9}" cy="${y - 2}" rx="${Math.round(rx * .6)}" ry="${Math.round(ry * .68)}"/>`;
   return `<svg class="car-outline"${id ? ` id="${id}"` : ""} viewBox="0 0 1200 500" aria-hidden="true" focusable="false">` +
-    lines.map((d) => `<path d="${d}"/>`).join("") + wheel(204, 356, 69, 90) + wheel(703, 374, 82, 97) +
-    `<path class="ev-bolt" d="M506 218L466 290H496L484 344L530 268H498Z"/></svg>`;
+    lines.map((d) => `<path d="${d}"/>`).join("") + wheel(204, 356, 69, 90) + wheel(703, 374, 82, 97) + "</svg>";
 }
 // Ruta som ber besökaren välja bil (räknarna på guidesidorna).
 function pickBox(id, text) {
@@ -1892,7 +1888,7 @@ written.push(page({
             <option value="22">22 kW</option>
           </select>
         </div>
-        <label class="check" style="grid-column: 1 / -1"><input type="checkbox" id="ef-night" checked> Nattimmar räknas till halva effekten</label>
+        <label class="toggle check" style="grid-column: 1 / -1"><span>Nattimmar räknas till halva effekten</span><input type="checkbox" role="switch" id="ef-night" checked></label>
       </form>
       <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista.</p>
       <ul class="cmp-rows" id="ef-rows"></ul>

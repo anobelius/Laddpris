@@ -309,8 +309,6 @@ input[type="range"]:focus-visible { outline: 3px solid var(--brand); outline-off
 }
 .advanced[open] summary { margin-bottom: 12px; }
 .advanced .field-row { margin-bottom: 12px; }
-.check { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .95rem; }
-.check input { width: 18px; height: 18px; accent-color: var(--brand); }
 
 /* Status */
 .status:empty { display: none; }
@@ -1153,7 +1151,6 @@ html[data-theme="dark"] .num-down { animation-name: num-down-dark; }
 /* Dagens lägsta/snitt/högsta under diagrammet, i samma kort */
 .stats-sub { margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .95rem; }
 /* Blixten på den tecknade bilen */
-.car-outline .ev-bolt { stroke: var(--brand); }
 
 /* Kortet "Laddning": knappar för laddeffekt, fält med enhet och reglage */
 .settings-title { margin: 0; font-size: 1.05rem; }
@@ -1167,17 +1164,23 @@ html[data-theme="dark"] .num-down { animation-name: num-down-dark; }
 .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-weight: 600; cursor: pointer; }
 .toggle:last-child { border-bottom: 0; padding-bottom: 0; }
 .toggle small { margin-left: 4px; color: var(--muted); font-weight: 400; font-size: .85rem; }
+/* Reglage som på iPhone: vit knopp som glider, Apples systemgröna när det är på. Knoppen sträcks lite vid tryck. */
 .toggle input {
-  appearance: none; -webkit-appearance: none; flex: none; position: relative; margin: 0;
-  width: 44px; height: 26px; border-radius: 13px; background: var(--line); cursor: pointer;
-  transition: background .25s;
+  appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 51px; height: 31px; margin: 0;
+  border-radius: 999px; background: #e9e9eb; cursor: pointer; transition: background .3s; -webkit-tap-highlight-color: transparent;
 }
 .toggle input::after {
-  content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .25s ease;
+  content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 999px; background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16); transition: left .35s cubic-bezier(.3, 1.2, .4, 1), width .25s;
 }
-.toggle input:checked { background: var(--brand); }
-.toggle input:checked::after { transform: translateX(18px); }
+.toggle input:checked { background: #34c759; }
+.toggle input:checked::after { left: 22px; }
+.toggle:active input::after { width: 32px; }
+.toggle:active input:checked::after { left: 17px; }
+html[data-theme="dark"] .toggle input { background: #39393d; }
+html[data-theme="dark"] .toggle input:checked { background: #30d158; }
+.toggle.check { min-height: 44px; margin-top: 8px; padding: 6px 0; border: 0; font-size: .95rem; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .toggle input, .toggle input::after { transition: none; } }
 .toggle input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .contract-seg { --n: 3; }
 .winter-seg { --n: 3; }
