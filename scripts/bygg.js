@@ -487,12 +487,6 @@ function areaPicker(selected, ownVat, day) {
           <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
 }
 
-// Sverigekartan i de ihopfällda inställningarna; app.js markerar valt elområde.
-function ssMap() {
-  const paths = Object.keys(AREAS).map((a) => `<path id="ss-${a}" data-ss-area="${a}" d="${AREA_MAP.d[a]}"/>`).join("");
-  return `<svg class="ss-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}${mapGlow("ss", "data-ss-area")}</svg>`;
-}
-
 // carFacts: rutan med den valda bilens logga och fakta (bara startsidan; bilsidorna har den högst upp).
 function calculator(area, carFacts) {
   return `<section class="calc-settings" aria-labelledby="settings-title">
@@ -516,7 +510,6 @@ function calculator(area, carFacts) {
             <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="area-card car-card">Ändra</button>
           </div>
           <div class="ss-body">
-            <button type="button" class="ss-mapbtn" data-goto="area-card" aria-label="Byt elområde">${ssMap()}</button>
             <div class="ss-chips" id="settings-summary-text"></div>
           </div>
         </div>
