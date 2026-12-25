@@ -458,6 +458,7 @@
     if (fig.hidden) return;
     fig.querySelector(".car-outline").toggleAttribute("hidden", !!id);
     setCarImg($("car-photo-img"), c);
+    $("car-photo-ai").hidden = !(c && c.bild);
   }
 
   // Startsidan: den valda bilens logga, batteri, förbrukning och räckvidd – samma siffror som på bilens sida.
