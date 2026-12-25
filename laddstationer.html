@@ -33,21 +33,12 @@
         var b = document.querySelector(".theme-toggle");
         if (b) b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
       }
-      // Safari på iPhone (iOS 26) färgar toppen av skärmen efter sidan men behåller den gamla färgen när läget
-      // byts. Ett nytt sidhuvud, en exakt kopia, får Safari att läsa av färgen igen. Menyn förblir öppen.
-      var topT;
+      // Safari på iPhone (iOS 26) färgar fältet med klockan efter det som ligger överst på sidan. Den genomskinliga
+      // toppen läses bara av en gång, så .topp-farg i style.css ligger över den med en hel färg. En ny kopia vid
+      // byte av läge får Safari att läsa av färgen igen.
       function retint() {
-        clearTimeout(topT);
-        topT = setTimeout(function () {
-          var h = document.querySelector(".site-header"), m = document.getElementById("site-menu");
-          if (!h || !m) return;
-          var y = m.scrollTop, f = h.contains(document.activeElement) && document.activeElement.classList.contains("theme-toggle");
-          m.style.animation = "none"; // menyn ska inte studsa in en gång till
-          var n = h.cloneNode(true);
-          h.replaceWith(n);
-          m = document.getElementById("site-menu"); m.scrollTop = y;
-          if (f) n.querySelector(".theme-toggle").focus({ preventScroll: true });
-        }, 350); // när knappens reglage har glidit klart
+        var t = document.querySelector(".topp-farg");
+        if (t) t.replaceWith(t.cloneNode(false));
       }
       apply(saved() || (mq && mq.matches ? "dark" : "light"));
       if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) { apply(e.matches ? "dark" : "light"); retint(); } });
@@ -84,7 +75,6 @@
         if (!btn || !m) return;
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
-        m.style.animation = "";
         m.hidden = !open;
       }
       document.addEventListener("click", function (e) {
@@ -126,7 +116,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=64ce6b4d">
+  <link rel="stylesheet" href="style.css?v=c6b8729a">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=9ec5b480">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -135,6 +125,7 @@
   <script data-goatcounter="https://elladda.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
 <body>
+  <div class="topp-farg" aria-hidden="true"></div>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="logo-clip"><rect width="32" height="32" rx="10"/></clipPath><linearGradient id="logo-sheen" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="32" height="32" rx="10" fill="currentColor"/><g clip-path="url(#logo-clip)"><g transform="rotate(20 16 16)"><rect class="logo-sheen" x="-14" y="-8" width="12" height="48" fill="url(#logo-sheen)"/></g></g><path class="logo-wave" pathLength="1" d="M5 22.5c3 0 4-3 7-3s3.5 4.5 7 4.5 4-6 8-6" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><path class="logo-bolt" d="M18 4.5 10.2 15.6c-.3.5 0 1.1.6 1.1h4.4l-1.1 6.3c-.1.5.6.8.9.3l7.8-11.1c.3-.5 0-1.1-.6-1.1h-4.4l1.1-6.3c.1-.5-.6-.8-.9-.3z" fill="#fff"/></svg><span class="logo-name" aria-hidden="true"><span style="--i:0">E</span><span style="--i:1">l</span><span style="--i:2">l</span><span style="--i:3">a</span><span style="--i:4">d</span><span style="--i:5">d</span><span style="--i:6">a</span><span style="--i:7">.</span><span style="--i:8">n</span><span style="--i:9">u</span></span><span class="visually-hidden">Elladda.nu</span></a>
