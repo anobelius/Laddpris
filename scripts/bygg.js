@@ -1341,13 +1341,13 @@ if (HIST) {
         <div><span>Högst</span><strong id="d-max">–</strong><small id="d-max-t"></small></div>
       </div>
       <p class="summary" id="month-summary"></p>
-      <div class="lchart-wrap" id="days-chart" role="img" aria-label="Linjediagram med dygnets snittpris de senaste 30 dagarna"></div>
+      <div class="pgraf" id="days-chart" role="img" aria-label="Linjediagram med dygnets snittpris de senaste 30 dagarna"></div>
       <p class="hint" id="days-note">Dygnets snittpris i öre/kWh, utan nätavgift, energiskatt och elhandlarens påslag.</p>
     </article>
 
     <article class="card">
       <h2 id="months-title">Snittpris per månad – SE3</h2>
-      <div class="lchart-wrap" id="months-chart" role="img" aria-label="Linjediagram med snittpris per månad de senaste två åren"></div>
+      <div class="pgraf" id="months-chart" role="img" aria-label="Linjediagram med snittpris per månad de senaste två åren"></div>
       <p class="hint">De senaste 24 månaderna. Innevarande månad räknas hittills.</p>
     </article>
 

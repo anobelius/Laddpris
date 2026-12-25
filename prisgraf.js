@@ -48,9 +48,6 @@
 
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", tabindex: "0", "aria-label": opt.label || "Elpris" });
     var defs = el("defs", {}, svg);
-    var ga = el("linearGradient", { id: id + "a", x1: 0, x2: 0, y1: 0, y2: 1 }, defs);
-    el("stop", { offset: "0", "class": "pg-a0" }, ga);
-    el("stop", { offset: "1", "class": "pg-a1" }, ga);
 
     // Rutnät och prisskala
     var grid = el("g", { "class": "pg-grid" }, svg);
@@ -122,20 +119,16 @@
       return cp[cp.length - 1][1];
     }
     var plot = el("g", { "class": "pg-plot" + (opt.animate ? " pg-anim" : "") }, svg);
-    var base = y(Math.max(lo, 0)).toFixed(1);
-    var fill = d + "L" + (W - R) + " " + base + "L" + L + " " + base + "Z";
-    // Med ett laddfönster är linjen grå och bara fönstret grönt. Utan (elpriset imorgon) är hela linjen grön.
+    // Linjen är grå. Bara bästa laddfönstret är grönt.
     var bx0 = 0, bx1 = 0;
     if (opt.best) { bx0 = Math.max(L, x(opt.best.start.getTime())); bx1 = Math.min(W - R, x(opt.best.end.getTime())); }
     var hasBest = bx1 > bx0;
+    var band = hasBest ? el("rect", { x: bx0, width: Math.max(3, bx1 - bx0), rx: 4, "class": "pg-best" }, plot) : null;
+    el("path", { d: d, "class": "pg-line pg-line-grey" }, plot);
     if (hasBest) {
-      var band = el("rect", { x: bx0, width: Math.max(3, bx1 - bx0), rx: 4, "class": "pg-best" }, plot);
-      el("path", { d: d, "class": "pg-line pg-line-grey" }, plot);
       el("rect", { x: bx0, y: 0, width: Math.max(3, bx1 - bx0), height: H }, el("clipPath", { id: id + "c" }, defs));
+      el("path", { d: d, "class": "pg-line", "clip-path": "url(#" + id + "c)" }, plot);
     }
-    var green = el("g", hasBest ? { "clip-path": "url(#" + id + "c)" } : {}, plot);
-    if (!hasBest) el("path", { d: fill, fill: "url(#" + id + "a)", "class": "pg-area" }, green);
-    el("path", { d: d, "class": "pg-line" }, green);
 
     // Det som redan har varit tonas ned; "nu" markeras med linje och punkt.
     if (opt.now && opt.now > t0 && opt.now < t1) {
