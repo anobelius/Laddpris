@@ -854,39 +854,15 @@ html[data-theme="dark"] .site-menu { box-shadow: 0 10px 40px rgba(0, 0, 0, .5); 
 .menu-nav .footer-col a:hover, .menu-nav .footer-col a:focus-visible { color: var(--brand); background: none; }
 .menu-nav .footer-col h2 { margin-bottom: 2px; }
 @media (max-width: 340px) { .menu-nav { grid-template-columns: 1fr; } }
-.theme-toggle {
-  display: flex; align-items: center; gap: 10px;
-  width: 100%;
-  margin-top: 14px; padding: 12px 2px 4px;
-  border: 0; border-top: 1px solid var(--line);
-  background: none;
-  color: var(--text);
-  font: inherit; font-size: .95rem; font-weight: 600;
-  cursor: pointer;
-  text-align: left;
-}
-.theme-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
-.theme-toggle .i-moon { display: none; }
-html[data-theme="dark"] .theme-toggle .i-moon { display: block; }
-html[data-theme="dark"] .theme-toggle .i-sun { display: none; }
-/* Texten säger vilket läge som är på, som symbolen. */
-.theme-toggle .t-dark { display: none; }
-html[data-theme="dark"] .theme-toggle .t-dark { display: inline; }
-html[data-theme="dark"] .theme-toggle .t-light { display: none; }
-.theme-toggle .switch {
-  position: relative; margin-left: auto; flex: none;
-  width: 44px; height: 26px; border-radius: 13px;
-  background: var(--line);
-  transition: background .25s;
-}
-.theme-toggle .switch::after {
-  content: ""; position: absolute; top: 3px; left: 3px;
-  width: 20px; height: 20px; border-radius: 50%;
-  background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
-  transition: transform .25s ease;
-}
-.theme-toggle[aria-pressed="true"] .switch { background: var(--brand); }
-.theme-toggle[aria-pressed="true"] .switch::after { transform: translateX(18px); }
+.theme-toggle { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); }
+.theme-label { font-weight: 600; }
+/* Samma grå skena med glidande bricka som Elavtal */
+.theme-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; flex: 0 1 200px; padding: 3px; border-radius: 14px; background: var(--fill); }
+.theme-seg::before { content: ""; position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 11px; background: var(--pill); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); transition: transform .35s cubic-bezier(.2, .9, .25, 1.1); }
+html[data-theme="dark"] .theme-seg::before { transform: translateX(100%); }
+.theme-seg button { position: relative; min-height: 40px; padding: 0 10px; border: 0; border-radius: 11px; background: none; color: var(--text); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+.theme-seg button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .theme-seg::before { transition: none; } }
 @media (max-width: 420px) {
   .logo { font-size: 1.45rem; gap: 8px; }
   .logo-mark { width: 38px; height: 38px; }
@@ -1517,10 +1493,6 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
 .car-card .card-img { display: block; width: 100%; max-width: 190px; height: auto; margin: 2px auto 10px; }
 .card-img { view-transition-class: bil; }
 
-/* Ikoner: vit symbol på en färgad, rundad bricka. */
-.ikon { flex: none; box-sizing: border-box; width: 26px; height: 26px; padding: 5px; border-radius: 7.5px; color: #fff; background: linear-gradient(#a3a3a9, #7c7c82); overflow: visible; }
-.ikon.i-sun { background: linear-gradient(#ffb340, #f58a07); }
-.ikon.i-moon { background: linear-gradient(#8280f0, #5452c9); }
 @media (max-width: 380px) { .prose .table-scroll:not(.card) .price-table :is(th, td), .more .table-scroll:not(.card) .price-table :is(th, td) { padding-left: 5px; padding-right: 5px; } }
 
 /* Dina inställningar: en lista med val och pil. */
