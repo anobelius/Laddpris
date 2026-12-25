@@ -341,7 +341,7 @@ html[data-theme="dark"] .stat-best { background: var(--brand-soft); color: var(-
 html[data-theme="dark"] .stat-best h2, html[data-theme="dark"] .stat-best .sub { color: var(--muted); }
 html[data-theme="dark"] .stat-best .big { color: var(--brand); }
 /* "Billigast just nu" på den gröna rutan i ljust läge: vitt märke som syns mot märkesfärgen. */
-html:not([data-theme="dark"]) .stat-best .level { --c: #fff; color: #fff; background: rgba(0, 0, 0, .18); }
+html:not([data-theme="dark"]) .stat-best .level { color: #fff; }
 
 .summary {
   margin: 16px 0 0;
@@ -1105,16 +1105,13 @@ html[data-theme="dark"] :is(.area-map, .ss-map) .glow { filter: none; }
 /* Märke vid "Ladda nu": billigt / medel / dyrt just nu */
 .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .stat-head h2 { margin-bottom: 0; }
-.level {
-  --c: var(--low-text);
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 3px 10px 3px 8px; border-radius: 999px;
-  font-size: .8rem; font-weight: 700; white-space: nowrap;
-  color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent);
-}
-.level::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.level-mid { --c: var(--mid-text); }
-.level-high { --c: var(--high-text); }
+/* Bara ordet i färg, som på iPhone: ingen bricka och ingen prick. Medelpris är grått, inget att reagera på. */
+.level { flex: none; color: #1d7a36; font-size: .88rem; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+.level-mid { color: var(--muted); }
+.level-high { color: #d70015; }
+html[data-theme="dark"] .level-low { color: #30d158; }
+html[data-theme="dark"] .stat-best .level-low { color: var(--brand); }
+html[data-theme="dark"] .level-high { color: #ff453a; }
 /* Egen laddeffekt */
 .custom-power { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--fill); }
 .custom-power .check { margin-top: 8px; }
