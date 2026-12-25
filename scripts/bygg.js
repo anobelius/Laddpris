@@ -2236,32 +2236,35 @@ written.push(page({
   body: `  <main class="wrap">
     <section class="intro">
       <h1>Laddstationer nära dig</h1>
-      <p class="lead">Hitta närmaste laddare för elbilen. Visa laddstationer runt dig eller sök på en ort, och välj om du bara vill se snabbladdare.</p>
+      <p class="lead">Sök på en ort eller se laddarna runt dig.</p>
     </section>
 
     <section class="card ls-card" aria-label="Karta över laddstationer">
-      <div class="ls-tools">
-        <button type="button" class="btn" id="ls-locate">Visa laddare nära mig</button>
-        <form id="ls-search" class="ls-search" role="search">
-          <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
-          <svg class="ls-search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
-          <button type="submit" class="btn">Sök</button>
-        </form>
-        <label class="toggle ls-toggle"><span>Bara snabbladdare <small>DC</small></span><input type="checkbox" role="switch" id="ls-fast"></label>
-      </div>
-      <p class="status" id="ls-status" role="status" aria-live="polite">Tryck på ”Visa laddare nära mig” eller sök på en ort.</p>
       <div class="ls-map-wrap">
-        <div id="ls-map" class="ls-map ls-map-off" data-lib="${ver("vendor/maplibre/maplibre-gl.js")}">Kartan visas här</div>
-        <button type="button" class="btn ls-here" id="ls-here" hidden>Visa närmaste här</button>
+        <div class="ls-tools">
+          <form id="ls-search" class="ls-search" role="search">
+            <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
+            <svg class="ls-search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
+            <button type="submit" class="btn">Sök</button>
+          </form>
+          <div class="ls-chips">
+            <button type="button" class="ls-chip" id="ls-locate">Nära mig</button>
+            <label class="ls-chip"><input type="checkbox" role="switch" id="ls-fast" class="visually-hidden">Bara snabbladdare</label>
+          </div>
+        </div>
+        <div id="ls-map" class="ls-map ls-map-off" data-lib="${ver("vendor/maplibre/maplibre-gl.js")}">Laddar kartan …</div>
+        <button type="button" class="ls-chip ls-here" id="ls-here" hidden>Visa närmaste här</button>
       </div>
-      <ul class="ls-legend" aria-label="Förklaring till kartan">
-        <li><span class="ls-dot fast" aria-hidden="true"></span>Snabbladdare</li>
-        <li><span class="ls-dot" aria-hidden="true"></span>Vanlig laddare</li>
-        <li><span class="ls-dot me" aria-hidden="true"></span>Du</li>
-        <li><span class="ls-num" aria-hidden="true">2+</span>Antal laddstationer nära varandra – tryck för att zooma in</li>
-      </ul>
-      <p class="hint ls-source">Från OpenStreetMap, uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
+      <div class="ls-under">
+        <p class="ls-status" id="ls-status" role="status" aria-live="polite">Sök på en ort eller tryck på Nära mig.</p>
+        <ul class="ls-legend" aria-label="Förklaring till kartan">
+          <li><span class="ls-dot fast" aria-hidden="true"></span>Snabbladdare</li>
+          <li><span class="ls-dot" aria-hidden="true"></span>Vanlig laddare</li>
+          <li>Siffra = så många ligger nära varandra</li>
+        </ul>
+        <p class="ls-source">Från OpenStreetMap, uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
+      </div>
     </section>
 
     <section class="card" id="ls-results" hidden>

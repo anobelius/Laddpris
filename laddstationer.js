@@ -9,8 +9,10 @@
   "use strict";
 
   var NOMINATIM = "https://nominatim.openstreetmap.org/search";
-  // Kartan är alltid ljus, även när sajten visas i mörkt läge.
-  var STYLE = "https://tiles.openfreemap.org/styles/liberty";
+  // Kartan följer sidans ljusa eller mörka läge.
+  var root = document.documentElement;
+  function dark() { return root.getAttribute("data-theme") === "dark"; }
+  function styleUrl() { return "https://tiles.openfreemap.org/styles/" + (dark() ? "dark" : "liberty"); }
   var COLOR = { fast: "#c2410c", slow: "#0f766e" }; // snabbladdare orange, så att de inte förväxlas med din blå position
   var MAX_LIST = 25, FIRST_LIST = 10; // de 10 närmaste visas, resten efter "Visa fler"
 
@@ -205,7 +207,34 @@
         l.layout["text-field"] = SV_NAME;
       }
     });
+    if (/dark/i.test(style.name || "") || dark()) darkColors(style);
     return style;
+  }
+
+  // Den mörka kartstilen är nästan helt svart och svår att läsa. Här får land, vatten, skog och vägar
+  // egna dämpade färger och namnen blir ljusare. Lager som inte finns i listan lämnas som de är.
+  var DARK = {
+    background: "#2a2a2c", water: "#17222c", waterway: "#17222c", landcover_ice_shelf: "#2a2a2c", landcover_glacier: "#333336",
+    landuse_residential: "#323235", landcover_wood: "#26302a", landuse_park: "#26332b", building: "#38383b",
+    "aeroway-area": "#323235", "aeroway-taxiway": "#434347", "aeroway-runway": "#434347", "aeroway-runway-casing": "#323235",
+    road_area_pier: "#2a2a2c", road_pier: "#2a2a2c", highway_path: "#434347", highway_minor: "#434347",
+    highway_major_casing: "#2a2a2c", highway_major_inner: "#535358", highway_major_subtle: "#48484c",
+    highway_motorway_casing: "#2a2a2c", highway_motorway_inner: "#66666c", highway_motorway_subtle: "#55555a",
+    railway: "#3e3e42", railway_minor: "#3e3e42", railway_transit: "#3e3e42",
+    railway_dashline: "#343437", railway_minor_dashline: "#343437", railway_transit_dashline: "#343437",
+    boundary_state: "#4c4c50", "boundary_country_z0-4": "#66666c", "boundary_country_z5-": "#66666c"
+  };
+  function darkColors(style) {
+    style.layers.forEach(function (l) {
+      var p = l.paint = l.paint || {}, c = DARK[l.id];
+      if (c && l.type === "background") p["background-color"] = c;
+      if (c && l.type === "fill") { p["fill-color"] = c; delete p["fill-pattern"]; delete p["fill-outline-color"]; }
+      if (c && l.type === "line") p["line-color"] = c;
+      if (l.type === "symbol" && p["text-color"]) {
+        p["text-color"] = l.id === "water_name" ? "#7f9bb0" : /^highway/.test(l.id) ? "#a1a1a6" : "#d6d6da";
+        p["text-halo-color"] = l.id === "water_name" ? "#17222c" : "#1f1f21";
+      }
+    });
   }
 
   function refreshMapData() {
@@ -220,6 +249,11 @@
       .setLngLat(lngLat(s.pos))
       .setHTML(popupHtml(s))
       .addTo(map);
+    // Varken rutan eller stationen får hamna under sökrutan, som ligger ovanpå kartan.
+    var top = Math.min(popup.getElement().getBoundingClientRect().top,
+      map.getContainer().getBoundingClientRect().top + map.project(lngLat(s.pos)).y - 16);
+    var over = document.querySelector(".ls-tools").getBoundingClientRect().bottom + 8 - top;
+    if (over > 0) map.panBy([0, -over], { duration: 300 });
   }
 
   var moved = false;
@@ -236,7 +270,7 @@
       minZoom: 3,
       maxZoom: 18,
       maxBounds: [[-5, 50], [40, 72]],
-      attributionControl: { compact: true },
+      attributionControl: false,
       cooperativeGestures: false,
       dragRotate: false,
       pitchWithRotate: false,
@@ -249,9 +283,17 @@
         "Popup.Close": "Stäng"
       }
     });
-    map.setStyle(STYLE, { transformStyle: tidyStyle });
+    map.setStyle(styleUrl(), { transformStyle: tidyStyle });
+    // Byter man utseende i menyn byter kartan också. Laddstationerna läggs till igen i "style.load".
+    var wasDark = dark();
+    new MutationObserver(function () {
+      if (dark() === wasDark) return;
+      wasDark = dark();
+      map.setStyle(styleUrl(), { diff: false, transformStyle: tidyStyle });
+    }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
     map.touchZoomRotate.disableRotation();
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
+    map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
     map.scrollZoom.disable();
     // Scrollhjulet zoomar först när man klickat i kartan, så att sidan går att scrolla förbi.
     map.on("click", function () { map.scrollZoom.enable(); });
@@ -327,7 +369,7 @@
         io.disconnect();
         ensureMap();
       }
-    }, { threshold: 0.5 });
+    }, { threshold: 0.25 });
     io.observe(el);
   })();
 
@@ -347,7 +389,7 @@
         else map.once("load", addLayers);
       }
       if (!origin) {
-        setStatus(all.length.toLocaleString("sv-SE") + " laddstationer i Sverige. Tryck på ”Visa laddare nära mig” eller sök på en ort.");
+        setStatus(all.length.toLocaleString("sv-SE") + " laddstationer i Sverige. Sök på en ort eller tryck på Nära mig.");
       }
       return all;
     });
@@ -465,7 +507,7 @@
     } else {
       msg = (originKind === "place" ? "Laddstationer nära " + originName + "." : "Laddstationer runt kartans mitt.") + within +
         (me ? " Avstånden räknas fågelvägen från din position."
-            : " Tryck på ”Visa laddare nära mig” för att se avstånden från dig.");
+            : " Tryck på Nära mig för att se avstånden från dig.");
     }
     setStatus(msg);
     if (fit) {
@@ -475,7 +517,7 @@
         var b = new maplibregl.LngLatBounds(lngLat(from), lngLat(from));
         shown.slice(0, 8).forEach(function (s) { b.extend(lngLat(s.pos)); });
         busy = true;
-        map.fitBounds(b, { padding: 50, maxZoom: 15, duration: 900 });
+        map.fitBounds(b, { padding: { top: 140, bottom: 60, left: 40, right: 40 }, maxZoom: 15, duration: 900 });
         map.once("moveend", function () { busy = false; });
       }, function () {});
     }

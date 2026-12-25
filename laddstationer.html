@@ -144,7 +144,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=21d51d8f">
+  <link rel="stylesheet" href="style.css?v=89250e55">
   <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css?v=9ec5b480">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -217,32 +217,35 @@
   <main class="wrap">
     <section class="intro">
       <h1>Laddstationer nära dig</h1>
-      <p class="lead">Hitta närmaste laddare för elbilen. Visa laddstationer runt dig eller sök på en ort, och välj om du bara vill se snabbladdare.</p>
+      <p class="lead">Sök på en ort eller se laddarna runt dig.</p>
     </section>
 
     <section class="card ls-card" aria-label="Karta över laddstationer">
-      <div class="ls-tools">
-        <button type="button" class="btn" id="ls-locate">Visa laddare nära mig</button>
-        <form id="ls-search" class="ls-search" role="search">
-          <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
-          <svg class="ls-search-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-          <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
-          <button type="submit" class="btn">Sök</button>
-        </form>
-        <label class="toggle ls-toggle"><span>Bara snabbladdare <small>DC</small></span><input type="checkbox" role="switch" id="ls-fast"></label>
-      </div>
-      <p class="status" id="ls-status" role="status" aria-live="polite">Tryck på ”Visa laddare nära mig” eller sök på en ort.</p>
       <div class="ls-map-wrap">
-        <div id="ls-map" class="ls-map ls-map-off" data-lib="vendor/maplibre/maplibre-gl.js?v=a649b394">Kartan visas här</div>
-        <button type="button" class="btn ls-here" id="ls-here" hidden>Visa närmaste här</button>
+        <div class="ls-tools">
+          <form id="ls-search" class="ls-search" role="search">
+            <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
+            <svg class="ls-search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+            <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
+            <button type="submit" class="btn">Sök</button>
+          </form>
+          <div class="ls-chips">
+            <button type="button" class="ls-chip" id="ls-locate">Nära mig</button>
+            <label class="ls-chip"><input type="checkbox" role="switch" id="ls-fast" class="visually-hidden">Bara snabbladdare</label>
+          </div>
+        </div>
+        <div id="ls-map" class="ls-map ls-map-off" data-lib="vendor/maplibre/maplibre-gl.js?v=a649b394">Laddar kartan …</div>
+        <button type="button" class="ls-chip ls-here" id="ls-here" hidden>Visa närmaste här</button>
       </div>
-      <ul class="ls-legend" aria-label="Förklaring till kartan">
-        <li><span class="ls-dot fast" aria-hidden="true"></span>Snabbladdare</li>
-        <li><span class="ls-dot" aria-hidden="true"></span>Vanlig laddare</li>
-        <li><span class="ls-dot me" aria-hidden="true"></span>Du</li>
-        <li><span class="ls-num" aria-hidden="true">2+</span>Antal laddstationer nära varandra – tryck för att zooma in</li>
-      </ul>
-      <p class="hint ls-source">Från OpenStreetMap, uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
+      <div class="ls-under">
+        <p class="ls-status" id="ls-status" role="status" aria-live="polite">Sök på en ort eller tryck på Nära mig.</p>
+        <ul class="ls-legend" aria-label="Förklaring till kartan">
+          <li><span class="ls-dot fast" aria-hidden="true"></span>Snabbladdare</li>
+          <li><span class="ls-dot" aria-hidden="true"></span>Vanlig laddare</li>
+          <li>Siffra = så många ligger nära varandra</li>
+        </ul>
+        <p class="ls-source">Från OpenStreetMap, uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
+      </div>
     </section>
 
     <section class="card" id="ls-results" hidden>
@@ -311,7 +314,7 @@
       <p class="footer-copy">© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
     </div>
   </footer>
-  <script src="laddstationer.js?v=0cd10b7a"></script>
+  <script src="laddstationer.js?v=925d21e6"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Var kommer uppgifterna om laddstationerna från?","acceptedAnswer":{"@type":"Answer","text":"Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. Elladda.nu hämtar uppgifterna en gång i veckan. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga."}},{"@type":"Question","name":"Visar kartan om laddaren är ledig?","acceptedAnswer":{"@type":"Answer","text":"Nej. Kartan visar var laddstationerna finns, inte om de är lediga eller fungerar just nu. Det ser du i operatörens app, till exempel den du betalar med."}},{"@type":"Question","name":"Vad är skillnaden mellan snabbladdare och vanlig laddare?","acceptedAnswer":{"@type":"Answer","text":"Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund."}},{"@type":"Question","name":"Sparar Elladda.nu min position?","acceptedAnswer":{"@type":"Answer","text":"Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Elladda.nu eller någon annan."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"Laddstationer","item":"https://www.elladda.nu/laddstationer"}]}</script>
