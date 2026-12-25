@@ -494,7 +494,7 @@
     $("car-facts-logo").textContent = "";
     if (logo) $("car-facts-logo").appendChild(logo);
     $("car-facts-name").textContent = c.brand + " " + c.model;
-    setUnit($("car-facts-kwh"), "ca " + num(c.kwh), "kWh");
+    setUnit($("car-facts-kwh"), num(c.kwh), "kWh");
     $("car-facts-name").href = "ladda-" + c.id;
   }
   // Förbrukning och räckvidd i faktarutorna (startsidan och bilsidorna) följer vinterläget.
@@ -504,14 +504,18 @@
     var c = findCar(s.car), w = winterOf(s);
     if (!c || !$("car-facts-mil")) return;
     var range = num(c.kwh / c.mil, 0);
-    setUnit($("car-facts-mil"), "ca " + mil12(c.mil * useFactor(s)), "kWh/mil");
-    $("car-facts-mil-note").textContent = w ? w.name + " vinter" : "blandad körning";
-    setUnit($("car-facts-range"), "ca " + num(c.kwh / (c.mil * useFactor(s)), 0), "mil");
+    // På startsidan står "Cirkavärden" en gång under siffrorna, på bilsidorna "ca" vid varje siffra.
+    var start = !!$("car-facts"), ca = start ? "" : "ca ";
+    setUnit($("car-facts-mil"), ca + mil12(c.mil * useFactor(s)), "kWh/mil");
+    $("car-facts-mil-note").textContent = start
+      ? "Cirkavärden " + (w ? "i " + w.name + " vinter." : "vid blandad körning.")
+      : w ? w.name + " vinter" : "blandad körning";
+    setUnit($("car-facts-range"), ca + num(c.kwh / (c.mil * useFactor(s)), 0), "mil");
     // Räckvidden gäller fullt batteri. Raden under visar hur långt man kommer på den valda laddnivån.
     var soc = $("car-facts-range-soc"), part = s.to > 0 && s.to < 100;
     soc.hidden = !part;
-    if (part) soc.textContent = "ca " + num(c.kwh * s.to / 100 / (c.mil * useFactor(s)), 0) + " mil vid " + num(s.to, 0) + "\u00a0%";
-    $("car-facts-range-note").textContent = w ? "ca " + range + " mil utan vinter" : "kortare vintertid";
+    if (part) soc.textContent = ca + num(c.kwh * s.to / 100 / (c.mil * useFactor(s)), 0) + (start ? "\u00a0mil vid\u00a0" : " mil vid ") + num(s.to, 0) + "\u00a0%" + (start ? "." : "");
+    $("car-facts-range-note").textContent = w ? ca + range + " mil utan vinter" : start ? "Kortare vintertid" : "kortare vintertid";
   }
 
   // Laddeffekt med hänsyn till bilen. Laddboxens val: 2,3/3,7/7,4 kW är 1-fas,
