@@ -33,8 +33,24 @@
         var b = document.querySelector(".theme-toggle");
         if (b) b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
       }
+      // Safari på iPhone (iOS 26) färgar toppen av skärmen efter sidan men behåller den gamla färgen när läget
+      // byts. Ett nytt sidhuvud, en exakt kopia, får Safari att läsa av färgen igen. Menyn förblir öppen.
+      var topT;
+      function retint() {
+        clearTimeout(topT);
+        topT = setTimeout(function () {
+          var h = document.querySelector(".site-header"), m = document.getElementById("site-menu");
+          if (!h || !m) return;
+          var y = m.scrollTop, f = h.contains(document.activeElement) && document.activeElement.classList.contains("theme-toggle");
+          m.style.animation = "none"; // menyn ska inte studsa in en gång till
+          var n = h.cloneNode(true);
+          h.replaceWith(n);
+          m = document.getElementById("site-menu"); m.scrollTop = y;
+          if (f) n.querySelector(".theme-toggle").focus({ preventScroll: true });
+        }, 350); // när knappens reglage har glidit klart
+      }
       apply(saved() || (mq && mq.matches ? "dark" : "light"));
-      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) apply(e.matches ? "dark" : "light"); });
+      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) { apply(e.matches ? "dark" : "light"); retint(); } });
       document.addEventListener("DOMContentLoaded", function () { apply(d.getAttribute("data-theme")); });
       // Vid omladdning börjar sidan högst upp. Annars hoppar webbläsaren till den gamla platsen innan
       // elpriserna har hämtats, och hamnar fel. En del webbläsare hoppar ändå, även flera gånger medan
@@ -60,8 +76,7 @@
         if (!e.target.closest || !e.target.closest(".theme-toggle")) return;
         var t = d.getAttribute("data-theme") === "dark" ? "light" : "dark";
         try { localStorage.setItem(K, t); } catch (err) {}
-        d.classList.add("theme-anim"); apply(t);
-        setTimeout(function () { d.classList.remove("theme-anim"); }, 400);
+        apply(t); retint();
       });
       // Menyn (tre streck): öppna/stäng, stäng med Esc, klick utanför eller val av länk.
       function menu(open) {
@@ -69,6 +84,7 @@
         if (!btn || !m) return;
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
+        m.style.animation = "";
         m.hidden = !open;
       }
       document.addEventListener("click", function (e) {
@@ -110,7 +126,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=e90e1593">
+  <link rel="stylesheet" href="style.css?v=64ce6b4d">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -144,7 +160,7 @@
         <div class="footer-col">
           <h2 id="meny-1">Räkna och jämför</h2>
           <ul aria-labelledby="meny-1">
-            <li><a href="./">Laddkalkylator</a></li>
+            <li><a href="./">Kalkylator</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>
             <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
@@ -267,7 +283,7 @@
         <div class="footer-col">
           <h2 id="fot-1">Räkna och jämför</h2>
           <ul aria-labelledby="fot-1">
-            <li><a href="./">Laddkalkylator</a></li>
+            <li><a href="./">Kalkylator</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>
             <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>

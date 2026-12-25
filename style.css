@@ -42,7 +42,7 @@ html[data-theme="dark"] {
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 
 body {
   margin: 0;
@@ -874,9 +874,6 @@ html[data-theme="dark"] .theme-toggle .t-light { display: none; }
 }
 .theme-toggle[aria-pressed="true"] .switch { background: var(--brand); }
 .theme-toggle[aria-pressed="true"] .switch::after { transform: translateX(18px); }
-html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
-  transition: background-color .35s ease, border-color .35s ease, color .35s ease, fill .35s ease !important;
-}
 @media (max-width: 420px) {
   .logo { font-size: 1.45rem; gap: 8px; }
   .logo-mark { width: 38px; height: 38px; }
@@ -1193,10 +1190,6 @@ html[data-theme="dark"] .num-down { animation-name: num-down-dark; }
 .toggle input:checked { background: var(--brand); }
 .toggle input:checked::after { transform: translateX(18px); }
 .toggle input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-/* Laddeffekt-knapparna ligger i två rader: ingen glidande markering, bara den valda knappen markeras */
-.power-seg::before { display: none; }
-.segmented.power-seg input:checked + span { background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark); }
-html[data-theme="dark"] .segmented.power-seg input:checked + span { color: var(--brand); }
 .contract-seg { --n: 3; }
 .winter-seg { --n: 3; }
 .winter-field { margin-top: 12px; }
@@ -1342,7 +1335,6 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
    och den valda knappen genomskinlig så att markeringen inte täcks och hamnar snett. */
 .settings-panel .segmented span { background: var(--fill); background: color-mix(in srgb, var(--fill) 65%, transparent); }
 @supports selector(:has(a)) { .settings-panel .segmented input:checked + span { background: transparent; } }
-.settings-panel .segmented.power-seg input:checked + span { background: var(--brand-soft); }
 
 /* Utfällda inställningar: elområdet och bil/laddning som två numrerade steg, ihopkopplade med en streckad linje */
 .step-n { display: none; }
@@ -1415,26 +1407,41 @@ html[data-theme="dark"] .ls-tag.ls-kw.fast { color: #fdba74; }
 html[data-theme="dark"] .ls-tag.fast-txt { color: #fdba74; }
 
 /* Laddeffekt över bilens tak: nedtonad knapp och en förklaring under knapparna */
-/* Ingen opacity: texten måste gå att läsa. Streckad kant och grå text räcker som nedtoning. */
+/* Ingen opacity: texten måste gå att läsa. Grå, tunnare text räcker som nedtoning. */
 .power-seg label.over span { color: var(--muted); font-weight: 500; }
-.power-seg label.over input:not(:checked) + span { background: transparent; border-style: dashed; }
 .power-seg label.over span small { font-weight: 400; }
 .power-cap { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--brand) 9%, transparent); font-size: .9rem; color: var(--text); }
 .power-cap[hidden] { display: none; }
 .power-cap strong { color: var(--brand-dark); }
 
-/* Elavtal och vinter: en gemensam grå skena där den valda delen är en vit bricka som glider. */
-.settings-panel .segmented:not(.power-seg) { gap: 0; padding: 3px; border-radius: 14px; background: var(--fill); }
-.settings-panel .segmented:not(.power-seg) span { background: transparent; border-color: transparent; border-radius: 11px; }
-.settings-panel .segmented:not(.power-seg) input:checked + span { background: var(--pill); color: var(--text); }
+/* Elavtal, laddeffekt och vinter: en gemensam grå skena där den valda delen är en vit bricka som glider. */
+.settings-panel .segmented { gap: 0; padding: 3px; border-radius: 14px; background: var(--fill); }
+.settings-panel .segmented span { background: transparent; border-color: transparent; border-radius: 11px; }
+.settings-panel .segmented input:checked + span { background: var(--pill); color: var(--text); }
 @supports selector(:has(a)) {
-  .settings-panel .segmented:not(.power-seg) input:checked + span { background: transparent; }
-  .settings-panel .segmented:not(.power-seg)::before {
+  .settings-panel .segmented input:checked + span { background: transparent; }
+  .settings-panel .segmented::before {
     top: 3px; bottom: 3px; left: calc(3px + var(--idx, 0) * (100% - 6px) / var(--n, 4)); width: calc((100% - 6px) / var(--n, 4));
     border: 0; border-radius: 11px; background: var(--pill); box-shadow: 0 1px 4px rgba(0, 0, 0, .12);
   }
 }
-html[data-theme="dark"] .segmented:not(.power-seg) input:checked + span small { color: #e5e5ea; }
+html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; }
+/* Laddeffekten har sex val: två rader på mobilen, en rad när det finns plats. Brickan glider åt båda hållen. */
+.settings-panel .power-seg { grid-auto-rows: 1fr; }
+.settings-panel .power-seg::before {
+  top: calc(3px + var(--row, 0) * (100% - 6px) / var(--rows)); bottom: auto; height: calc((100% - 6px) / var(--rows));
+  transition: left .45s cubic-bezier(.2, .9, .25, 1.15), top .45s cubic-bezier(.2, .9, .25, 1.15);
+}
+.power-seg { --rows: 2; }
+.power-seg:has(label:nth-child(4) input:checked) { --idx: 0; --row: 1; }
+.power-seg:has(label:nth-child(5) input:checked) { --idx: 1; --row: 1; }
+.power-seg:has(label:nth-child(6) input:checked) { --idx: 2; --row: 1; }
+@media (min-width: 640px) {
+  .power-seg { --rows: 1; }
+  .power-seg:has(label:nth-child(4) input:checked) { --idx: 3; --row: 0; }
+  .power-seg:has(label:nth-child(5) input:checked) { --idx: 4; --row: 0; }
+  .power-seg:has(label:nth-child(6) input:checked) { --idx: 5; --row: 0; }
+}
 
 /* Rutorna glider mjukt på plats när man skrollar. Bara flytt, ingen genomskinlighet, så att texten alltid går att läsa.
    Webbläsare utan stöd visar allt stilla som förut. */
@@ -1526,3 +1533,5 @@ html[data-theme="dark"] .segmented:not(.power-seg) input:checked + span small { 
 .settings-summary .ss-chip .ss-txt { letter-spacing: -.025em; }
 @media (max-width: 350px) { .settings-summary .ss-map { height: 140px; } }
 .cmp-form > .toggle, .cmp-form > label:not(.label) { min-height: 50px; margin: 0; align-items: center; }
+@media (prefers-reduced-motion: reduce) { .settings-panel .power-seg::before { transition: none; } }
+@media (max-width: 350px) { .contract-seg span { font-size: .88rem; letter-spacing: -.02em; } }
