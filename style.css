@@ -1350,7 +1350,7 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 @supports selector(:has(a)) { .settings-panel .segmented input:checked + span { background: transparent; } }
 
 /* Utfällda inställningar: en rubrik med en fråga ovanför varje ruta, svaret man ger i vitt och frågan i grått */
-.step-n { display: none; }
+.step-n { display: none; margin: 0; }
 #settings:not(.collapsed) #area-card:not([hidden]) ~ #car-card .step-n,
 #settings:not(.collapsed) #area-card .step-n {
   display: block; position: absolute; left: 4px; bottom: calc(100% + 13px); white-space: nowrap;
