@@ -506,10 +506,21 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 @media (max-width: 350px) { .fact strong { font-size: 1.35rem; } }
 .fact small { font-size: .75rem; color: var(--muted); }
 /* Startsidan: fakta om den valda bilen */
-.car-facts { margin: 18px 0 0; }
+.car-facts { margin: 22px 0 0; }
+/* Startsidan: bilens tre siffror fritt under bilden, utan ruta. */
+.car-specs { display: grid; grid-template-columns: auto auto auto; justify-content: space-evenly; margin: 0; text-align: center; }
+.car-specs div { display: flex; flex-direction: column-reverse; }
+.car-specs dt { margin-top: 5px; font-size: .8rem; color: var(--muted); }
+.car-specs dd { margin: 0; font-size: 1.75rem; font-weight: 700; line-height: 1.1; letter-spacing: -.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.car-specs dd i { margin-left: -2px; font-style: normal; font-size: .95rem; letter-spacing: -.01em; }
+@media (max-width: 350px) { .car-specs dd { font-size: 1.45rem; } .car-specs dd i { font-size: .8rem; } }
+.intro .car-specs-note { margin: 16px 0 0; font-size: .85rem; line-height: 1.5; text-align: center; }
+.intro:has(> .car-facts:not([hidden])) { text-align: center; } /* även för bilar utan bild */
+.car-specs-note a { white-space: nowrap; text-decoration: none; }
+.car-specs-note a::after { content: "\00a0›"; }
 .intro-car .car-facts-head { display: none; } /* loggan och namnet står redan ovanför bilbilden */
 .car-facts-head a { color: inherit; text-decoration: none; }
-.car-facts-head { display: flex; align-items: center; margin: 0 0 10px; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; }
+.car-facts-head { display: flex; align-items: center; justify-content: center; margin: 0 0 16px; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; }
 .car-facts-head .brand-logo { display: block; height: 1.8em; margin-right: 10px; }
 /* Länkar som står ensamma på en rad: utan understrykning. Länkar inne i text behåller sin. */
 .go { margin: 6px 0 0; }
