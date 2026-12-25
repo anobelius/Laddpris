@@ -279,7 +279,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         };
       };
       document.addEventListener("click", function (e) {
-        var s = e.target.closest && e.target.closest(".faq > summary, .calc-info > summary");
+        var s = e.target.closest && e.target.closest(".faq > summary, .calc-info > summary, .more-set > summary");
         if (!s || e.defaultPrevented) return;
         e.preventDefault();
         var el = s.parentNode;
@@ -541,6 +541,9 @@ function calculator(area) {
           </div>
         </div>
         <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
+        <details class="more-set" id="more-set">
+        <summary><span>Fler inställningar<small>Elavtal, laddeffekt, avgifter, vinter</small></span></summary>
+        <div class="more-set-body">
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
           <div class="input-unit"><input data-mil id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" placeholder="t.ex. 125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
@@ -604,6 +607,8 @@ function calculator(area) {
           </div>
           <small class="hint" id="winter-note"></small>
         </div>
+        </div>
+        </details>
         <div class="ss-foot">
           <button type="button" class="btn btn-secondary ss-done" data-collapse hidden>Spara och stäng</button>
           <button type="button" class="ss-reset" id="settings-reset">Återställ inställningar</button>
@@ -752,7 +757,7 @@ const faqHtml = (faq, title = "Vanliga frågor") => `<section class="more prose"
     </section>`;
 
 const INDEX_FAQ = [
-  ["När är det billigast att ladda elbilen?",
+  ["Vilken tid på dygnet är det billigast att ladda?",
     `Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och ${NAME} visar vilken period som är billigast idag och i natt för just din laddning.`],
   ["Vad kostar det att ladda en elbil?",
     `Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(40 * EXPRIS)} kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris.`],
@@ -802,8 +807,9 @@ written.push(page({
   },
   body: `  <main class="wrap">
     <section class="intro">
-      <h1>Vad kostar det att ladda elbilen?</h1>
-      <p><span class="intro-how">Välj elområde och bil. </span>Se vad laddningen kostar just nu och när det är billigast.</p>
+      <h1>När är det billigast att ladda elbilen?</h1>
+      <p><span class="intro-how">Välj elområde och bil. </span>Se bästa tiden och vad laddningen kostar.</p>
+      <p class="intro-trust">Gratis. Inget konto. Dina val sparas bara i din webbläsare.</p>
       <a class="hero-car" id="hero-car" href="bilar.html" hidden>
         <small class="car-pick">Vald bil</small>
         <span id="hero-car-name"></span>
@@ -1642,7 +1648,7 @@ const FAQ_VINTER = [
     </ul>
 
     <h2 id="raknare">Räkna på din bil</h2>
-    <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Slå på <strong>Räkna med vinter</strong> i inställningarna och välj hur kallt det är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
+    <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Slå på <strong>Räkna med vinter</strong> under Fler inställningar och välj hur kallt det är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
     <div class="table-scroll">
       <table class="price-table sn-table">
         <thead><tr><th scope="col">Kortare räckvidd</th><th scope="col">Med värmepump</th><th scope="col">Utan värmepump</th></tr></thead>

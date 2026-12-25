@@ -124,7 +124,7 @@
         };
       };
       document.addEventListener("click", function (e) {
-        var s = e.target.closest && e.target.closest(".faq > summary, .calc-info > summary");
+        var s = e.target.closest && e.target.closest(".faq > summary, .calc-info > summary, .more-set > summary");
         if (!s || e.defaultPrevented) return;
         e.preventDefault();
         var el = s.parentNode;
@@ -173,7 +173,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=93aaf5e0">
+  <link rel="stylesheet" href="style.css?v=4962f1ae">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -245,8 +245,9 @@
 
   <main class="wrap">
     <section class="intro">
-      <h1>Vad kostar det att ladda elbilen?</h1>
-      <p><span class="intro-how">Välj elområde och bil. </span>Se vad laddningen kostar just nu och när det är billigast.</p>
+      <h1>När är det billigast att ladda elbilen?</h1>
+      <p><span class="intro-how">Välj elområde och bil. </span>Se bästa tiden och vad laddningen kostar.</p>
+      <p class="intro-trust">Gratis. Inget konto. Dina val sparas bara i din webbläsare.</p>
       <a class="hero-car" id="hero-car" href="bilar" hidden>
         <small class="car-pick">Vald bil</small>
         <span id="hero-car-name"></span>
@@ -331,6 +332,9 @@
           </div>
         </div>
         <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
+        <details class="more-set" id="more-set">
+        <summary><span>Fler inställningar<small>Elavtal, laddeffekt, avgifter, vinter</small></span></summary>
+        <div class="more-set-body">
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
           <div class="input-unit"><input data-mil id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" placeholder="t.ex. 125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
@@ -394,6 +398,8 @@
           </div>
           <small class="hint" id="winter-note"></small>
         </div>
+        </div>
+        </details>
         <div class="ss-foot">
           <button type="button" class="btn btn-secondary ss-done" data-collapse hidden>Spara och stäng</button>
           <button type="button" class="ss-reset" id="settings-reset">Återställ inställningar</button>
@@ -513,7 +519,7 @@
 
     <section class="more prose">
       <h2 id="fragor">Vanliga frågor</h2>
-      <details class="faq"><summary>När är det billigast att ladda elbilen?</summary><p>Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning.</p></details>
+      <details class="faq"><summary>Vilken tid på dygnet är det billigast att ladda?</summary><p>Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning.</p></details>
       <details class="faq"><summary>Vad kostar det att ladda en elbil?</summary><p>Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris.</p></details>
       <details class="faq"><summary>Vilket elområde bor jag i?</summary><p>Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag.</p></details>
       <details class="faq"><summary>Varför är elpriset olika i olika delar av Sverige?</summary><p>Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4.</p></details>
@@ -573,9 +579,9 @@
   </footer>
   <script src="cars.js?v=dccc936e"></script>
   <script src="prisgraf.js?v=b903eeb6"></script>
-  <script src="app.js?v=f5d16e70"></script>
+  <script src="app.js?v=c348fdd4"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladda.nu/#webbplats","name":"Elladda.nu","alternateName":["Elladda","elladda.nu","Elladd"],"url":"https://www.elladda.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladda.nu/#org"}},{"@type":"Organization","@id":"https://www.elladda.nu/#org","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"När är det billigast att ladda elbilen?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladda.nu även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre i kommuner med nedsatt skatt i norra Sverige). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladda.nu/#webbplats","name":"Elladda.nu","alternateName":["Elladda","elladda.nu","Elladd"],"url":"https://www.elladda.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladda.nu/#org"}},{"@type":"Organization","@id":"https://www.elladda.nu/#org","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vilken tid på dygnet är det billigast att ladda?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladda.nu även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre i kommuner med nedsatt skatt i norra Sverige). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning."}}]}]}</script>
 </body>
 </html>
