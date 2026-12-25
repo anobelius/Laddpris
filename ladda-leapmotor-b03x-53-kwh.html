@@ -100,7 +100,7 @@
       // animera till innehållets höjd med bara CSS. Trycker man igen mitt i vänder rörelsen där den är.
       window.vik = function (el, open) {
         // Beräknad höjd, inte den synliga: korten skalas lite när de glider in vid skroll.
-        var high = function () { return parseFloat(getComputedStyle(el).height); };
+        var high = function () { return parseFloat(getComputedStyle(el).height) || 0; };
         var from = high(), kids = [].slice.call(el.children, 1);
         var see = el._vik && kids[0] ? getComputedStyle(kids[0]).opacity : open ? 0 : 1;
         if (el._vik) { el._vik.forEach(function (a) { a.onfinish = null; a.cancel(); }); el._vik = null; }
