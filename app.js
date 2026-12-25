@@ -473,6 +473,11 @@
     b.append.apply(b, arguments);
     return b;
   }
+  function leadLine() {
+    var l = bigLine.apply(null, arguments);
+    l.className = "summary-lead";
+    return l;
+  }
   function renderCarFacts() {
     var box = $("car-facts");
     if (!box) return;
@@ -1162,7 +1167,7 @@
       best = odd && (!quarter || odd.cost < quarter.cost - 0.1) ? odd : quarter;
     }
 
-    var info = num(energy) + " kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + "\u00a0kW" +
+    var info = num(energy) + "\u00a0kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + "\u00a0kW" +
       (s.power < s.powerRaw ? (s.dcActive ? " i snitt" : " (bilen klarar inte mer)") : "");
 
     // Morgondagens priser saknas (före ca kl. 13): nattens priser är okända, så förslaget gäller bara
@@ -1204,7 +1209,7 @@
       feesNote("Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") +
         "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – ", "lägg in dem här", " för att se hela kostnaden.");
     }
-    var summary = $("summary");
+    var rows = [], big = null; // rows: de grå raderna under rådet
     if (best) {
       var startTxt = best.start.getTime() <= now + 1000 ? "nu" : hm(best.start);
       setVal($("cost-best"), best.cost, kr);
@@ -1214,68 +1219,72 @@
       if (nowRun && nowRun.cost - best.cost > 0.005 && best.start.getTime() > now + 1000) {
         var save = nowRun.cost - best.cost;
         var pct = nowRun.cost > 0 ? Math.round(save / nowRun.cost * 100) : null;
-        summary.innerHTML = "";
-        summary.append("Vänta och ladda ");
-        var b = document.createElement("strong");
-        b.textContent = dayWord(best.start, data.today) + " kl. " + hm(best.start) + "–" + hm(shownEnd(best.end, best.start));
-        summary.append(b, " så sparar du ");
-        var b2 = document.createElement("strong");
-        b2.textContent = kr(save) + (pct !== null && pct > 0 && pct <= 100 ? " (" + pct + " %)" : "");
-        summary.append(b2, ".");
-        // Ett säkert och tydligt råd visas stort, som en rubrik.
+        var b2, saveTxt = kr(save) + (pct !== null && pct > 0 && pct <= 100 ? " (" + pct + " %)" : "");
+        // Ett säkert och tydligt råd visas stort, som en rubrik. Annars är besparingen en rad bland de andra.
         if (!unsure && !(ready && ready.tooLate) && pct !== null && pct >= 5) {
-          var big = document.createElement("span");
-          big.className = "summary-big";
-          big.append.apply(big, Array.from(summary.childNodes));
-          summary.append(big);
+          var b = document.createElement("strong");
+          b2 = document.createElement("strong");
+          b.textContent = dayWord(best.start, data.today) + " kl. " + hm(best.start) + "–" + hm(shownEnd(best.end, best.start));
+          b2.textContent = saveTxt;
+          big = bigLine("Vänta och ladda ", b, " så sparar du ", b2, ".");
+        } else {
+          b2 = document.createElement("strong");
+          b2.textContent = saveTxt;
+          big = leadLine(pct !== null && pct < 5 ? "Vänta så sparar du bara " : "Vänta så sparar du ", b2, ".");
         }
-        if (pct !== null && pct < 5) summary.append(" Skillnaden är liten, så det går nästan lika bra att ladda nu.");
-        summary.append(" " + info + ".");
       } else {
         // Billigast att ladda direkt: ett kort i stället för två med samma belopp.
         setSingle(true);
         $("best-title").textContent = ready && ready.tooLate ? "Ladda nu – snabbast klar" : unsure ? "Billigast hittills idag" : "Ladda nu";
         $("best-level").hidden = !!(ready && ready.tooLate) || unsure;
-        summary.textContent = info + ".";
       }
       setRemind(best.start.getTime() > now + 1000
         ? "Ladda bilen " + dayWord(best.start, data.today) + " kl. " + hm(best.start) + " (klar " + endAt(best.end, best.start, data.today) + ")"
         : null);
       // Klartid: när laddningen senast måste starta, eller att den inte hinner.
       if (ready && ready.tooLate) {
-        summary.append(" Laddningen tar ca " + duration(chargeHours) + " och hinner inte bli klar till " +
-          readyDay(ready.at, data.today) + " kl. " + s.ready + "." + (nowRun ? " Startar du nu är bilen klar " + endAt(nowRun.end, new Date(now), data.today) + "." : ""));
+        big = leadLine("Hinner inte bli klar till " + readyDay(ready.at, data.today) + " kl. " + s.ready + ".");
+        if (nowRun) rows.push("Startar du nu är bilen klar " + endAt(nowRun.end, new Date(now), data.today) + ".");
       } else if (ready) {
-        summary.append(" Starta senast " + dayWord(ready.latest, data.today) + " kl. " + hm(ready.latest) +
+        rows.push("Starta senast " + dayWord(ready.latest, data.today) + " kl. " + hm(ready.latest) +
           " för att bilen ska vara klar " + readyDay(ready.at, data.today) + " kl. " + s.ready + ".");
       }
       // Nattens priser saknas: säg det först, så att förslaget inte läses som säkert.
       // Okt–feb var natten billigare än dagens bästa tid ca 3 dagar av 4; mars–sep oftast mitt på dagen.
       if (unsure) {
         var month = Number(data.today.slice(5, 7));
-        var wait = document.createElement("span");
-        wait.className = "summary-wait";
-        wait.textContent = "Priserna för natten och imorgon kommer " + (hourOf(new Date(now)) < 13 ? "runt kl. 13" : "snart") + ". " +
-          (month >= 3 && month <= 9
-            ? "Natten kan bli billigare, men så här års är det ofta billigast mitt på dagen."
-            : "Kan du vänta, titta igen då – på vintern är natten oftast billigare.");
-        summary.prepend(wait);
+        rows.unshift("Nattens priser kommer " + (hourOf(new Date(now)) < 13 ? "runt kl.\u00a013" : "snart") + ". " +
+          (month >= 3 && month <= 9 ? "Så här års är det ofta billigast mitt på dagen." : "På vintern är natten oftast billigare."));
       }
     } else {
       $("cost-best").removeAttribute("data-v");
       $("cost-best").textContent = "–";
       $("cost-best-sub").textContent = data.hasTomorrow ? "Längre än tillgängliga elpriser" : "Morgondagens priser saknas ännu";
       setRemind(null);
-      summary.textContent = "Laddningen sträcker sig längre än de elpriser som är publicerade. " +
-        (data.hasTomorrow ? "" : "Morgondagens priser kommer vanligtvis runt kl. 13. ") + info + ".";
+      big = leadLine("Elpriserna räcker inte hela laddningen.");
+      if (!data.hasTomorrow) rows.push("Morgondagens priser kommer vanligtvis runt kl.\u00a013.");
     }
 
+    renderFacts(big, rows.concat(info + "."));
     updateShare(s, best || nowRun, data, now, nowRun, unsure || !!(ready && ready.tooLate));
 
     renderStats(slots, s, data);
     renderChart(slots, s, now, best, data);
     $("chart-best").hidden = true;
     renderCompare(slots, s, best, energy, data);
+  }
+
+  // Under priserna: rådet som en tydlig mening och resten som lugna, grå rader.
+  function renderFacts(big, rows) {
+    var out = $("summary");
+    out.textContent = "";
+    if (big) out.append(big);
+    rows.forEach(function (t) {
+      var row = document.createElement("span");
+      row.className = "summary-row";
+      row.textContent = t;
+      out.append(row);
+    });
   }
 
   function setSingle(on) {
@@ -1411,26 +1420,21 @@
     var price = contractPrice(s, data);
     $("now-level").hidden = true;
     $("now-title").textContent = s.contract === "fixed" ? "Med ditt fasta pris" : "Med ditt månadspris";
-    var summary = $("summary");
+    var big = null;
     if (price == null) {
       $("cost-now").removeAttribute("data-v");
       $("cost-now").textContent = "–";
       $("cost-now-sub").textContent = s.contract === "fixed" ? "Fyll i ditt elpris under Laddning" : "Hämtar månadens snittpris …";
-      summary.textContent = info + ".";
     } else {
       var cost = energy * price;
       setVal($("cost-now"), cost, kr);
       $("cost-now-sub").textContent = "Ca " + ore(price) + "/kWh inkl. nätavgift m.m. · samma pris dygnet runt";
-      summary.innerHTML = "";
-      summary.append("Med " + name + " kostar laddningen ungefär lika mycket oavsett när du laddar. ");
       if (best) {
         var diff = cost - best.cost;
         var b = document.createElement("strong");
         b.textContent = kr(Math.abs(diff)) + (diff >= 0 ? " mindre" : " mer");
-        summary.append("Med kvartspris hade den kostat " + kr(best.cost) + " " +
-          (best.start.getTime() <= now + 1000 ? "nu" : dayWord(best.start, data.today) + " kl. " + hm(best.start)) + ", alltså ", b, ". ");
+        big = leadLine("Med kvartspris hade laddningen kostat ", b, ".");
       }
-      summary.append(info + ".");
     }
     if (s.contract === "fixed") {
       feesNote("Kostnaden räknas på ditt fasta elpris plus " + num(s.fees, 1) + " öre/kWh för nätavgift, energiskatt och påslag. Ingår påslaget redan i ditt fasta pris, ",
@@ -1450,6 +1454,7 @@
       $("cost-best").textContent = "–";
       $("cost-best-sub").textContent = data.hasTomorrow ? "Längre än tillgängliga elpriser" : "Morgondagens priser saknas ännu";
     }
+    renderFacts(big, [info + "."]);
     updateShare(s, price == null ? null : { cost: energy * price, contract: name }, data, now);
     renderStats(slots, s, data);
     renderChart(slots, s, now, best, data);
@@ -1526,6 +1531,7 @@
   if ($("remind-btn")) $("remind-btn").addEventListener("click", function () {
     if (!remindText || !navigator.share) return;
     countShare("paminnelse");
+    $("remind-hint").hidden = false;
     navigator.share({ text: remindText }).catch(function () {});
   });
 
@@ -2039,7 +2045,8 @@
     // Rutan öppnas där den står; rulla bara om dess överkant ligger dold under menyraden.
     var box = $("area-card").hidden ? $("car-card") : $("area-card");
     var head = document.querySelector(".site-header, header"), hh = head ? head.getBoundingClientRect().bottom : 0;
-    var top = box.getBoundingClientRect().top;
+    var rubrik = box.querySelector(".step-n"); // rubriken står ovanför rutan
+    var top = (rubrik && rubrik.getClientRects().length ? rubrik : box).getBoundingClientRect().top;
     if (top < hh + 8) scrollBy({ top: top - hh - 12, behavior: smooth() });
   });
   // En knapp i den ihopfällda raden (eller en genväg längre ner, t.ex. till körsträckan)
@@ -2054,7 +2061,10 @@
     var box = target.closest(".field, .toggle, .card") || target;
     var input = target.type === "number" ? target : box.querySelector('input:checked, input:not([type="hidden"]), select') || target;
     var go = function () {
-      box.scrollIntoView({ block: box.id === "area-card" ? "start" : "center", behavior: smooth() });
+      // Inställningarna glider fortfarande på plats (setCollapsed). Räkna med platsen där de stannar.
+      var glid = new DOMMatrixReadOnly(getComputedStyle(form.closest("section") || form).transform).m42;
+      var r = box.getBoundingClientRect(), topp = box.id === "area-card" ? parseFloat(getComputedStyle(box).scrollMarginTop) || 0 : (innerHeight - r.height) / 2;
+      scrollBy({ top: r.top - glid - topp, behavior: smooth() });
       if (input.focus) input.focus({ preventScroll: true });
     };
     if (fromChip) go();

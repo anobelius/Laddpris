@@ -919,14 +919,14 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .prose .card > h2:first-child { margin-top: 0; }
 /* Ingen bil vald än: bilkontur och "Välj din bil" */
 .results.no-car .car-only { display: none; }
-.car-outline { display: block; width: 100%; max-width: 270px; height: auto; aspect-ratio: 19 / 10; margin: 0 auto; fill: none; stroke: var(--muted); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .7; }
+.car-outline { display: block; width: 100%; max-width: 290px; height: auto; aspect-ratio: 12 / 5; margin: 26px auto 0; fill: none; stroke: var(--muted); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
+.car-outline * { vector-effect: non-scaling-stroke; }
 .car-outline[hidden] { display: none; }
-@media (max-width: 560px) { .car-outline { max-width: 230px; } }
 .pick-card { text-align: center; }
 .pick-card h2 { margin-bottom: 4px; }
 .pick-card p { margin: 0; color: var(--muted); }
 .pick-box { display: flex; align-items: center; gap: 14px; margin: 12px 0 4px; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 12px; }
-.pick-box .car-outline { flex: 0 0 120px; width: 120px; max-width: 120px; margin: 0; }
+.pick-box .car-outline { flex: 0 0 130px; width: 130px; max-width: 130px; margin: 0; stroke-width: 1.5px; }
 .pick-box p { margin: 0; color: var(--muted); font-size: .92rem; }
 .pick-box strong { display: block; color: var(--text); font-size: 1rem; }
 
@@ -1029,7 +1029,16 @@ html[data-theme="dark"] .calc-info > summary { color: var(--brand); }
 
 /* Elområdesväljare med karta */
 .area-pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; max-width: 520px; }
-.area-list { display: grid; gap: 6px; }
+/* Samma grå skena och glidande bricka som Elavtal (.segmented), men lodrätt */
+.area-list { position: relative; display: grid; grid-auto-rows: 1fr; padding: 3px; border-radius: 14px; background: var(--fill); }
+.area-list::before {
+  content: ""; position: absolute; left: 3px; right: 3px; top: calc(3px + var(--idx, 0) * (100% - 6px) / 4); height: calc((100% - 6px) / 4);
+  border-radius: 11px; background: var(--pill); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); transition: top .45s cubic-bezier(.2, .9, .25, 1.15);
+}
+.area-list:has(label:nth-child(2) input:checked) { --idx: 1; }
+.area-list:has(label:nth-child(3) input:checked) { --idx: 2; }
+.area-list:has(label:nth-child(4) input:checked) { --idx: 3; }
+.area-list:not(:has(input:checked))::before { opacity: 0; }
 .area-list label { position: relative; }
 .area-list input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
 .area-list label > span {
@@ -1037,11 +1046,9 @@ html[data-theme="dark"] .calc-info > summary { color: var(--brand); }
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: var(--fill);
-  transition: background .2s, border-color .2s, box-shadow .2s;
+  padding: 9px 12px;
+  height: 100%;
+  border-radius: 11px;
 }
 .area-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .area-list b { font-weight: 700; }
@@ -1049,12 +1056,9 @@ html[data-theme="dark"] .calc-info > summary { color: var(--brand); }
 .area-now { font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .area-unit { font-size: .78em; font-weight: 600; color: var(--muted); }
 @media (max-width: 359px) { .area-unit { display: none; } }
-.area-list input:checked + span {
-  background: var(--brand-soft); border-color: var(--brand); color: var(--brand-dark);
-}
-.area-list input:checked + span .area-city { color: inherit; }
+html[data-theme="dark"] .area-list input:checked + span :is(.area-city, .area-unit) { color: #e5e5ea; }
+@supports not selector(:has(a)) { .area-list::before { display: none; } .area-list input:checked + span { background: var(--pill); } }
 .area-list input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 1px; }
-.area-list label:hover > span { border-color: color-mix(in srgb, var(--brand) 50%, var(--line)); }
 .area-map { display: block; height: 228px; width: auto; overflow: visible; }
 .area-map path {
   fill: color-mix(in srgb, var(--muted) 30%, var(--card));
@@ -1070,7 +1074,9 @@ html[data-theme="dark"] .calc-info > summary { color: var(--brand); }
 /* Det valda området lyser (filtret ligger i kartans SVG, se mapGlow i scripts/bygg.js) */
 .area-map .glow, .ss-map .glow { display: none; pointer-events: none; fill: var(--brand); }
 .glow-color { flood-color: #14b8a6; flood-opacity: .7; }
-:root[data-theme="dark"] .glow-color { flood-color: #2dd4bf; }
+:root[data-theme="dark"] .glow-color { flood-color: #2dd4bf; flood-opacity: .35; }
+.tona-upp { stop-color: color-mix(in srgb, var(--brand) 75%, var(--card)); }
+.tona-ner { stop-color: color-mix(in srgb, var(--brand) 38%, var(--card)); }
 .area-pick:has(input[value="SE1"]:checked) [data-area-glow="SE1"],
 .area-pick:has(input[value="SE2"]:checked) [data-area-glow="SE2"],
 .area-pick:has(input[value="SE3"]:checked) [data-area-glow="SE3"],
@@ -1083,7 +1089,7 @@ html[data-theme="dark"] .calc-info > summary { color: var(--brand); }
   .area-list label > span { padding: 7px 9px; gap: 6px; }
   .area-map { height: 200px; }
 }
-@media (prefers-reduced-motion: reduce) { .area-map path, .area-list label > span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .area-map path, .area-list::before { transition: none; } }
 
 /* Prisgraf (prisgraf.js) */
 .pgraf { position: relative; margin-top: 8px; min-height: 210px; touch-action: pan-y; }
@@ -1170,14 +1176,8 @@ html[data-theme="dark"] .num-down { animation-name: num-down-dark; }
 .pg-mm-text { font-size: 11px; font-weight: 700; paint-order: stroke; stroke: var(--card); stroke-width: 3px; stroke-linejoin: round; }
 .pg-mm-low .pg-mm-text { fill: var(--low-text); }
 .pg-mm-high .pg-mm-text { fill: var(--high-text); }
-/* Elbilen i bilkonturen: kabel i märkesfärg, pulser som vandrar mot bilen */
-.car-outline .ev-cable { stroke: var(--brand); stroke-width: 3.5; }
+/* Blixten på den tecknade bilen */
 .car-outline .ev-bolt { stroke: var(--brand); }
-.car-outline .ev-flow { stroke: #fde047; stroke-width: 3.5; stroke-dasharray: 2 26; opacity: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .car-outline .ev-flow { opacity: .9; animation: ev-flow 1.6s linear infinite; }
-  @keyframes ev-flow { to { stroke-dashoffset: 28; } }
-}
 
 /* Kortet "Laddning": knappar för laddeffekt, fält med enhet och reglage */
 .settings-title { margin: 0; font-size: 1.05rem; }
@@ -1315,9 +1315,6 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .cheap-alert::before { content: ""; position: absolute; left: 12px; top: 13px; width: 26px; height: 26px; border-radius: 7.5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E") center / 17px no-repeat, linear-gradient(#4cd264, #28a745); }
 .cheap-alert strong { color: var(--low-text); }
 .price-stamp { margin-top: 4px; }
-.remind { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; }
-.remind-btn { display: inline-flex; align-items: center; gap: 8px; width: auto; min-height: 42px; padding: 0 18px; }
-.remind .hint { flex: 1 1 160px; }
 
 /* Inställningsrutan: samma rena yta som de andra rutorna, med grå fält och brickor. */
 .settings-panel, .settings-summary { --panel-bg: var(--card); --panel-line: var(--line); }
@@ -1349,24 +1346,22 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .settings-panel .segmented span { background: var(--fill); background: color-mix(in srgb, var(--fill) 65%, transparent); }
 @supports selector(:has(a)) { .settings-panel .segmented input:checked + span { background: transparent; } }
 
-/* Utfällda inställningar: elområdet och bil/laddning som två numrerade steg, ihopkopplade med en streckad linje */
-.step-n { display: none; }
+/* Utfällda inställningar: en rubrik med en fråga ovanför varje ruta, svaret man ger i vitt och frågan i grått */
+.step-n { display: none; margin: 0; }
 #settings:not(.collapsed) #area-card:not([hidden]) ~ #car-card .step-n,
 #settings:not(.collapsed) #area-card .step-n {
-  display: inline-block; position: absolute; left: 14px; top: 0; transform: translateY(-50%);
-  padding: 5px 14px; border-radius: 999px; background: var(--brand); color: var(--step-ink);
-  font-size: .85rem; font-weight: 700; letter-spacing: .01em; line-height: 1.3; white-space: nowrap;
+  display: block; position: absolute; left: 4px; bottom: calc(100% + 13px); white-space: nowrap;
+  font-size: clamp(1.3rem, 6.2vw, 1.75rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.15; color: var(--text);
 }
-/* Mörk text på den ljusa turkosa färgen i mörkt läge, så att märket går att läsa. */
-.step-n { --step-ink: #fff; }
-html[data-theme="dark"] .step-n { --step-ink: #06211d; }
-#settings:not(.collapsed) #area-card, #settings:not(.collapsed) #car-card { position: relative; }
-#settings:not(.collapsed) { gap: 30px; }
-#settings:not(.collapsed) #area-card { padding-top: 26px; }
-#settings:not(.collapsed) #car-card { padding-top: 26px; }
+.step-n span { color: var(--muted); }
+#settings:not(.collapsed) #area-card, #settings:not(.collapsed) #car-card { position: relative; scroll-margin-top: 124px; }
+#settings:not(.collapsed) #area-card:not([hidden]) { margin-top: 48px; }
+#settings:not(.collapsed) #area-card:not([hidden]) ~ #car-card { margin-top: 72px; }
+/* Första gången finns inget att fälla ihop. Då räcker rubriken ovanför rutan. */
+#area-card .panel-head:has([data-collapse][hidden]) { display: none; }
 /* Rubriken "Inställningar" med Fäll ihop står överst i elområdesrutan; ihopfällt visas sammanfattningen i stället. */
 #settings.collapsed .panel-head { display: none; }
-/* Märket "1 · Elområde" ersätter rubriken i rutan (den finns kvar för skärmläsare) */
+/* Rubriken ovanför rutan ersätter etiketten "Elområde" inuti (den finns kvar för skärmläsare) */
 #settings:not(.collapsed) .area-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Inställningarna öppnas och stängs mjukt (app.js setCollapsed). */
@@ -1378,7 +1373,6 @@ html[data-theme="dark"] .step-n { --step-ink: #06211d; }
 .summary-big { display: block; margin: 6px 0 10px; font-size: clamp(1.45rem, 6.2vw, 2rem); line-height: 1.18; font-weight: 700; letter-spacing: -.03em; text-wrap: balance; }
 .summary-big strong { color: var(--brand-dark); font-weight: inherit; }
 html[data-theme="dark"] .summary-big strong { color: var(--brand); }
-.summary-wait { display: block; font-weight: 600; margin-bottom: .35em; }
 
 /* Knapp som ser ut som en länk, t.ex. genvägen till körsträckan. */
 .link-btn { background: none; border: 0; padding: 0; font: inherit; color: var(--brand); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
@@ -1548,3 +1542,15 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
 .cmp-form > .toggle, .cmp-form > label:not(.label) { min-height: 50px; margin: 0; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .settings-panel .power-seg::before { transition: none; } }
 @media (max-width: 350px) { .contract-seg span { font-size: .88rem; letter-spacing: -.02em; } }
+
+/* Under priserna: rådet som en tydlig mening och resten som lugna, grå rader. */
+#summary { margin: 20px 4px 0; }
+#summary .summary-big { margin: 0 0 10px; }
+.summary-lead { display: block; margin-bottom: 6px; font-size: 1.2rem; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+.summary-lead strong { color: var(--brand-dark); font-weight: inherit; white-space: nowrap; }
+html[data-theme="dark"] .summary-lead strong { color: var(--brand); }
+.summary-row { display: block; color: var(--muted); font-size: .92rem; line-height: 1.45; text-wrap: pretty; }
+.remind { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 0 6px; }
+.remind-btn { display: inline-flex; align-items: center; gap: 8px; width: auto; min-height: 42px; padding: 0 18px; }
+.remind .hint { flex: 1 1 160px; }
+.results > .calc-info { margin: 8px 4px 0; }

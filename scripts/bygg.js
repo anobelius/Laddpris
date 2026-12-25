@@ -415,7 +415,10 @@ const HAS_ADS = Object.values(AFFILIATE).some(Boolean);
 const AREA_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, "elomraden.json"), "utf8"));
 // Skenet runt det valda området. Safari kan inte CSS-skuggor på delar av en SVG, så det ritas med ett
 // SVG-filter på en kopia (<use>) överst, så att området och skenet täcker grannområdenas kanter.
-const mapGlow = (id, attr) => `<filter id="${id}-glow" filterUnits="userSpaceOnUse" x="-50" y="-50" width="${AREA_MAP.w + 100}" height="${AREA_MAP.h + 100}"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feFlood class="glow-color"/><feComposite in2="b" operator="in" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${Object.keys(AREAS).map((a) => `<use class="glow" ${attr}="${a}" href="#${id}-${a}" filter="url(#${id}-glow)"/>`).join("")}`;
+// I mörkt läge är det valda området tonat uppifrån och ner i stället för helt i den starka färgen, som bländade.
+// Regeln står i sidan och inte i style.css, eftersom url(#…) annars kan läsas som en adress i style.css.
+const mapTone = (id) => `<linearGradient id="${id}-tona" x1="0" y1="0" x2="0" y2="1"><stop class="tona-upp" offset="0"/><stop class="tona-ner" offset="1"/></linearGradient><style>${(id === "ss" ? [".ss-map path.on", ".ss-map .glow"] : [...Object.keys(AREAS).map((a) => `.area-pick:has(input[value="${a}"]:checked) #am-${a}`), ".area-map .glow"]).map((q) => `html[data-theme="dark"] ${q}`).join(",")}{fill:url(#${id}-tona)}</style>`;
+const mapGlow = (id, attr) => `<filter id="${id}-glow" filterUnits="userSpaceOnUse" x="-50" y="-50" width="${AREA_MAP.w + 100}" height="${AREA_MAP.h + 100}"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feFlood class="glow-color"/><feComposite in2="b" operator="in" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${mapTone(id)}${Object.keys(AREAS).map((a) => `<use class="glow" ${attr}="${a}" href="#${id}-${a}" filter="url(#${id}-glow)"/>`).join("")}`;
 function areaPicker(selected, ownVat, day) {
   const items = Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === selected ? " checked" : ""}><span><span class="area-name"><b>${a}</b><span class="area-city">${AREAS[a].city}</span></span><span class="area-now" data-now="${a}"></span></span></label>`).join("\n              ");
   const paths = Object.keys(AREAS).map((a) => `<path id="am-${a}" data-area-map="${a}" d="${AREA_MAP.d[a]}"/>`).join("");
@@ -441,7 +444,7 @@ function calculator(area, carFacts) {
       <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
       <form id="settings" class="settings settings-split" autocomplete="off">
         <div class="card settings-card settings-panel" id="area-card">
-        <span class="step-n" aria-hidden="true">1 · Elområde</span>
+        <h3 class="step-n">Elområde. <span>Var laddar du?</span></h3>
         <div class="panel-head">
           <h3 class="panel-title"><svg class="ikon ikon-installningar" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .3.3.5.5.5h4c.3 0 .5-.2.5-.4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Inställningar</h3>
           <button type="button" class="ss-collapse" data-collapse hidden>Fäll ihop <span aria-hidden="true">▴</span></button>
@@ -464,7 +467,7 @@ function calculator(area, carFacts) {
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">
-        <span class="step-n" aria-hidden="true">2 · Bil och laddning</span>
+        <h3 class="step-n">Bil. <span>Vilken kör du?</span></h3>
         <div class="field">
           <label class="label" for="car-search">Bilmodell</label>
           <div class="car-search-wrap">
@@ -594,7 +597,7 @@ function calculator(area, carFacts) {
       <p class="summary car-only" id="summary"></p>
       <div class="remind car-only" id="remind" hidden>
         <button type="button" class="btn btn-secondary remind-btn" id="remind-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2.2c.8 0 1.5.6 1.6 1.4 2.7.7 4.6 3 4.6 6v3.6c0 .7.3 1.4.8 1.9l.9 1c.7.8.2 2-.9 2H5c-1.100 0-1.600-1.200-.9-2l.9-1c.5-.5.8-1.200.8-1.900V9.600c0-3 1.900-5.300 4.600-6 .1-.8.8-1.400 1.600-1.400zM9.400 19.600h5.200a2.600 2.600 0 0 1-5.200 0z"/></svg>Påminn mig</button>
-        <small class="hint">Välj Påminnelser i menyn och lägg till tiden.</small>
+        <small class="hint" id="remind-hint" hidden>Välj Påminnelser i menyn och lägg till tiden.</small>
       </div>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
       <article class="card" id="chart-card">
@@ -1385,32 +1388,27 @@ if (HIST) {
   }));
 }
 
-// Bilkontur som visas innan någon bil är vald: elbil (sluten front, aerofälgar, blixt på dörren)
-// med laddkabel som slingrar sig till en laddstolpe. Pulser vandrar längs kabeln.
+// Tecknad bil som visas innan någon bil är vald. Samma vinkel, storlek och plats som bilbilderna i bilder/
+// (snett framifrån, fronten åt höger, 600 × 250), så att den riktiga bilen tar över på samma ställe.
 function CAR_OUTLINE(id) {
-  const wheel = (cx) => `<circle cx="${cx}" cy="168" r="23"/><circle cx="${cx}" cy="168" r="15" stroke-width="2"/><circle cx="${cx}" cy="168" r="4" stroke-width="2"/>` +
-    [0, 120, 240].map((r) => `<path stroke-width="2" transform="rotate(${r} ${cx} 168)" d="M${cx + 6} ${168 - 3}C${cx + 10} ${168 - 9} ${cx + 9} ${168 - 12} ${cx + 4} ${168 - 14}"/>`).join("");
-  const cable = "M262 131C276 131 280 142 276 152C272 163 262 166 262 176C262 186 274 190 284 186C296 181 288 168 298 166C308 164 306 184 318 184C330 184 330 164 338 150";
-  return `<svg class="car-outline"${id ? ` id="${id}"` : ""} viewBox="0 0 380 200" aria-hidden="true" focusable="false">` +
-    // Kaross, fönster och dörrar
-    `<path d="M45 172H18C13 172 11 168 11 163V150C11 142 14 137 22 134L96 121C112 104 126 95 144 92H232C246 92 256 96 266 104L282 114C286 117 288 122 288 128V160C288 167 285 172 280 172H253A27 27 0 0 0 199 172H99A27 27 0 0 0 45 172Z"/>` +
-    `<path stroke-width="2" d="M106 121C117 108 129 100 143 98H170V121Z"/><path stroke-width="2" d="M177 98H228L233 121H177Z"/><path stroke-width="2" d="M239 99C247 100 254 104 260 110L267 120H242Z"/>` +
-    `<path stroke-width="2" d="M104 124V160C104 165 102 168 99 170"/><path stroke-width="2" d="M173.5 98V170"/><path stroke-width="2" d="M237 122V141"/>` +
-    `<path stroke-width="2" d="M46 138L284 133"/><path stroke-width="2" d="M148 131H160"/><path stroke-width="2" d="M212 130H224"/>` +
-    // Backspegel, smal LED-list fram (ingen grill), baklykta, tröskel
-    `<path stroke-width="2" d="M106 117C104 111 110 108 117 109L123 111C125 115 123 119 118 120Z"/><path stroke-width="2" d="M16 139L44 135"/><path stroke-width="2" d="M14 160H30"/>` +
-    `<path stroke-width="2" d="M276 113L287 121V128L273 124Z"/><path stroke-width="2" d="M262 162H287"/><path stroke-width="2" d="M104 163H199"/>` +
-    // Blixt på framdörren
-    `<path class="ev-bolt" stroke-width="2" d="M141 142L134 153H140L137 162L146 150H140Z"/>` +
-    // Laddlucka (öppen) med kontakt
-    `<path stroke-width="2" d="M248 124H258V138H248Z"/><path stroke-width="2" d="M258 124L265 120V134L258 138"/><circle cx="253" cy="131" r="2.5" stroke-width="2"/>` +
-    wheel(72) + wheel(226) +
-    // Laddkabel och laddstolpe
-    `<path class="ev-cable" d="${cable}"/><path class="ev-flow" d="${cable}"/>` +
-    `<path stroke-width="2" d="M253 131H262"/>` +
-    `<rect x="336" y="104" width="30" height="88" rx="7"/><rect x="342" y="112" width="18" height="22" rx="3" stroke-width="2"/>` +
-    `<path class="ev-bolt" stroke-width="2" d="M353 115L347 124H352L349 131L356 121H351Z"/><circle cx="338" cy="150" r="3" stroke-width="2"/>` +
-    `<path stroke-width="2" opacity=".45" d="M20 193H372"/></svg>`;
+  const lines = [
+    // Kaross med hjulhus
+    "M134 382C108 372 96 358 93 334L89 284C88 248 95 212 103 180C107 163 117 152 138 146C205 100 300 44 440 38C560 32 680 36 745 66C800 92 846 128 882 163C962 172 1040 200 1078 236C1097 256 1104 292 1105 332C1107 362 1106 382 1092 392C1060 402 960 407 900 409L797 414C801 306 768 240 697 240C632 240 604 306 607 407L273 383C276 300 248 242 197 242C148 242 128 304 134 382Z",
+    // Sidorutor, vindruta och stolpe
+    "M196 118C262 78 330 60 405 56C478 53 514 62 534 88L596 178L258 152C228 149 206 136 196 118Z",
+    "M401 57L394 162",
+    "M556 58C626 92 640 130 660 168C730 158 810 158 882 163",
+    // Dörr, strålkastare och nedre luftintag
+    "M394 163C386 236 387 310 393 391",
+    "M778 244C830 270 920 274 1000 269C1046 266 1074 260 1088 249",
+    "M918 404C930 374 950 364 1000 363L1105 358",
+    // Bortre framhjulet
+    "M932 411C944 438 966 447 1000 446C1032 445 1052 428 1060 403"
+  ];
+  const wheel = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/><ellipse cx="${x - 9}" cy="${y - 2}" rx="${Math.round(rx * .6)}" ry="${Math.round(ry * .68)}"/>`;
+  return `<svg class="car-outline"${id ? ` id="${id}"` : ""} viewBox="0 0 1200 500" aria-hidden="true" focusable="false">` +
+    lines.map((d) => `<path d="${d}"/>`).join("") + wheel(204, 356, 69, 90) + wheel(703, 374, 82, 97) +
+    `<path class="ev-bolt" d="M506 218L466 290H496L484 344L530 268H498Z"/></svg>`;
 }
 // Ruta som ber besökaren välja bil (räknarna på guidesidorna).
 function pickBox(id, text) {
