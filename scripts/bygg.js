@@ -188,21 +188,12 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         var b = document.querySelector(".theme-toggle");
         if (b) b.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
       }
-      // Safari på iPhone (iOS 26) färgar toppen av skärmen efter sidan men behåller den gamla färgen när läget
-      // byts. Ett nytt sidhuvud, en exakt kopia, får Safari att läsa av färgen igen. Menyn förblir öppen.
-      var topT;
+      // Safari på iPhone (iOS 26) färgar fältet med klockan efter det som ligger överst på sidan. Den genomskinliga
+      // toppen läses bara av en gång, så .topp-farg i style.css ligger över den med en hel färg. En ny kopia vid
+      // byte av läge får Safari att läsa av färgen igen.
       function retint() {
-        clearTimeout(topT);
-        topT = setTimeout(function () {
-          var h = document.querySelector(".site-header"), m = document.getElementById("site-menu");
-          if (!h || !m) return;
-          var y = m.scrollTop, f = h.contains(document.activeElement) && document.activeElement.classList.contains("theme-toggle");
-          m.style.animation = "none"; // menyn ska inte studsa in en gång till
-          var n = h.cloneNode(true);
-          h.replaceWith(n);
-          m = document.getElementById("site-menu"); m.scrollTop = y;
-          if (f) n.querySelector(".theme-toggle").focus({ preventScroll: true });
-        }, 350); // när knappens reglage har glidit klart
+        var t = document.querySelector(".topp-farg");
+        if (t) t.replaceWith(t.cloneNode(false));
       }
       apply(saved() || (mq && mq.matches ? "dark" : "light"));
       if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) { apply(e.matches ? "dark" : "light"); retint(); } });
@@ -239,7 +230,6 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         if (!btn || !m) return;
         btn.setAttribute("aria-expanded", open ? "true" : "false");
         btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
-        m.style.animation = "";
         m.hidden = !open;
       }
       document.addEventListener("click", function (e) {
@@ -295,7 +285,8 @@ function header(active, abs) {
   // Startsidan länkas som ./ (eller /) så att adressfältet visar www.elladda.nu/ utan index.html.
   const link = (href, label, key) =>
     `<a href="${href === "index.html" ? p || "./" : p + href}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`;
-  return `<header class="site-header">
+  return `<div class="topp-farg" aria-hidden="true"></div>
+  <header class="site-header">
     <div class="wrap header-inner">
       <a class="logo" href="${p || "./"}">${LOGO}${LOGO_NAME}</a>
       <nav>

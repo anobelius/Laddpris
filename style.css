@@ -82,6 +82,10 @@ a { color: var(--brand); }
   top: 0;
   z-index: 10;
 }
+/* Safari på iPhone färgar fältet med klockan efter den här kanten. Den måste vara i hel färg, över 10 px hög och
+   nå minst 5 px ner på skärmen. Färgen är den som toppen får med genomskinligheten. */
+.topp-farg { position: fixed; top: -8px; left: 0; width: 100%; height: 14px; z-index: 11; background-color: #fdfdfe; }
+html[data-theme="dark"] .topp-farg { background-color: #18181a; }
 @media (prefers-reduced-transparency: reduce) { .site-header, .site-menu { background: var(--card); } }
 .header-inner {
   display: flex;
