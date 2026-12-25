@@ -1543,25 +1543,14 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
 @media (prefers-reduced-motion: reduce) { .settings-panel .power-seg::before { transition: none; } }
 @media (max-width: 350px) { .contract-seg span { font-size: .88rem; letter-spacing: -.02em; } }
 
-/* Uppgifterna under priserna: en samlad lista, som Dina inställningar. */
-.facts { margin: 14px 0 0; padding-block: 6px; }
-.facts .summary-big { margin: 14px 0 12px; }
-.fact-row { position: relative; display: flex; align-items: center; gap: 11px; box-sizing: border-box; width: 100%; min-height: 50px; padding: 8px 0; font-size: .95rem; line-height: 1.25; }
-.fact-row::before { content: ""; position: absolute; top: 0; left: 37px; right: 0; border-top: 1px solid var(--line); }
-#summary > .fact-row:first-child::before { display: none; }
-.fact-txt { flex: 1 1 auto; min-width: 0; font-weight: 600; letter-spacing: -.015em; }
-.fact-txt > span, .fact-txt > small { display: block; }
-.fact-txt small { margin-top: 2px; color: var(--muted); font-size: .82rem; font-weight: 500; letter-spacing: 0; }
-.fact-row > strong { flex: none; max-width: 55%; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
-.fact-btn { border: 0; background: none; color: var(--text); font-family: inherit; text-align: left; cursor: pointer; }
-.facts .calc-info { margin: 0; }
-.facts .calc-info > summary { display: flex; min-height: 50px; gap: 11px; color: var(--text); font-size: .95rem; }
-html[data-theme="dark"] .facts .calc-info > summary { color: var(--text); }
-.facts .calc-info > summary::after { margin: -3px 5px 0 0; opacity: .6; border-color: var(--muted); border-width: 0 2px 2px 0; }
-.facts .calc-info > p { margin: 0 0 12px 37px; }
-.facts .fact-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 8px; }
-#remind .fact-btn::after { content: ""; flex: none; width: 7px; height: 7px; margin-right: 4px; border: solid var(--muted); border-width: 2px 2px 0 0; opacity: .6; transform: rotate(45deg); }
-.ikon-save { background: linear-gradient(#4cd264, #28a745); }
-.ikon-moon { background: linear-gradient(#8280f0, #5452c9); }
-.ikon-late, .ikon-remind { background: linear-gradient(#ff6b62, #e5352b); }
-.facts .ikon-ready { background: linear-gradient(#4da3ff, #0a6ff0); }
+/* Under priserna: rådet som en tydlig mening och resten som lugna, grå rader. */
+#summary { margin: 20px 4px 0; }
+#summary .summary-big { margin: 0 0 10px; }
+.summary-lead { display: block; margin-bottom: 6px; font-size: 1.2rem; font-weight: 600; line-height: 1.25; letter-spacing: -.02em; text-wrap: balance; }
+.summary-lead strong { color: var(--brand-dark); font-weight: inherit; white-space: nowrap; }
+html[data-theme="dark"] .summary-lead strong { color: var(--brand); }
+.summary-row { display: block; color: var(--muted); font-size: .92rem; line-height: 1.45; text-wrap: pretty; }
+.remind { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 16px 0 6px; }
+.remind-btn { display: inline-flex; align-items: center; gap: 8px; width: auto; min-height: 42px; padding: 0 18px; }
+.remind .hint { flex: 1 1 160px; }
+.results > .calc-info { margin: 8px 4px 0; }
