@@ -293,7 +293,7 @@ function header(active, abs) {
         ${link("laddstationer.html", "Karta", "karta")}
       </nav>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
-        <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
       </button>
       <div class="site-menu" id="site-menu" hidden>
         <nav class="menu-nav" aria-label="Meny">

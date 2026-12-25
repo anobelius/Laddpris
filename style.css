@@ -77,7 +77,7 @@ a { color: var(--brand); }
   background: color-mix(in srgb, var(--card) 84%, transparent);
   /* Direkt på rutan, inte på ::before: view-transition-name längre ner stänger annars av oskärpan. */
   -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -91,23 +91,24 @@ html[data-theme="dark"] .topp-farg { background-color: #18181a; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 56px;
+  height: 48px;
 }
 .logo {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-weight: 800;
-  font-size: 1.6rem;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 1.12rem;
   color: var(--text);
   text-decoration: none;
-  letter-spacing: -.01em;
+  letter-spacing: -.02em;
 }
 /* iPhone lägger annars en genomskinlig grå ruta över loggan när man trycker; animationen räcker som svar. */
 .logo { -webkit-tap-highlight-color: transparent; }
 .logo:focus:not(:focus-visible) { outline: none; }
 .logo-mark {
-  width: 42px; height: 42px;
+  width: 26px; height: 26px;
   color: var(--brand);
   flex: none;
 }
@@ -691,8 +692,6 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .bar:last-child .v { right: 0; }
 nav a { white-space: nowrap; }
 @media (max-width: 380px) {
-  .logo { font-size: 1.05rem; gap: 6px; }
-  .logo-mark { width: 26px; height: 26px; }
   nav { gap: 0; }
   nav a { padding: 6px 7px; font-size: .88rem; }
 }
@@ -803,13 +802,16 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 @media (max-width: 360px) { .brand > summary, .brand li a { padding-left: 12px; padding-right: 12px; gap: 9px; } .brand .car-thumb { width: 50px; } }
 @media (prefers-reduced-motion: reduce) { .brand > summary::after { transition: none; } }
 /* Ljust/mörkt läge */
-.header-inner > nav { margin-left: auto; }
+.header-inner > nav { display: flex; gap: 4px; margin-left: auto; }
+/* Lugna länkar: sidan man är på är vit eller svart, den andra grå. Grönt finns bara i loggan. */
+.header-inner > nav a, .header-inner > nav a:hover { display: flex; align-items: center; min-height: 44px; padding: 0 9px; background: none; color: var(--muted); font-size: .9rem; font-weight: 500; }
+.header-inner > nav a:hover, .header-inner > nav a[aria-current] { color: var(--text); }
 .header-inner { position: relative; }
 .menu-toggle {
   flex: none;
   display: grid; place-items: center;
-  width: 36px; height: 36px;
-  margin-left: 6px;
+  width: 44px; height: 44px;
+  margin: 0 -13px 0 2px; /* strecken i linje med rutornas kant */
   padding: 0;
   border: 0;
   border-radius: 10px;
@@ -818,19 +820,15 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
   cursor: pointer;
   transition: background .2s;
 }
-.menu-toggle:hover, .menu-toggle[aria-expanded="true"] { background: var(--brand-soft); }
 .menu-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
-.menu-bars { position: relative; display: block; width: 18px; height: 14px; }
-.menu-bars span {
-  position: absolute; left: 0; right: 0; height: 2px; border-radius: 2px; background: currentColor;
-  transition: transform .25s ease, opacity .2s ease, top .25s ease;
-}
+/* Två tunna streck som blir ett kryss */
+.menu-bars { position: relative; display: block; width: 18px; height: 8px; }
+.menu-bars span { position: absolute; left: 0; right: 0; height: 1.5px; border-radius: 1px; background: currentColor; transition: transform .3s cubic-bezier(.3, .7, .2, 1), top .3s cubic-bezier(.3, .7, .2, 1); }
 .menu-bars span:nth-child(1) { top: 0; }
-.menu-bars span:nth-child(2) { top: 6px; }
-.menu-bars span:nth-child(3) { top: 12px; }
-.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(1) { top: 6px; transform: rotate(45deg); }
-.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(2) { opacity: 0; }
-.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(3) { top: 6px; transform: rotate(-45deg); }
+.menu-bars span:nth-child(2) { top: 7px; }
+.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(1) { top: 3.5px; transform: rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-bars span:nth-child(2) { top: 3.5px; transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .menu-bars span { transition: none; } }
 .site-menu {
   position: absolute; top: calc(100% + 6px); right: 12px;
   width: min(440px, calc(100vw - 24px));
@@ -863,20 +861,7 @@ html[data-theme="dark"] .theme-seg::before { transform: translateX(100%); }
 .theme-seg button { position: relative; min-height: 40px; padding: 0 10px; border: 0; border-radius: 11px; background: none; color: var(--text); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
 .theme-seg button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
 @media (prefers-reduced-motion: reduce) { .theme-seg::before { transition: none; } }
-@media (max-width: 420px) {
-  .logo { font-size: 1.45rem; gap: 8px; }
-  .logo-mark { width: 38px; height: 38px; }
-  .header-inner > nav { gap: 0; }
-  .header-inner > nav a { padding: 6px 7px; font-size: .88rem; }
-  .menu-toggle { width: 32px; height: 32px; margin-left: 2px; }
-}
-@media (max-width: 370px) {
-  .logo { font-size: 1.1rem; gap: 6px; }
-  .logo-mark { width: 28px; height: 28px; }
-  .header-inner > nav a { padding: 6px 5px; font-size: .84rem; }
-  .menu-toggle { margin-left: 0; }
-}
-@media (max-width: 380px) { .header-inner > nav a { padding: 6px 5px; } }
+@media (max-width: 360px) { .header-inner > nav { gap: 0; } .header-inner > nav a, .header-inner > nav a:hover { padding: 0 6px; font-size: .86rem; } .logo { gap: 6px; font-size: 1.05rem; } }
 html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:hover { color: var(--brand-dark); }
 .updated, .prose .updated { margin: -4px 0 14px; font-size: .85rem; color: var(--muted); }
 .lb-limit { color: var(--muted); font-size: .78rem; }
