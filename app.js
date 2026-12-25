@@ -459,6 +459,20 @@
 
   // Startsidan: den valda bilens logga, batteri, förbrukning och räckvidd – samma siffror som på bilens sida.
   // Döljs för "Annan bil", där bara batteriet är känt.
+  // Stor siffra med enheten liten under: "ca 65" + "kWh".
+  function setUnit(el, value, unit) {
+    var i = document.createElement("i");
+    i.textContent = unit;
+    el.textContent = value + " ";
+    el.append(i);
+  }
+  // Svaret stort överst i en ruta, förklaringen under.
+  function bigLine() {
+    var b = document.createElement("span");
+    b.className = "summary-big";
+    b.append.apply(b, arguments);
+    return b;
+  }
   function renderCarFacts() {
     var box = $("car-facts");
     if (!box) return;
@@ -470,7 +484,7 @@
     $("car-facts-logo").textContent = "";
     if (logo) $("car-facts-logo").appendChild(logo);
     $("car-facts-name").textContent = c.brand + " " + c.model;
-    $("car-facts-kwh").textContent = "ca " + num(c.kwh) + " kWh";
+    setUnit($("car-facts-kwh"), "ca " + num(c.kwh), "kWh");
     var a = $("car-facts-link");
     a.href = "ladda-" + c.id;
     a.textContent = "Mer om " + c.brand + " " + c.model + " →";
@@ -482,9 +496,9 @@
     var c = findCar(s.car), w = winterOf(s);
     if (!c || !$("car-facts-mil")) return;
     var range = num(c.kwh / c.mil, 0);
-    $("car-facts-mil").textContent = "ca " + mil12(c.mil * useFactor(s)) + " kWh/mil";
+    setUnit($("car-facts-mil"), "ca " + mil12(c.mil * useFactor(s)), "kWh/mil");
     $("car-facts-mil-note").textContent = w ? w.name + " vinter" : "blandad körning";
-    $("car-facts-range").textContent = "ca " + num(c.kwh / (c.mil * useFactor(s)), 0) + " mil";
+    setUnit($("car-facts-range"), "ca " + num(c.kwh / (c.mil * useFactor(s)), 0), "mil");
     // Räckvidden gäller fullt batteri. Raden under visar hur långt man kommer på den valda laddnivån.
     var soc = $("car-facts-range-soc"), part = s.to > 0 && s.to < 100;
     soc.hidden = !part;
@@ -853,25 +867,24 @@
 
   // Ihopfällda inställningar: för den som redan har valt bil visas valen som knappar.
   // Varje knapp öppnar inställningarna vid just det valet.
-  // Ikonerna ritas som kontur med ljus fyllning, i samma stil som batteriet.
-  var LINE = ' fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"';
-  function duo(d) { return '<path d="' + d + '" opacity=".3"/><path d="' + d + '"' + LINE + "/>"; }
+  // Vita, egenritade symboler på en färgad bricka (färgerna: .ikon-* i style.css).
+  function hole(d) { return '<path fill-rule="evenodd" d="' + d + '"/>'; }
   var ICONS = {
-    area: duo("M12 21.5s6.5-6.6 6.5-11.5a6.5 6.5 0 0 0-13 0c0 4.9 6.5 11.5 6.5 11.5z") + '<circle cx="12" cy="10" r="2.4"/>',
-    car: duo("M4 12.5 6 7.2A2 2 0 0 1 7.9 6h8.2a2 2 0 0 1 1.9 1.2l2 5.3V18a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1v-1h-9v1a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z") +
-      '<path d="M4.5 12.5h15"' + LINE + '/><circle cx="7.6" cy="15" r="1.3"/><circle cx="16.4" cy="15" r="1.3"/>',
-    power: duo("M13 2.8 5 13.5h6l-1 7.7 8-10.7h-6z"),
-    contract: duo("M6.5 3h11v18l-2.75-1.8L12 21l-2.75-1.8L6.5 21z") + '<path d="M9.5 8h5M9.5 12h5"' + LINE + "/>",
-    ready: duo("M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z") + '<path d="M12 7.5V12l3 2"' + LINE + "/>",
-    winter: '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9 4l3 2 3-2M9 20l3-2 3 2"' + LINE + "/>"
+    area: '<path d="M20.2 2.9 3.4 9.9c-.9.4-.8 1.6.1 1.9l6.6 2.1 2.1 6.6c.3.9 1.5 1 1.9.1l7-16.8c.3-.6-.3-1.2-.9-.9z"/>',
+    car: hole("M6.2 5.6A2.4 2.4 0 0 1 8.5 4h7a2.4 2.4 0 0 1 2.3 1.6L19.4 10A2.5 2.5 0 0 1 21 12.4V19a1 1 0 0 1-1 1h-1.6a1 1 0 0 1-1-1v-1.2H6.6V19a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6.6A2.5 2.5 0 0 1 4.6 10z" +
+      "M6.8 9.7h10.4l-1.2-3.4a.8.8 0 0 0-.7-.5H8.7a.8.8 0 0 0-.7.5zM6.8 12.3a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8zM17.2 12.3a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8z"),
+    power: '<path d="M13.6 2.2 5 13.4a.6.6 0 0 0 .5 1h5.2l-1.3 7c-.1.6.6.9 1 .5L19 10.6a.6.6 0 0 0-.5-1h-5.2l1.3-6.9c.1-.6-.6-.9-1-.5z"/>',
+    contract: hole("M7.5 2.5h9A2.5 2.5 0 0 1 19 5v14a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 19V5a2.5 2.5 0 0 1 2.5-2.5zM8.3 7v1.7h7.4V7zM8.3 11.1v1.7h7.4v-1.7zM8.3 15.2v1.7h4.4v-1.7z"),
+    ready: hole("M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zM11.1 6.5h1.8v5.1l3.2 1.9-.9 1.6-4.1-2.4z"),
+    winter: '<path d="M12 2.5v19M3.8 7.25l16.4 9.5M3.8 16.75l16.4-9.5M9.2 4l2.8 2 2.8-2M9.2 20l2.8-2 2.8 2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"/>'
   };
   // Batteriet visar laddningen: fylld del = nuvarande nivå, ljusare del = det som laddas.
   function socIcon(from, to) {
-    var top = 6, h = 14, y = function (p) { return (top + h * (1 - p / 100)).toFixed(2); };
-    return '<rect x="9.5" y="1.5" width="5" height="2.5" rx="1"/>' +
-      '<rect x="6" y="4" width="12" height="18" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/>' +
-      '<rect x="8" y="' + y(to) + '" width="8" height="' + (h * (to - from) / 100).toFixed(2) + '" rx=".5" opacity=".45"/>' +
-      '<rect x="8" y="' + y(from) + '" width="8" height="' + (h * from / 100).toFixed(2) + '" rx=".5"/>';
+    var w = function (p) { return (13 * p / 100).toFixed(2); };
+    return '<rect x="1.3" y="6" width="18.4" height="12" rx="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/>' +
+      '<path d="M21.2 10v4c1-.3 1.6-1.1 1.6-2s-.6-1.7-1.6-2z"/>' +
+      '<rect x="4" y="8.7" width="' + w(to) + '" height="6.6" rx="1.4" opacity=".5"/>' +
+      '<rect x="4" y="8.7" width="' + w(from) + '" height="6.6" rx="1.4"/>';
   }
   var GOTO = { area: "area-card", car: "car-search", soc: "from", power: "power-label", contract: "contract-label", winter: "vinter", ready: "ready" };
   function renderSettingsSummary(s) {
@@ -910,7 +923,7 @@
       b.type = "button";
       b.className = "ss-chip";
       b.setAttribute("data-goto", GOTO[c[0]]);
-      b.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">' + (c[0] === "soc" ? socIcon(s.from, Math.max(s.from, s.to)) : ICONS[c[0]]) + "</svg>";
+      b.innerHTML = '<svg class="ikon ikon-' + c[0] + '" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + (c[0] === "soc" ? socIcon(s.from, Math.max(s.from, s.to)) : ICONS[c[0]]) + "</svg>";
       // Namn och tillägg (t.ex. priset) ligger på en rad om det får plats, annars på två.
       var txt = document.createElement("span");
       txt.className = "ss-txt";
@@ -1799,11 +1812,11 @@
         out.append(when + " hade kvartspris med smart laddning kostat ungefär lika mycket som " + otherName + ".");
       } else if (other.month != null && rows[0].month <= other.month) {
         var diff = other.month - rows[0].month;
-        b1.textContent = "ca " + krHel(diff) + " mindre i månaden";
-        out.append(when + " hade kvartspris med smart laddning kostat ", b1, " (" + krHel(diff * 12) + " per år) än " + otherName + ".");
+        b1.textContent = "Ca " + krHel(diff) + " billigare";
+        out.append(bigLine(b1, " i månaden med kvartspris."), when + " hade kvartspris med smart laddning kostat så mycket mindre än " + otherName + ". Det blir " + krHel(diff * 12) + " per år.");
       } else if (other.month != null) {
-        b1.textContent = "ca " + krHel(rows[0].month - other.month) + " mer i månaden";
-        out.append(when + " hade kvartspris med smart laddning kostat ", b1, " än " + otherName + ".");
+        b1.textContent = "Ca " + krHel(rows[0].month - other.month) + " dyrare";
+        out.append(bigLine(b1, " i månaden med kvartspris."), when + " hade kvartspris med smart laddning kostat så mycket mer än " + otherName + ".");
       } else {
         out.textContent = "Fyll i ditt fasta pris för att jämföra.";
       }
@@ -1936,7 +1949,8 @@
         if (lo > 0) {
           var by = document.createElement("strong");
           by.textContent = Math.round(lo / 100) === Math.round(hi / 100) ? krHel(lo) : krHel(lo).replace(/\u00a0kr$/, "") + "–" + krHel(hi);
-          out.append(" På ett år sparar du ungefär ", by, " med " + num(s.milPerMonth * 12, 0) + " mil, räknat på " +
+          out.prepend(bigLine("Spara ungefär ", by, " om året med elbil."));
+          out.append(" Året är räknat på " + num(s.milPerMonth * 12, 0) + " mil och " +
             (s.contract === "fixed" ? "ditt fasta pris" : "snittpriset i " + s.area + " de senaste 365 dagarna (" + ore(yearSpot) + "/kWh plus avgifter)") +
             (s.winter ? " och utan vinterpåslag" : "") + ".");
         }

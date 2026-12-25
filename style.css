@@ -74,15 +74,13 @@ a { color: var(--brand); }
 /* Lätt genomskinlig topp. Suddet ligger på ett eget lager, så att menyn under toppen inte påverkas. */
 .site-header {
   background: var(--card);
-  background: color-mix(in srgb, var(--card) 80%, transparent);
+  background: color-mix(in srgb, var(--card) 84%, transparent);
+  /* Direkt på rutan, inte på ::before: view-transition-name längre ner stänger annars av oskärpan. */
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   position: sticky;
   top: 0;
   z-index: 10;
-}
-.site-header::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
 }
 @media (prefers-reduced-transparency: reduce) { .site-header, .site-menu { background: var(--card); } }
 .header-inner {
@@ -455,10 +453,10 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .btn-secondary:disabled { opacity: .7; cursor: default; }
 
 /* Prose (Om-sidan) */
-.prose h1 { margin: 18px 0 14px; font-size: clamp(1.9rem, 8.6vw, 2.9rem); line-height: 1.08; letter-spacing: -.035em; text-wrap: balance; }
-.prose h2 { font-size: 1.5rem; line-height: 1.18; letter-spacing: -.03em; margin: 44px 0 10px; text-wrap: balance; }
+.prose h1 { margin: 36px 0 14px; font-size: clamp(1.9rem, 9vw, 3.6rem); line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; }
+.prose h2 { font-size: clamp(1.6rem, 6.8vw, 2.2rem); line-height: 1.12; letter-spacing: -.035em; margin: 64px 0 12px; text-wrap: balance; }
 .prose h3 { letter-spacing: -.01em; }
-.more.prose h2:not(:first-child) { margin-top: 44px; }
+.more.prose h2:not(:first-child) { margin-top: 64px; }
 .prose p, .prose li { color: var(--text); }
 .prose .lead { color: var(--muted); font-size: 1.05rem; }
 
@@ -504,7 +502,9 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .fact-grid .card { margin: 0; padding: 0 8px; display: flex; flex-direction: column; align-items: center; text-align: center; border-radius: 0; background: none; }
 .fact-grid .card + .card { border-left: 1px solid var(--line); }
 .fact span { font-size: .78rem; color: var(--muted); font-weight: 600; }
-.fact strong { font-size: 1.15rem; line-height: 1.25; margin: 2px 0; letter-spacing: -.02em; text-wrap: balance; font-variant-numeric: tabular-nums; }
+.fact strong { font-size: 1.6rem; line-height: 1.15; margin: 4px 0 3px; letter-spacing: -.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fact strong i { display: block; font-style: normal; font-size: .85rem; letter-spacing: 0; }
+@media (max-width: 350px) { .fact strong { font-size: 1.35rem; } }
 .fact small { font-size: .75rem; color: var(--muted); }
 /* Startsidan: fakta om den valda bilen */
 .car-facts { margin: 24px 0; }
@@ -587,20 +587,35 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .area-card strong { font-size: 1.2rem; }
 .area-card span { color: var(--muted); font-size: .9rem; }
 .area-card small { margin-top: 6px; color: var(--brand); font-weight: 600; }
-.steps { margin: 0 0 12px; padding-left: 1.3em; display: grid; gap: 8px; }
-.steps li::marker { color: var(--brand); font-weight: 700; }
+/* Steg: stora siffror i en vit ruta med tunna linjer */
+.steps, .prose .steps { margin: 12px 0 16px; padding: 4px 20px; list-style: none; counter-reset: steg; border-radius: var(--radius); background: var(--card); }
+.steps > li, .prose .steps > li { counter-increment: steg; position: relative; margin: 0; padding: 16px 0 16px 44px; }
+.steps > li + li { border-top: 1px solid var(--line); }
+.steps > li::before { content: counter(steg); position: absolute; left: 0; top: 11px; font-size: 1.7rem; line-height: 1.2; font-weight: 700; letter-spacing: -.04em; color: var(--brand); }
+/* Startsidan: ett kort per steg, bläddras i sidled */
+.steps.steps-swipe {
+  display: flex; gap: 12px; margin: 14px -16px 16px; padding: 0 16px; border-radius: 0; background: none;
+  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.steps-swipe::-webkit-scrollbar { display: none; }
+.steps-swipe:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; }
+.steps.steps-swipe > li { flex: 0 0 min(78%, 300px); scroll-snap-align: start; padding: 22px 22px 26px; border: 0; border-radius: var(--radius); background: var(--card); color: var(--muted); }
+.steps-swipe > li::before { position: static; display: block; font-size: 2.8rem; line-height: 1; margin-bottom: 28px; }
+.steps-swipe > li > strong { display: block; margin-bottom: 6px; color: var(--text); font-size: 1.3rem; line-height: 1.15; letter-spacing: -.03em; text-wrap: balance; }
+@media (min-width: 720px) { .steps.steps-swipe { margin-left: 0; margin-right: 0; padding: 0; } .steps.steps-swipe > li { flex: 1 1 0; } }
 
 .toc {
-  display: flex; flex-wrap: wrap; gap: 6px;
-  margin: 16px 0 8px;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+  margin: 20px 0 8px;
 }
 .toc a {
-  font-size: .85rem;
-  padding: 5px 10px;
+  font-size: .88rem;
+  padding: 8px 14px;
   border-radius: 999px;
-  background: var(--brand-soft);
+  background: var(--card);
+  color: var(--text);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 500;
 }
 .prose h2[id] { scroll-margin-top: 72px; }
 .prose .ad h2 { margin: 4px 0 2px; font-size: 1.05rem; }
@@ -805,8 +820,6 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
   overflow-y: auto; overscroll-behavior: contain;
   padding: 18px 20px 14px;
   background: var(--card);
-  background: color-mix(in srgb, var(--card) 95%, transparent);
-  -webkit-backdrop-filter: saturate(180%) blur(30px); backdrop-filter: saturate(180%) blur(30px);
   border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   border-radius: var(--radius);
   box-shadow: 0 10px 40px rgba(16, 24, 22, .18);
@@ -834,9 +847,7 @@ html[data-theme="dark"] .site-menu { box-shadow: 0 10px 40px rgba(0, 0, 0, .5); 
   cursor: pointer;
   text-align: left;
 }
-.theme-toggle svg { color: var(--muted); flex: none; }
 .theme-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; border-radius: 6px; }
-.theme-toggle .i-sun { color: #e0a200; }
 .theme-toggle .i-moon { display: none; }
 html[data-theme="dark"] .theme-toggle .i-moon { display: block; }
 html[data-theme="dark"] .theme-toggle .i-sun { display: none; }
@@ -1244,13 +1255,13 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .settings-summary .ss-edit { flex: 0 0 auto; width: auto; min-height: 40px; padding: 0 18px; background: var(--brand-soft); border-color: transparent !important; }
 .ss-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .ss-chip {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 6px 12px; max-width: 100%;
-  border: 1px solid transparent; border-radius: 999px; background: var(--fill);
+  display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 10px 6px 6px; max-width: 100%;
+  border: 1px solid transparent; border-radius: 13px; background: var(--fill);
   color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; text-align: left; cursor: pointer;
   transition: border-color .15s;
 }
-.ss-chip svg { flex: none; color: var(--brand); }
-.ss-body { display: flex; align-items: center; gap: 14px; }
+.ss-body { display: flex; align-items: center; gap: 6px; }
+.ss-chip .ss-txt { letter-spacing: -.015em; }
 .ss-body .ss-chips { flex: 1; min-width: 0; }
 /* Smala mobiler: rutan får inte bli bredare än skärmen, och priset i chipet får bryta rad. */
 #settings-summary { min-width: 0; grid-template-columns: minmax(0, 1fr); }
@@ -1290,7 +1301,7 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 
 /* Nästan gratis el / minuspris */
 .cheap-alert { margin: 0 0 14px; padding: 14px 16px 14px 46px; position: relative; border-radius: var(--radius); background: color-mix(in srgb, var(--low) 14%, var(--card)); border: 1px solid color-mix(in srgb, var(--low) 45%, transparent); line-height: 1.45; }
-.cheap-alert::before { content: ""; position: absolute; left: 16px; top: 16px; width: 20px; height: 20px; background: var(--low); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E") center / contain no-repeat; }
+.cheap-alert::before { content: ""; position: absolute; left: 12px; top: 13px; width: 26px; height: 26px; border-radius: 7.5px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M13 2 4 14h7l-1 8 9-12h-7z'/%3E%3C/svg%3E") center / 17px no-repeat, linear-gradient(#4cd264, #28a745); }
 .cheap-alert strong { color: var(--low-text); }
 .price-stamp { margin-top: 4px; }
 .remind { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 4px 0 12px; }
@@ -1301,7 +1312,6 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .settings-panel, .settings-summary { --panel-bg: var(--card); --panel-line: var(--line); }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--panel-line); }
 .panel-title { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; color: var(--text); }
-.panel-title svg { flex: 0 0 auto; color: var(--brand); }
 .panel-sub { margin: 4px 0 -4px; padding-top: 16px; border-top: 1px solid var(--panel-line); font-size: 1rem; }
 .settings-panel select, .settings-panel input[type="number"], .settings-panel input[type="search"], .settings-panel input[type="time"] { background: var(--fill); }
 .ready-wrap { position: relative; max-width: 220px; }
@@ -1428,7 +1438,7 @@ html[data-theme="dark"] .segmented:not(.power-seg) input:checked + span small { 
     #results > .card, #results > .result-grid, .car-facts, .more > h2 { /* inget som kan glida över en länk */
       animation: rutan-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%;
     }
-    @keyframes rutan-in { from { transform: translateY(44px) scale(.965); } to { transform: none; } }
+    @keyframes rutan-in { from { transform: translateY(14px) scale(.965); } to { transform: none; } }
   }
 }
 
@@ -1477,3 +1487,27 @@ html[data-theme="dark"] .segmented:not(.power-seg) input:checked + span small { 
     .faq[open]::details-content, .calc-info[open]::details-content { height: auto; opacity: 1; }
   }
 }
+
+/* Guiderna: samma lugna, centrerade början som på startsidan. */
+.wrap.prose > h1, .wrap.prose > .lead, .wrap.prose > .updated { text-align: center; text-wrap: balance; }
+
+/* Tabeller i en vit ruta i stället för direkt på bakgrunden. */
+.prose .table-scroll:not(.card):not(.card *), .more .table-scroll:not(.card):not(.card *) { margin: 14px 0; padding: 6px 10px; border-radius: var(--radius); background: var(--card); }
+
+/* Bilkort med bild */
+.car-card .card-img { display: block; width: 100%; max-width: 190px; height: auto; margin: 2px auto 10px; }
+.card-img { view-transition-class: bil; }
+
+/* Ikoner: vit symbol på en färgad, rundad bricka. */
+.ikon { flex: none; box-sizing: border-box; width: 26px; height: 26px; padding: 5px; border-radius: 7.5px; color: #fff; background: linear-gradient(#a3a3a9, #7c7c82); overflow: visible; }
+.ikon-area { background: linear-gradient(#4da3ff, #0a6ff0); }
+.ikon-car { background: linear-gradient(#22a598, #0f766e); }
+.ikon-soc { padding: 3.5px; background: linear-gradient(#4cd264, #28a745); }
+.ikon-power { background: linear-gradient(#ffb340, #f58a07); }
+.ikon-contract { background: linear-gradient(#8280f0, #5452c9); }
+.ikon-ready { background: linear-gradient(#ff6b62, #e5352b); }
+.ikon-winter { background: linear-gradient(#64c8f5, #1f98d6); }
+.ikon-installningar { width: 30px; height: 30px; border-radius: 8.5px; }
+.ikon.i-sun { background: linear-gradient(#ffb340, #f58a07); }
+.ikon.i-moon { background: linear-gradient(#8280f0, #5452c9); }
+@media (max-width: 380px) { .prose .table-scroll:not(.card) .price-table :is(th, td), .more .table-scroll:not(.card) .price-table :is(th, td) { padding-left: 5px; padding-right: 5px; } }
