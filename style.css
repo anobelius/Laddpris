@@ -766,6 +766,8 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 /* Startsidan: din bil under rubriken */
 .hero-car { display: block; color: var(--text); font-weight: 600; font-size: 1.06rem; letter-spacing: -.01em; text-decoration: none; margin-bottom: 4px; }
 .hero-car .car-img { margin: 14px auto 8px; }
+#hero-car-name { display: flex; align-items: center; justify-content: center; gap: 10px; }
+#hero-car-name .brand-logo { flex: none; height: 1.8em; margin: 0; }
 .hero-car:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   .hero-car:not([hidden]) .car-img { animation: bil-in .8s cubic-bezier(.2, .8, .2, 1) both; }

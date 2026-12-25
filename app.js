@@ -444,7 +444,9 @@
     if (!on) return;
     setCarImg($("hero-car-img"), c);
     a.href = "ladda-" + c.id;
-    $("hero-car-name").textContent = c.brand + " " + c.model;
+    var name = $("hero-car-name"), logo = brandLogo(c.brand);
+    name.textContent = c.brand + " " + c.model;
+    if (logo) name.prepend(logo);
   }
 
   // Ingen bil vald än: visa en bilkontur. När en bil är vald visas dess bild, om det finns en.
