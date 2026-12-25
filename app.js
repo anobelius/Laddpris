@@ -1978,6 +1978,10 @@
   // Länken "Räkna med vinter" (./#vinter) från vintersidan: slå på vinterläget och visa valet.
   var askWinter = location.hash === "#vinter";
   if (askWinter) { $("winter").checked = true; startCollapsed = false; }
+  // Fler inställningar är hopfällda, utom när något där är ändrat: då ska det synas.
+  $("more-set").open = Array.prototype.some.call($("more-set").querySelectorAll("input"), function (i) {
+    return i.type === "radio" || i.type === "checkbox" ? i.checked !== i.defaultChecked : i.value !== i.defaultValue;
+  });
   setCollapsed(startCollapsed);
   document.documentElement.classList.add("klar"); // visar sidan för den som har sparade val, se .ater i style.css
   if (askWinter) addEventListener("load", function () {
@@ -2003,6 +2007,7 @@
     // Hoppa direkt till fältet: rutan vecklas ut långt ovanför, så ingen glidning.
     if (form.classList.contains("collapsed")) applyCollapsed(false);
     var target = $(chip.getAttribute("data-goto"));
+    if ($("more-set").contains(target)) $("more-set").open = true;
     var box = target.closest(".field, .toggle, .card") || target;
     var input = target.type === "number" ? target : box.querySelector('input:checked, input:not([type="hidden"]), select') || target;
     box.scrollIntoView({ block: "center" });

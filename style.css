@@ -155,7 +155,8 @@ nav a[aria-current="page"] { color: var(--brand); font-weight: 600; }
 }
 .intro p { margin: 0; color: var(--muted); font-size: 1.06rem; text-wrap: balance; }
 /* Instruktionen under rubriken behövs inte när inställningarna är sparade och ihopfällda. */
-main:has(#settings.collapsed) .intro-how { display: none; }
+main:has(#settings.collapsed) :is(.intro-how, .intro-trust) { display: none; }
+.intro .intro-trust { margin-top: 10px; font-size: .85rem; }
 .intro .area-today { margin: 6px 0 10px; color: var(--text); }
 
 /* Cards */
@@ -1224,6 +1225,15 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .settings-panel, .settings-summary { --panel-bg: var(--card); --panel-line: var(--line); }
 .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 12px; border-bottom: 1px solid var(--panel-line); }
 .panel-title { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 1.05rem; color: var(--text); }
+.more-set { border-top: 1px solid var(--panel-line); }
+.more-set > summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; padding: 14px 0 0; cursor: pointer; list-style: none; font-weight: 600; -webkit-tap-highlight-color: transparent; }
+.more-set > summary::-webkit-details-marker { display: none; }
+.more-set > summary small { display: block; margin-top: 2px; color: var(--muted); font-size: .82rem; font-weight: 400; }
+.more-set > summary::after { content: ""; flex: none; width: 8px; height: 8px; margin: -4px 3px 0 0; border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .3s; }
+.more-set[open]:not(.viker) > summary::after { transform: translateY(4px) rotate(225deg); }
+.more-set > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 8px; }
+.more-set-body { display: grid; gap: 16px; padding-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .more-set > summary::after { transition: none; } }
 .panel-sub { margin: 4px 0 -4px; padding-top: 16px; border-top: 1px solid var(--panel-line); font-size: 1rem; }
 .settings-panel select, .settings-panel input[type="number"], .settings-panel input[type="search"], .settings-panel input[type="time"] { background: var(--fill); }
 .ready-wrap { position: relative; max-width: 220px; }
