@@ -245,14 +245,14 @@
   function openPopup(s) {
     if (!map) return;
     if (popup) popup.remove();
-    popup = new maplibregl.Popup({ offset: 16, maxWidth: "290px", focusAfterOpen: false })
+    popup = new maplibregl.Popup({ offset: 16, maxWidth: Math.min(290, map.getContainer().clientWidth - 40) + "px", focusAfterOpen: false })
       .setLngLat(lngLat(s.pos))
       .setHTML(popupHtml(s))
       .addTo(map);
-    // Varken rutan eller stationen får hamna under sökrutan, som ligger ovanpå kartan.
+    // Varken rutan eller stationen får hamna utanför kartans överkant.
     var top = Math.min(popup.getElement().getBoundingClientRect().top,
       map.getContainer().getBoundingClientRect().top + map.project(lngLat(s.pos)).y - 16);
-    var over = document.querySelector(".ls-tools").getBoundingClientRect().bottom + 8 - top;
+    var over = $("ls-map").getBoundingClientRect().top + 8 - top;
     if (over > 0) map.panBy([0, -over], { duration: 300 });
   }
 
@@ -517,7 +517,7 @@
         var b = new maplibregl.LngLatBounds(lngLat(from), lngLat(from));
         shown.slice(0, 8).forEach(function (s) { b.extend(lngLat(s.pos)); });
         busy = true;
-        map.fitBounds(b, { padding: { top: 140, bottom: 60, left: 40, right: 40 }, maxZoom: 15, duration: 900 });
+        map.fitBounds(b, { padding: { top: 60, bottom: 60, left: 40, right: 40 }, maxZoom: 15, duration: 900 });
         map.once("moveend", function () { busy = false; });
       }, function () {});
     }

@@ -2265,20 +2265,21 @@ written.push(page({
       <p class="lead">Sök på en ort eller se laddarna runt dig.</p>
     </section>
 
+    <div class="ls-tools">
+      <form id="ls-search" class="ls-search" role="search">
+        <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
+        <svg class="ls-search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
+        <button type="submit" class="btn">Sök</button>
+      </form>
+      <div class="ls-chips">
+        <button type="button" class="ls-chip" id="ls-locate">Nära mig</button>
+        <label class="ls-chip"><input type="checkbox" role="switch" id="ls-fast" class="visually-hidden">Bara snabbladdare</label>
+      </div>
+    </div>
+
     <section class="card ls-card" aria-label="Karta över laddstationer">
       <div class="ls-map-wrap">
-        <div class="ls-tools">
-          <form id="ls-search" class="ls-search" role="search">
-            <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
-            <svg class="ls-search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-            <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
-            <button type="submit" class="btn">Sök</button>
-          </form>
-          <div class="ls-chips">
-            <button type="button" class="ls-chip" id="ls-locate">Nära mig</button>
-            <label class="ls-chip"><input type="checkbox" role="switch" id="ls-fast" class="visually-hidden">Bara snabbladdare</label>
-          </div>
-        </div>
         <div id="ls-map" class="ls-map ls-map-off" data-lib="${ver("vendor/maplibre/maplibre-gl.js")}">Laddar kartan …</div>
         <button type="button" class="ls-chip ls-here" id="ls-here" hidden>Visa närmaste här</button>
       </div>
