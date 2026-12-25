@@ -1413,20 +1413,21 @@ html[data-theme="dark"] .summary-lead strong { color: var(--brand); }
 /* Samma mjuka gröna knapp som "Ändra" i Dina inställningar */
 .results > .calc-info { margin: 8px 4px 0; }
 
-/* Kartsidan: kartan fyller rutan, och sökrutan och knapparna ligger ovanpå. */
+/* Kartsidan: sökrutan och knapparna ligger ovanför kartan, så att kartan är fri. */
 .ls-card { padding: 0; overflow: hidden; }
 .ls-map-wrap { position: relative; }
 .ls-map { height: 62vh; height: 62svh; min-height: 400px; max-height: 640px; background: #eef0ec; }
 html[data-theme="dark"] .ls-map { background: #2a2a2c; }
-.ls-map-off { display: flex; align-items: center; justify-content: center; padding: 120px 24px 24px; text-align: center; color: var(--muted); }
-.ls-tools { position: absolute; z-index: 4; top: 12px; left: 12px; right: 12px; max-width: 400px; pointer-events: none; }
-.ls-tools > * { pointer-events: auto; }
-.ls-search, .ls-chip, .ls-map .maplibregl-ctrl-group {
+.ls-map-off { display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--muted); }
+.ls-tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.ls-tools .ls-search { flex: 1 1 280px; min-width: 0; max-width: 100%; }
+.ls-tools .ls-search, .ls-tools .ls-chip { background: var(--card); color: var(--text); }
+.ls-here, .ls-map .maplibregl-ctrl-group {
   background: rgba(255, 255, 255, .9); color: #1d1d1f; border: 0;
   -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px);
   box-shadow: 0 2px 12px rgba(0, 0, 0, .14);
 }
-html[data-theme="dark"] :is(.ls-search, .ls-chip, .ls-map .maplibregl-ctrl-group) { background: rgba(58, 58, 60, .9); color: #f5f5f7; box-shadow: 0 2px 12px rgba(0, 0, 0, .3); }
+html[data-theme="dark"] :is(.ls-here, .ls-map .maplibregl-ctrl-group) { background: rgba(58, 58, 60, .9); color: #f5f5f7; box-shadow: 0 2px 12px rgba(0, 0, 0, .3); }
 .ls-search { display: flex; align-items: center; min-height: 48px; padding: 4px 4px 4px 14px; border-radius: 16px; }
 .ls-search:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 55%, transparent); }
 .ls-search-icon { flex: none; color: var(--muted); }
@@ -1434,9 +1435,8 @@ html[data-theme="dark"] :is(.ls-search, .ls-chip, .ls-map .maplibregl-ctrl-group
 .ls-search input[type="search"]:focus-visible { outline: none; }
 .ls-search .btn { flex: none; width: auto; min-height: 40px; padding: 0 16px; border-radius: 12px; }
 .ls-search input:placeholder-shown + .btn { display: none; } /* visas när man börjar skriva */
-.ls-chips { display: flex; gap: 8px; margin-top: 8px; pointer-events: none; }
-.ls-chips > * { pointer-events: auto; }
-.ls-chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 15px; border-radius: 999px; font: inherit; font-size: .9rem; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ls-chips { display: flex; align-items: center; gap: 8px; }
+.ls-chip { display: inline-flex; align-items: center; min-height: 40px; padding: 0 15px; border: 0; border-radius: 999px; font: inherit; font-size: .9rem; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .ls-chip:has(input:checked), html[data-theme="dark"] .ls-chip:has(input:checked) { background: #c2410c; color: #fff; }
 .ls-chip:focus-visible, .ls-chip:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
 .ls-here { position: absolute; z-index: 4; bottom: 14px; left: 50%; transform: translateX(-50%); }
