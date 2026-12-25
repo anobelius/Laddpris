@@ -2039,7 +2039,8 @@
     // Rutan öppnas där den står; rulla bara om dess överkant ligger dold under menyraden.
     var box = $("area-card").hidden ? $("car-card") : $("area-card");
     var head = document.querySelector(".site-header, header"), hh = head ? head.getBoundingClientRect().bottom : 0;
-    var top = box.getBoundingClientRect().top;
+    var rubrik = box.querySelector(".step-n"); // rubriken står ovanför rutan
+    var top = (rubrik && rubrik.getClientRects().length ? rubrik : box).getBoundingClientRect().top;
     if (top < hh + 8) scrollBy({ top: top - hh - 12, behavior: smooth() });
   });
   // En knapp i den ihopfällda raden (eller en genväg längre ner, t.ex. till körsträckan)
@@ -2054,7 +2055,10 @@
     var box = target.closest(".field, .toggle, .card") || target;
     var input = target.type === "number" ? target : box.querySelector('input:checked, input:not([type="hidden"]), select') || target;
     var go = function () {
-      box.scrollIntoView({ block: box.id === "area-card" ? "start" : "center", behavior: smooth() });
+      // Inställningarna glider fortfarande på plats (setCollapsed). Räkna med platsen där de stannar.
+      var glid = new DOMMatrixReadOnly(getComputedStyle(form.closest("section") || form).transform).m42;
+      var r = box.getBoundingClientRect(), topp = box.id === "area-card" ? parseFloat(getComputedStyle(box).scrollMarginTop) || 0 : (innerHeight - r.height) / 2;
+      scrollBy({ top: r.top - glid - topp, behavior: smooth() });
       if (input.focus) input.focus({ preventScroll: true });
     };
     if (fromChip) go();

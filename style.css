@@ -1349,24 +1349,22 @@ html[data-theme="dark"] .pg-pill-high text, html[data-theme="dark"] .pg-pill-low
 .settings-panel .segmented span { background: var(--fill); background: color-mix(in srgb, var(--fill) 65%, transparent); }
 @supports selector(:has(a)) { .settings-panel .segmented input:checked + span { background: transparent; } }
 
-/* Utfällda inställningar: elområdet och bil/laddning som två numrerade steg, ihopkopplade med en streckad linje */
+/* Utfällda inställningar: en rubrik med en fråga ovanför varje ruta, svaret man ger i vitt och frågan i grått */
 .step-n { display: none; }
 #settings:not(.collapsed) #area-card:not([hidden]) ~ #car-card .step-n,
 #settings:not(.collapsed) #area-card .step-n {
-  display: inline-block; position: absolute; left: 14px; top: 0; transform: translateY(-50%);
-  padding: 5px 14px; border-radius: 999px; background: var(--brand); color: var(--step-ink);
-  font-size: .85rem; font-weight: 700; letter-spacing: .01em; line-height: 1.3; white-space: nowrap;
+  display: block; position: absolute; left: 4px; bottom: calc(100% + 13px); white-space: nowrap;
+  font-size: clamp(1.3rem, 6.2vw, 1.75rem); font-weight: 700; letter-spacing: -.03em; line-height: 1.15; color: var(--text);
 }
-/* Mörk text på den ljusa turkosa färgen i mörkt läge, så att märket går att läsa. */
-.step-n { --step-ink: #fff; }
-html[data-theme="dark"] .step-n { --step-ink: #06211d; }
-#settings:not(.collapsed) #area-card, #settings:not(.collapsed) #car-card { position: relative; }
-#settings:not(.collapsed) { gap: 30px; }
-#settings:not(.collapsed) #area-card { padding-top: 26px; }
-#settings:not(.collapsed) #car-card { padding-top: 26px; }
+.step-n span { color: var(--muted); }
+#settings:not(.collapsed) #area-card, #settings:not(.collapsed) #car-card { position: relative; scroll-margin-top: 124px; }
+#settings:not(.collapsed) #area-card:not([hidden]) { margin-top: 48px; }
+#settings:not(.collapsed) #area-card:not([hidden]) ~ #car-card { margin-top: 72px; }
+/* Första gången finns inget att fälla ihop. Då räcker rubriken ovanför rutan. */
+#area-card .panel-head:has([data-collapse][hidden]) { display: none; }
 /* Rubriken "Inställningar" med Fäll ihop står överst i elområdesrutan; ihopfällt visas sammanfattningen i stället. */
 #settings.collapsed .panel-head { display: none; }
-/* Märket "1 · Elområde" ersätter rubriken i rutan (den finns kvar för skärmläsare) */
+/* Rubriken ovanför rutan ersätter etiketten "Elområde" inuti (den finns kvar för skärmläsare) */
 #settings:not(.collapsed) .area-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Inställningarna öppnas och stängs mjukt (app.js setCollapsed). */

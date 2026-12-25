@@ -444,7 +444,7 @@ function calculator(area, carFacts) {
       <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
       <form id="settings" class="settings settings-split" autocomplete="off">
         <div class="card settings-card settings-panel" id="area-card">
-        <span class="step-n" aria-hidden="true">1 · Elområde</span>
+        <span class="step-n" aria-hidden="true">Elområde. <span>Var laddar du?</span></span>
         <div class="panel-head">
           <h3 class="panel-title"><svg class="ikon ikon-installningar" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.5h-4a.5.5 0 0 0-.5.4l-.4 2.7a7.6 7.6 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .3.3.5.5.5h4c.3 0 .5-.2.5-.4l.4-2.7c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg>Inställningar</h3>
           <button type="button" class="ss-collapse" data-collapse hidden>Fäll ihop <span aria-hidden="true">▴</span></button>
@@ -467,7 +467,7 @@ function calculator(area, carFacts) {
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">
-        <span class="step-n" aria-hidden="true">2 · Bil och laddning</span>
+        <span class="step-n" aria-hidden="true">Bil. <span>Vilken kör du?</span></span>
         <div class="field">
           <label class="label" for="car-search">Bilmodell</label>
           <div class="car-search-wrap">
