@@ -461,11 +461,19 @@ button.btn { border: 0; font: inherit; font-weight: 700; cursor: pointer; }
 .prose .lead { color: var(--muted); font-size: 1.05rem; }
 
 /* Jämför elavtal */
-.cmp-form { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 6px; }
-#permil-form, #ef-form { grid-template-columns: repeat(2, 1fr); }
-.cmp-form .field { display: flex; flex-direction: column; justify-content: flex-end; }
-.cmp-form .input-unit { max-width: none; }
-.cmp-form .input-unit input { padding-right: calc(var(--u, 6) * .58em + 22px); }
+/* Räknarnas fält: en samlad lista med namnet till vänster och värdet till höger */
+.cmp-form { display: grid; margin: 14px 0 10px; padding: 0 14px; border-radius: 16px; background: var(--fill); }
+.cmp-form .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; }
+.cmp-form .field:not(:last-child) { border-bottom: 1px solid var(--line); }
+.cmp-form .label { flex: 1 1 auto; min-width: 0; font-weight: 500; line-height: 1.25; }
+.cmp-form .input-unit { flex: 0 0 134px; max-width: none; }
+.cmp-form input[type="number"], .cmp-form select { border-color: transparent; background-color: transparent; text-align: right; font-weight: 600; }
+.cmp-form .input-unit input { padding-left: 4px; padding-right: 64px; -moz-appearance: textfield; appearance: textfield; }
+.cmp-form .input-unit input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.cmp-form .input-unit span { right: 0; }
+.cmp-form select { flex: 0 1 auto; width: auto; max-width: 62%; text-align-last: right; }
+.cmp-form .field:focus-within .label { color: var(--brand-dark); }
+html[data-theme="dark"] .cmp-form .field:focus-within .label { color: var(--brand); }
 .mil-field { margin-top: 14px; }
 .cmp-rows { list-style: none; margin: 14px 0 0; padding: 0; }
 .cmp-rows li { padding: 16px 0; }
@@ -544,9 +552,6 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 /* Laddbox */
 .prose ul { padding-left: 1.2em; }
 .prose .cmp-rows { padding-left: 0; }
-.brf-form { grid-template-columns: repeat(2, 1fr); }
-@media (min-width: 560px) { .brf-form { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 560px) { .sn-form { grid-template-columns: repeat(3, 1fr); } }
 .prose li { margin: 4px 0; }
 .lb-calc { margin: 12px 0; }
 .lb-calc select { margin: 6px 0 4px; }
@@ -620,7 +625,7 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .prose h2[id] { scroll-margin-top: 72px; }
 .prose .ad h2 { margin: 4px 0 2px; font-size: 1.05rem; }
 /* Frågorna: en samlad lista med tunna linjer, pilen till höger */
-.faq { background: var(--card); padding: 0 18px; margin: 0; }
+.faq { display: flow-root; background: var(--card); padding: 0 18px; margin: 0; } /* flow-root: Safari lägger annars luften under svaret utanför rutan */
 .faq:not(.faq + .faq) { border-radius: var(--radius) var(--radius) 0 0; margin-top: 12px; }
 .faq:not(:has(+ .faq)) { border-bottom-left-radius: var(--radius); border-bottom-right-radius: var(--radius); margin-bottom: 16px; }
 .faq + .faq > summary { border-top: 1px solid var(--line); }
@@ -818,30 +823,40 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
   width: min(440px, calc(100vw - 24px));
   max-height: calc(100vh - 80px); max-height: calc(100dvh - 80px);
   overflow-y: auto; overscroll-behavior: contain;
-  padding: 18px 20px 14px;
-  background: var(--card);
+  padding: 18px 14px 14px;
+  background: var(--bg);
   border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
   border-radius: var(--radius);
   box-shadow: 0 10px 40px rgba(16, 24, 22, .18);
   z-index: 20;
 }
-html[data-theme="dark"] .site-menu { box-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
+html[data-theme="dark"] .site-menu { background: #0d0d0f; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
 .site-menu[hidden] { display: none; }
 @media (prefers-reduced-motion: no-preference) {
   .site-menu:not([hidden]) { transform-origin: calc(100% - 20px) 0; animation: menu-in .32s cubic-bezier(.2, .9, .25, 1.08); }
   @keyframes menu-in { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
 }
-.menu-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; margin: 0; }
-.menu-nav .footer-col a { color: var(--text); font-size: .95rem; font-weight: 500; padding: 7px 0; border-radius: 0; background: none; white-space: normal; }
-.menu-nav .footer-col a:hover, .menu-nav .footer-col a:focus-visible { color: var(--brand); background: none; }
-.menu-nav .footer-col h2 { margin-bottom: 2px; }
-@media (max-width: 340px) { .menu-nav { grid-template-columns: 1fr; } }
+.menu-nav { display: grid; gap: 20px; margin: 0; }
+.menu-group h2 { margin: 0 0 8px 14px; font-size: .84rem; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.menu-group ul { list-style: none; margin: 0; padding: 0; }
+.menu-group a { color: var(--text); text-decoration: none; }
+.menu-areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.menu-group .menu-areas { margin-bottom: 8px; }
+.menu-areas a { display: grid; justify-items: center; padding: 10px 2px 9px; border-radius: 14px; background: var(--card); line-height: 1.2; }
+.menu-areas strong { font-size: 1.05rem; letter-spacing: -.02em; }
+.menu-areas small { font-size: .72rem; color: var(--muted); }
+.menu-list { border-radius: 16px; background: var(--card); overflow: hidden; }
+.menu-list a { position: relative; display: flex; align-items: center; gap: 12px; min-height: 46px; padding: 6px 32px 6px 12px; font-size: 1rem; font-weight: 500; letter-spacing: -.01em; }
+.menu-list li + li a::before { content: ""; position: absolute; top: 0; left: 50px; right: 0; border-top: 1px solid var(--line); }
+.menu-list a::after { content: ""; position: absolute; right: 16px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid var(--muted); border-width: 2px 2px 0 0; opacity: .6; transform: rotate(45deg); }
+.menu-list a:hover, .menu-areas a:hover, .menu-list a:active, .menu-areas a:active { background: color-mix(in srgb, var(--muted) 14%, var(--card)); }
+.menu-group a:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 14px; }
 .theme-toggle {
   display: flex; align-items: center; gap: 10px;
   width: 100%;
-  margin-top: 14px; padding: 12px 2px 4px;
-  border: 0; border-top: 1px solid var(--line);
-  background: none;
+  margin: 0 0 20px; padding: 8px 12px; min-height: 48px;
+  border: 0; border-radius: 16px;
+  background: var(--card);
   color: var(--text);
   font: inherit; font-size: .95rem; font-weight: 600;
   cursor: pointer;
@@ -1511,3 +1526,21 @@ html[data-theme="dark"] .segmented:not(.power-seg) input:checked + span small { 
 .ikon.i-sun { background: linear-gradient(#ffb340, #f58a07); }
 .ikon.i-moon { background: linear-gradient(#8280f0, #5452c9); }
 @media (max-width: 380px) { .prose .table-scroll:not(.card) .price-table :is(th, td), .more .table-scroll:not(.card) .price-table :is(th, td) { padding-left: 5px; padding-right: 5px; } }
+.f-rod { background: linear-gradient(#ff6b62, #e5352b); }
+.f-bla { background: linear-gradient(#4da3ff, #0a6ff0); }
+.f-orange { background: linear-gradient(#ffb340, #f58a07); }
+.f-gul { background: linear-gradient(#ffd23f, #f2a900); }
+.f-teal { background: linear-gradient(#22a598, #0f766e); }
+.f-gron { background: linear-gradient(#4cd264, #28a745); }
+.f-lila { background: linear-gradient(#8280f0, #5452c9); }
+.f-cyan { background: linear-gradient(#64c8f5, #1f98d6); }
+
+/* Dina inställningar: en lista med ikon, val och pil, som i Inställningar på telefonen. */
+.settings-summary .ss-chips { display: block; }
+.settings-summary .ss-chip { position: relative; display: flex; width: 100%; min-height: 46px; padding: 7px 17px 7px 0; gap: 11px; border: 0; border-radius: 0; background: none; font-size: .92rem; }
+.settings-summary .ss-chip + .ss-chip::before { content: ""; position: absolute; top: 0; left: 37px; right: 0; border-top: 1px solid var(--line); }
+.settings-summary .ss-chip::after { content: ""; position: absolute; right: 3px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid var(--muted); border-width: 2px 2px 0 0; opacity: .6; transform: rotate(45deg); }
+.settings-summary .ss-map { height: 164px; }
+.settings-summary .ss-chip .ss-txt { letter-spacing: -.025em; }
+@media (max-width: 350px) { .settings-summary .ss-map { height: 140px; } }
+.cmp-form > .toggle, .cmp-form > label:not(.label) { min-height: 50px; margin: 0; align-items: center; }

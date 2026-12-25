@@ -110,7 +110,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=845d7210">
+  <link rel="stylesheet" href="style.css?v=90661f26">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -130,53 +130,55 @@
         <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
       </button>
       <div class="site-menu" id="site-menu" hidden>
-        <nav class="menu-nav" aria-label="Meny">
-          <div class="footer-col">
-          <h2 id="meny-0">Elpris</h2>
-          <ul aria-labelledby="meny-0">
-            <li><a href="elpris-se1">SE1 Luleå</a></li>
-            <li><a href="elpris-se2">SE2 Sundsvall</a></li>
-            <li><a href="elpris-se3">SE3 Stockholm</a></li>
-            <li><a href="elpris-se4">SE4 Malmö</a></li>
-            <li><a href="elpris-imorgon">Elpris imorgon</a></li>
-            <li><a href="elpris-historik">Elprishistorik</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h2 id="meny-1">Räkna och jämför</h2>
-          <ul aria-labelledby="meny-1">
-            <li><a href="./">Laddkalkylator</a></li>
-            <li><a href="bilar">Alla elbilar</a></li>
-            <li><a href="snabbladdning">Snabbladdning</a></li>
-            <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
-            <li><a href="laddstationer">Laddstationer – karta</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h2 id="meny-2">Guider</h2>
-          <ul aria-labelledby="meny-2">
-            <li><a href="guide">Ladda billigt</a></li>
-            <li><a href="laddbox">Laddbox</a></li>
-            <li><a href="elavtal-elbil">Välja elavtal</a></li>
-            <li><a href="effektavgift">Effektavgift</a></li>
-            <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
-            <li><a href="elbil-vinter">Elbil på vintern</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h2 id="meny-3">Elladda.nu</h2>
-          <ul aria-labelledby="meny-3">
-            <li><a href="om">Om sajten</a></li>
-            <li><a href="om#kontakt">Kontakt</a></li>
-          </ul>
-        </div>
-        </nav>
         <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Mörkt läge">
           <svg class="ikon i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></g></svg>
           <svg class="ikon i-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.3 14.6A8.5 8.5 0 0 1 9.4 3.7a.6.6 0 0 0-.8-.7A9.5 9.5 0 1 0 21 15.4a.6.6 0 0 0-.7-.8z"/></svg>
           <span class="t-light">Ljust läge</span><span class="t-dark">Mörkt läge</span>
           <span class="switch" aria-hidden="true"></span>
         </button>
+        <nav class="menu-nav" aria-label="Meny">
+          <div class="menu-group">
+          <h2 id="meny-0">Elpris</h2>
+          <ul class="menu-areas" aria-labelledby="meny-0">
+            <li><a href="elpris-se1"><strong>SE1</strong> <small>Luleå</small></a></li>
+            <li><a href="elpris-se2"><strong>SE2</strong> <small>Sundsvall</small></a></li>
+            <li><a href="elpris-se3"><strong>SE3</strong> <small>Stockholm</small></a></li>
+            <li><a href="elpris-se4"><strong>SE4</strong> <small>Malmö</small></a></li>
+          </ul>
+          <ul class="menu-list" aria-labelledby="meny-0">
+            <li><a href="elpris-imorgon"><svg class="ikon f-rod" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#imorgon"/></svg><span>Elpris imorgon</span></a></li>
+            <li><a href="elpris-historik"><svg class="ikon f-bla" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#historik"/></svg><span>Elprishistorik</span></a></li>
+          </ul>
+        </div>
+        <div class="menu-group">
+          <h2 id="meny-1">Räkna och jämför</h2>
+          <ul class="menu-list" aria-labelledby="meny-1">
+            <li><a href="./"><svg class="ikon f-orange" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#kalkylator"/></svg><span>Laddkalkylator</span></a></li>
+            <li><a href="bilar"><svg class="ikon f-teal" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#bil"/></svg><span>Alla elbilar</span></a></li>
+            <li><a href="snabbladdning"><svg class="ikon f-gron" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#blixt"/></svg><span>Snabbladdning</span></a></li>
+            <li><a href="elbil-eller-bensinbil"><svg class="ikon f-gra" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#bensin"/></svg><span>Elbil eller bensinbil?</span></a></li>
+            <li><a href="laddstationer"><svg class="ikon f-rod" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#karta"/></svg><span>Laddstationer – karta</span></a></li>
+          </ul>
+        </div>
+        <div class="menu-group">
+          <h2 id="meny-2">Guider</h2>
+          <ul class="menu-list" aria-labelledby="meny-2">
+            <li><a href="guide"><svg class="ikon f-gul" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#tips"/></svg><span>Ladda billigt</span></a></li>
+            <li><a href="laddbox"><svg class="ikon f-gron" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#laddbox"/></svg><span>Laddbox</span></a></li>
+            <li><a href="elavtal-elbil"><svg class="ikon f-lila" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#avtal"/></svg><span>Välja elavtal</span></a></li>
+            <li><a href="effektavgift"><svg class="ikon f-orange" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#effekt"/></svg><span>Effektavgift</span></a></li>
+            <li><a href="ladda-bostadsratt"><svg class="ikon f-bla" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#hus"/></svg><span>Ladda i bostadsrätt</span></a></li>
+            <li><a href="elbil-vinter"><svg class="ikon f-cyan" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#vinter"/></svg><span>Elbil på vintern</span></a></li>
+          </ul>
+        </div>
+        <div class="menu-group">
+          <h2 id="meny-3">Elladda.nu</h2>
+          <ul class="menu-list" aria-labelledby="meny-3">
+            <li><a href="om"><svg class="ikon f-gra" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#om"/></svg><span>Om sajten</span></a></li>
+            <li><a href="om#kontakt"><svg class="ikon f-bla" aria-hidden="true" focusable="false"><use href="ikoner.svg?v=9573e036#kontakt"/></svg><span>Kontakt</span></a></li>
+          </ul>
+        </div>
+        </nav>
       </div>
     </div>
   </header>
