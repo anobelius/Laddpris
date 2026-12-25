@@ -1151,7 +1151,6 @@ html[data-theme="dark"] .num-down { animation-name: num-down-dark; }
 /* Dagens lägsta/snitt/högsta under diagrammet, i samma kort */
 .stats-sub { margin: 18px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .95rem; }
 /* Blixten på den tecknade bilen */
-.car-outline .ev-bolt { stroke: var(--brand); }
 
 /* Kortet "Laddning": knappar för laddeffekt, fält med enhet och reglage */
 .settings-title { margin: 0; font-size: 1.05rem; }

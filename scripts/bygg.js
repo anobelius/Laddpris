@@ -11,8 +11,6 @@ const vm = require("vm");
 
 const ROOT = path.join(__dirname, "..");
 const SITE = "https://www.elladda.nu";
-// Transportstyrelsens egen, kostnadsfria sökning på fordonsuppgifter (besökaren söker själv).
-const TS_LOOKUP = "https://www.transportstyrelsen.se/sv/vagtrafik/fordon/fordons-agaruppgift/sok-fordons-och-agaruppgifter/";
 const NAME = "Elladda.nu";
 const UPDATED = new Date().toISOString().slice(0, 10);
 // Senast uppdaterad på guiderna: ändra datumet när innehållet (regler, priser, fakta) ses över.
@@ -535,7 +533,6 @@ function calculator(area, carFacts) {
           <select id="car" name="car" hidden aria-hidden="true" tabindex="-1"></select>
           <p class="hint" id="car-search-status" role="status" aria-live="polite"></p>
           <span class="visually-hidden" id="car-chosen-sr" role="status" aria-live="polite"></span>
-          <p class="hint">Osäker på vilken version du har? <a href="${TS_LOOKUP}" target="_blank" rel="noopener">Sök på ditt registreringsnummer hos Transportstyrelsen</a> <span aria-hidden="true">↗</span></p>
           <figure class="calc-photo" id="car-photo" hidden>
             ${CAR_OUTLINE("car-outline")}
             <img id="car-photo-img" class="car-img" width="600" height="250" alt="" hidden>
@@ -1463,8 +1460,7 @@ function CAR_OUTLINE(id) {
   ];
   const wheel = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/><ellipse cx="${x - 9}" cy="${y - 2}" rx="${Math.round(rx * .6)}" ry="${Math.round(ry * .68)}"/>`;
   return `<svg class="car-outline"${id ? ` id="${id}"` : ""} viewBox="0 0 1200 500" aria-hidden="true" focusable="false">` +
-    lines.map((d) => `<path d="${d}"/>`).join("") + wheel(204, 356, 69, 90) + wheel(703, 374, 82, 97) +
-    `<path class="ev-bolt" d="M506 218L466 290H496L484 344L530 268H498Z"/></svg>`;
+    lines.map((d) => `<path d="${d}"/>`).join("") + wheel(204, 356, 69, 90) + wheel(703, 374, 82, 97) + "</svg>";
 }
 // Ruta som ber besökaren välja bil (räknarna på guidesidorna).
 function pickBox(id, text) {
