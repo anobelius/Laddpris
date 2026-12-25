@@ -108,7 +108,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=d3c5f4e3">
+  <link rel="stylesheet" href="style.css?v=b75016c8">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -181,7 +181,7 @@
   <main class="wrap">
     <section class="intro">
       <h1>Vad kostar det att ladda elbilen?</h1>
-      <p><span class="intro-how">Välj elområde, bil och laddnivå – </span>Elladda.nu räknar ut vad laddningen kostar just nu och när det är billigast idag och i natt.</p>
+      <p><span class="intro-how">Välj elområde och bil. </span>Se vad laddningen kostar just nu och när det är billigast.</p>
     </section>
 
     <section class="calc-settings" aria-labelledby="settings-title">
@@ -380,7 +380,7 @@
           <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil"></strong><small id="car-facts-mil-note">blandad körning</small></div>
           <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range"></strong><small>fullt batteri</small><small id="car-facts-range-soc" hidden></small><small><a id="car-facts-range-note" href="elbil-vinter">kortare vintertid</a></small></div>
         </div>
-        <p class="car-facts-more"><a id="car-facts-link" href="bilar">Mer om bilen →</a></p>
+        <p class="car-facts-more go"><a id="car-facts-link" href="bilar">Mer om bilen →</a></p>
       </section>
 
       <div class="share car-only" id="share">
@@ -393,7 +393,7 @@
         </div>
         <span class="share-done" id="share-done" role="status" aria-live="polite"></span>
       </div>
-      <p class="hint save-tip car-only">Dina val sparas i webbläsaren. Lägg sidan på hemskärmen, så ser du direkt nästa gång när det är billigast att ladda.</p>
+      <p class="hint save-tip car-only">Dina val sparas till nästa gång. Lägg gärna sidan på hemskärmen.</p>
 
       
 
@@ -437,7 +437,7 @@
         </form>
         <ul class="cmp-rows" id="permil-rows"></ul>
         <p class="summary" id="permil-summary"></p>
-        <p class="hint"><a href="elbil-eller-bensinbil">Se hela jämförelsen per månad och år →</a></p>
+        <p class="go"><a href="elbil-eller-bensinbil">Se hela jämförelsen per månad och år →</a></p>
         <details class="calc-info"><summary>Så räknar vi</summary><p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensin- och dieselpriset till dagens pris vid din mack.</p><p class="hint" id="permil-note"></p></details>
       </article>
     </section>
@@ -449,7 +449,7 @@
         <li><strong>Ha ett elavtal som följer kvartspriset.</strong> Med ett kvartsprisavtal betalar du det faktiska priset när du laddar.</li>
         <li><strong>Schemalägg laddningen.</strong> Ställ in starttiden i bilens app eller i laddboxen så sköts det automatiskt.</li>
       </ol>
-      <p><a href="guide">Läs hela guiden: så laddar du elbilen billigast →</a></p>
+      <p class="go"><a href="guide">Läs hela guiden →</a></p>
     </section>
 
     <section class="more prose">
@@ -514,7 +514,7 @@
   </footer>
   <script src="cars.js?v=dccc936e"></script>
   <script src="prisgraf.js?v=9d3fdd42"></script>
-  <script src="app.js?v=9bafee90"></script>
+  <script src="app.js?v=1b988a9f"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladda.nu/#webbplats","name":"Elladda.nu","alternateName":["Elladda","elladda.nu","Elladd"],"url":"https://www.elladda.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladda.nu/#org"}},{"@type":"Organization","@id":"https://www.elladda.nu/#org","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"När är det billigast att ladda elbilen?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladda.nu även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre i kommuner med nedsatt skatt i norra Sverige). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning."}}]}]}</script>

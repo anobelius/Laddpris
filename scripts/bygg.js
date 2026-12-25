@@ -614,7 +614,7 @@ function calculator(area, carFacts) {
           <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil"></strong><small id="car-facts-mil-note">blandad körning</small></div>
           <div class="card fact"><span>Räckvidd</span><strong id="car-facts-range"></strong><small>fullt batteri</small><small id="car-facts-range-soc" hidden></small><small><a id="car-facts-range-note" href="elbil-vinter.html">kortare vintertid</a></small></div>
         </div>
-        <p class="car-facts-more"><a id="car-facts-link" href="bilar.html">Mer om bilen →</a></p>
+        <p class="car-facts-more go"><a id="car-facts-link" href="bilar.html">Mer om bilen →</a></p>
       </section>` : ""}
 
       <div class="share car-only" id="share">
@@ -627,7 +627,7 @@ function calculator(area, carFacts) {
         </div>
         <span class="share-done" id="share-done" role="status" aria-live="polite"></span>
       </div>
-      <p class="hint save-tip car-only">Dina val sparas i webbläsaren. Lägg sidan på hemskärmen, så ser du direkt nästa gång när det är billigast att ladda.</p>
+      <p class="hint save-tip car-only">Dina val sparas till nästa gång. Lägg gärna sidan på hemskärmen.</p>
 
       ${ad("Hitta ett elavtal med kvartspris", "Jämför elavtal och se vad du kan spara på laddningen.")}
 
@@ -671,7 +671,7 @@ function calculator(area, carFacts) {
         </form>
         <ul class="cmp-rows" id="permil-rows"></ul>
         <p class="summary" id="permil-summary"></p>
-        <p class="hint"><a href="elbil-eller-bensinbil.html">Se hela jämförelsen per månad och år →</a></p>
+        <p class="go"><a href="elbil-eller-bensinbil.html">Se hela jämförelsen per månad och år →</a></p>
         <details class="calc-info"><summary>Så räknar vi</summary><p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensin- och dieselpriset till dagens pris vid din mack.</p><p class="hint" id="permil-note"></p></details>
       </article>
     </section>`;
@@ -688,7 +688,7 @@ function areaCards(except) {
 
 function carCards(list) {
   return `<div class="area-grid">
-        ${list.map((c) => `<a class="area-card car-card" href="${carFile(c)}"><span class="card-brand">${brandLabel(c.brand)}</span><strong class="car-model">${c.model}</strong><small>${c.kwh} kWh · laddkostnad →</small></a>`).join("\n        ")}
+        ${list.map((c) => `<a class="area-card car-card" href="${carFile(c)}"><span class="card-brand">${brandLabel(c.brand)}</span><strong class="car-model">${c.model}</strong><small>${c.kwh} kWh →</small></a>`).join("\n        ")}
       </div>`;
 }
 
@@ -766,7 +766,7 @@ written.push(page({
   body: `  <main class="wrap">
     <section class="intro">
       <h1>Vad kostar det att ladda elbilen?</h1>
-      <p><span class="intro-how">Välj elområde, bil och laddnivå – </span>${NAME} räknar ut vad laddningen kostar just nu och när det är billigast idag och i natt.</p>
+      <p><span class="intro-how">Välj elområde och bil. </span>Se vad laddningen kostar just nu och när det är billigast.</p>
     </section>
 
     ${calculator(null, true)}
@@ -778,7 +778,7 @@ written.push(page({
         <li><strong>Ha ett elavtal som följer kvartspriset.</strong> Med ett kvartsprisavtal betalar du det faktiska priset när du laddar.</li>
         <li><strong>Schemalägg laddningen.</strong> Ställ in starttiden i bilens app eller i laddboxen så sköts det automatiskt.</li>
       </ol>
-      <p><a href="guide.html">Läs hela guiden: så laddar du elbilen billigast →</a></p>
+      <p class="go"><a href="guide.html">Läs hela guiden →</a></p>
     </section>
 
     ${faqHtml(INDEX_FAQ)}
@@ -889,13 +889,12 @@ for (const c of CARS) {
       mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
     },
     body: `  <main class="wrap" data-car="${c.id}">
-    <section class="intro">
+    <section class="intro intro-car">
       <p class="eyebrow">${brandLabel(c.brand)}</p>
       <h1>Vad kostar det att ladda en ${name}?</h1>
-      <p>${name} har ett användbart batteri på ungefär ${c.kwh} kWh. <span class="intro-how">Välj elområde och laddnivå nedan – </span>${NAME} räknar ut vad laddningen kostar med dagens elpris och när det är billigast att ladda.</p>
+${c.bild ? `      ${carImg(c, false, `class="car-img" alt="${esc(name)}" fetchpriority="high"`)}
+` : ""}      <p><span class="intro-how">Välj elområde och laddnivå. </span>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
     </section>
-${c.bild ? `    ${carImg(c, false, `class="car-img" alt="${esc(name)}" fetchpriority="high"`)}
-` : ""}
     <div class="fact-grid">
       <div class="card fact"><span>Batteri</span><strong>ca ${c.kwh} kWh</strong><small>användbar kapacitet</small></div>
       <div class="card fact"><span>Förbrukning</span><strong id="car-facts-mil">ca ${c.mil.toLocaleString("sv-SE", { minimumFractionDigits: 1, maximumFractionDigits: 2 })} kWh/mil</strong><small id="car-facts-mil-note">blandad körning</small></div>
@@ -938,7 +937,7 @@ ${c.bild ? `    ${carImg(c, false, `class="car-img" alt="${esc(name)}" fetchprio
     <section class="more">
       <h2>Fler elbilar</h2>
       ${carCards(others)}
-      <p><a href="bilar.html">Se alla bilar →</a></p>
+      <p class="go"><a href="bilar.html">Se alla bilar →</a></p>
     </section>
   </main>`
   }));
