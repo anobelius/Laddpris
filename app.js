@@ -92,7 +92,8 @@
   }
   function endAt(end, start, today) {
     end = shownEnd(end, start);
-    return (stockholmDate(end) !== stockholmDate(start) ? dayWord(end, today) + " " : "") + "kl. " + hm(end);
+    // Klart exakt vid midnatt hör till samma dygn: "klar kl. 00:00", utan dag eller datum.
+    return (stockholmDate(new Date(end.getTime() - 1)) !== stockholmDate(start) ? dayWord(end, today) + " " : "") + "kl. " + hm(end);
   }
 
   function kr(v) {
@@ -1158,7 +1159,7 @@
     if (nowRun) {
       setVal($("cost-now"), nowRun.cost, kr);
       // Snittet av elpriset under hela laddningen (det kostnaden räknas på), inte bara priset just nu.
-      $("cost-now-sub").textContent = "Klar " + endAt(nowRun.end, new Date(now), data.today) + " · elpris i snitt " + ore(nowRun.cost / energy - s.fees / 100) + "/kWh under laddningen";
+      $("cost-now-sub").textContent = "Klar " + endAt(nowRun.end, new Date(now), data.today) + " · elpris i snitt " + ore(nowRun.cost / energy - s.fees / 100) + "/kWh";
     } else if (current) {
       $("cost-now").removeAttribute("data-v");
       $("cost-now").textContent = "ca " + kr(energy * effectivePrice(current.spot, s));
@@ -1181,8 +1182,13 @@
     if (best) {
       var startTxt = best.start.getTime() <= now + 1000 ? "nu" : hm(best.start);
       setVal($("cost-best"), best.cost, kr);
-      $("cost-best-sub").textContent = "Starta " + (startTxt === "nu" ? "nu" : dayWord(best.start, data.today) + " kl. " + startTxt) +
-        " · klar " + endAt(best.end, best.start, data.today) + (deadline ? ", i tid till " + readyDay(deadline, data.today) + " kl. " + s.ready : "");
+      setPerMil("best-mil", best.cost / energy, s);
+      // Billigaste laddtiden på en egen grön rad. Hinner bilen inte klart till klartiden är det ingen billigaste tid, bara när den blir klar.
+      var tooLate = !!(ready && ready.tooLate);
+      $("best-time").hidden = tooLate;
+      $("best-time").textContent = "Ladda " + (startTxt === "nu" ? "nu, klar " + endAt(best.end, best.start, data.today) :
+        dayWord(best.start, data.today) + " kl. " + startTxt + "–" + hm(shownEnd(best.end, best.start)));
+      $("cost-best-sub").textContent = tooLate ? "Klar " + endAt(best.end, best.start, data.today) : "";
 
       if (nowRun && nowRun.cost - best.cost > 0.005 && best.start.getTime() > now + 1000) {
         var save = nowRun.cost - best.cost;
@@ -1190,11 +1196,9 @@
         var b2, saveTxt = kr(save) + (pct !== null && pct > 0 && pct <= 100 ? " (" + pct + " %)" : "");
         // Ett säkert och tydligt råd visas stort, som en rubrik. Annars är besparingen en rad bland de andra.
         if (!unsure && !(ready && ready.tooLate) && pct !== null && pct >= 5) {
-          var b = document.createElement("strong");
           b2 = document.createElement("strong");
-          b.textContent = dayWord(best.start, data.today) + " kl. " + hm(best.start) + "–" + hm(shownEnd(best.end, best.start));
           b2.textContent = saveTxt;
-          big = bigLine("Vänta och ladda ", b, " så sparar du ", b2, ".");
+          big = bigLine("Vänta så sparar du ", b2, ".");
         } else {
           b2 = document.createElement("strong");
           b2.textContent = saveTxt;
@@ -1222,20 +1226,41 @@
           (month >= 3 && month <= 9 ? "Så här års är det ofta billigast mitt på dagen." : "På vintern är natten oftast billigare."));
       }
     } else {
+      $("best-time").hidden = $("best-mil").hidden = true;
       $("cost-best").removeAttribute("data-v");
       $("cost-best").textContent = "–";
       $("cost-best-sub").textContent = data.hasTomorrow ? "Längre än tillgängliga elpriser" : "Morgondagens priser saknas ännu";
+      // Inget säkert förslag: visa bara den uppskattade kostnaden, inte ett tomt streck överst.
+      $("best-card").hidden = true;
+      $("now-card").parentNode.classList.add("single");
       big = leadLine("Elpriserna räcker inte hela laddningen.");
       if (!data.hasTomorrow) rows.push("Morgondagens priser kommer vanligtvis runt kl.\u00a013.");
     }
 
-    renderFacts(big, rows.concat(info + "."));
+    renderFacts(big, rows.concat(info + ". " + basisText(s)));
     updateShare(s, best || nowRun, data, now, nowRun, unsure || !!(ready && ready.tooLate));
 
     renderStats(slots, s, data);
     renderChart(slots, s, now, best, data);
     $("chart-best").hidden = true;
     renderCompare(slots, s, best, energy, data);
+  }
+
+  // Vad beräkningen bygger på, som en diskret rad.
+  function basisText(s) {
+    var parts = [num(s.from) + "–" + num(s.to) + "\u00a0%"];
+    if (s.losses) parts.push("laddförluster");
+    if (s.winter) parts.push(winterOf(s).name + "\u00a0vinter");
+    if (s.fees) parts.push(num(s.fees, 1) + "\u00a0öre/kWh i\u00a0avgifter");
+    if (!s.vat) parts.push("elpris exkl.\u00a0moms");
+    return "Räknat på " + (parts.length > 1 ? parts.slice(0, -1).join(", ") + " och " : "") + parts[parts.length - 1] + ".";
+  }
+
+  // Kostnad per mil för just den här laddningen (kr per kWh från nätet × bilens förbrukning), som i "Vad kostar en mil?".
+  function setPerMil(id, perKwh, s) {
+    var el = $(id), v = perKwh == null || !s.kwhPerMil ? null : perKwh * s.kwhPerMil * useFactor(s) / lossFactor(s);
+    el.hidden = v == null || !isFinite(v);
+    el.textContent = el.hidden ? "" : "ca " + kr2(v) + " per mil";
   }
 
   // Under priserna: rådet som en tydlig mening och resten som lugna, grå rader.
@@ -1253,6 +1278,7 @@
 
   function setSingle(on) {
     $("now-card").hidden = on;
+    $("best-card").hidden = false;
     $("now-card").parentNode.classList.toggle("single", on);
     // Märket "Billigast just nu" visas bara när ett ensamt kort säger att det är billigast att ladda nu.
     if (!on) $("best-level").hidden = true;
@@ -1261,6 +1287,10 @@
   // Med månads- eller fastprisavtal flyttas jämförelsen av elavtal upp direkt efter grafen.
   function arrangeCards(contract) {
     var cmp = $("compare-card"), chart = $("chart-card"), month = $("month-card");
+    // Överst i resultatet står det som gäller besökaren: billigaste laddningen, eller kostnaden med det egna avtalet.
+    var first = $(contract ? "now-card" : "best-card"), second = $(contract ? "best-card" : "now-card");
+    if (first.nextElementSibling !== second) first.parentNode.insertBefore(first, second);
+    if (contract) $("best-time").hidden = $("best-mil").hidden = true; else $("now-mil").hidden = true;
     if (contract) {
       // Med månads- eller fast pris: jämförelsen direkt efter grafen.
       if (chart.nextElementSibling !== cmp) chart.after(cmp);
@@ -1385,6 +1415,7 @@
     $("now-level").hidden = true;
     $("now-title").textContent = s.contract === "fixed" ? "Med ditt fasta pris" : "Med ditt månadspris";
     var big = null;
+    setPerMil("now-mil", price, s);
     if (price == null) {
       $("cost-now").removeAttribute("data-v");
       $("cost-now").textContent = "–";
@@ -1417,7 +1448,7 @@
       $("cost-best").textContent = "–";
       $("cost-best-sub").textContent = data.hasTomorrow ? "Längre än tillgängliga elpriser" : "Morgondagens priser saknas ännu";
     }
-    renderFacts(big, [info + "."]);
+    renderFacts(big, [info + ". " + basisText(s)]);
     updateShare(s, price == null ? null : { cost: energy * price, contract: name }, data, now);
     renderStats(slots, s, data);
     renderChart(slots, s, now, best, data);
@@ -1539,7 +1570,6 @@
     var area = s.area;
     window.Prisgraf(chart, pts, {
       now: now,
-      minmax: true,
       best: best && { start: best.start, end: shownEnd(best.end, best.start) }, // samma sluttid som i resultatet
       animate: chart._area !== area,
       label: "Linjediagram med elpris" + (s.vat ? " inkl. moms" : " exkl. moms") + " idag" + (data.hasTomorrow ? " och imorgon" : "") +
@@ -1547,10 +1577,7 @@
     });
     chart._area = area;
 
-    var notes = [];
-    notes.push("Öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") +
-      ", utan nätavgift, energiskatt och påslag. Dra i grafen för att se priset.");
-    $("chart-note").textContent = notes.join(" ");
+    $("chart-note").textContent = "Öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") + ", utan nätavgift, skatt och påslag. Dra i grafen för att se priset.";
     renderStamp(data);
     renderCheapAlert(slots, now, data);
   }

@@ -173,7 +173,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=4962f1ae">
+  <link rel="stylesheet" href="style.css?v=2f771a95">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -401,16 +401,19 @@
         <h2>Välj din bil</h2>
         <p>Välj bilmodell ovan, så räknar vi ut vad laddningen kostar och när det är billigast att ladda.</p>
       </article>
-      <div class="result-grid car-only">
-        <article class="card stat" id="now-card">
-          <div class="stat-head"><h2 id="now-title">Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
-          <p class="big" id="cost-now">–</p>
-          <p class="sub" id="cost-now-sub"></p>
-        </article>
-        <article class="card stat stat-best">
+      <div class="card result-grid car-only" id="result-card">
+        <article class="stat stat-best" id="best-card">
           <div class="stat-head"><h2 id="best-title">Billigast idag/i natt</h2><span class="level level-low" id="best-level" hidden>Billigast just nu</span></div>
           <p class="big" id="cost-best">–</p>
+          <p class="per-mil" id="best-mil" hidden></p>
+          <p class="best-time" id="best-time" hidden></p>
           <p class="sub" id="cost-best-sub"></p>
+        </article>
+        <article class="stat" id="now-card">
+          <div class="stat-head"><h2 id="now-title">Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
+          <p class="big" id="cost-now">–</p>
+          <p class="per-mil" id="now-mil" hidden></p>
+          <p class="sub" id="cost-now-sub"></p>
         </article>
       </div>
 
@@ -568,8 +571,8 @@
     </div>
   </footer>
   <script src="cars.js?v=dccc936e"></script>
-  <script src="prisgraf.js?v=b903eeb6"></script>
-  <script src="app.js?v=c348fdd4"></script>
+  <script src="prisgraf.js?v=1a4e9442"></script>
+  <script src="app.js?v=08d62787"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar elen idag i SE4?","acceptedAnswer":{"@type":"Answer","text":"Dagens elpris i SE4 visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer."}},{"@type":"Question","name":"När är elen billigast i SE4?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. I diagrammet ovan ser du när det är billigast i SE4, och väljer du bil räknar Elladda.nu ut den billigaste tiden att ladda."}},{"@type":"Question","name":"Vilka orter ligger i elområde SE4?","acceptedAnswer":{"@type":"Answer","text":"Elområde SE4 omfattar bland annat Malmö, Helsingborg, Lund och Kristianstad. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen."}},{"@type":"Question","name":"När kommer morgondagens elpris för SE4?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och Elladda.nu räknar ut den billigaste tiden att ladda i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Vad kostar det att ladda elbilen i SE4?","acceptedAnswer":{"@type":"Answer","text":"Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka 80 kronor vid ett totalt elpris på 2 kr per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i SE4."}}]}</script>

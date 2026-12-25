@@ -172,7 +172,6 @@
       if (window.Prisgraf) {
         window.Prisgraf($("chart"), pts, {
           now: showing === today ? Date.now() : null,
-          minmax: true,
           best: best && { start: ptOf(best.k).start, end: ptEnd(best.k + 3) },
           animate: shownArea !== area,
           label: "Linjediagram med elpriset " + (showing === today ? "idag" : "imorgon") + ", från " + ore(qMin.price) + " till " + ore(qMax.price) + " per kWh"

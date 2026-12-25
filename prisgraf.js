@@ -1,5 +1,5 @@
 /* Elladda – prisgraf: priset just nu stort överst och en lugn linje genom timsnitten under. Grönt
- * visar bara bästa laddfönstret; dygnets lägsta och högsta har en siffra vid linjen. Drar man fingret
+ * visar bara bästa laddfönstret. Drar man fingret
  * eller musen över grafen (eller använder piltangenterna) visas kvartens pris och tid överst.
  *
  * Prisgraf(el, punkter, val)
@@ -34,7 +34,7 @@
     var id = box._pgId || (box._pgId = "pg" + (++uid));
     var W = Math.max(260, box.clientWidth || 320);
     var H = W < 500 ? 222 : 252;
-    var L = 2, R = 34, T = 36, B = 24; // prisskalan står till höger
+    var L = 2, R = 34, T = 42, B = 24; // prisskalan står till höger
     var pw = W - L - R, ph = H - T - B;
 
     var t0 = pts[0].start.getTime(), t1 = pts[pts.length - 1].end.getTime();
@@ -76,16 +76,14 @@
       }
     });
 
-    // Kvarten just nu och de med lägsta och högsta priset.
-    var nowI = -1, iMin = 0, iMax = 0;
+    // Kvarten just nu.
+    var nowI = -1;
     pts.forEach(function (p, i) {
       if (opt.now && p.start.getTime() <= opt.now && opt.now < p.end.getTime()) nowI = i;
-      if (p.price < pts[iMin].price) iMin = i;
-      if (p.price > pts[iMax].price) iMax = i;
     });
-    // Mjuk kurva genom timsnitten (alla kvartspriser blir för taggigt). I de timmar där ett pris skrivs ut
+    // Mjuk kurva genom timsnitten (alla kvartspriser blir för taggigt). I timmen som pågår
     // går den i stället exakt genom den kvarten, så att pricken stämmer med siffran.
-    var exact = [nowI].concat(opt.minmax ? [iMin, iMax] : []);
+    var exact = [nowI];
     var hours = [], hk = null;
     pts.forEach(function (p, i) {
       var k = Math.floor(p.start.getTime() / 3.6e6), w = p.end - p.start;
@@ -142,38 +140,16 @@
       }
     }
 
-    // Lägsta och högsta priset: bara siffran vid linjen, som i en väderprognos.
-    var maxT = null;
-    if (opt.minmax) {
-      if (iMin !== iMax) [[iMin, 17], [iMax, -10]].forEach(function (m) {
-        var p = pts[m[0]], mx = (x(p.start.getTime()) + x(p.end.getTime())) / 2, my = curveY(mx);
-        el("circle", { cx: mx, cy: my, r: 3, "class": "pg-mm-dot" }, svg);
-        var ty = my + m[1], tx = Math.max(L + 10, Math.min(W - R - 10, mx));
-        if (m[1] > 0 && ty > T + ph - 3) { // nära botten: ovanför, eller under linjen till vänster om den slutar här
-          if (mx > W - R - 16) { tx = mx - 15; ty = Math.min(my + 6, T + ph - 3); } else ty = my - 10;
-        }
-        if (nowI >= 0 && Math.abs(tx - nx) < 14) tx = mx < nx && nx > L + 30 ? nx - 15 : nx + 15; // inte på nu-strecket
-        var mt = el("text", { x: tx, y: ty, "text-anchor": "middle", "class": "pg-mm" }, svg);
-        mt.textContent = Math.round(p.price * 100);
-        if (m[0] === iMax) maxT = { el: mt, x: tx, y: ty };
-      });
-    }
-
-    // Bästa laddfönstrets tider, i grönt ovanför linjen
+    // Bästa laddfönstrets tider, i grönt ovanför grafen
     if (hasBest) {
       var hh = function (d) { var s = hm(d); return s.slice(3) === "00" ? s.slice(0, 2) : s; };
       var bt = "Ladda " + hh(opt.best.start) + "–" + hh(opt.best.end), half = bt.length * 3.4;
-      var bm = Math.max(L + half, Math.min(W - R - half, (bx0 + bx1) / 2)), top = T + ph;
-      if (nowI >= 0 && Math.abs(bm - nx) < half + 6 && nx + 6 + half * 2 < W - R) bm = nx + 6 + half; // inte på nu-strecket
-      for (var q = bm - half; q <= bm + half; q += 4) top = Math.min(top, curveY(Math.max(L, Math.min(W - R, q))));
-      var by = Math.max(T - 6, top - 26);
-      if (maxT && Math.abs(maxT.x - bm) < half + 14 && Math.abs(maxT.y - by) < 15) {
-        by = T - 6; // högsta priset ligger i vägen: texten upp, och siffran bort om den ändå inte får plats
-        if (maxT.y - by < 14) maxT.el.remove();
-      }
-      band.setAttribute("y", by + 6);
-      band.setAttribute("height", Math.max(0, T + ph - by - 6));
-      el("text", { x: bm, y: by, "text-anchor": "middle", "class": "pg-best-t" }, svg).textContent = bt;
+      var bm = Math.max(L + half, Math.min(W - R - half, (bx0 + bx1) / 2));
+      // Fältet går genom hela grafen, med en tydlig grön kant längs tidsaxeln.
+      band.setAttribute("y", T - 4);
+      band.setAttribute("height", ph + 4);
+      el("rect", { x: bx0, y: T + ph - 1.5, width: Math.max(3, bx1 - bx0), height: 3, rx: 1.5, "class": "pg-best-edge" }, plot);
+      el("text", { x: bm, y: T - 10, "text-anchor": "middle", "class": "pg-best-t" }, svg).textContent = bt;
     }
 
     // Visare som följer fingret/musen
