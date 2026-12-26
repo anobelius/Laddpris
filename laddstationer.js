@@ -343,6 +343,7 @@
     var el = $("ls-map"), p = document.createElement("p"), b = document.createElement("button");
     map = null;
     mapReady = null;
+    document.body.classList.add("ls-utan-karta"); // döljer "Visa på kartan" i listan
     el.className = "ls-map ls-map-off";
     p.textContent = "Kartan kan inte visas just nu, men listan med närmaste laddstationer fungerar.";
     b.type = "button";
@@ -367,6 +368,7 @@
     }).then(function () {
       el.textContent = "";
       el.classList.remove("ls-map-off");
+      document.body.classList.remove("ls-utan-karta");
       initMap(); // lagren läggs till i "style.load" när stilen är klar
       return map;
     }).catch(function (e) {

@@ -96,7 +96,7 @@
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
     var mil = num("eb-mil", 125);
     var el = num("eb-el", 2);
-    var share = num("eb-share", 10, 100) / 100;
+    var share = num("eb-share", 0, 100) / 100;
     var fast = num("eb-fast", 6.5);
     // Utan likström (CCS/CHAdeMO) går det inte att snabbladda: då räknas allt som hemmaladdning.
     if (!car.dc) share = 0;

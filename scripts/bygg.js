@@ -115,6 +115,8 @@ const logoSize = (brand) => {
 };
 // Bilbilderna är AI-genererade och ser äkta ut. De ska märkas där de visas (EU:s AI-förordning, artikel 50): AI_NOTE.
 const AI_NOTE = `<small class="ai-note">AI-genererad bild</small>`;
+// bildAr i cars.js: vad bilden visar, när bilen har sålts med flera utseenden.
+const aiNote = (c) => c.bildAr ? AI_NOTE.replace("bild</", `bild. Visar ${c.bildAr}.</`) : AI_NOTE;
 const AI_NOTES = `<p class="ai-note">Bilderna är AI-genererade.</p>`;
 // Bilbilder i bilder/ (från användaren), angivna med "bild" i cars.js. Bygget stannar om en fil saknas.
 const carImg = (c, small, attrs) => {
@@ -468,9 +470,6 @@ const HAS_ADS = Object.values(AFFILIATE).some(Boolean);
 // Elområdesväljare: fyra rutor (radioknappar) med aktuellt pris och en klickbar karta över Sverige.
 // Kartan: Natural Earth via entsoe-py (MIT), förenklad i scripts/elomraden.json. Priserna fylls i av omrade.js.
 const AREA_MAP = JSON.parse(fs.readFileSync(path.join(__dirname, "elomraden.json"), "utf8"));
-// Skenet runt det valda området. Safari kan inte CSS-skuggor på delar av en SVG, så det ritas med ett
-// SVG-filter på en kopia (<use>) överst, så att området och skenet täcker grannområdenas kanter.
-const mapGlow = (id, attr) => `<filter id="${id}-glow" filterUnits="userSpaceOnUse" x="-50" y="-50" width="${AREA_MAP.w + 100}" height="${AREA_MAP.h + 100}"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feFlood class="glow-color"/><feComposite in2="b" operator="in" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter>${Object.keys(AREAS).map((a) => `<use class="glow" ${attr}="${a}" href="#${id}-${a}" filter="url(#${id}-glow)"/>`).join("")}`;
 function areaPicker(selected, ownVat, day) {
   const items = Object.keys(AREAS).map((a) => `<label><input type="radio" name="area" value="${a}"${a === selected ? " checked" : ""}><span><span class="area-name"><b>${a}</b><span class="area-city">${AREAS[a].city}</span></span><span class="area-now" data-now="${a}"></span></span></label>`).join("\n              ");
   const paths = Object.keys(AREAS).map((a) => `<path id="am-${a}" data-area-map="${a}" d="${AREA_MAP.d[a]}"/>`).join("");
@@ -478,7 +477,7 @@ function areaPicker(selected, ownVat, day) {
             <div class="area-list" role="radiogroup" aria-labelledby="area-label">
               ${items}
             </div>
-            <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}${mapGlow("am", "data-area-glow")}</svg>
+            <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}</svg>
           </div>
           ${ownVat ? "" : `<label class="toggle check area-vat" hidden><span>Visa elområdenas priser inkl. moms</span><input type="checkbox" role="switch" id="area-vat" checked></label>`}
           <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
@@ -950,7 +949,7 @@ for (const c of CARS) {
       <h1>Vad kostar det att ladda en ${name}?</h1>
       <p><span class="intro-how">Välj elområde och laddnivå. </span>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
 ${c.bild ? `      ${carImg(c, false, `class="car-img" style="view-transition-name:bil-${c.id}" alt="${esc(name)}" fetchpriority="high"`)}
-      ${AI_NOTE}
+      ${aiNote(c)}
 ` : ""}      ${carSpecs(c)}${c.prel ? `
       <p class="car-specs-note">Bilen har inte börjat levereras. Uppgifterna är preliminära, och förbrukning och räckvidd är uppskattade.</p>` : ""}
     </section>
@@ -970,7 +969,7 @@ ${c.bild ? `      ${carImg(c, false, `class="car-img" style="view-transition-nam
       </div>
 
       <h2>Hur lång tid tar det att ladda en ${name}?</h2>
-      <p>Ungefärlig laddtid hemma${c.dc ? " och på snabbladdare" : ""}. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.enfas ? ` En 1-fasladdbox på 32 A och en vanlig laddbox på 3 × 16 A (11 kW) laddar ungefär lika snabbt, ${fmt(c.enfas, 1)} kW.` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt}${c.snabbAc ? ` Versionen ${c.snabbAc} kan ta upp till 43 kW växelström på publika stolpar som klarar det. Hemma gör det ingen skillnad.` : ""} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
+      <p>Ungefärlig laddtid hemma${c.dc ? " och på snabbladdare" : ""}. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : c.acAlt > c.ac ? "En kraftigare laddbox hjälper bara om din bil har den starkare inbyggda laddaren." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.enfas ? ` En 1-fasladdbox på 32 A och en vanlig laddbox på 3 × 16 A (11 kW) laddar ungefär lika snabbt, ${fmt(c.enfas, 1)} kW.` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt}${c.snabbAc ? ` Versionen ${c.snabbAc} kan ta upp till 43 kW växelström på publika stolpar som klarar det. Hemma gör det ingen skillnad.` : ""} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
       <div class="table-scroll">
         <table class="price-table lb-table lb-times">
           <thead><tr><th>Laddning hemma</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
@@ -1027,12 +1026,12 @@ written.push(page({
         <summary><span class="brand-mark">${brandTag(b)}</span><h2>${b}</h2><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
         ${AI_NOTES}` : ""}
         <ul>
-          ${cars.map((c) => `<li data-id="${c.id}"><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`)}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
+          ${cars.map((c) => `<li data-id="${c.id}"><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.fran ? `${c.till ? (c.till === c.fran ? c.fran : `${c.fran}–${c.till}`) : `Från ${c.fran}`}<br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
         </ul>
       </details>`;
       }).join("\n      ")}
     </div>
-    <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller och versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
+    <p class="hint">Batteristorleken är den del som går att använda. I modellnamnet står ofta hela batteriet, så siffrorna kan skilja sig. Åren är när bilen gick att beställa i Europa. Allt är ungefärligt och varierar mellan versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
 
   </main>`,
   scripts: `
@@ -1084,7 +1083,7 @@ written.push(page({
         d.querySelector(".brand-count").textContent = bilar(k);
       });
       if (!hits) before = null;
-      status.textContent = hits ? (n ? bilar(n) + (/\\b20(1[1-9]|2\\d)\\b/.test(input.value) ? hits.every(window.voltladdHasYear) ? ". Bilar utan årtal i namnet visas inte." : ". Bilar utan årtal i namnet är med, eftersom året inte framgår." : "") : "Ingen bil matchar – prova bara märket eller modellen.") : "";
+      status.textContent = hits ? (n ? bilar(n) + (/\\b20(1[1-9]|2\\d)\\b/.test(input.value) ? " som gick att köpa då" : "") : "Ingen bil matchar – prova bara märket eller modellen, utan årtal.") : "";
       document.querySelector(".brand-list").hidden = !!hits && !n;
     });
   })();
@@ -1534,7 +1533,7 @@ written.push(page({
         </div>
         <div class="field">
           <label class="label" for="eb-share">Andel snabbladdning<span class="visually-hidden"> (%)</span></label>
-          <div class="input-unit" style="--u:1"><input id="eb-share" type="number" min="0" max="100" step="5" value="10" inputmode="decimal"><span aria-hidden="true">%</span></div>
+          <div class="input-unit" style="--u:1"><input id="eb-share" type="number" min="0" max="100" step="5" value="0" inputmode="decimal"><span aria-hidden="true">%</span></div>
         </div>
         <div class="field">
           <label class="label" for="eb-fast">Snabbladdning<span class="visually-hidden"> (kr/kWh)</span></label>
