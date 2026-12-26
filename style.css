@@ -771,6 +771,28 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 .intro-car { text-align: center; }
 .intro-car .card-brand, .intro-car .eyebrow { justify-content: center; }
 .intro-car .car-img { margin: 18px auto 14px; }
+/* Bilsidorna: svep i sidled för att gå till nästa bil (bilSvep i app.js). Grannbilarna ligger bredvid och tonas bort mot kanterna. */
+.swipe { position: relative; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
+.swipe.drar { cursor: grabbing; }
+.swipe-stage {
+  display: flow-root; position: relative; margin: 0 -16px; padding: 0 16px; overflow: hidden; overflow: clip visible;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 max(16px, 50% - 230px) min(100% - 16px, 50% + 230px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 max(16px, 50% - 230px) min(100% - 16px, 50% + 230px), transparent);
+}
+.swipe-stage .swipe-side { position: absolute; top: 0; left: 16px; right: 16px; width: calc(100% - 32px); opacity: 0; }
+/* En pil på varje sida, så att man förstår att det går att bläddra. */
+.swipe-nav {
+  position: absolute; top: calc(50% - 20px); width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 50%; color: var(--muted); -webkit-user-drag: none; -webkit-tap-highlight-color: transparent;
+  transition: opacity .2s, color .2s, scale .35s cubic-bezier(.2, .9, .25, 1.3);
+}
+.swipe-nav.prev { left: max(-16px, 50% - 276px); }
+.swipe-nav.next { right: max(-16px, 50% - 276px); }
+.swipe-nav svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.swipe-nav:active { color: var(--text); scale: .85; }
+@media (hover: hover) { .swipe-nav:hover { color: var(--text); } }
+.swipe-nav:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; }
+.swipe.drar .swipe-nav { opacity: 0; }
 .car-img[hidden] { display: none; }
 /* Märkningen av AI-bilderna ska synas vid varje bild. Ta inte bort den. */
 .ai-note { display: block; margin: 0; color: var(--muted); font-size: .6875rem; font-weight: 400; letter-spacing: 0; line-height: 1.4; text-align: center; }
@@ -784,31 +806,6 @@ html[data-theme="dark"] :is(.calc-photo, .brand) .ai-note { color: #86868b; }
 /* Startsidan: din bil under rubriken */
 .hero-car { display: block; color: var(--text); font-weight: 600; font-size: 1.06rem; letter-spacing: -.01em; text-decoration: none; margin-bottom: 4px; }
 .hero-car .car-img { margin: 10px auto 0; }
-/* Svep i sidled för att byta bil (heroSwipe i app.js). Grannbilarna ligger bredvid och tonas bort mot kanterna. */
-.hero-car { touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
-.hero-stage {
-  display: flow-root; position: relative; margin: 0 -16px; padding: 0 16px; overflow: hidden; overflow: clip visible;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 max(16px, 50% - 230px) min(100% - 16px, 50% + 230px), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 max(16px, 50% - 230px) min(100% - 16px, 50% + 230px), transparent);
-}
-.hero-stage .hero-side { position: absolute; top: 0; left: 16px; right: 16px; width: calc(100% - 32px); opacity: 0; }
-.hero-car .hero-stage.svept .car-img, .hero-car .hero-stage .car-img.hero-side { animation: none; }
-.hero-car.drar, .hero-car.drar:active { scale: none; cursor: grabbing; }
-/* En pil på varje sida om bilen, i höjd med bilens mitt. Syns så att man förstår att det går att bläddra. */
-.hero-box { position: relative; }
-.hero-nav {
-  position: absolute; bottom: calc(min(100vw - 32px, 440px) * .208 - 3px); width: 44px; height: 44px; padding: 0;
-  display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer;
-  touch-action: pan-y; -webkit-tap-highlight-color: transparent; transition: opacity .2s, color .2s, scale .35s cubic-bezier(.2, .9, .25, 1.3);
-}
-.hero-nav.prev { left: max(-16px, 50% - 276px); }
-.hero-nav.next { right: max(-16px, 50% - 276px); }
-.hero-nav svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.hero-nav:active { color: var(--text); scale: .85; }
-@media (hover: hover) { .hero-nav:hover { color: var(--text); } }
-.hero-nav:focus-visible { outline: 2px solid var(--brand); outline-offset: -4px; }
-.hero-car[hidden] ~ .hero-nav { display: none; }
-.hero-car.drar ~ .hero-nav { opacity: 0; }
 #hero-car-name { margin-top: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
 #hero-car-name .brand-logo { flex: none; height: 1.8em; margin: 0; }
 .hero-car:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 16px; }

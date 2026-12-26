@@ -68,6 +68,18 @@ const WINTER = carSandbox.window.VOLTLADD_WINTER;
 const POPULAR = CARS.filter((c) => c.popular);
 const carName = (c) => `${c.brand} ${c.model}`;
 const carFile = (c) => `ladda-${c.id}.html`;
+// Bilsidorna: grannarna man sveper till (bilSvep i app.js). Bilar med samma bild räknas som en, och den populära
+// eller första versionen får stå för bilden.
+const swipeNav = (c) => {
+  const reps = new Map();
+  CARS.forEach((o) => { if (o.bild && (!reps.has(o.bild) || (o.popular && !reps.get(o.bild).popular))) reps.set(o.bild, o); });
+  const order = [...reps.keys()], n = order.length, at = order.indexOf(c.bild);
+  const link = (step, cls, label, d) => {
+    const o = reps.get(order[(at + step + n) % n]);
+    return `<a class="swipe-nav ${cls}" href="${carFile(o)}" data-bild="${o.bild}" aria-label="${label}: ${esc(`${o.brand} ${o.model}`)}" draggable="false"><svg viewBox="0 0 12 22" width="12" height="22" aria-hidden="true" focusable="false"><path d="${d}"/></svg></a>`;
+  };
+  return link(-1, "prev", "Föregående bil", "M10 2 2 11l8 9") + "\n        " + link(1, "next", "Nästa bil", "M2 2l8 9-8 9");
+};
 
 // Svensk talformattering
 const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -812,16 +824,12 @@ written.push(page({
       <h1>När är det billigast att ladda elbilen?</h1>
       <p><span class="intro-how">Välj elområde och bil. </span>Se bästa tiden och vad laddningen kostar.</p>
       <p class="intro-trust">Gratis. Inget konto. Dina val sparas bara i din webbläsare.</p>
-      <div class="hero-box">
       <a class="hero-car" id="hero-car" href="bilar.html" hidden>
         <small class="car-pick">Vald bil</small>
         <span id="hero-car-name"></span>
-        <span class="hero-stage"><img id="hero-car-img" class="car-img" width="600" height="250" alt="" draggable="false"></span>
+        <img id="hero-car-img" class="car-img" width="600" height="250" alt="">
         ${AI_NOTE}
       </a>
-        <button type="button" class="hero-nav prev" aria-label="Föregående bil"><svg viewBox="0 0 12 22" width="12" height="22" aria-hidden="true" focusable="false"><path d="M10 2 2 11l8 9"/></svg></button>
-        <button type="button" class="hero-nav next" aria-label="Nästa bil"><svg viewBox="0 0 12 22" width="12" height="22" aria-hidden="true" focusable="false"><path d="M2 2l8 9-8 9"/></svg></button>
-      </div>
       <section class="car-facts" id="car-facts" aria-labelledby="car-facts-name" hidden>
         <p class="car-pick">Vald bil</p>
         <h2 class="car-facts-head"><span id="car-facts-logo"></span><a id="car-facts-name" href="bilar.html"></a></h2>
@@ -952,7 +960,10 @@ for (const c of CARS) {
       <p class="eyebrow">${brandLabel(c.brand)}</p>
       <h1>Vad kostar det att ladda en ${name}?</h1>
       <p><span class="intro-how">Välj elområde och laddnivå. </span>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
-${c.bild ? `      ${carImg(c, false, `class="car-img" style="view-transition-name:bil-${c.id}" alt="${esc(name)}" fetchpriority="high"`)}
+${c.bild ? `      <div class="swipe" id="bil-svep">
+        <div class="swipe-stage">${carImg(c, false, `class="car-img" style="view-transition-name:bil-${c.id}" alt="${esc(name)}" fetchpriority="high" draggable="false"`)}</div>
+        ${swipeNav(c)}
+      </div>
       ${aiNote(c)}
 ` : ""}      ${carSpecs(c)}${c.prel ? `
       <p class="car-specs-note">Bilen har inte börjat levereras. Uppgifterna är preliminära, och förbrukning och räckvidd är uppskattade.</p>` : ""}
