@@ -450,6 +450,145 @@
     });
   }
 
+  // Startsidan: svep bilen i sidled för att byta till nästa eller föregående (eller piltangenterna).
+  // Bilar med samma bild räknas som en, annars skulle samma bild glida in flera gånger i rad.
+  // Tre bilder turas om att vara i mitten, så att ingen bild behöver laddas om när bytet är klart.
+  function heroSwipe() {
+    var a = $("hero-car"), stage = a && a.querySelector(".hero-stage");
+    if (!stage || !window.PointerEvent || !stage.animate) return;
+    var calm = matchMedia("(prefers-reduced-motion: reduce)");
+    var EASE = "cubic-bezier(.22, .9, .3, 1)", SEEN = "elladda-svep";
+    var motifs = [], last = {}; // last: vilken version besökaren senast hade av varje bild
+    CARS.forEach(function (c) {
+      if (!c.bild) return;
+      if (!last[c.bild]) motifs.push(c.bild);
+      if (!last[c.bild] || (c.popular && !last[c.bild].popular)) last[c.bild] = c;
+    });
+    var mid = $("hero-car-img"), sides = null, name = $("hero-car-name");
+    var drag = null, finish = null, blockClick = false, width = 1;
+
+    function near(step) {
+      var c = findCar($("car").value);
+      if (!c || !c.bild) return null;
+      last[c.bild] = c;
+      var n = motifs.length;
+      return last[motifs[(motifs.indexOf(c.bild) + step + n) % n]];
+    }
+    // Lägger grannbilarna på plats. De hämtas i förväg så att de finns när man börjar svepa.
+    function prepare() {
+      if (a.hidden) return false;
+      if (!sides) {
+        sides = [-1, 1].map(function () {
+          var i = document.createElement("img");
+          i.className = "car-img hero-side"; i.alt = ""; i.width = 600; i.height = 250; i.draggable = false;
+          stage.append(i);
+          return i;
+        });
+      }
+      setCarImg(sides[0], near(-1));
+      setCarImg(sides[1], near(1));
+      width = mid.offsetWidth * .92 || 1;
+      return true;
+    }
+    // p: hur långt bytet har kommit, -1 (nästa bil i mitten) till 1 (föregående i mitten).
+    function look(offset) {
+      var d = Math.min(1, Math.abs(offset));
+      return { transform: "translateX(" + (offset * width).toFixed(1) + "px) scale(" + (1 - .3 * d).toFixed(3) + ")", opacity: String(+(1 - .85 * d).toFixed(3)) };
+    }
+    function parts(p) {
+      var text = { opacity: String(+Math.max(0, 1 - 2.2 * Math.abs(p)).toFixed(3)), transform: "translateX(" + (p * 60).toFixed(1) + "px)" };
+      return [[mid, look(p)], [sides[0], look(p - 1)], [sides[1], look(p + 1)], [name, text]];
+    }
+    function place(p) { parts(p).forEach(function (x) { Object.assign(x[0].style, x[1]); }); }
+    function rest() {
+      [mid, name].forEach(function (el) { el.style.transform = el.style.opacity = ""; });
+      sides.forEach(function (el) { el.style.transform = el.style.opacity = ""; });
+    }
+    function glide(from, to, ms, done) {
+      var start = parts(from), end = parts(to), ended = false;
+      var anims = start.map(function (x, i) { return x[0].animate([x[1], end[i][1]], { duration: ms, easing: EASE, fill: "both" }); });
+      finish = function () {
+        if (ended) return;
+        ended = true; finish = null;
+        anims.forEach(function (n) { n.cancel(); });
+        done();
+      };
+      anims[0].onfinish = finish;
+      setTimeout(function () { if (!ended && finish) finish(); }, ms + 250); // om fliken var gömd
+    }
+    function change(step, from, ms) {
+      var c = near(step);
+      stage.classList.add("svept");
+      name.setAttribute("aria-live", "polite");
+      try { localStorage.setItem(SEEN, "1"); } catch (e) { /* ok */ }
+      function commit() {
+        rest();
+        // Bilden som gled in blir den nya mittbilden.
+        var into = sides[step > 0 ? 1 : 0];
+        mid.id = ""; mid.classList.add("hero-side"); mid.setAttribute("aria-hidden", "true");
+        into.id = "hero-car-img"; into.classList.remove("hero-side"); into.removeAttribute("aria-hidden");
+        sides[step > 0 ? 1 : 0] = mid;
+        mid = into;
+        pickCar(c.id);
+        prepare();
+        if (!calm.matches) name.animate([{ opacity: 0, transform: "translateX(" + step * 14 + "px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: EASE });
+      }
+      if (calm.matches) commit(); else glide(from, -step, ms, commit);
+    }
+
+    a.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    a.addEventListener("pointerdown", function (e) {
+      blockClick = false;
+      if (!e.isPrimary || e.button) return;
+      while (finish) finish();
+      if (prepare()) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p: 0, on: false, t: e.timeStamp, px: e.clientX, v: 0 };
+    });
+    a.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.on) {
+        if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
+        drag.on = true; drag.x += dx > 0 ? 8 : -8; dx = e.clientX - drag.x;
+        try { a.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
+        a.classList.add("drar"); stage.classList.add("svept");
+      }
+      var dt = e.timeStamp - drag.t;
+      if (dt > 0) { drag.v = .6 * (e.clientX - drag.px) / dt + .4 * drag.v; drag.t = e.timeStamp; drag.px = e.clientX; }
+      drag.p = Math.max(-1, Math.min(1, dx / width));
+      if (!calm.matches) place(drag.p);
+    });
+    function up(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag, fast = e.timeStamp - d.t < 80 ? d.v : 0;
+      drag = null;
+      a.classList.remove("drar");
+      if (!d.on) return;
+      blockClick = true;
+      setTimeout(function () { blockClick = false; }, 350);
+      var go = e.type !== "pointercancel" && (Math.abs(d.p) > .28 || (Math.abs(fast) > .35 && fast * d.p > 0));
+      if (go) change(d.p < 0 ? 1 : -1, d.p, Math.round(200 + 180 * (1 - Math.abs(d.p))));
+      else if (calm.matches) rest();
+      else glide(d.p, 0, 320, rest);
+    }
+    a.addEventListener("pointerup", up);
+    a.addEventListener("pointercancel", up);
+    a.addEventListener("click", function (e) { if (blockClick) { e.preventDefault(); blockClick = false; } });
+    a.addEventListener("keydown", function (e) {
+      if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      while (finish) finish();
+      if (prepare()) change(e.key === "ArrowRight" ? 1 : -1, 0, 380);
+    });
+    // Första gången: bilen gungar till lite så att man ser att det finns fler bredvid.
+    setTimeout(function () {
+      if (drag || finish || !prepare() || calm.matches || scrollY > 200) return;
+      try { if (localStorage.getItem(SEEN)) return; localStorage.setItem(SEEN, "1"); } catch (e) { return; }
+      stage.classList.add("svept");
+      glide(0, -.2, 420, function () { glide(-.2, 0, 520, rest); });
+    }, 1800);
+  }
+
   // Visar bilens bild (bild i cars.js) i en <img>, eller döljer den om bilen saknar bild.
   function setCarImg(img, c) {
     var src = c && c.bild ? "bilder/" + c.bild + ".webp" : "";
@@ -2039,6 +2178,7 @@
 
   populateCars();
   initCarSearch();
+  heroSwipe();
   restoreSettings();
   // Har besökaren redan valt bil fälls bil- och laddningsinställningarna ihop.
   var startCollapsed = !!$("car").value && !!form.querySelector('input[name="area"]:checked');
