@@ -952,7 +952,7 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .two-img { display: block; width: 100%; height: auto; aspect-ratio: 12 / 5; object-fit: contain; }
 .two-col h3 { margin: 0; font-size: 1.02rem; line-height: 1.25; letter-spacing: -.015em; }
 .two-col p { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
-.two-col p.two-cost, .two-both .two-cost { font-size: clamp(1.55rem, 7.6vw, 2.2rem); letter-spacing: -.04em; }
+.two-col p.two-cost, .two-both .two-cost, .effekt-cols .two-cost { font-size: clamp(1.55rem, 7.6vw, 2.2rem); letter-spacing: -.04em; }
 .two-col small { display: block; margin-top: 2px; color: var(--muted); font-size: .8rem; font-weight: 400; letter-spacing: 0; }
 #two-ai { margin: 14px 0 0; }
 .two-low { margin: 16px 0 0; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; text-wrap: balance; }
@@ -1220,6 +1220,13 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .contract-seg { --n: 3; }
 .winter-seg { --n: 3; }
 .winter-field { margin-top: 12px; }
+.effekt-field { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
+.effekt-field .input-unit { margin-top: 8px; }
+.effekt-cols h3 { margin: 0 0 4px; color: var(--muted); font-size: .95rem; font-weight: 600; }
+.effekt-cols p { margin: 0; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.effekt-cols small { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 400; letter-spacing: 0; }
+#effekt-card .two-low { margin-bottom: 10px; }
+#effekt-card .hint + .hint { margin-top: 8px; }
 .contract-fixed { margin-top: 10px; }
 #chart-card { scroll-margin-top: 72px; }
 .chart-best { margin: 10px 0 4px; }

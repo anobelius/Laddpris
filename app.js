@@ -730,6 +730,104 @@
 
   var twoPick = false; // sökrutan för den andra bilen är framme
   // Samma inställningar som den första bilen, men den andra bilens batteri, förbrukning och laddare.
+  // ---------- Effektavgift ----------
+  // Nätbolagens effektavgifter för villor med vanlig säkring, inkl. moms, enligt deras prislistor december 2026.
+  // Se över i januari. delar: [kr/kW nov–mars, kr/kW apr–okt, timmar som räknas (från, till), saknas = hela dygnet].
+  // n: hur många av månadens högsta timmar som ger snittet (från olika dagar). nytt: gäller från 2027.
+  var EFFEKT = {
+    btea: { namn: "Btea", delar: [[110, 0, [6, 12], [16, 21]], [30, 15, [12, 16], [21, 6]]], n: 3, sommarHelaDygnet: true,
+      text: "110 kr/kW kl. 6–12 och 16–21 och 30 kr/kW övrig tid, 15 kr/kW april–oktober" },
+    falbygden: { namn: "Falbygdens Energi", delar: [[45, 45], [65, 0, [7, 19]]], n: 1, text: "45 kr/kW, och november–mars 65 kr/kW till för vardagar kl. 7–19",
+      nytt: { delar: [[50, 50], [70, 0, [7, 19]]], text: "50 kr/kW, och november–mars 70 kr/kW till för vardagar kl. 7–19" } },
+    falu: { namn: "Falu Energi & Vatten", delar: [[75, 0, [7, 19]]], n: 3, text: "75 kr/kW vardagar kl. 7–19, november–mars" },
+    goteborg: { namn: "Göteborg Energi", delar: [[49, 49]], n: 3, text: "49 kr/kW, hela dygnet", nytt: { delar: [[53, 53]], text: "53 kr/kW, hela dygnet" } },
+    nacka: { namn: "Nacka Energi", delar: [[56.52, 56.52]], n: 3, text: "56,52 kr/kW, hela dygnet" },
+    partille: { namn: "Partille Energi", delar: [[33.5, 33.5, [7, 21]]], n: 3, text: "33,50 kr/kW kl. 7–21" },
+    sollentuna: { namn: "Sollentuna Energi & Miljö", delar: [[145, 72.5, [7, 19]]], n: 3, text: "145 kr/kW november–mars och 72,50 kr/kW april–oktober, vardagar kl. 7–19" },
+    katrineholm: { namn: "Tekniska verken Katrineholm", delar: [[66, 34]], n: 5, text: "66 kr/kW november–mars och 34 kr/kW april–oktober, hela dygnet" },
+    linkoping: { namn: "Tekniska verken Linköping", delar: [[45, 23]], n: 5, text: "45 kr/kW november–mars och 23 kr/kW april–oktober, hela dygnet" },
+    telge: { namn: "Telge Nät", delar: [[125.1, 0, [7, 20]]], text: "125,10 kr/kW vardagar kl. 7–20, november–mars" },
+    vaxjo: { namn: "Växjö Energi", delar: [[90, 0, [7, 20]]], n: 3, text: "90 kr/kW vardagar kl. 7–20, november–mars" }
+  };
+  var EFFEKT_INGEN = { ellevio: "Ellevio", eon: "E.ON", jonkoping: "Jönköping Energi", kraftringen: "Kraftringen",
+    malarenergi: "Mälarenergi", molndal: "Mölndal Energi", vattenfall: "Vattenfall", oresundskraft: "Öresundskraft" };
+  var HUS_TOPP = 5, HUS_NATT = 1; // kW, som i guiden om effektavgift
+
+  function initEffekt() {
+    var sel = $("effekt-bolag"), har = document.createElement("optgroup"), ingen = document.createElement("optgroup");
+    har.label = "Har effektavgift";
+    ingen.label = "Ingen effektavgift för villor";
+    Object.keys(EFFEKT).forEach(function (k) { har.append(new Option(EFFEKT[k].namn, k)); });
+    Object.keys(EFFEKT_INGEN).forEach(function (k) { ingen.append(new Option(EFFEKT_INGEN[k], k)); });
+    sel.append(har, ingen, new Option("Annat nätbolag", "annat"));
+  }
+  function husLast(h) { return h >= 22 || h < 6 ? HUS_NATT : HUS_TOPP; }
+  // Hur mycket effektavgiften ökar per månad när bilen (eller bilarna i följd) börjar ladda en viss timme.
+  // Toppen är medeleffekten under en hel timme. Utanför natten antas huset dra som mest.
+  function effektOkning(delar, laster, start, vinter, helaDygnet) {
+    return delar.reduce(function (sum, d) {
+      var pris = d[vinter ? 0 : 1], tider = helaDygnet ? [] : d.slice(2);
+      if (!pris) return sum;
+      var med = function (h) { return !tider.length || tider.some(function (t) { return t[0] < t[1] ? h >= t[0] && h < t[1] : h >= t[0] || h < t[1]; }); };
+      var bas = 0, topp = 0, slut = 0, h, k;
+      for (h = 0; h < 24; h++) if (med(h)) bas = Math.max(bas, husLast(h));
+      laster.forEach(function (l) { slut += l.hours; });
+      for (k = 0; k < slut && k < 48; k++) {
+        h = (start + k) % 24;
+        if (!med(h)) continue;
+        var kwh = 0, t0 = 0;
+        laster.forEach(function (l) {
+          kwh += Math.max(0, Math.min(k + 1, t0 + l.hours) - Math.max(k, t0)) * l.power;
+          t0 += l.hours;
+        });
+        topp = Math.max(topp, husLast(h) + kwh);
+      }
+      return sum + pris * Math.max(0, topp - bas);
+    }, 0);
+  }
+  function renderEffektNote(s) {
+    $("effekt-field").hidden = !s.effekt;
+    $("effekt-egen-field").hidden = s.effektBolag !== "annat";
+  }
+  function renderEffekt(s, today) {
+    var card = $("effekt-card"), bolag = EFFEKT[s.effektBolag], ingen = EFFEKT_INGEN[s.effektBolag];
+    var egen = s.effektBolag === "annat" && s.effektEgen != null;
+    card.hidden = !s.effekt;
+    if (!s.effekt) return;
+    var raknas = !!bolag || egen;
+    $("effekt-title").textContent = "Effektavgift" + (bolag ? " hos " + bolag.namn : "");
+    $("effekt-cols").hidden = $("effekt-info").hidden = $("effekt-mer").hidden = !raknas;
+    if (!raknas) {
+      $("effekt-rad").textContent = ingen ? ingen + " tar ingen effektavgift av villor med vanlig säkring, enligt uppgifter från december 2026. Står det kr/kW på din faktura kan du välja Annat nätbolag." :
+        s.effektBolag === "annat" ? "Fyll i priset per kW från fakturan för elnätet, så räknar vi ut avgiften." : "Välj ditt nätbolag i inställningarna, så räknar vi ut avgiften.";
+      return;
+    }
+    var manad = Number(today.slice(5, 7)), vinter = manad >= 11 || manad <= 3;
+    var nytt = bolag && today >= "2027" && bolag.nytt, pris = nytt || bolag;
+    var delar = egen ? [[s.effektEgen, s.effektEgen]] : pris.delar;
+    var last = function (x) { return { power: x.power, hours: x.battery * (x.to - x.from) / 100 / lossFactor(x) / x.power }; };
+    var c2 = findCar(car2), laster = [last(s)].concat(c2 ? [last(twoSettings(s, c2))] : []);
+    var okning = function (start) { return Math.round(effektOkning(delar, laster, start, vinter, bolag && bolag.sommarHelaDygnet && !vinter)); };
+    var kvall = okning(17), natt = okning(22);
+    [["effekt-kvall", kvall], ["effekt-natt", natt]].forEach(function (x) {
+      var l = document.createElement("small");
+      l.textContent = "per månad";
+      $(x[0]).textContent = x[1] ? "+" + krHel(x[1]) : krHel(0);
+      $(x[0]).append(l);
+    });
+    var gratis = !vinter && !delar.some(function (d) { return d[1]; });
+    $("effekt-rad").textContent = gratis ? "Ingen effektavgift april–oktober." :
+      kvall > natt ? "Du sparar ca " + krHel(kvall - natt) + " i månaden på att ladda på natten." :
+      kvall ? (laster.reduce(function (h, l) { return h + l.hours; }, 0) > 8 ? "Laddningen hinner inte klart på natten, så avgiften blir lika stor." :
+        "Avgiften blir lika stor på natten. Lägre laddeffekt sänker den.") : "Laddningen höjer inte avgiften.";
+    var n = bolag ? bolag.n : 0;
+    $("effekt-info").textContent = "Tillkommer utöver laddkostnaden ovan, " + (c2 ? "när båda bilarna laddas efter varandra" : "med " + num(s.power) + "\u00a0kW") +
+      ". Pris: " + (egen ? num(s.effektEgen) + " kr/kW, hela dygnet" : pris.text + " (" + (nytt ? "2027" : "2026") + ", inkl. moms)") + ".";
+    $("effekt-hur").textContent = (n === 1 ? "Månadens högsta timme räknas, så det räcker att ladda så en gång. " :
+        n ? "Snittet av månadens " + (n === 5 ? "fem" : "tre") + " högsta timmar räknas, så beloppet gäller om du laddar så minst " + (n === 5 ? "fem" : "tre") + " dagar i månaden. " : "") +
+      "Huset antas dra som mest " + HUS_TOPP + "\u00a0kW och på natten " + HUS_NATT + "\u00a0kW. Bor du i lägenhet betalar du oftast ingen effektavgift.";
+  }
+
   function twoSettings(s, c) {
     var o = Object.assign({}, s, { car: c.id, battery: c.kwh, kwhPerMil: c.mil });
     o.power = powerOf(c, s.powerRaw, s.powerSel === "custom", s.powerDc, lossFactor(o));
@@ -1025,6 +1123,10 @@
       losses: $("losses").checked,
       winter: $("winter").checked,
       winterLevel: (form.querySelector('input[name="winter-level"]:checked') || {}).value || "mild",
+      effekt: $("effekt").checked,
+      effektBolag: $("effekt-bolag").value,
+      effektEgen: numOrNull("effekt-egen"),
+      effektEgenRaw: $("effekt-egen").value,
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
       kwhPerMil: carObj ? carObj.mil : DEFAULT_KWH_PER_MIL,
       petrol: numOrNull("pm-petrol"),
@@ -1107,6 +1209,9 @@
     if (typeof s.winter === "boolean") $("winter").checked = s.winter;
     var wl = form.querySelector('input[name="winter-level"][value="' + s.winterLevel + '"]');
     if (wl) wl.checked = true;
+    if (typeof s.effekt === "boolean") $("effekt").checked = s.effekt;
+    if (s.effektBolag === "annat" || EFFEKT[s.effektBolag] || EFFEKT_INGEN[s.effektBolag]) $("effekt-bolag").value = s.effektBolag;
+    if (s.effektEgenRaw) $("effekt-egen").value = s.effektEgenRaw;
     var ct = form.querySelector('input[name="contract"][value="' + s.contract + '"]');
     if (ct) ct.checked = true;
     if (s.contractFixedRaw) $("contract-fixed").value = s.contractFixedRaw;
@@ -1391,6 +1496,7 @@
     if (s.contract === "fixed") parts.push("Fast pris" + (s.contractFixed != null ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : ""));
     if (s.contract === "month") parts.push("Månadspris");
     if (s.ready) parts.push("Klar " + s.ready);
+    if (s.effekt) parts.push("Effektavgift");
     if (s.winter) parts.push("Vinter");
     var key = parts.join("|");
     if (out.getAttribute("data-key") === key) return;
@@ -1474,6 +1580,7 @@
     if (pick) pick.checked = true;
     renderContractNote(s);
     renderWinterNote(s);
+    renderEffektNote(s);
     renderSettingsSummary(s);
     saveSettings(s);
     if ($("settings-reset")) $("settings-reset").hidden = !settingsChanged();
@@ -1632,6 +1739,7 @@
     $("best-title").textContent = unsure ? "Billigast hittills idag" : "Billigast idag/i natt";
     setSingle(false);
     renderTwo(s, data, slots, now);
+    renderEffekt(s, data.today);
     if (s.contract !== "hour") {
       renderContract(s, data, slots, now, energy, best, info, span);
       return;
@@ -2495,6 +2603,7 @@
   populateCars();
   initCarSearch();
   initTwo();
+  initEffekt();
   restoreSettings();
   // "Räkna i kalkylatorn" på bilsidorna (./#bil=kia-ev9): börja med den bilen.
   var askCar = /^#bil=([\w-]+)$/.exec(location.hash);

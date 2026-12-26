@@ -607,6 +607,13 @@ function calculator(area) {
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+          <label class="toggle"><span>Räkna med effektavgift</span><input type="checkbox" role="switch" id="effekt" name="effekt" aria-controls="effekt-field"></label>
+          <div class="field effekt-field" id="effekt-field" hidden>
+            <label class="label" for="effekt-bolag">Elnätsbolag</label>
+            <select id="effekt-bolag" name="effekt-bolag" aria-describedby="effekt-hint"><option value="">Välj ditt nätbolag</option></select>
+            <div class="input-unit" id="effekt-egen-field" hidden><input id="effekt-egen" name="effekt-egen" type="number" min="0" max="500" step="0.01" placeholder="t.ex. 50" inputmode="decimal" aria-label="Effektavgift i kronor per kW och månad, inkl. moms"><span aria-hidden="true">kr/kW</span></div>
+            <small class="hint" id="effekt-hint">Nätbolaget äger elnätet där du bor och står på fakturan för elnätet. Det är ofta ett annat bolag än det du köper el av.</small>
+          </div>
           <label class="toggle" id="vinter"><span>Räkna med vinter</span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="winter-field"></label>
         </div>
         <div class="field winter-field" id="winter-field" hidden>
@@ -655,6 +662,17 @@ function calculator(area) {
 
       <p class="summary car-only" id="summary"></p>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
+        <h2 id="effekt-title">Effektavgift</h2>
+        <div class="two-cols effekt-cols" id="effekt-cols">
+          <div><h3>Laddar från kl.&nbsp;17</h3><p class="two-cost" id="effekt-kvall"></p></div>
+          <div><h3>Laddar från kl.&nbsp;22</h3><p class="two-cost" id="effekt-natt"></p></div>
+        </div>
+        <p class="two-low" id="effekt-rad"></p>
+        <p class="hint" id="effekt-info"></p>
+        <details class="calc-info" id="effekt-mer"><summary>Så räknar vi</summary><p class="hint" id="effekt-hur"></p></details>
+        <p class="hint"><a href="effektavgift.html">Så fungerar effektavgiften</a></p>
+      </article>
       <div class="car-only" id="two">
         <button type="button" class="btn btn-secondary two-add" id="two-add">Jämför med en bil till</button>
         <article class="card" id="two-card" aria-labelledby="two-title" hidden>
@@ -1967,7 +1985,7 @@ written.push(page({
       </form>
       <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista.</p>
       <ul class="cmp-rows" id="ef-rows"></ul>
-      <p class="hint">Förenklad uppskattning: utgår från att toppen sätts av den högsta timmen och att huset drar ungefär 1 kW på natten. Verklig avgift beror på ditt nätbolags modell.</p>
+      <p class="hint">Förenklad uppskattning: utgår från att toppen sätts av den högsta timmen och att huset drar ungefär 1 kW på natten. Verklig avgift beror på ditt nätbolags modell. I <a href="./">kalkylatorn</a> kan du välja nätbolag under Fler inställningar.</p>
     </div>
 
     <h2 id="tips">Så håller du nere effekttopparna</h2>
