@@ -16,13 +16,14 @@
     var top = num("ef-top", 5);
     var charge = parseFloat($("ef-power").value);
     var night = $("ef-night").checked;
-    var nightPeak = (NIGHT_BASE + charge) * (night ? 0.5 : 1);
+    var base0 = Math.min(NIGHT_BASE, top); // huset drar aldrig mer på natten än sin egen topp
+    var nightPeak = (base0 + charge) * (night ? 0.5 : 1);
     var rows = [
       ["Utan elbil", top, "Husets egna topp"],
       ["Laddar samtidigt som husets topp", top + charge, "T.ex. direkt när du kommer hem, medan spis och tvätt är igång"],
       ["Laddar på natten", Math.max(top, nightPeak),
         night ? "Nattimmar räknas till halva effekten" : "Natten räknas som vanliga timmar"],
-      ["Laddar på natten med 3,7\u00a0kW", Math.max(top, (NIGHT_BASE + 3.7) * (night ? 0.5 : 1)),
+      ["Laddar på natten med 3,7\u00a0kW", Math.max(top, (base0 + 3.7) * (night ? 0.5 : 1)),
         "Lägre laddeffekt, t.ex. via laddboxens app"]
     ];
     if (charge <= 3.7) rows.pop(); // laddar redan med så låg effekt: inget att sänka

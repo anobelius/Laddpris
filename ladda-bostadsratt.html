@@ -24,7 +24,7 @@
   <link rel="manifest" href="site.webmanifest">
   <script>
     (function () {
-      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#bil=/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#(bil=|dela&)/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
       var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
       function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
       function apply(t) {
@@ -173,7 +173,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=89e1cffa">
+  <link rel="stylesheet" href="style.css?v=30656fb8">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -245,7 +245,7 @@
   <main class="wrap prose">
     <h1>Ladda elbil i bostadsrätt</h1>
     <p class="lead">Bor du i bostadsrätt kan det vara krångligare att ladda hemma än i villa – men det har blivit lättare. Här är dina möjligheter, reglerna och vad det kostar.</p>
-    <p class="updated">Senast uppdaterad <time datetime="2026-12-16">16 december 2026</time></p>
+    <p class="updated">Senast uppdaterad <time datetime="2026-12-26">26 december 2026</time></p>
 
     <nav class="toc" aria-label="Innehåll">
       <a href="#vagar">Tre vägar</a>
@@ -267,10 +267,11 @@
     <p>Den 29 maj 2026 trädde nya regler i kraft som ska göra det lättare att ladda hemma i flerbostadshus. I korthet:</p>
     <ul>
       <li>Har du en parkeringsplats i eller nära huset kan du som bostadsrättshavare eller hyresgäst begära att en laddpunkt installeras där.</li>
+      <li>Avtalen avgör: platsen ska vara upplåten till dig av <strong>din förening eller hyresvärd</strong>. Hyr du parkeringen av någon annan, till exempel ett parkeringsbolag, kan du stå utan rätten. Har du bostaden eller platsen i andra hand gäller den inte.</li>
       <li>Föreningen eller hyresvärden får bara säga nej om det finns <strong>befogad anledning</strong>.</li>
       <li>Det är föreningen eller hyresvärden som låter utföra installationen, men <strong>du betalar</strong> kostnaden.</li>
     </ul>
-    <p>Reglerna är nya och det finns ännu lite praxis om vad som räknas som befogad anledning. Läs mer hos <a href="https://www.regeringen.se/pressmeddelanden/2026/03/fler-ska-kunna-ladda-bilen-hemma/" rel="noopener" target="_blank">regeringen</a> eller fråga din förening.</p>
+    <p>Reglerna är nya och det finns ännu lite praxis om vad som räknas som befogad anledning. Läs mer hos <a href="https://www.regeringen.se/pressmeddelanden/2026/03/fler-ska-kunna-ladda-bilen-hemma/" rel="noopener" target="_blank">regeringen</a> eller i lagtexten: <a href="https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bostadsrattslag-1991614_sfs-1991-614/" rel="noopener" target="_blank">bostadsrättslagen</a> (7 kap.) och för hyresgäster <a href="https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/jordabalk-1970994_sfs-1970-994/" rel="noopener" target="_blank">jordabalken</a> (12 kap.).</p>
 
     <h2 id="foreningen">Så får du med föreningen</h2>
     <ol class="steps">
@@ -323,7 +324,7 @@
     
 
     <h2 id="fragor">Vanliga frågor</h2>
-    <details class="faq"><summary>Kan föreningen säga nej till att jag installerar en laddbox?</summary><p>Sedan den 29 maj 2026 har bostadsrättshavare och hyresgäster i vissa fall rätt att begära att en laddpunkt installeras på den egna parkeringsplatsen, på egen bekostnad. Föreningen får bara vägra om det finns befogad anledning. Det är föreningen som låter utföra installationen – du får inte göra den på egen hand.</p></details>
+    <details class="faq"><summary>Kan föreningen säga nej till att jag installerar en laddbox?</summary><p>Sedan den 29 maj 2026 har bostadsrättshavare och hyresgäster i vissa fall rätt att begära att en laddpunkt installeras på den egna parkeringsplatsen, på egen bekostnad. Platsen ska ligga i eller nära huset och vara upplåten av föreningen eller hyresvärden, inte av någon annan eller i andra hand. Föreningen får bara vägra om det finns befogad anledning. Det är föreningen som låter utföra installationen – du får inte göra den på egen hand.</p></details>
     <details class="faq"><summary>Vem betalar laddningen i en bostadsrättsförening?</summary><p>Vanligast är att föreningen mäter hur mycket varje laddplats använder och tar betalt per kWh, ibland med en fast månadsavgift för platsen. Begär du en egen laddpunkt enligt den nya lagen betalar du själv installationen.</p></details>
     <details class="faq"><summary>Kan föreningen få bidrag för laddplatser?</summary><p>Ja. Bostadsrättsföreningar kan söka bidraget Ladda bilen från Naturvårdsverket för laddstationer som föreningen äger och som används av de boende. Ansökan kan göras löpande. Kontrollera villkoren på Naturvårdsverkets webbplats innan ni börjar.</p></details>
     <details class="faq"><summary>Får jag skattereduktion för grön teknik i bostadsrätt?</summary><p>Skattereduktionen kan gälla även bostadsrättshavare, om du själv beställer och betalar installationen och den hör till din bostadsrätt. Föreningen som juridisk person kan inte få skattereduktionen. Vad som gäller för en laddbox på en parkeringsplats kan vara oklart – fråga Skatteverket.</p></details>
@@ -382,11 +383,11 @@
       <p class="footer-copy">© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
     </div>
   </footer>
-  <script src="cars.js?v=22f8ac81"></script>
-  <script src="bilsok.js?v=8d329648"></script>
+  <script src="cars.js?v=7043d855"></script>
+  <script src="bilsok.js?v=a851375b"></script>
   <script src="brf.js?v=11e8a26b"></script>
   <script src="siffror.js?v=034108c6"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Kan föreningen säga nej till att jag installerar en laddbox?","acceptedAnswer":{"@type":"Answer","text":"Sedan den 29 maj 2026 har bostadsrättshavare och hyresgäster i vissa fall rätt att begära att en laddpunkt installeras på den egna parkeringsplatsen, på egen bekostnad. Föreningen får bara vägra om det finns befogad anledning. Det är föreningen som låter utföra installationen – du får inte göra den på egen hand."}},{"@type":"Question","name":"Vem betalar laddningen i en bostadsrättsförening?","acceptedAnswer":{"@type":"Answer","text":"Vanligast är att föreningen mäter hur mycket varje laddplats använder och tar betalt per kWh, ibland med en fast månadsavgift för platsen. Begär du en egen laddpunkt enligt den nya lagen betalar du själv installationen."}},{"@type":"Question","name":"Kan föreningen få bidrag för laddplatser?","acceptedAnswer":{"@type":"Answer","text":"Ja. Bostadsrättsföreningar kan söka bidraget Ladda bilen från Naturvårdsverket för laddstationer som föreningen äger och som används av de boende. Ansökan kan göras löpande. Kontrollera villkoren på Naturvårdsverkets webbplats innan ni börjar."}},{"@type":"Question","name":"Får jag skattereduktion för grön teknik i bostadsrätt?","acceptedAnswer":{"@type":"Answer","text":"Skattereduktionen kan gälla även bostadsrättshavare, om du själv beställer och betalar installationen och den hör till din bostadsrätt. Föreningen som juridisk person kan inte få skattereduktionen. Vad som gäller för en laddbox på en parkeringsplats kan vara oklart – fråga Skatteverket."}},{"@type":"Question","name":"Hur mycket kostar det att ladda i föreningens garage?","acceptedAnswer":{"@type":"Answer","text":"Det beror på vad föreningen tar betalt. Laddning hemma i föreningen är nästan alltid billigare än publik snabbladdning. Använd räknaren på den här sidan för att jämföra."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Kan föreningen säga nej till att jag installerar en laddbox?","acceptedAnswer":{"@type":"Answer","text":"Sedan den 29 maj 2026 har bostadsrättshavare och hyresgäster i vissa fall rätt att begära att en laddpunkt installeras på den egna parkeringsplatsen, på egen bekostnad. Platsen ska ligga i eller nära huset och vara upplåten av föreningen eller hyresvärden, inte av någon annan eller i andra hand. Föreningen får bara vägra om det finns befogad anledning. Det är föreningen som låter utföra installationen – du får inte göra den på egen hand."}},{"@type":"Question","name":"Vem betalar laddningen i en bostadsrättsförening?","acceptedAnswer":{"@type":"Answer","text":"Vanligast är att föreningen mäter hur mycket varje laddplats använder och tar betalt per kWh, ibland med en fast månadsavgift för platsen. Begär du en egen laddpunkt enligt den nya lagen betalar du själv installationen."}},{"@type":"Question","name":"Kan föreningen få bidrag för laddplatser?","acceptedAnswer":{"@type":"Answer","text":"Ja. Bostadsrättsföreningar kan söka bidraget Ladda bilen från Naturvårdsverket för laddstationer som föreningen äger och som används av de boende. Ansökan kan göras löpande. Kontrollera villkoren på Naturvårdsverkets webbplats innan ni börjar."}},{"@type":"Question","name":"Får jag skattereduktion för grön teknik i bostadsrätt?","acceptedAnswer":{"@type":"Answer","text":"Skattereduktionen kan gälla även bostadsrättshavare, om du själv beställer och betalar installationen och den hör till din bostadsrätt. Föreningen som juridisk person kan inte få skattereduktionen. Vad som gäller för en laddbox på en parkeringsplats kan vara oklart – fråga Skatteverket."}},{"@type":"Question","name":"Hur mycket kostar det att ladda i föreningens garage?","acceptedAnswer":{"@type":"Answer","text":"Det beror på vad föreningen tar betalt. Laddning hemma i föreningen är nästan alltid billigare än publik snabbladdning. Använd räknaren på den här sidan för att jämföra."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"Ladda i bostadsrätt","item":"https://www.elladda.nu/ladda-bostadsratt"}]}</script>
 </body>
 </html>

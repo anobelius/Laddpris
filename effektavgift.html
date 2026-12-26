@@ -24,7 +24,7 @@
   <link rel="manifest" href="site.webmanifest">
   <script>
     (function () {
-      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#bil=/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#(bil=|dela&)/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
       var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
       function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
       function apply(t) {
@@ -173,7 +173,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=89e1cffa">
+  <link rel="stylesheet" href="style.css?v=30656fb8">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -245,7 +245,7 @@
   <main class="wrap prose">
     <h1>Effektavgift och elbil</h1>
     <p class="lead">Har ditt elnätsbolag effektavgift kan det spela stor roll <em>när</em> och med vilken effekt du laddar elbilen. Här är hur det fungerar och hur du undviker onödiga kostnader.</p>
-    <p class="updated">Senast uppdaterad <time datetime="2026-12-16">16 december 2026</time></p>
+    <p class="updated">Senast uppdaterad <time datetime="2026-12-26">26 december 2026</time></p>
 
     <nav class="toc" aria-label="Innehåll">
       <a href="#vad">Vad är effektavgift?</a>
@@ -261,7 +261,7 @@
     <p>En elbil som laddar med 11 kW är ofta det som drar mest i hela huset. Om laddningen sker samtidigt som spisen, tvättmaskinen och värmen är igång kan toppen – och avgiften – bli betydligt högre.</p>
 
     <h2 id="lage">Läget 2026: alla har inte effektavgift</h2>
-    <p>Tidigare skulle alla elnätsbolag vara tvungna att införa effektavgift senast 2027. I mars 2026 stoppade regeringen det kravet och gav Energimarknadsinspektionen i uppdrag att upphäva föreskrifterna senast den 30 juni 2026 och att lämna ett nytt förslag. Nu bestämmer varje nätbolag själv. Ellevio, ett av de största nätbolagen, tog till exempel bort sin effektavgift för villakunder den 1 juni 2026, medan andra nätbolag har kvar sin.</p>
+    <p>Tidigare skulle alla elnätsbolag vara tvungna att införa effektavgift senast 2027. I mars 2026 stoppade regeringen det kravet, och i juni 2026 <a href="https://ei.se/konsument/el/elnatsavgiften-och-elnatsreglering/effektavgifter" rel="noopener" target="_blank">upphävde Energimarknadsinspektionen föreskrifterna</a>. Effektavgifter är fortfarande tillåtna, så nu bestämmer varje nätbolag själv. Ett förslag till en ny modell ska vara klart senast den 12 april 2027. Ellevio, ett av de största nätbolagen, tog till exempel bort sin effektavgift för villakunder den 1 juni 2026, medan andra nätbolag har kvar sin.</p>
     <p><strong>Så tar du reda på vad som gäller för dig:</strong> titta på din elnätsfaktura eller på ditt nätbolags prislista. Står det &rdquo;effektavgift&rdquo;, &rdquo;effekttariff&rdquo; eller ett pris i kr/kW har du effektavgift.</p>
 
     <h2 id="rakna">Räkna på din laddning</h2>
@@ -303,7 +303,7 @@
 
     <h2 id="fragor">Vanliga frågor</h2>
     <details class="faq"><summary>Vad är effektavgift?</summary><p>En effektavgift är en del av elnätsavgiften som beror på hur mycket el du använder samtidigt, mätt i kilowatt (kW), i stället för bara hur mycket el du använder totalt (kWh). Ofta räknas den på medelvärdet av dina högsta timmar under månaden.</p></details>
-    <details class="faq"><summary>Har alla nätbolag effektavgift?</summary><p>Nej. Regeringen stoppade i mars 2026 kravet på att alla elnätsbolag skulle införa effektavgift till 2027. Nu bestämmer varje nätbolag själv. Vissa har effektavgift, andra har tagit bort den eller aldrig infört den. Kontrollera ditt nätbolags prislista.</p></details>
+    <details class="faq"><summary>Har alla nätbolag effektavgift?</summary><p>Nej. Kravet på att alla elnätsbolag skulle införa effektavgift till 2027 stoppades i mars 2026, och föreskrifterna upphävdes i juni. Nu bestämmer varje nätbolag själv. Vissa har effektavgift, andra har tagit bort den eller aldrig infört den. Kontrollera ditt nätbolags prislista.</p></details>
     <details class="faq"><summary>Kan jag byta nätbolag för att slippa effektavgift?</summary><p>Nej. Elnätet är ett monopol – nätbolaget bestäms av var du bor. Du kan däremot byta elhandelsbolag fritt, men det påverkar inte nätavgiften.</p></details>
     <details class="faq"><summary>Hur mycket dyrare blir det att ladda elbilen med effektavgift?</summary><p>Det beror på när du laddar. Laddar du med 11 kW samtidigt som husets övriga förbrukning är som högst kan avgiften öka med flera hundra kronor i månaden. Laddar du på natten, eller med lägre effekt, blir ökningen ofta liten eller ingen.</p></details>
     <details class="faq"><summary>Hjälper lastbalansering mot effektavgiften?</summary><p>Ja, delvis. Lastbalansering sänker laddeffekten när huset drar mycket ström. Det skyddar huvudsäkringen och håller topparna nere. Ännu bättre är att schemalägga laddningen till natten.</p></details>
@@ -361,9 +361,9 @@
       <p class="footer-copy">© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
     </div>
   </footer>
-  <script src="effekt.js?v=2897a64b"></script>
+  <script src="effekt.js?v=eabc3c48"></script>
   <script src="siffror.js?v=034108c6"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad är effektavgift?","acceptedAnswer":{"@type":"Answer","text":"En effektavgift är en del av elnätsavgiften som beror på hur mycket el du använder samtidigt, mätt i kilowatt (kW), i stället för bara hur mycket el du använder totalt (kWh). Ofta räknas den på medelvärdet av dina högsta timmar under månaden."}},{"@type":"Question","name":"Har alla nätbolag effektavgift?","acceptedAnswer":{"@type":"Answer","text":"Nej. Regeringen stoppade i mars 2026 kravet på att alla elnätsbolag skulle införa effektavgift till 2027. Nu bestämmer varje nätbolag själv. Vissa har effektavgift, andra har tagit bort den eller aldrig infört den. Kontrollera ditt nätbolags prislista."}},{"@type":"Question","name":"Kan jag byta nätbolag för att slippa effektavgift?","acceptedAnswer":{"@type":"Answer","text":"Nej. Elnätet är ett monopol – nätbolaget bestäms av var du bor. Du kan däremot byta elhandelsbolag fritt, men det påverkar inte nätavgiften."}},{"@type":"Question","name":"Hur mycket dyrare blir det att ladda elbilen med effektavgift?","acceptedAnswer":{"@type":"Answer","text":"Det beror på när du laddar. Laddar du med 11 kW samtidigt som husets övriga förbrukning är som högst kan avgiften öka med flera hundra kronor i månaden. Laddar du på natten, eller med lägre effekt, blir ökningen ofta liten eller ingen."}},{"@type":"Question","name":"Hjälper lastbalansering mot effektavgiften?","acceptedAnswer":{"@type":"Answer","text":"Ja, delvis. Lastbalansering sänker laddeffekten när huset drar mycket ström. Det skyddar huvudsäkringen och håller topparna nere. Ännu bättre är att schemalägga laddningen till natten."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad är effektavgift?","acceptedAnswer":{"@type":"Answer","text":"En effektavgift är en del av elnätsavgiften som beror på hur mycket el du använder samtidigt, mätt i kilowatt (kW), i stället för bara hur mycket el du använder totalt (kWh). Ofta räknas den på medelvärdet av dina högsta timmar under månaden."}},{"@type":"Question","name":"Har alla nätbolag effektavgift?","acceptedAnswer":{"@type":"Answer","text":"Nej. Kravet på att alla elnätsbolag skulle införa effektavgift till 2027 stoppades i mars 2026, och föreskrifterna upphävdes i juni. Nu bestämmer varje nätbolag själv. Vissa har effektavgift, andra har tagit bort den eller aldrig infört den. Kontrollera ditt nätbolags prislista."}},{"@type":"Question","name":"Kan jag byta nätbolag för att slippa effektavgift?","acceptedAnswer":{"@type":"Answer","text":"Nej. Elnätet är ett monopol – nätbolaget bestäms av var du bor. Du kan däremot byta elhandelsbolag fritt, men det påverkar inte nätavgiften."}},{"@type":"Question","name":"Hur mycket dyrare blir det att ladda elbilen med effektavgift?","acceptedAnswer":{"@type":"Answer","text":"Det beror på när du laddar. Laddar du med 11 kW samtidigt som husets övriga förbrukning är som högst kan avgiften öka med flera hundra kronor i månaden. Laddar du på natten, eller med lägre effekt, blir ökningen ofta liten eller ingen."}},{"@type":"Question","name":"Hjälper lastbalansering mot effektavgiften?","acceptedAnswer":{"@type":"Answer","text":"Ja, delvis. Lastbalansering sänker laddeffekten när huset drar mycket ström. Det skyddar huvudsäkringen och håller topparna nere. Ännu bättre är att schemalägga laddningen till natten."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"Effektavgift","item":"https://www.elladda.nu/effektavgift"}]}</script>
 </body>
 </html>

@@ -109,6 +109,7 @@
       Math.round(e1080) + " kWh) kostar ungefär " + kr(e1080 * drop) + " utan abonnemang och " +
       kr(e1080 * sub) + " med abonnemang. Samma mängd hemma kostar ca " + kr(car.kwh * 0.7 / (w ? w.loss : LOSS_HOME) * home) + "." +
       (isFinite(even) ? " Abonnemanget lönar sig om du snabbladdar mer än ca " + Math.round(even) + " kWh i månaden." : "") +
+      (car.dcVal ? " Räkna bara med snabbladdning om din bil har CCS-uttag, som var tillval. Utan det ger ett abonnemang ingenting." : "") +
       winterTxt;
   }
   sel.addEventListener("change", render);

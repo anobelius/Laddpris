@@ -215,10 +215,12 @@
     return String(t).split(/[\s\/\u2013-]+/).map(norm).filter(Boolean);
   }
   // Årtal i modellnamnet: "(2021–2025)", "(2026)" eller "(från 2025)". null om året inte framgår.
+  // Bilar som fortfarande säljs räknas till och med i år: vad som går att köpa senare vet ingen.
+  var NOW_YEAR = new Date().getFullYear();
   function years(c) {
-    if (c.fran) return [c.fran, c.till || 9999];
+    if (c.fran) return [c.fran, c.till || NOW_YEAR];
     var m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(c.model);
-    return m && [+m[2], m[1] ? 9999 : +(m[3] || m[2])];
+    return m && [+m[2], m[1] ? NOW_YEAR : +(m[3] || m[2])];
   }
   var MONO = {Cadillac: 1, Cupra: 1, Dacia: 1, Ferrari: 1, Genesis: 1, Jaecoo: 1, Jeep: 1, Kia: 1, Leapmotor: 1, Lotus: 1, "Lynk & Co": 1, Maserati: 1, Mini: 1, NIO: 1, Nissan: 1, Omoda: 1, Opel: 1, Polestar: 1, Smart: 1, Volkswagen: 1, Volvo: 1, XPeng: 1, Zeekr: 1}; // mörka loggor som ljusas upp i mörkt läge – samma som MONO i scripts/bygg.js
   var LOGOS = {"abarth": 1, "alfa-romeo": 1, "alpine": 1, "audi": 1, "bentley": 1, "bmw": 1, "byd": 1, "cadillac": 1, "citroen": 1, "cupra": 1, "dacia": 1, "denza": 1, "ferrari": 1, "fiat": 1, "ford": 1, "genesis": 1, "hyundai": 1, "jaecoo": 1, "jaguar": 1, "jeep": 1, "kia": 1, "land-rover": 1, "leapmotor": 1, "lexus": 1, "lotus": 1, "lynk-co": 1, "maserati": 1, "maxus": 1, "mazda": 1, "mercedes-benz": 1, "mg": 1, "mini": 1, "mitsubishi": 1, "nio": 1, "nissan": 1, "omoda": 1, "opel": 1, "peugeot": 1, "polestar": 1, "porsche": 1, "renault": 1, "rolls-royce": 1, "skoda": 1, "smart": 1, "subaru": 1, "suzuki": 1, "tesla": 1, "toyota": 1, "volkswagen": 1, "volvo": 1, "xpeng": 1, "zeekr": 1}; // märken med logga i marken/ – skrivs av scripts/bygg.js
@@ -1160,7 +1162,10 @@
     });
   }
 
+  // En delad beräkning sparas inte förrän besökaren själv ändrar något: de egna valen finns kvar till nästa besök.
+  var sharedView = false;
   function saveSettings(s) {
+    if (sharedView) return;
     try {
       // Elområdessidorna (elpris-se1 m.fl.) ändrar inte det sparade elområdet.
       if (document.querySelector("[data-area]")) {
@@ -1610,6 +1615,7 @@
           capD.textContent = capCar.brand + " " + capCar.model + " snabbladdar i snitt med ca " + num(s.power, 0) + "\u00a0kW.";
           capEl.append(capD, " Det motsvarar ca " + capCar.dc + " min från 10 till 80 %, även om laddaren ger " + num(s.powerRaw) +
             "\u00a0kW, eftersom effekten avtar under laddningen. Över 80 % och i kyla tar det längre tid." +
+            (capCar.dcVal ? " Det gäller bara om bilen har CCS-uttag, som var tillval." : "") +
             (s.losses ? " Förlusterna räknas som hemma, där elmätaren sitter före laddboxen. På publika snabbladdare betalar du för mindre förluster, ca 5 %." : ""));
         } else {
           capD.textContent = "Teoretisk laddtid.";
@@ -2064,11 +2070,58 @@
   }
 
   // Delning av resultatet: Dela (mobilens delningsmeny), WhatsApp, Facebook, e-post och kopiera.
-  var share = { text: "", url: "https://www.elladda.nu/" };
+  var share = { text: "", url: "https://www.elladda.nu/", page: "https://www.elladda.nu/" };
   // "i natt 27 december kl. 02:00 i SE3": den som får texten läser den kanske en annan dag och i ett annat område.
   function shareWhen(d, today, area) {
     var w = dayWord(d, today);
     return (/^\d/.test(w) ? "" : w + " ") + d.toLocaleDateString("sv-SE", { timeZone: TZ, day: "numeric", month: "long" }) + " kl. " + hm(d) + (area ? " i " + area : "");
+  }
+  // Valen som påverkar resultatet ligger efter # i länken: de skickas aldrig till servern och hamnar inte i statistiken.
+  var SHARE_KEYS = { omr: "area", bil: "car", kwh: "customBattery", fran: "from", till: "to", kw: "powerSel", egen: "powerCustom", dc: "powerDc",
+    avtal: "contract", fast: "contractFixedRaw", avg: "feesRaw", forl: "losses", vinter: "winter", niva: "winterLevel", klar: "ready" };
+  function shareLink(s, car) {
+    if (!car && s.car !== "custom") return "https://www.elladda.nu/";
+    var skip = { kwh: s.car !== "custom", egen: s.powerSel !== "custom", dc: s.powerSel !== "custom", fast: s.contract !== "fixed", niva: !s.winter, klar: !s.ready };
+    return "https://www.elladda.nu/#dela&" + Object.keys(SHARE_KEYS).filter(function (k) { return !skip[k]; }).map(function (k) {
+      var v = s[SHARE_KEYS[k]];
+      return k + "=" + encodeURIComponent(typeof v === "boolean" ? Number(v) : v);
+    }).join("&");
+  }
+  // Fyller i valen från en delad länk. Allt kontrolleras: okända bilar, områden och orimliga tal hoppas över.
+  function readShared(hash) {
+    var s = {};
+    hash.replace(/^#dela&/, "").split("&").forEach(function (p) {
+      var i = p.indexOf("="), key = SHARE_KEYS[p.slice(0, i)], v;
+      if (!key || !SHARE_KEYS.hasOwnProperty(p.slice(0, i))) return;
+      try { v = decodeURIComponent(p.slice(i + 1)); } catch (e) { return; }
+      s[key] = v;
+    });
+    return s;
+  }
+  function applyShared(s) {
+    var tal = function (v, min, max) { v = parseFloat(String(v).replace(",", ".")); return v >= min && v <= max ? String(v) : null; };
+    var set = function (id, v) { if (v != null) $(id).value = v; };
+    var pick = function (name, v) {
+      Array.prototype.forEach.call(form.querySelectorAll('input[name="' + name + '"]'), function (i) { if (i.value === v) i.checked = true; });
+    };
+    pick("area", s.area);
+    if (s.car === "custom" || findCar(s.car)) $("car").value = s.car;
+    set("battery", tal(s.customBattery, 5, 250));
+    set("from", tal(s.from, 0, 95)); set("to", tal(s.to, 5, 100));
+    keepSocOrder(null);
+    if (Array.prototype.some.call($("power").options, function (o) { return o.value === s.powerSel; })) $("power").value = s.powerSel;
+    set("power-custom", tal(s.powerCustom, 0.5, 400));
+    $("power-dc").checked = s.powerDc === "1";
+    pick("contract", s.contract);
+    set("contract-fixed", tal(s.contractFixedRaw, 0, 1000));
+    set("fees", tal(s.feesRaw, 0, 500));
+    $("losses").checked = s.losses !== "0";
+    $("winter").checked = s.winter === "1";
+    pick("winter-level", s.winterLevel);
+    if ($("ready")) $("ready").value = /^([01]\d|2[0-3]):[0-5]\d$/.test(s.ready || "") ? s.ready : "";
+    // Jämförelsen med en andra bil och effektavgiften hör till mottagarens egna val och ingår inte i länken.
+    car2 = "";
+    $("effekt").checked = false;
   }
   // unsure: nattens priser saknas eller klartiden hinns inte – då påstås inte att "nu" är billigast.
   function updateShare(s, run, data, now, nowRun, unsure) {
@@ -2076,7 +2129,9 @@
     var name = car ? car.brand + " " + car.model : "min elbil";
     var mine = car ? "min " + name : name;
     var k = function (v) { return kr(v).replace(/\u00a0/g, " "); };
-    share.url = car ? "https://www.elladda.nu/ladda-" + car.id : "https://www.elladda.nu/";
+    // Länken öppnar samma beräkning. Facebook tar inte med det som står efter #, så där länkas bilens sida.
+    share.url = shareLink(s, car);
+    share.page = car ? "https://www.elladda.nu/ladda-" + car.id : "https://www.elladda.nu/";
     var later = run && !run.contract && run.start.getTime() > now + 1000;
     var save = later && nowRun ? nowRun.cost - run.cost : 0;
     var pct = save > 0 && nowRun.cost > 0 ? Math.round(save / nowRun.cost * 100) : 0;
@@ -2102,7 +2157,7 @@
     }
     var full = share.text + " " + share.url;
     $("share-wa").href = "https://wa.me/?text=" + encodeURIComponent(full);
-    $("share-fb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(share.url);
+    $("share-fb").href = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(share.page);
     $("share-mail").href = "mailto:?subject=" + encodeURIComponent("Laddkostnad för " + name) + "&body=" + encodeURIComponent(full);
   }
   function shareDone(msg) {
@@ -2545,7 +2600,12 @@
         var evYear = (yearSpot + grid) * s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1);
         var saved = fuels.map(function (f) { return Math.round((f.perMil - evYear) * s.milPerMonth * 12 / 10) * 10; });
         var lo = Math.min.apply(null, saved), hi = Math.max.apply(null, saved);
-        if (lo > 0) {
+        // Hinner laddaren inte med årets el ens dygnet runt visas ingen besparing.
+        var yearKwh = s.milPerMonth * 12 * s.kwhPerMil / (s.losses ? LOSS_FACTOR : 1), maxYear = 365 * 24 * s.power;
+        if (yearKwh > maxYear + 0.5) {
+          out.append(" Ingen besparing per år visas: körsträckan kräver ca " + num(yearKwh, 0) + " kWh om året, men med " +
+            num(s.power) + "\u00a0kW hinner bilen få högst " + num(maxYear, 0) + " kWh.");
+        } else if (lo > 0) {
           var by = document.createElement("strong");
           by.textContent = Math.round(lo / 100) === Math.round(hi / 100) ? krHel(lo) : krHel(lo).replace(/\u00a0kr$/, "") + "–" + krHel(hi);
           out.prepend(bigLine("Spara ungefär ", by, " om året med elbil."));
@@ -2609,6 +2669,13 @@
   var askCar = /^#bil=([\w-]+)$/.exec(location.hash);
   if (askCar) {
     if (findCar(askCar[1])) $("car").value = askCar[1];
+    history.replaceState(null, "", location.pathname + location.search);
+  }
+  // En delad beräkning (./#dela&bil=...): visa avsändarens val.
+  if (/^#dela&/.test(location.hash)) {
+    applyShared(readShared(location.hash));
+    sharedView = true;
+    ["input", "change"].forEach(function (t) { form.addEventListener(t, function () { sharedView = false; }, true); });
     history.replaceState(null, "", location.pathname + location.search);
   }
   // Har besökaren redan valt bil fälls bil- och laddningsinställningarna ihop.
@@ -2730,6 +2797,7 @@
     resetBackup = null;
   }
   if ($("settings-reset")) $("settings-reset").addEventListener("click", function () {
+    sharedView = false;
     try { resetBackup = localStorage.getItem(STORAGE_KEY); localStorage.removeItem(STORAGE_KEY); } catch (e) { resetBackup = null; }
     applyFormState(false);
     $("reset-note").hidden = false;
