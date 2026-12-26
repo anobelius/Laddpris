@@ -212,7 +212,12 @@
     return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
   function words(t) {
-    return String(t).split(/[\s\/-]+/).map(norm).filter(Boolean);
+    return String(t).split(/[\s\/\u2013-]+/).map(norm).filter(Boolean);
+  }
+  // Årtal i modellnamnet: "(2021–2025)", "(2026)" eller "(från 2025)". null om året inte framgår.
+  function years(model) {
+    var m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(model);
+    return m && [+m[2], m[1] ? 9999 : +(m[3] || m[2])];
   }
   var MONO = {Cadillac: 1, Cupra: 1, Dacia: 1, Ferrari: 1, Genesis: 1, Jaecoo: 1, Jeep: 1, Kia: 1, Leapmotor: 1, Lotus: 1, "Lynk & Co": 1, Maserati: 1, Mini: 1, NIO: 1, Nissan: 1, Omoda: 1, Opel: 1, Polestar: 1, Smart: 1, Volkswagen: 1, Volvo: 1, XPeng: 1, Zeekr: 1}; // mörka loggor som ljusas upp i mörkt läge – samma som MONO i scripts/bygg.js
   var LOGOS = {"abarth": 1, "alfa-romeo": 1, "alpine": 1, "audi": 1, "bentley": 1, "bmw": 1, "byd": 1, "cadillac": 1, "citroen": 1, "cupra": 1, "dacia": 1, "denza": 1, "ferrari": 1, "fiat": 1, "ford": 1, "genesis": 1, "hyundai": 1, "jaecoo": 1, "jaguar": 1, "jeep": 1, "kia": 1, "land-rover": 1, "leapmotor": 1, "lexus": 1, "lotus": 1, "lynk-co": 1, "maserati": 1, "maxus": 1, "mazda": 1, "mercedes-benz": 1, "mg": 1, "mini": 1, "mitsubishi": 1, "nio": 1, "nissan": 1, "omoda": 1, "opel": 1, "peugeot": 1, "polestar": 1, "porsche": 1, "renault": 1, "rolls-royce": 1, "skoda": 1, "smart": 1, "subaru": 1, "suzuki": 1, "tesla": 1, "toyota": 1, "volkswagen": 1, "volvo": 1, "xpeng": 1, "zeekr": 1}; // märken med logga i marken/ – skrivs av scripts/bygg.js
@@ -232,7 +237,7 @@
       brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
       modelWords: words(c.model).concat(modelAlias(c)),
       all: norm(c.brand + c.model),
-      model: norm(c.model)
+      model: norm(c.model), years: years(c.model)
     };
   });
 
@@ -242,10 +247,22 @@
       return SEARCH.filter(function (s) { return s.car.popular; }).map(function (s) { return s.car; });
     }
     var qj = qw.join("");
+    // Ett sökt årtal (2011 och framåt) träffar bilar som såldes det året. e-2008 är ett modellnamn.
+    var qy = qw.filter(function (w) { return /^20(1[1-9]|[2-9]\d)$/.test(w); });
+    var qo = qw.filter(function (w) { return qy.indexOf(w) < 0; });
     var hits = [];
     SEARCH.forEach(function (s) {
       var score = 0;
       var tokens = s.brandWords.concat(s.modelWords);
+      if (qy.length) {
+        if (s.years ? !qy.every(function (y) { return s.years[0] <= +y && +y <= s.years[1]; }) : !qo.length) return;
+        var oj = qo.join("");
+        if (!qo.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); }) &&
+          s.model.indexOf(oj) !== 0 && s.all.indexOf(oj) !== 0) return;
+        // Bilar utan årtal i namnet kommer sist, eftersom året inte framgår.
+        hits.push({ car: s.car, score: s.years ? 5 : 1, i: s.i });
+        return;
+      }
       var allWords = qw.every(function (w) {
         return tokens.some(function (t) { return t.indexOf(w) === 0; });
       });
@@ -1037,6 +1054,17 @@
             "\u00a0kW, eftersom bilens inbyggda laddare sätter taket.");
         }
       }
+      if (s.powerSel === "2.3") {
+        var capU = document.createElement("strong");
+        capU.textContent = "Ladda inte regelbundet i ett vanligt uttag.";
+        if (!capEl.hidden) capEl.append(" ");
+        capEl.hidden = false;
+        capEl.append(capU, " Det är inte gjort för hög belastning under många timmar. Elsäkerhetsverket rekommenderar en laddbox. ");
+        var capA = document.createElement("a");
+        capA.href = "laddbox.html";
+        capA.textContent = "Så väljer du laddbox →";
+        capEl.append(capA);
+      }
       // Bilen finns med en annan inbyggd laddare: visa vad den ger och hur man räknar med den.
       if (capCar && capCar.acAlt && !capDc) {
         var alt = altPower(s.powerRaw, capCar), altB = document.createElement("strong");
@@ -1579,7 +1607,7 @@
 
     $("chart-note").textContent = "Öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") + ", utan nätavgift, skatt och påslag. Dra i grafen för att se priset.";
     renderStamp(data);
-    renderCheapAlert(slots, now, data);
+    renderCheapAlert(slots, now, data, s.contract);
   }
 
   // När priserna hämtades, och om morgondagens priser finns ännu.
@@ -1592,7 +1620,7 @@
 
   // Extremt billig el (spotpris inkl. moms under 5 öre/kWh, eller minuspris) under resten av perioden.
   var CHEAP_ORE = 5;
-  function renderCheapAlert(slots, now, data) {
+  function renderCheapAlert(slots, now, data, contract) {
     var box = $("cheap-alert");
     if (!box) return;
     var ore = function (sl) { return sl.spot * 125; }; // öre/kWh inkl. moms
@@ -1619,7 +1647,8 @@
       : Math.round(run.min).toLocaleString("sv-SE");
     var txt = " " + when.charAt(0).toUpperCase() + when.slice(1) + " är elpriset " +
       (neg ? (run.max < 0 ? "" : "nära eller ") + "under noll (lägst " + lowest + " öre/kWh)" : "under " + CHEAP_ORE + " öre/kWh (lägst " + lowest + " öre)") +
-      ". Du betalar i princip bara nätavgift, skatt och påslag – ett bra tillfälle att ladda.";
+      (contract === "hour" ? ". Du betalar i princip bara nätavgift, skatt och påslag – ett bra tillfälle att ladda." :
+        ". Det gäller timpris och kvartspris. Med " + (contract === "fixed" ? "fast pris" : "månadspris") + " är ditt elpris detsamma hela dygnet.");
     box.append(h, txt);
     box.hidden = false;
   }

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vad kostar det att ladda en Volkswagen ID.3 Pro (2023–2024)?</title>
+  <meta name="description" content="Se vad det kostar att ladda en Volkswagen ID.3 Pro (2023–2024) (58 kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.">
+  <link rel="canonical" href="https://www.elladda.nu/ladda-volkswagen-id-3-pro-2023">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Elladda.nu">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="Vad kostar det att ladda en Volkswagen ID.3 Pro (2023–2024)?">
+  <meta property="og:description" content="Se vad det kostar att ladda en Volkswagen ID.3 Pro (2023–2024) (58 kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.">
+  <meta property="og:url" content="https://www.elladda.nu/ladda-volkswagen-id-3-pro-2023">
+  <meta property="og:image" content="https://www.elladda.nu/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <script>
+    (function () {
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car) document.documentElement.classList.add("ater"); } catch (e) {}
+      var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+      function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
+      function apply(t) {
+        d.setAttribute("data-theme", t);
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#000000" : "#0f766e";
+        document.querySelectorAll("[data-set-theme]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme") === t)); });
+      }
+      // Safari på iPhone (iOS 26) färgar fältet med klockan efter det som ligger överst på sidan. Den genomskinliga
+      // toppen läses bara av en gång, så .topp-farg i style.css ligger över den med en hel färg. En ny kopia vid
+      // byte av läge får Safari att läsa av färgen igen.
+      function retint() {
+        var t = document.querySelector(".topp-farg");
+        if (t) t.replaceWith(t.cloneNode(false));
+      }
+      apply(saved() || (mq && mq.matches ? "dark" : "light"));
+      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) { apply(e.matches ? "dark" : "light"); retint(); } });
+      document.addEventListener("DOMContentLoaded", function () { apply(d.getAttribute("data-theme")); });
+      // Vid omladdning börjar sidan högst upp. Annars hoppar webbläsaren till den gamla platsen innan
+      // elpriserna har hämtats, och hamnar fel. En del webbläsare hoppar ändå, även flera gånger medan
+      // sidan växer, så den hålls högst upp tills besökaren rör den (högst 5 s). Länkar med # rörs inte.
+      try {
+        var nav = performance.getEntriesByType("navigation")[0];
+        if (nav && nav.type === "reload" && !location.hash) {
+          var acts = ["touchstart", "wheel", "keydown", "mousedown"];
+          var top = function () { if (window.scrollY > 0) window.scrollTo(0, 0); };
+          var stop = function () {
+            window.removeEventListener("scroll", top);
+            acts.forEach(function (n) { window.removeEventListener(n, stop, true); });
+          };
+          history.scrollRestoration = "manual";
+          window.addEventListener("pagehide", function () { history.scrollRestoration = "auto"; });
+          window.addEventListener("scroll", top);
+          acts.forEach(function (n) { window.addEventListener(n, stop, { capture: true, passive: true }); });
+          setTimeout(stop, 5000);
+        }
+      } catch (e) { /* äldre webbläsare */ }
+      document.addEventListener("touchstart", function () {}, { passive: true }); // Safari på iPhone: slår på :active i style.css
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest("[data-set-theme]"), t = b && b.getAttribute("data-set-theme");
+        if (!t || t === d.getAttribute("data-theme")) return;
+        try { localStorage.setItem(K, t); } catch (err) {}
+        apply(t); retint();
+      });
+      // Menyn (tre streck): öppna/stäng, stäng med Esc, klick utanför eller val av länk.
+      function menu(open) {
+        var btn = document.querySelector(".menu-toggle"), m = document.getElementById("site-menu");
+        if (!btn || !m) return;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
+        m.hidden = !open;
+        // På mobilen täcker menyn hela sidan: då ska sidan bakom varken skrolla eller gå att nå.
+        var full = open && matchMedia("(max-width: 760px)").matches;
+        d.classList.toggle("menu-open", full);
+        document.querySelectorAll("main, .site-footer").forEach(function (el) { el.inert = full; });
+      }
+      if (window.matchMedia) {
+        var menuMq = matchMedia("(max-width: 760px)");
+        if (menuMq.addEventListener) menuMq.addEventListener("change", function () { menu(false); });
+      }
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest) return;
+        var btn = document.querySelector(".menu-toggle");
+        if (!btn) return;
+        var isOpen = btn.getAttribute("aria-expanded") === "true";
+        if (e.target.closest(".menu-toggle")) { menu(!isOpen); return; }
+        if (isOpen && (!e.target.closest(".site-menu") || e.target.closest(".site-menu a"))) menu(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        var btn = document.querySelector(".menu-toggle");
+        if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { menu(false); btn.focus(); }
+      });
+      // Frågor, "Så räknar vi" och bilmärkena vecklas ut och ihop mjukt. Görs här eftersom Safari inte kan
+      // animera till innehållets höjd med bara CSS. Trycker man igen mitt i vänder rörelsen där den är.
+      window.vik = function (el, open) {
+        // Beräknad höjd, inte den synliga: korten skalas lite när de glider in vid skroll.
+        var high = function () { return parseFloat(getComputedStyle(el).height) || 0; };
+        var from = high(), kids = [].slice.call(el.children, 1);
+        var see = el._vik && kids[0] ? getComputedStyle(kids[0]).opacity : open ? 0 : 1;
+        if (el._vik) { el._vik.forEach(function (a) { a.onfinish = null; a.cancel(); }); el._vik = null; }
+        el.classList.toggle("viker", !open);
+        if (!el.animate || !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.open = open; el.classList.remove("viker"); return;
+        }
+        el.open = open;
+        var to = high();
+        el.open = true;
+        el.style.overflow = "hidden";
+        var t = { duration: Math.min(550, 320 + Math.abs(to - from) * .25), easing: "cubic-bezier(.32,.72,0,1)", fill: "both" };
+        var size = el.animate([{ height: from + "px", boxSizing: "border-box" }, { height: to + "px", boxSizing: "border-box" }], t);
+        el._vik = [size].concat(kids.map(function (k) { return k.animate([{ opacity: see }, { opacity: open ? 1 : 0 }], t); }));
+        size.onfinish = function () {
+          el.open = open;
+          el.classList.remove("viker");
+          el.style.overflow = "";
+          el._vik.forEach(function (a) { a.cancel(); });
+          el._vik = null;
+        };
+      };
+      document.addEventListener("click", function (e) {
+        var s = e.target.closest && e.target.closest(".faq > summary, .calc-info > summary, .more-set > summary");
+        if (!s || e.defaultPrevented) return;
+        e.preventDefault();
+        var el = s.parentNode;
+        window.vik(el, !el.open || el.classList.contains("viker"));
+      });
+      // Sidfoten på mobilen: rubrikerna blir knappar som fäller ut sina länkar. På dator, och utan skript, syns allt.
+      document.addEventListener("DOMContentLoaded", function () {
+        var nav = document.querySelector(".footer-nav");
+        if (!nav || !window.matchMedia) return;
+        var mq = matchMedia("(max-width: 760px)");
+        function fold() {
+          nav.classList.toggle("fold", mq.matches);
+          nav.querySelectorAll(".footer-col").forEach(function (col) {
+            var h = col.querySelector("h2"), name = h.textContent;
+            col.classList.remove("open");
+            h.textContent = mq.matches ? "" : name;
+            if (!mq.matches) return;
+            var b = document.createElement("button");
+            b.type = "button"; b.textContent = name; b.setAttribute("aria-expanded", "false");
+            b.addEventListener("click", function () { b.setAttribute("aria-expanded", String(col.classList.toggle("open"))); });
+            h.appendChild(b);
+          });
+        }
+        fold();
+        if (mq.addEventListener) mq.addEventListener("change", fold);
+      });
+      // Loggan "laddar": hover/fokus på dator, tryck på mobil. Pågår den redan får den spela klart.
+      var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function zap(a) {
+        if (still || !a || a.classList.contains("zap")) return;
+        a.classList.add("zap");
+        setTimeout(function () { a.classList.remove("zap"); }, 1300);
+      }
+      function logo(e) { return e.target.closest && e.target.closest(".logo"); }
+      document.addEventListener("mouseover", function (e) {
+        var a = logo(e);
+        if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) zap(a);
+      });
+      document.addEventListener("focusin", function (e) { var a = logo(e); if (a && a.matches(":focus-visible")) zap(a); });
+      document.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") zap(logo(e)); });
+      document.addEventListener("click", function (e) {
+        var a = logo(e);
+        if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        var here = a.pathname.replace(/index([.]html)?$/, "") === location.pathname.replace(/index([.]html)?$/, "");
+        if (here) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=4abd4e96">
+  <script>
+    // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
+    window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
+  </script>
+  <script data-goatcounter="https://elladda.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <div class="topp-farg" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="./"><svg class="logo-mark" viewBox="9 3.4 15.1 21" aria-hidden="true"><path class="logo-bolt" d="M18 4.5 10.2 15.6c-.3.5 0 1.1.6 1.1h4.4l-1.1 6.3c-.1.5.6.8.9.3l7.8-11.1c.3-.5 0-1.1-.6-1.1h-4.4l1.1-6.3c.1-.5-.6-.8-.9-.3z" fill="currentColor"/></svg><span class="logo-name">Elladda.nu</span></a>
+      <nav>
+        <a href="./">Kalkylator</a>
+        <a href="laddstationer">Karta</a>
+      </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
+        <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
+      </button>
+      <div class="site-menu" id="site-menu" hidden>
+        <nav class="menu-nav" aria-label="Meny">
+          <div class="footer-col">
+          <h2 id="meny-0">Elpris</h2>
+          <ul aria-labelledby="meny-0">
+            <li><a href="elpris-se1">SE1 Luleå</a></li>
+            <li><a href="elpris-se2">SE2 Sundsvall</a></li>
+            <li><a href="elpris-se3">SE3 Stockholm</a></li>
+            <li><a href="elpris-se4">SE4 Malmö</a></li>
+            <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="elpris-historik">Elprishistorik</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-1">Räkna och jämför</h2>
+          <ul aria-labelledby="meny-1">
+            <li><a href="./">Kalkylator</a></li>
+            <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="snabbladdning">Snabbladdning</a></li>
+            <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
+            <li><a href="laddstationer">Laddstationer – karta</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-2">Guider</h2>
+          <ul aria-labelledby="meny-2">
+            <li><a href="guide">Ladda billigt</a></li>
+            <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
+            <li><a href="effektavgift">Effektavgift</a></li>
+            <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
+            <li><a href="elbil-vinter">Elbil på vintern</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-3">Elladda.nu</h2>
+          <ul aria-labelledby="meny-3">
+            <li><a href="om">Om sajten</a></li>
+            <li><a href="om#kontakt">Kontakt</a></li>
+          </ul>
+        </div>
+        </nav>
+        <div class="theme-toggle" role="group" aria-label="Utseende">
+          <span class="theme-label" aria-hidden="true">Utseende</span>
+          <span class="theme-seg"><button type="button" data-set-theme="light" aria-pressed="false">Ljust</button><button type="button" data-set-theme="dark" aria-pressed="false">Mörkt</button></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" data-car="volkswagen-id-3-pro-2023">
+    <section class="intro intro-car">
+      <p class="eyebrow"><img class="brand-logo mono" src="marken/volkswagen.webp?v=36bfc62e" alt="" width="72" height="72" aria-hidden="true"><span>Volkswagen</span></p>
+      <h1>Vad kostar det att ladda en Volkswagen ID.3 Pro (2023–2024)?</h1>
+      <p><span class="intro-how">Välj elområde och laddnivå. </span>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
+      <img src="bilder/volkswagen-id-3-facelift.webp" width="600" height="250" class="car-img" style="view-transition-name:bil-volkswagen-id-3-pro-2023" alt="Volkswagen ID.3 Pro (2023–2024)" fetchpriority="high">
+      <small class="ai-note">AI-genererad bild</small>
+      <dl class="car-specs">
+          <div><dt>Räckvidd</dt><dd id="car-facts-range">35 <i>mil</i></dd></div>
+          <div><dt>Batteri</dt><dd id="car-facts-kwh">58 <i>kWh</i></dd></div>
+          <div><dt>Förbrukning</dt><dd id="car-facts-mil">1,65 <i>kWh/mil</i></dd></div>
+        </dl>
+        <p class="car-specs-note"><span id="car-facts-mil-note">Cirkavärden vid blandad körning.</span> <span id="car-facts-range-soc">28 mil vid 80 %.</span> <a id="car-facts-range-note" href="elbil-vinter">Kortare vintertid</a></p>
+    </section>
+
+    <section class="calc-settings" aria-labelledby="settings-title">
+      <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
+      <form id="settings" class="settings settings-split" autocomplete="off">
+        <div class="card settings-card settings-panel" id="area-card">
+        <h3 class="step-n">Elområde. <span>Var laddar du?</span></h3>
+        <div class="panel-head">
+          <h3 class="panel-title">Inställningar</h3>
+          <button type="button" class="ss-collapse" data-collapse hidden>Fäll ihop <span aria-hidden="true">▴</span></button>
+        </div>
+        <div class="field">
+          <span class="label area-label" id="area-label">Elområde</span>
+          <div class="area-pick" data-toggle>
+            <div class="area-list" role="radiogroup" aria-labelledby="area-label">
+              <label><input type="radio" name="area" value="SE1"><span><span class="area-name"><b>SE1</b><span class="area-city">Luleå</span></span><span class="area-now" data-now="SE1"></span></span></label>
+              <label><input type="radio" name="area" value="SE2"><span><span class="area-name"><b>SE2</b><span class="area-city">Sundsvall</span></span><span class="area-now" data-now="SE2"></span></span></label>
+              <label><input type="radio" name="area" value="SE3"><span><span class="area-name"><b>SE3</b><span class="area-city">Stockholm</span></span><span class="area-now" data-now="SE3"></span></span></label>
+              <label><input type="radio" name="area" value="SE4"><span><span class="area-name"><b>SE4</b><span class="area-city">Malmö</span></span><span class="area-now" data-now="SE4"></span></span></label>
+            </div>
+            <svg class="area-map" viewBox="0 0 179 400" aria-hidden="true" focusable="false"><path id="am-SE1" data-area-map="SE1" d="M65.4,69.7Q61.9,75 61.8,76Q61.8,77.1 62.2,77.8Q62.7,78.6 64.3,79.8Q65.8,81.1 98.3,107.8Q130.7,134.5 132.3,135.8Q133.8,137 134.5,137.4Q135.2,137.7 136.1,137.6Q136.9,137.5 138.4,136.5Q139.8,135.6 140.3,134.5Q140.8,133.4 140.7,132.5Q140.5,131.7 139.3,129.5Q138,127.3 137.8,124.1Q137.7,120.9 138.2,119.7Q138.7,118.5 140.1,116.8Q141.5,115.1 142,112.8Q142.5,110.5 143.6,108.5Q144.6,106.6 147.1,104.1Q149.6,101.7 151.3,100.6Q153,99.5 153.9,98.1Q154.8,96.6 155.9,95.6Q157,94.7 158.7,94.2Q160.4,93.7 162.6,94Q164.8,94.3 168.7,93.4Q172.6,92.5 173.5,92Q174.3,91.4 174.8,90.7Q175.2,89.9 175.1,88.8Q175,87.6 173.1,85.2Q171.3,82.8 170.8,81.2Q170.2,79.5 170.3,77.6Q170.4,75.6 171.7,73.2Q173.1,70.8 173.5,67.9Q174,64.9 171.8,60.3Q169.6,55.7 169.6,54.2Q169.6,52.8 170.2,50.8Q170.9,48.8 169.8,46.1Q168.8,43.5 168.4,40Q168,36.5 168.2,34.9Q168.5,33.2 168.3,32.4Q168.2,31.5 165.3,27.3Q162.4,23.2 161,21.9Q159.5,20.6 154.6,19.1Q149.6,17.5 146.6,15.7Q143.5,13.9 141.4,11.7Q139.3,9.6 136.5,7.6Q133.8,5.6 133,5.4Q132.2,5.1 131.3,5.3Q130.5,5.4 129.7,6.1Q128.9,6.8 127.7,9.6Q126.4,12.4 123.3,15.6Q120.1,18.8 118,19.3Q115.8,19.8 112.2,18.7Q108.5,17.6 104.9,17.5Q101.3,17.4 100.3,18.4Q99.2,19.4 99,22.4Q98.7,25.4 97.3,27.6Q95.8,29.7 93.8,30.6Q91.7,31.4 88.7,30.9Q85.7,30.5 83,32.2Q80.3,33.9 78.5,38.1Q76.7,42.3 74.7,44.7Q72.7,47.2 72.7,48.2Q72.7,49.2 73.8,51.7Q74.9,54.1 74.6,56.4Q74.2,58.6 73.6,59.7Q72.9,60.7 70.9,62.5Q69,64.4 65.4,69.7Z"/><path id="am-SE2" data-area-map="SE2" d="M16.3,176.8Q16,178.7 16.1,181.5Q16.3,184.3 16,186.5Q15.7,188.6 17.2,192.7Q18.7,196.8 20.4,197.9Q22,199 47.8,216.2Q73.6,233.3 75.3,234.4Q76.9,235.5 78.2,235.7Q79.5,235.9 80.2,235.4Q80.9,234.9 81.2,234.2Q81.5,233.5 81.4,231.8Q81.2,230.1 81.7,227.9Q82.1,225.6 82,222.9Q81.9,220.2 82.2,219.2Q82.6,218.1 83.7,216.3Q84.9,214.4 84.5,211Q84.1,207.5 84.9,204.2Q85.8,200.9 86.4,199.5Q87.1,198.2 87.2,196.6Q87.3,195 87.7,193.9Q88,192.9 90.4,190.2Q92.8,187.5 93.8,184.9Q94.9,182.2 97.2,180.2Q99.5,178.2 100.1,176Q100.8,173.7 101.6,172.5Q102.4,171.3 103.3,170.6Q104.2,169.9 105.9,169.2Q107.6,168.5 109.8,166.1Q111.9,163.6 114,162.7Q116,161.7 117.6,159.9Q119.2,158.1 122.3,156.6Q125.4,155 127.6,153.2Q129.7,151.4 131,149.2Q132.3,147 132.6,144.6Q132.9,142.2 132.4,141.5Q132,140.7 130.4,139.5Q128.9,138.2 97.3,112.2Q65.7,86.2 64.2,84.9Q62.6,83.6 62,83.3Q61.3,83 60.6,83.1Q59.8,83.1 57.5,84.4Q55.3,85.7 53.5,86.2Q51.8,86.7 51,87.6Q50.2,88.4 50.3,91.5Q50.4,94.6 49.8,96.5Q49.3,98.3 48.9,103.5Q48.5,108.7 47.6,110.3Q46.7,112 46.1,114.4Q45.4,116.7 42.3,121.9Q39.1,127.1 39.2,128.5Q39.3,129.8 40.6,131.2Q41.9,132.7 42.5,134Q43.1,135.4 43.3,138.1Q43.5,140.7 43.2,142.2Q42.8,143.6 42,144.8Q41.1,146 39.8,146.7Q38.6,147.5 37.1,147.7Q35.7,147.9 32.1,147.3Q28.6,146.7 27.4,147.1Q26.2,147.5 24.5,148.9Q22.8,150.2 20,154.4Q17.2,158.7 16.9,161Q16.7,163.3 15.8,165.4Q14.8,167.5 14.8,168.3Q14.8,169.2 15.7,172Q16.6,174.9 16.3,176.8Z"/><path id="am-SE3" data-area-map="SE3" d="M3.7,294Q3.3,294.7 3.3,298.1Q3.2,301.5 3.7,303.6Q4.3,305.7 4.1,308.4Q4,311 4.6,311.9Q5.2,312.8 7.2,314.1Q9.2,315.3 10,316.5Q10.7,317.8 11,319.2Q11.3,320.6 10.7,324Q10.1,327.4 10.2,328.6Q10.4,329.7 11.5,331.9Q12.7,334.2 13,336.9Q13.3,339.7 15.3,343.8Q17.4,347.9 17.9,348.4Q18.5,348.9 19.5,349.1Q20.5,349.3 22.4,349Q24.4,348.7 46.2,345Q68.1,341.4 70,341Q72,340.7 72.7,340.3Q73.5,339.8 73.8,339.1Q74.2,338.3 74,336.1Q73.8,333.9 74.6,329.5Q75.4,325.1 75.7,318.1Q76.1,311.1 77.3,307.8Q78.6,304.4 80.3,302.3Q82,300.2 85,298.1Q88,296 89.6,295.3Q91.2,294.6 92.5,292.7Q93.8,290.8 95.8,289.4Q97.8,288 99,285.6Q100.1,283.1 100,281.3Q100,279.4 100.2,278.1Q100.5,276.8 101.4,275.4Q102.3,273.9 104.1,272.1Q105.8,270.4 106,269.1Q106.2,267.7 105.1,265Q103.9,262.2 102.5,260.2Q101,258.3 99.9,256.9Q98.8,255.6 96.3,253.6Q93.8,251.5 92.1,250.4Q90.5,249.3 57.9,227.7Q25.4,206.2 23.8,205.1Q22.1,204 20.9,203.8Q19.6,203.6 18.6,204.5Q17.6,205.5 17.2,209.2Q16.8,212.9 17.8,214.2Q18.7,215.5 20.1,216.4Q21.6,217.3 22.4,218.2Q23.2,219.1 24.2,220.7Q25.3,222.4 25.6,223.8Q25.9,225.2 25.1,228.4Q24.3,231.6 23.4,232.7Q22.6,233.7 21,234.8Q19.5,235.8 19.1,236.7Q18.7,237.7 19,239.4Q19.3,241.2 20.7,245.1Q22.2,249.1 21.6,252.4Q21,255.7 21,257.9Q21,260 20.5,261.3Q20,262.6 18.8,264.2Q17.5,265.9 15.2,267.9Q12.8,269.8 12.4,271.4Q12,272.9 11.1,274.9Q10.2,276.8 10.8,280.7Q11.3,284.5 11.1,286Q10.9,287.4 9.7,289Q8.6,290.7 6.3,292Q4.1,293.2 3.7,294ZM95,342.3Q96,348.6 95,351.3Q94,354.1 94.4,354.9Q94.9,355.7 95.7,356Q96.6,356.3 97.4,355.8Q98.3,355.4 99.5,353.8Q100.7,352.2 103.8,348.3Q106.9,344.4 108.1,342.8Q109.3,341.2 109.4,340.4Q109.5,339.5 108.5,336.6Q107.6,333.7 109.2,329.6Q110.7,325.6 110.7,324.9Q110.6,324.1 110.1,323.6Q109.6,323 108.7,322.9Q107.9,322.8 107.1,323.2Q106.3,323.7 105.5,323Q104.7,322.4 103.7,322.6Q102.7,322.8 98.4,328.6Q94.2,334.4 94.1,335.2Q93.9,336 95,342.3Z"/><path id="am-SE4" data-area-map="SE4" d="M24.6,365.6Q24.3,366.7 23,369.2Q21.6,371.7 21.5,372.6Q21.4,373.5 24,379.6Q26.6,385.7 27.1,387.7Q27.6,389.8 27.4,391.9Q27.3,393.9 27.6,394.7Q27.8,395.5 28.4,396.1Q29.1,396.7 30,397Q31,397.2 32.8,396.5Q34.5,395.9 36.9,395.5Q39.2,395.1 39.8,394.6Q40.5,394 40.8,393.2Q41.2,392.5 40.8,390.3Q40.4,388.2 40.6,386.8Q40.7,385.3 41.5,383.8Q42.2,382.2 43,381.2Q43.9,380.3 46.1,379.3Q48.3,378.3 49.5,377.1Q50.7,375.9 51.9,375.3Q53,374.6 57.9,374.6Q62.8,374.5 64.1,373.8Q65.4,373 66.7,368.2Q68.1,363.5 69.5,360.9Q71,358.3 70.9,356Q70.9,353.7 71.6,351.7Q72.3,349.6 72,348.4Q71.8,347.2 71.1,346.5Q70.5,345.7 69.5,345.5Q68.5,345.4 66.5,345.7Q64.5,346 46.2,349.1Q27.8,352.3 25.9,352.6Q23.9,352.9 23.3,353.6Q22.6,354.2 22.4,355Q22.3,355.9 23.4,359.1Q24.5,362.2 24.7,363.4Q24.8,364.5 24.6,365.6ZM83.6,345.2Q84.1,343.3 84,342.5Q83.9,341.6 83.3,341Q82.7,340.5 81.9,340.4Q81.1,340.4 80.4,340.9Q79.8,341.4 79,343.2Q78.2,345.1 75.1,352.5Q71.9,360 71.2,361.9Q70.4,363.7 70.4,369.1Q70.3,374.4 70.6,375Q70.8,375.6 71.4,376Q71.9,376.4 72.6,376.4Q73.2,376.4 73.8,376.1Q74.3,375.8 75.7,373.5Q77.1,371.2 77.6,369.3Q78.1,367.4 80.6,357.3Q83.2,347.2 83.6,345.2Z"/><filter id="am-glow" filterUnits="userSpaceOnUse" x="-50" y="-50" width="279" height="500"><feGaussianBlur in="SourceAlpha" stdDeviation="9" result="b"/><feFlood class="glow-color"/><feComposite in2="b" operator="in" result="c"/><feMerge><feMergeNode in="c"/><feMergeNode in="SourceGraphic"/></feMerge></filter><use class="glow" data-area-glow="SE1" href="#am-SE1" filter="url(#am-glow)"/><use class="glow" data-area-glow="SE2" href="#am-SE2" filter="url(#am-glow)"/><use class="glow" data-area-glow="SE3" href="#am-SE3" filter="url(#am-glow)"/><use class="glow" data-area-glow="SE4" href="#am-SE4" filter="url(#am-glow)"/></svg>
+          </div>
+          <label class="toggle check area-vat" hidden><span>Visa elområdenas priser inkl. moms</span><input type="checkbox" role="switch" id="area-vat" checked></label>
+          <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>
+        </div>
+        </div>
+
+        <div class="card settings-summary" id="settings-summary" hidden>
+          <h3 class="visually-hidden">Dina inställningar</h3>
+          <p class="ss-line" id="settings-summary-text"></p>
+          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="area-card car-card" aria-describedby="settings-summary-text">Ändra</button>
+        </div>
+
+        <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">
+        <h3 class="step-n">Bil. <span>Vilken kör du?</span></h3>
+        <div class="field">
+          <label class="label" for="car-search">Bilmodell</label>
+          <div class="car-search-wrap">
+            <input id="car-search" class="car-search" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="car-suggest" aria-describedby="car-search-status" placeholder="Skriv märke eller modell, t.ex. EX30" autocomplete="off" enterkeyhint="search" spellcheck="false">
+            <button type="button" class="car-clear" id="car-clear" aria-label="Ta bort vald bil" hidden><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m8.2 8.2 7.6 7.6M15.8 8.2l-7.6 7.6" stroke="var(--fill)" stroke-width="2.1" stroke-linecap="round"/></svg></button>
+            <ul id="car-suggest" class="car-suggest" role="listbox" aria-label="Förslag på bilar" hidden></ul>
+          </div>
+          <select id="car" name="car" hidden aria-hidden="true" tabindex="-1"></select>
+          <p class="hint" id="car-search-status" role="status" aria-live="polite"></p>
+          <span class="visually-hidden" id="car-chosen-sr" role="status" aria-live="polite"></span>
+          <figure class="calc-photo" id="car-photo" hidden>
+            <svg class="car-outline" id="car-outline" viewBox="0 0 1200 500" aria-hidden="true" focusable="false"><path d="M134 382C108 372 96 358 93 334L89 284C88 248 95 212 103 180C107 163 117 152 138 146C205 100 300 44 440 38C560 32 680 36 745 66C800 92 846 128 882 163C962 172 1040 200 1078 236C1097 256 1104 292 1105 332C1107 362 1106 382 1092 392C1060 402 960 407 900 409L797 414C801 306 768 240 697 240C632 240 604 306 607 407L273 383C276 300 248 242 197 242C148 242 128 304 134 382Z"/><path d="M196 118C262 78 330 60 405 56C478 53 514 62 534 88L596 178L258 152C228 149 206 136 196 118Z"/><path d="M401 57L394 162"/><path d="M556 58C626 92 640 130 660 168C730 158 810 158 882 163"/><path d="M394 163C386 236 387 310 393 391"/><path d="M778 244C830 270 920 274 1000 269C1046 266 1074 260 1088 249"/><path d="M918 404C930 374 950 364 1000 363L1105 358"/><path d="M932 411C944 438 966 447 1000 446C1032 445 1052 428 1060 403"/><ellipse cx="204" cy="356" rx="69" ry="90"/><ellipse cx="195" cy="354" rx="41" ry="61"/><ellipse cx="703" cy="374" rx="82" ry="97"/><ellipse cx="694" cy="372" rx="49" ry="66"/></svg>
+            <img id="car-photo-img" class="car-img" width="600" height="250" alt="" hidden>
+            <small class="ai-note" id="car-photo-ai" hidden>AI-genererad bild</small>
+          </figure>
+        </div>
+
+        <div class="field" id="custom-battery-field" hidden>
+          <label class="label" for="battery">Batteristorlek (kWh)</label>
+          <input id="battery" name="battery" type="number" min="5" max="250" step="0.1" value="60" inputmode="decimal">
+        </div>
+
+        <div class="field-row soc-row">
+          <div class="field">
+            <label class="label" for="from">Batteri nu <output id="from-out" for="from">20 %</output></label>
+            <input id="from" name="from" type="range" min="0" max="100" step="5" value="20" style="--p:.2">
+          </div>
+          <div class="field">
+            <label class="label" for="to">Ladda till <output id="to-out" for="to">80 %</output></label>
+            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80" style="--p:.8;--q:.2">
+          </div>
+        </div>
+        <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
+        <details class="more-set" id="more-set">
+        <summary><span>Fler inställningar<small>Elavtal, laddeffekt, avgifter, vinter</small></span></summary>
+        <div class="more-set-body">
+        <div class="field mil-field">
+          <label class="label" for="cmp-mil">Körsträcka</label>
+          <div class="input-unit"><input data-mil id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" placeholder="t.ex. 125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
+          <small class="hint" id="mil-hint">Används för månads- och årskostnaden längre ner.</small>
+        </div>
+
+        <h4 class="panel-sub">Laddning</h4>
+        <div class="field">
+          <span class="label" id="contract-label">Elavtal</span>
+          <div class="segmented contract-seg" role="radiogroup" aria-labelledby="contract-label">
+            <label><input type="radio" name="contract" value="hour" checked><span>Kvartspris<small>Följer elpriset</small></span></label>
+            <label><input type="radio" name="contract" value="month"><span>Månadspris<small>Rörligt</small></span></label>
+            <label><input type="radio" name="contract" value="fixed"><span>Fast pris<small>Bundet</small></span></label>
+          </div>
+          <div class="input-unit contract-fixed" id="contract-fixed-field" hidden><input id="contract-fixed" name="contract-fixed" type="number" min="0" max="1000" step="0.1" placeholder="t.ex. 120" inputmode="decimal" aria-label="Ditt fasta elpris i öre per kWh inkl. moms" aria-describedby="contract-note"><span aria-hidden="true">öre/kWh</span></div>
+          <small class="hint" id="contract-note">Priset ändras varje kvart. Kalkylatorn visar när det är billigast att ladda.</small>
+          <small class="hint">Betalar du en fast månadsavgift för laddning, t.ex. i föreningen? <a href="ladda-bostadsratt#kostnad">Räkna på det här →</a></small>
+        </div>
+        <div class="field">
+          <span class="label" id="power-label">Laddeffekt</span>
+          <div class="segmented power-seg" role="radiogroup" aria-labelledby="power-label">
+            <label><input type="radio" name="power-pick" value="2.3"><span>2,3 kW<small>Vanligt uttag</small></span></label>
+            <label><input type="radio" name="power-pick" value="3.7"><span>3,7 kW<small>Laddbox 16 A</small></span></label>
+            <label><input type="radio" name="power-pick" value="7.4"><span>7,4 kW<small>Laddbox 32 A</small></span></label>
+            <label><input type="radio" name="power-pick" value="11" checked><span>11 kW<small>Vanligast laddbox</small></span></label>
+            <label><input type="radio" name="power-pick" value="22"><span>22 kW<small>3-fas 32 A</small></span></label>
+            <label><input type="radio" name="power-pick" value="custom"><span>Egen<small>Annan effekt</small></span></label>
+          </div>
+          <p class="power-cap" id="power-cap" role="status" hidden></p>
+          <select id="power" name="power" hidden aria-hidden="true" tabindex="-1">
+            <option value="2.3">2,3 kW</option>
+            <option value="3.7">3,7 kW</option>
+            <option value="7.4">7,4 kW</option>
+            <option value="11" selected>11 kW</option>
+            <option value="22">22 kW</option>
+            <option value="custom">Egen effekt</option>
+          </select>
+          <div class="custom-power" id="custom-power-field" hidden>
+            <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
+            <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
+            <label class="toggle check"><span>Laddboxen ger likström (DC)</span><input type="checkbox" role="switch" id="power-dc" name="power-dc"></label>
+            <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger, upp till vad bilen klarar i snitt.</small>
+          </div>
+          <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning">Räkna på snabbladdning →</a></small>
+        </div>
+        <div class="field">
+          <label class="label" for="fees">Nätavgift, skatt och påslag</label>
+          <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="0.1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
+          <small class="hint" id="fees-hint">Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. Byt till ditt eget från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
+        </div>
+        <div class="toggles">
+          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+          <label class="toggle" id="vinter"><span>Räkna med vinter</span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="winter-field"></label>
+        </div>
+        <div class="field winter-field" id="winter-field" hidden>
+          <span class="label" id="winter-label">Hur kallt?</span>
+          <div class="segmented winter-seg" role="radiogroup" aria-labelledby="winter-label">
+            <label><input type="radio" name="winter-level" value="mild" checked><span>Mild<small>runt 0 °C</small></span></label>
+            <label><input type="radio" name="winter-level" value="cold"><span>Kall<small>runt −10 °C</small></span></label>
+            <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>runt −20 °C</small></span></label>
+          </div>
+          <small class="hint" id="winter-note"></small>
+        </div>
+        </div>
+        </details>
+        <div class="ss-foot">
+          <button type="button" class="btn btn-secondary ss-done" data-collapse hidden>Spara och stäng</button>
+          <button type="button" class="ss-reset" id="settings-reset">Återställ inställningar</button>
+        </div>
+        <p class="reset-note" id="reset-note" role="status" hidden><span>Inställningarna är återställda.</span> <button type="button" class="ss-undo" id="settings-undo">Ångra</button> <span class="reset-count" id="reset-count" aria-hidden="true"></span></p>
+        </div>
+      </form>
+    </section>
+
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+
+    <section id="results" class="results" hidden>
+      <p class="cheap-alert" id="cheap-alert" role="status" hidden></p>
+      <article class="card pick-card" id="pick-card" hidden>
+        <h2>Välj din bil</h2>
+        <p>Välj bilmodell ovan, så räknar vi ut vad laddningen kostar och när det är billigast att ladda.</p>
+      </article>
+      <div class="card result-grid car-only" id="result-card">
+        <article class="stat stat-best" id="best-card">
+          <div class="stat-head"><h2 id="best-title">Billigast idag/i natt</h2><span class="level level-low" id="best-level" hidden>Billigast just nu</span></div>
+          <p class="big" id="cost-best">–</p>
+          <p class="per-mil" id="best-mil" hidden></p>
+          <p class="best-time" id="best-time" hidden></p>
+          <p class="sub" id="cost-best-sub"></p>
+        </article>
+        <article class="stat" id="now-card">
+          <div class="stat-head"><h2 id="now-title">Ladda nu</h2><span class="level" id="now-level" hidden></span></div>
+          <p class="big" id="cost-now">–</p>
+          <p class="per-mil" id="now-mil" hidden></p>
+          <p class="sub" id="cost-now-sub"></p>
+        </article>
+      </div>
+
+      <p class="summary car-only" id="summary"></p>
+      <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <article class="card" id="chart-card">
+        <div class="card-head">
+          <h2>Elpriset idag och imorgon</h2>
+        </div>
+        <div class="pgraf" id="chart"></div>
+        <p class="summary chart-best" id="chart-best" hidden></p>
+        <p class="hint" id="chart-note"></p>
+        <p class="hint price-stamp" id="price-stamp"></p>
+        <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
+        <div class="stats3">
+          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
+          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
+          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
+        </div>
+      </article>
+
+      <div class="share car-only" id="share">
+        <button type="button" class="share-btn share-main" id="share-native" aria-expanded="false" aria-controls="share-more"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 14.5V2.8M8.2 6.4 12 2.6l3.8 3.8M8.5 9.8H7a2 2 0 0 0-2 2v7.4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.4a2 2 0 0 0-2-2h-1.5"/></svg>Dela resultatet</button>
+        <div class="share-more" id="share-more" hidden>
+          <a class="share-btn" id="share-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="share-btn" id="share-fb" href="#" target="_blank" rel="noopener">Facebook</a>
+          <a class="share-btn" id="share-mail" href="#">E-post</a>
+          <button type="button" class="share-btn" id="share-copy">Kopiera länk</button>
+        </div>
+        <span class="share-done" id="share-done" role="status" aria-live="polite"></span>
+      </div>
+      <p class="hint save-tip car-only">Dina val sparas till nästa gång. Lägg gärna sidan på hemskärmen.</p>
+
+      
+
+      <article class="card" id="month-card" hidden>
+        <h2>Elpriset per månad</h2>
+        <p class="hint" id="month-hint"></p>
+        <div class="mbars" id="month-bars"></div>
+        <p class="summary" id="month-summary"></p>
+        <p class="hint">Spotpris inkl. moms, utan nätavgift, energiskatt och påslag. <a href="elpris-historik">Se hela elprishistoriken →</a></p>
+      </article>
+
+      <article class="card car-only" id="compare-card">
+        <h2>Lönar sig kvartspris för dig?</h2>
+        <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna och <button type="button" class="link-btn" data-goto="cmp-mil">körsträckan du angett</button>.</p>
+        <ul class="cmp-rows" id="compare-rows"></ul>
+        <p class="summary" id="compare-summary"></p>
+        <details class="calc-info"><summary>Så räknar vi</summary><p class="hint" id="compare-note"></p></details>
+        <p class="hint" id="compare-tip" hidden>Har ditt nätbolag effektavgift eller tidstariff kan det löna sig att ladda på natten även med ditt avtal. <a href="effektavgift">Läs om effektavgift</a> · <a href="elavtal-elbil">Vilket elavtal passar elbilen?</a></p>
+      </article>
+
+      <article class="card car-only" id="permil-card">
+        <h2>Vad kostar en mil?</h2>
+        <p class="hint">Elbilen jämfört med en bensin- och dieselbil, räknat på ditt elpris.</p>
+        <form id="permil-form" class="cmp-form" autocomplete="off">
+          <div class="field">
+            <label class="label" for="pm-petrol">Bensinpris<span class="visually-hidden"> (kr/l)</span></label>
+            <div class="input-unit" style="--u:4"><input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="18.4" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+          </div>
+          <div class="field">
+            <label class="label" for="pm-lpm">Bensinbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
+            <div class="input-unit" style="--u:5"><input id="pm-lpm" name="pm-lpm" type="number" min="0.1" max="3" step="0.05" value="0.65" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
+          </div>
+          <div class="field">
+            <label class="label" for="pm-diesel">Dieselpris<span class="visually-hidden"> (kr/l)</span></label>
+            <div class="input-unit" style="--u:4"><input id="pm-diesel" name="pm-diesel" type="number" min="0" max="50" step="0.1" value="22.8" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+          </div>
+          <div class="field">
+            <label class="label" for="pm-dpm">Dieselbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
+            <div class="input-unit" style="--u:5"><input id="pm-dpm" name="pm-dpm" type="number" min="0.1" max="3" step="0.05" value="0.55" inputmode="decimal"><span aria-hidden="true">l/mil</span></div>
+          </div>
+        </form>
+        <ul class="cmp-rows" id="permil-rows"></ul>
+        <p class="summary" id="permil-summary"></p>
+        <p class="go"><a href="elbil-eller-bensinbil">Se hela jämförelsen per månad och år →</a></p>
+        <details class="calc-info"><summary>Så räknar vi</summary><p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensin- och dieselpriset till dagens pris vid din mack.</p><p class="hint" id="permil-note"></p></details>
+      </article>
+    </section>
+
+    <section class="more prose">
+      <h2>Laddkostnad för Volkswagen ID.3 Pro (2023–2024) vid olika elpriser</h2>
+      <p>Totalpris per kWh inklusive nätavgift, energiskatt och moms. Beräknat med cirka 10 procent laddförluster.</p>
+      <div class="table-scroll">
+        <table class="price-table">
+          <thead><tr><th>Totalpris per kWh</th><th>20–80 %</th><th>0–100 %</th><th>Per mil</th></tr></thead>
+          <tbody>
+            <tr><td>1,00 kr/kWh</td><td>39 kr</td><td>64 kr</td><td>1,83 kr</td></tr>
+            <tr><td>1,50 kr/kWh</td><td>58 kr</td><td>97 kr</td><td>2,75 kr</td></tr>
+            <tr><td>2,00 kr/kWh</td><td>77 kr</td><td>129 kr</td><td>3,67 kr</td></tr>
+            <tr><td>2,50 kr/kWh</td><td>97 kr</td><td>161 kr</td><td>4,58 kr</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Hur lång tid tar det att ladda en Volkswagen ID.3 Pro (2023–2024)?</h2>
+      <p>Ungefärlig laddtid hemma och på snabbladdare. Volkswagen ID.3 Pro (2023–2024) kan ladda med upp till 11 kW växelström. <a href="laddbox">Så väljer du rätt laddbox →</a></p>
+      <div class="table-scroll">
+        <table class="price-table lb-table lb-times">
+          <thead><tr><th>Laddning hemma</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
+          <tbody class="time-rows">
+            <tr><td>Vanligt uttag<small class="lb-limit">2,3 kW</small></td><td>17 h</td><td>28 h</td></tr>
+            <tr><td>Laddbox 1‑fas 16 A<small class="lb-limit">3,7 kW</small></td><td>10 h 30 min</td><td>17 h 30 min</td></tr>
+            <tr><td>Laddbox 3‑fas 16 A<small class="lb-limit">11 kW</small></td><td>3 h 30 min</td><td>5 h 50 min</td></tr>
+          </tbody>
+          <thead class="lb-dc"><tr><th>Snabbladdning</th><th colspan="2">10–80 %</th></tr></thead>
+          <tbody class="time-rows">
+            <tr><td>Snabbladdare<small class="lb-limit">Likström</small></td><td colspan="2">30 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Hemma räknat med cirka 10 procent laddförluster. Snabbladdningstiden gäller under goda förhållanden med varmt batteri – i <a href="elbil-vinter">kyla</a> eller på en svagare laddare tar det längre tid. Över 80 procent laddar bilen långsamt. Läs om <a href="snabbladdning">vad snabbladdning kostar</a>.</p>
+    </section>
+
+    <section class="more">
+      <h2>Fler elbilar</h2>
+      <p class="ai-note">Bilderna är AI-genererade.</p>
+      <div class="area-grid">
+        <a class="area-card car-card has-img" href="ladda-volkswagen-e-golf-2014"><img src="bilder/volkswagen-e-golf-utf-1.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-volkswagen-e-golf-2014" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo mono" src="marken/volkswagen.webp?v=36bfc62e" alt="" width="72" height="72" aria-hidden="true"><span>Volkswagen</span></span><strong class="car-model">e-Golf (2014–2016)</strong><small>21 kWh →</small></a>
+        <a class="area-card car-card has-img" href="ladda-volkswagen-e-golf"><img src="bilder/volkswagen-e-golf-utf-2.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-volkswagen-e-golf" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo mono" src="marken/volkswagen.webp?v=36bfc62e" alt="" width="72" height="72" aria-hidden="true"><span>Volkswagen</span></span><strong class="car-model">e-Golf (2017–2020)</strong><small>32 kWh →</small></a>
+        <a class="area-card car-card has-img" href="ladda-volkswagen-e-up-2014"><img src="bilder/volkswagen-e-up-utf-1.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-volkswagen-e-up-2014" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo mono" src="marken/volkswagen.webp?v=36bfc62e" alt="" width="72" height="72" aria-hidden="true"><span>Volkswagen</span></span><strong class="car-model">e-up! (2014–2016)</strong><small>16 kWh →</small></a>
+        <a class="area-card car-card has-img" href="ladda-audi-q4-e-tron-45"><img src="bilder/audi-q4-e-tron.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-audi-q4-e-tron-45" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo" src="marken/audi.webp?v=8d4a167f" alt="" width="200" height="70" aria-hidden="true"><span>Audi</span></span><strong class="car-model">Q4 e-tron 45</strong><small>77 kWh →</small></a>
+        <a class="area-card car-card has-img" href="ladda-bmw-ix1-xdrive30"><img src="bilder/bmw-ix1.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-bmw-ix1-xdrive30" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo" src="marken/bmw.webp?v=6b8fd8a9" alt="" width="72" height="72" aria-hidden="true"><span>BMW</span></span><strong class="car-model">iX1 xDrive30</strong><small>65 kWh →</small></a>
+        <a class="area-card car-card has-img" href="ladda-kia-ev3-long-range"><img src="bilder/kia-ev3.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-kia-ev3-long-range" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo mono" src="marken/kia.webp?v=0f0421ee" alt="" width="200" height="47" aria-hidden="true"><span>Kia</span></span><strong class="car-model">EV3 Long Range</strong><small>78 kWh →</small></a>
+      </div>
+      <p class="go"><a href="bilar">Se alla bilar →</a></p>
+    </section>
+
+    <section class="more prose">
+      <h2>Vanliga frågor</h2>
+      <details class="faq"><summary>Vad kostar det att ladda en Volkswagen ID.3 Pro (2023–2024)?</summary><p>Att ladda en Volkswagen ID.3 Pro (2023–2024) från 20 till 80 procent kräver ungefär 39 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 77 kronor. En full laddning från tomt kostar cirka 129 kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan.</p></details>
+      <details class="faq"><summary>Hur lång tid tar det att ladda en Volkswagen ID.3 Pro (2023–2024) hemma?</summary><p>Från 20 till 80 procent tar det ungefär 3 h 30 min med en laddbox på 11 kW, och ungefär 17 h från ett vanligt uttag. En full laddning från tomt tar ungefär 5 h 50 min med laddboxen.</p></details>
+      <details class="faq"><summary>Hur snabbt kan man snabbladda en Volkswagen ID.3 Pro (2023–2024)?</summary><p>På en snabbladdare tar det ungefär 30 minuter att ladda Volkswagen ID.3 Pro (2023–2024) från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.</p></details>
+      <details class="faq"><summary>Vad kostar det att köra en mil med en Volkswagen ID.3 Pro (2023–2024)?</summary><p>Med en förbrukning på ungefär 1,65 kWh per mil kostar det cirka 3,67 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan.</p></details>
+      <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller, versioner, körsätt och väder.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-fine">
+        <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Sidfot">
+        <div class="footer-col">
+          <h2 id="fot-0">Elpris</h2>
+          <ul aria-labelledby="fot-0">
+            <li><a href="elpris-se1">SE1 Luleå</a></li>
+            <li><a href="elpris-se2">SE2 Sundsvall</a></li>
+            <li><a href="elpris-se3">SE3 Stockholm</a></li>
+            <li><a href="elpris-se4">SE4 Malmö</a></li>
+            <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="elpris-historik">Elprishistorik</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-1">Räkna och jämför</h2>
+          <ul aria-labelledby="fot-1">
+            <li><a href="./">Kalkylator</a></li>
+            <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="snabbladdning">Snabbladdning</a></li>
+            <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
+            <li><a href="laddstationer">Laddstationer – karta</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-2">Guider</h2>
+          <ul aria-labelledby="fot-2">
+            <li><a href="guide">Ladda billigt</a></li>
+            <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
+            <li><a href="effektavgift">Effektavgift</a></li>
+            <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
+            <li><a href="elbil-vinter">Elbil på vintern</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-3">Elladda.nu</h2>
+          <ul aria-labelledby="fot-3">
+            <li><a href="om">Om sajten</a></li>
+            <li><a href="om#kontakt">Kontakt</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-copy">© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
+    </div>
+  </footer>
+  <script src="cars.js?v=0beda839"></script>
+  <script src="prisgraf.js?v=1a4e9442"></script>
+  <script src="app.js?v=2fb43c1b"></script>
+  <script src="omrade.js?v=49823044"></script>
+  <script src="siffror.js?v=034108c6"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Volkswagen ID.3 Pro (2023–2024)?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Volkswagen ID.3 Pro (2023–2024) från 20 till 80 procent kräver ungefär 39 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 77 kronor. En full laddning från tomt kostar cirka 129 kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Volkswagen ID.3 Pro (2023–2024) hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 3 h 30 min med en laddbox på 11 kW, och ungefär 17 h från ett vanligt uttag. En full laddning från tomt tar ungefär 5 h 50 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Volkswagen ID.3 Pro (2023–2024)?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 30 minuter att ladda Volkswagen ID.3 Pro (2023–2024) från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Volkswagen ID.3 Pro (2023–2024)?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,65 kWh per mil kostar det cirka 3,67 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"Alla elbilar","item":"https://www.elladda.nu/bilar"},{"@type":"ListItem","position":3,"name":"Volkswagen ID.3 Pro (2023–2024)","item":"https://www.elladda.nu/ladda-volkswagen-id-3-pro-2023"}]}</script>
+</body>
+</html>

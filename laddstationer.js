@@ -283,11 +283,15 @@
         "Popup.Close": "Stäng"
       }
     });
+    var m = map, shown = false;
+    // Når kartans stil inte fram visas ett felmeddelande med knapp i stället för en tom ruta.
+    m.once("style.load", function () { shown = true; });
+    m.on("error", function () { if (!shown && map === m) { mapFailed(); setTimeout(function () { m.remove(); });  } });
     map.setStyle(styleUrl(), { transformStyle: tidyStyle });
     // Byter man utseende i menyn byter kartan också. Laddstationerna läggs till igen i "style.load".
     var wasDark = dark();
     new MutationObserver(function () {
-      if (dark() === wasDark) return;
+      if (map !== m || dark() === wasDark) return;
       wasDark = dark();
       map.setStyle(styleUrl(), { diff: false, transformStyle: tidyStyle });
     }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
@@ -335,6 +339,20 @@
   // Kartbiblioteket (ca 1 MB) och kartan laddas först när kartan syns på skärmen
   // eller när besökaren söker. Då går sidan snabbt att använda även på enklare
   // mobiler, och listan med närmaste laddare fungerar utan att vänta på kartan.
+  function mapFailed() {
+    var el = $("ls-map"), p = document.createElement("p"), b = document.createElement("button");
+    map = null;
+    mapReady = null;
+    el.className = "ls-map ls-map-off";
+    p.textContent = "Kartan kan inte visas just nu, men listan med närmaste laddstationer fungerar.";
+    b.type = "button";
+    b.className = "btn";
+    b.textContent = "Försök igen";
+    b.addEventListener("click", function () { ensureMap(); });
+    el.textContent = "";
+    el.append(p, b);
+  }
+
   function ensureMap() {
     if (mapReady) return mapReady;
     var el = $("ls-map");
@@ -352,13 +370,12 @@
       initMap(); // lagren läggs till i "style.load" när stilen är klar
       return map;
     }).catch(function (e) {
-      map = null;
-      el.classList.add("ls-map-off");
-      el.textContent = "Kartan kan inte visas just nu, men listan med närmaste laddstationer fungerar.";
+      mapFailed();
       throw e;
     });
-    mapReady.catch(function () {});
-    return mapReady;
+    var p = mapReady;
+    p.catch(function () {});
+    return p;
   }
 
   (function watchMap() {
