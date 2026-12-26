@@ -821,6 +821,7 @@ html[data-theme="dark"] :is(.calc-photo, .brand) .ai-note { color: #86868b; }
 .car-thumb { flex: none; width: 104px; height: auto; }
 @media (max-width: 560px) { .car-thumb { width: 84px; } }
 /* Alla elbilar: en rad per märke som fälls ut */
+.brand-group > h2 { margin: 26px 4px 10px; font-size: 1.15rem; letter-spacing: -.02em; }
 .brand-list { padding: 0; overflow: hidden; }
 .brand { border-top: 1px solid var(--line); scroll-margin-top: 64px; }
 .brand:first-child, .brand[hidden]:first-child + .brand { border-top: 0; }
@@ -830,7 +831,7 @@ html[data-theme="dark"] :is(.calc-photo, .brand) .ai-note { color: #86868b; }
 .brand[open]:not(.viker) > summary::after { transform: translateY(4px) rotate(225deg); }
 .brand[open] > summary { background: var(--brand-soft); }
 .brand > summary:focus-visible, .brand li a:focus-visible { outline: 2px solid var(--brand); outline-offset: -3px; }
-.brand h2 { flex: 1; margin: 0; font-size: 1.02rem; line-height: 1.2; }
+.brand h3 { flex: 1; margin: 0; font-size: 1.02rem; line-height: 1.2; }
 .brand small { color: var(--muted); font-size: .82rem; }
 .brand-mark { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 28px; }
 .brand-mark .brand-logo { height: auto; max-width: 38px; max-height: 28px; margin: 0; vertical-align: 0; }

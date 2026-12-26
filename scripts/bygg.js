@@ -1018,6 +1018,10 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
   }));
 }
 
+// De sex märkena med flest nyregistrerade elbilar i Sverige 2025, i ordning (Mobility Swedens siffror via
+// Börskollen och auto motor & sport). Se över i januari när siffrorna för 2026 är klara, och ändra då året i texten under listan.
+const TOP_BRANDS = ["Volvo", "Volkswagen", "Kia", "Polestar", "Tesla", "BMW"];
+
 written.push(page({
   file: "bilar.html",
   title: `Vad kostar det att ladda elbilen? Alla bilar | ${NAME}`,
@@ -1035,12 +1039,14 @@ written.push(page({
       <small class="hint" id="car-filter-status" role="status" aria-live="polite"></small>
     </div>
 
+    ${[["Populärast", TOP_BRANDS], ["Fler märken", [...new Set(CARS.map((c) => c.brand))].filter((b) => !TOP_BRANDS.includes(b)).sort((a, b) => a.localeCompare(b, "sv"))]].map(([title, list]) => `<section class="brand-group">
+    <h2>${title}</h2>
     <div class="brand-list card">
-      ${[...new Set(CARS.map((c) => c.brand))].sort((a, b) => a.localeCompare(b, "sv")).map((b) => {
+      ${list.map((b) => {
         const cars = CARS.filter((c) => c.brand === b);
         // name gör att bara ett märke är öppet i taget även utan JavaScript.
         return `<details class="brand" name="marke" id="marke-${brandSlug(b)}">
-        <summary><span class="brand-mark">${brandTag(b)}</span><h2>${b}</h2><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
+        <summary><span class="brand-mark">${brandTag(b)}</span><h3>${b}</h3><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
         ${AI_NOTES}` : ""}
         <ul>
           ${cars.map((c) => `<li data-id="${c.id}"><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.fran ? `${c.till ? (c.till === c.fran ? c.fran : `${c.fran}–${c.till}`) : `Från ${c.fran}`}<br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
@@ -1048,7 +1054,8 @@ written.push(page({
       </details>`;
       }).join("\n      ")}
     </div>
-    <p class="hint">Batteristorleken är den del som går att använda. I modellnamnet står ofta hela batteriet, så siffrorna kan skilja sig. Åren är när bilen gick att beställa i Europa. Allt är ungefärligt och varierar mellan versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
+    </section>`).join("\n    ")}
+    <p class="hint">Populärast är de sex märken som det registrerades flest nya elbilar av i Sverige 2025. Batteristorleken är den del som går att använda. I modellnamnet står ofta hela batteriet, så siffrorna kan skilja sig. Åren är när bilen gick att beställa i Europa. Allt är ungefärligt och varierar mellan versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
 
   </main>`,
   scripts: `
@@ -1101,7 +1108,10 @@ written.push(page({
       });
       if (!hits) before = null;
       status.textContent = hits ? (n ? bilar(n) + (/\\b20(1[1-9]|2\\d)\\b/.test(input.value) ? " som gick att köpa då" : "") : "Ingen bil matchar – prova bara märket eller modellen, utan årtal.") : "";
-      document.querySelector(".brand-list").hidden = !!hits && !n;
+      document.querySelectorAll(".brand-group").forEach(function (g) {
+        g.hidden = !g.querySelector(".brand:not([hidden])");
+        g.querySelector("h2").hidden = !!hits; // träffarna visas utan rubriker
+      });
     });
   })();
   </script>`
