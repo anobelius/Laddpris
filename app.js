@@ -617,8 +617,7 @@
         contract: o.contract === "fixed" || o.contract === "month" ? o.contract : "hour",
         contractFixed: isFinite(n(o.contractFixedRaw)) ? Math.max(0, n(o.contractFixedRaw)) : null
       };
-      var dc = own && o.powerDc === true && car.dc;
-      s.power = dc ? Math.min(box, dcAverage(car, lossFactor(s))) : carPower(box, car, own);
+      s.power = powerOf(car, box, own, o.powerDc === true, lossFactor(s));
       return s;
     }
     function say(id, t) { $(id).textContent = t; $(id).hidden = !t; }
@@ -725,6 +724,130 @@
     setInterval(tick, 6e4);
     document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
     addEventListener("pageshow", function (e) { if (e.persisted) { area = saved().area || area; choosing = !area; tick(); } });
+  }
+
+  // ---------- Två elbilar ----------
+
+  var twoPick = false; // sökrutan för den andra bilen är framme
+  // Samma inställningar som den första bilen, men den andra bilens batteri, förbrukning och laddare.
+  function twoSettings(s, c) {
+    var o = Object.assign({}, s, { car: c.id, battery: c.kwh, kwhPerMil: c.mil });
+    o.power = powerOf(c, s.powerRaw, s.powerSel === "custom", s.powerDc, lossFactor(o));
+    return o;
+  }
+  // Båda bilarna efter varandra på samma laddbox, när det är billigast.
+  function bothRun(slots, now, a, b) {
+    var best = null;
+    [now].concat(slots.map(function (sl) { return sl.start.getTime(); })).forEach(function (t) {
+      if (t < now) return;
+      [[a, b], [b, a]].forEach(function (o, i) {
+        var one = simulate(slots, t, o[0].energy, o[0].s), two = one && simulate(slots, one.end.getTime(), o[1].energy, o[1].s);
+        // Den första bilen börjar, om det inte lönar sig att byta.
+        if (two && (!best || one.cost + two.cost < best.cost - (i ? .1 : 1e-9))) best = { cost: one.cost + two.cost, start: one.start, end: two.end, first: o[0], last: o[1] };
+      });
+    });
+    return best;
+  }
+  function renderTwo(s, data, slots, now) {
+    var c2 = findCar(car2), on = !!c2 || twoPick;
+    $("two-add").hidden = on;
+    $("two-card").hidden = !on;
+    $("two-pick").hidden = !twoPick;
+    $("two-change").hidden = !c2 || twoPick;
+    $("two-remove").textContent = c2 ? "Ta bort" : "Avbryt";
+    ["two-cols", "two-low", "two-both"].forEach(function (id) { $(id).hidden = !c2; });
+    $("two-ai").hidden = !c2 || !(c2.bild || (findCar(s.car) || {}).bild);
+    if (!c2) return;
+    var hour = s.contract === "hour", price = hour ? null : contractPrice(s, data);
+    var cars = [s, twoSettings(s, c2)].map(function (x) {
+      var energy = x.battery * (x.to - x.from) / 100 / lossFactor(x), best = null, cost = price == null ? null : energy * price;
+      if (hour) {
+        best = cheapestRun(slots, x, now, energy, simulate(slots, now, energy, x), null, false);
+        cost = best && best.cost;
+      }
+      var c = findCar(x.car);
+      return { s: x, car: c, name: carLabel(x.car), energy: energy, hours: energy / x.power, cost: cost,
+        mil: cost == null || (x.car === "custom") ? null : milCost(cost / energy, x), range: c ? x.battery / (x.kwhPerMil * useFactor(x)) : null };
+    });
+    var a = cars[0], b = cars[1];
+    var rows = function (x) {
+      return [[x.cost == null ? "–" : kr(x.cost), s.from + "–" + s.to + "\u00a0%"], [x.mil == null ? "–" : kr2(x.mil), "per mil"],
+        [duration(x.hours), "laddtid"], [x.range == null ? "–" : num(x.range, 0) + "\u00a0mil", "räckvidd"]];
+    };
+    var short = function (x) { return x.name.replace(/ \(\d{4}[^)]*\)$/, ""); }; // utan årtalen i löpande text
+    var low = "", total = "–", when = "", how = "";
+    if (a.mil != null && b.mil != null) {
+      // Skillnaden mellan beloppen som visas, så att den stämmer när man räknar efter.
+      var d = Math.round(b.mil * 100) - Math.round(a.mil * 100);
+      low = !d ? "Bilarna kostar lika mycket per mil." : short(d < 0 ? b : a) + " är billigast, " + kr2(Math.abs(d) / 100) + " mindre per mil.";
+    }
+    if (hour) {
+      var both = a.energy && b.energy ? bothRun(slots, now, a, b) : null;
+      if (both) {
+        var end = endAt(both.end, both.start, data.today);
+        total = kr(both.cost);
+        when = both.start.getTime() <= now + 1000 ? "Billigast nu, klart " + end :
+          "Billigast " + dayWord(both.start, data.today) + " kl. " + hm(both.start) + (end.indexOf("kl. ") === 0 ? "–" + end.slice(4) : "\u00a0– " + end);
+        how = a.car === b.car ? "" : short(both.first) + " först, sedan " + short(both.last) + ". ";
+        if (!data.hasTomorrow) how += "Nattens priser kommer " + (hourOf(new Date(now)) < 13 ? "runt kl.\u00a013" : "snart") + ". ";
+      } else how = "Elpriserna räcker inte för att räkna på båda." + (data.hasTomorrow ? " " : " Morgondagens priser kommer vanligtvis runt kl.\u00a013. ");
+    } else if (a.cost != null) {
+      total = kr(a.cost + b.cost);
+      how = "Tar ca " + duration(a.hours + b.hours) + ". ";
+    }
+    how += "Båda räknas med samma inställningar.";
+    // Bygg bara om när något har ändrats.
+    var key = JSON.stringify([a.name, b.name, rows(a), rows(b), low, total, when, how]);
+    if ($("two-cols").getAttribute("data-key") === key) return;
+    $("two-cols").setAttribute("data-key", key);
+    $("two-cols").textContent = "";
+    cars.forEach(function (x) {
+      var col = document.createElement("div"), h = document.createElement("h3"), pic = document.createElement(x.car && x.car.bild ? "img" : "span");
+      col.className = "two-col";
+      pic.className = "two-img";
+      if (x.car && x.car.bild) { pic.alt = ""; pic.width = 600; pic.height = 250; pic.src = "bilder/" + x.car.bild + ".webp"; }
+      h.textContent = x.name;
+      col.append(pic, h);
+      rows(x).forEach(function (r, i) {
+        var p = document.createElement("p"), l = document.createElement("small");
+        if (!i) p.className = "two-cost";
+        l.textContent = r[1];
+        p.append(r[0], l);
+        col.append(p);
+      });
+      $("two-cols").append(col);
+    });
+    $("two-low").textContent = low;
+    $("two-low").hidden = !low;
+    $("two-sum").textContent = total;
+    $("two-time").textContent = when;
+    $("two-time").hidden = !when;
+    $("two-basis").textContent = how;
+  }
+  function initTwo() {
+    var sel = $("car2"), ready = false;
+    function pick() {
+      if (!ready) {
+        ready = true;
+        sel.add(new Option("", ""));
+        CARS.forEach(function (c) { sel.add(new Option(c.brand + " " + c.model, c.id)); });
+        window.voltladdCarSearch("car2");
+      }
+      twoPick = true;
+      sel.value = "";
+      $("car2-search").value = "";
+      render();
+      $("car2-search").focus();
+    }
+    function done() {
+      twoPick = false;
+      render();
+      if ($("two-card").hidden) $("two-add").focus({ preventScroll: true }); else $("two-title").focus({ preventScroll: true });
+    }
+    $("two-add").addEventListener("click", pick);
+    $("two-change").addEventListener("click", pick);
+    sel.addEventListener("change", function () { if (findCar(sel.value)) { car2 = sel.value; done(); } });
+    $("two-remove").addEventListener("click", function () { car2 = ""; done(); });
   }
 
   // Visar bilens bild (bild i cars.js) i en <img>, eller döljer den om bilen saknar bild.
@@ -853,6 +976,12 @@
     return isFinite(v) ? Math.max(0, v) : null;
   }
 
+  // Effekten bilen laddar med: box är laddboxens effekt, own och dc valen "Egen effekt" och "likström".
+  function powerOf(car, box, own, dc, loss) {
+    return own && dc && car && car.dc ? Math.min(box, dcAverage(car, loss)) : carPower(box, car, own);
+  }
+
+  var car2 = "";
   function readSettings() {
     var carVal = $("car").value || "";
     var carObj = findCar(carVal);
@@ -870,6 +999,7 @@
     return {
       area: (form.querySelector('input[name="area"]:checked') || {}).value || "",
       car: carVal,
+      car2: car2, // den andra bilen i jämförelsen, inget fält i formuläret
       battery: battery,
       customBattery: $("battery").value,
       from: Number($("from").value),
@@ -915,7 +1045,7 @@
     var pa = document.querySelector("[data-area]");
     var area = form.querySelector('input[name="area"]:checked');
     if ((area ? area.value : "") !== (pa ? pa.getAttribute("data-area") : "")) return true;
-    if ($("car").value !== "") return true;
+    if ($("car").value !== "" || car2) return true;
     return Array.prototype.some.call(form.querySelectorAll("input, select"), function (el) {
       if (!el.name || el.name === "area" || el.id === "car" || el.id === "area-vat" || el.id === "car-search" ||
           el.name === "power-pick") return false;
@@ -960,6 +1090,7 @@
     var radio = form.querySelector('input[name="area"][value="' + s.area + '"]');
     if (radio) radio.checked = true;
     if (s.car === "custom" || findCar(s.car)) $("car").value = s.car;
+    if (findCar(s.car2)) car2 = s.car2;
     if (s.customBattery) $("battery").value = s.customBattery;
     if (s.from != null) $("from").value = s.from;
     if (s.to != null) $("to").value = s.to;
@@ -1500,6 +1631,7 @@
     $("now-title").textContent = "Ladda nu";
     $("best-title").textContent = unsure ? "Billigast hittills idag" : "Billigast idag/i natt";
     setSingle(false);
+    renderTwo(s, data, slots, now);
     if (s.contract !== "hour") {
       renderContract(s, data, slots, now, energy, best, info, span);
       return;
@@ -1620,8 +1752,11 @@
   }
 
   // Kostnad per mil för just den här laddningen (kr per kWh från nätet × bilens förbrukning), som i "Vad kostar en mil?".
+  function milCost(perKwh, s) {
+    return perKwh == null || !s.kwhPerMil ? null : perKwh * s.kwhPerMil * useFactor(s) / lossFactor(s);
+  }
   function setPerMil(id, perKwh, s) {
-    var el = $(id), v = perKwh == null || !s.kwhPerMil ? null : perKwh * s.kwhPerMil * useFactor(s) / lossFactor(s);
+    var el = $(id), v = milCost(perKwh, s);
     el.hidden = v == null || !isFinite(v);
     el.textContent = el.hidden ? "" : "ca " + kr2(v) + " per mil";
   }
@@ -2359,6 +2494,7 @@
 
   populateCars();
   initCarSearch();
+  initTwo();
   restoreSettings();
   // "Räkna i kalkylatorn" på bilsidorna (./#bil=kia-ev9): börja med den bilen.
   var askCar = /^#bil=([\w-]+)$/.exec(location.hash);
@@ -2461,6 +2597,7 @@
     form.reset();
     $("car").value = ""; // listan har inget förval; reset() skulle annars välja den första bilen
     if (areaVat !== null) $("area-vat").checked = areaVat;
+    car2 = "";
     if (fromStorage) restoreSettings();
     if (pageArea) {
       var pr = form.querySelector('input[name="area"][value="' + pageArea.getAttribute("data-area") + '"]');

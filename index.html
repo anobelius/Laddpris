@@ -173,7 +173,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=6dd2b687">
+  <link rel="stylesheet" href="style.css?v=b5bbaedf">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -435,6 +435,26 @@
 
       <p class="summary car-only" id="summary"></p>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <div class="car-only" id="two">
+        <button type="button" class="btn btn-secondary two-add" id="two-add">Jämför med en bil till</button>
+        <article class="card" id="two-card" aria-labelledby="two-title" hidden>
+          <h2 id="two-title" tabindex="-1">Jämför två elbilar</h2>
+          <div class="field" id="two-pick" hidden>
+            <label class="label" for="car2">Bilmodell</label>
+            <select id="car2"></select>
+          </div>
+          <div class="two-cols" id="two-cols"></div>
+          <small class="ai-note" id="two-ai" hidden>Bilderna är AI-genererade.</small>
+          <p class="two-low" id="two-low"></p>
+          <div class="two-both" id="two-both">
+            <h3>Ladda båda efter varandra</h3>
+            <p class="two-cost" id="two-sum"></p>
+            <p class="best-time" id="two-time"></p>
+            <p class="hint" id="two-basis"></p>
+          </div>
+          <p class="two-act"><button type="button" class="link-btn" id="two-change">Byt bil</button> <button type="button" class="link-btn" id="two-remove">Ta bort</button></p>
+        </article>
+      </div>
       <article class="card" id="chart-card">
         <div class="card-head">
           <h2>Elpriset idag och imorgon</h2>
@@ -581,8 +601,9 @@
     </div>
   </footer>
   <script src="cars.js?v=22f8ac81"></script>
+  <script src="bilsok.js?v=8d329648"></script>
   <script src="prisgraf.js?v=1a4e9442"></script>
-  <script src="app.js?v=1cfb5ed4"></script>
+  <script src="app.js?v=3a414111"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladda.nu/#webbplats","name":"Elladda.nu","alternateName":["Elladda","elladda.nu","Elladd"],"url":"https://www.elladda.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladda.nu/#org"}},{"@type":"Organization","@id":"https://www.elladda.nu/#org","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vilken tid på dygnet är det billigast att ladda?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladda.nu även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre i kommuner med nedsatt skatt i norra Sverige). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning."}}]}]}</script>

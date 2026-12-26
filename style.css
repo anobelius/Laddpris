@@ -942,6 +942,26 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .prose .card > h2:first-child { margin-top: 0; }
 /* Ingen bil vald än: bilkontur och "Välj din bil" */
 .results.no-car .car-only { display: none; }
+
+/* Kalkylatorn: två elbilar bredvid varandra. Raderna ligger i linje även när namnen är olika långa. */
+.two-add { width: 100%; margin: 16px 0 0; background: var(--brand-soft); border-color: transparent !important; }
+#two-title:focus { outline: none; }
+.two-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; column-gap: 20px; }
+.two-cols:empty { display: none; }
+.two-col { display: grid; grid-row: span 6; grid-template-rows: subgrid; align-content: start; row-gap: 14px; }
+.two-img { display: block; width: 100%; height: auto; aspect-ratio: 12 / 5; object-fit: contain; }
+.two-col h3 { margin: 0; font-size: 1.02rem; line-height: 1.25; letter-spacing: -.015em; }
+.two-col p { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.two-col p.two-cost, .two-both .two-cost { font-size: clamp(1.55rem, 7.6vw, 2.2rem); letter-spacing: -.04em; }
+.two-col small { display: block; margin-top: 2px; color: var(--muted); font-size: .8rem; font-weight: 400; letter-spacing: 0; }
+#two-ai { margin: 14px 0 0; }
+.two-low { margin: 16px 0 0; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; text-wrap: balance; }
+.two-both { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.two-both h3 { margin: 0 0 4px; color: var(--muted); font-size: .95rem; font-weight: 600; }
+.two-both .two-cost { margin: 0; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.two-both .best-time { margin-top: 12px; }
+.two-both .hint { margin: 10px 0 0; }
+.two-act { display: flex; gap: 22px; margin: 14px 0 0; }
 .car-outline { display: block; width: 100%; max-width: 290px; height: auto; aspect-ratio: 12 / 5; margin: 26px auto 0; fill: none; stroke: var(--muted); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; }
 .car-outline * { vector-effect: non-scaling-stroke; }
 .car-outline[hidden] { display: none; }

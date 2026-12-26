@@ -655,6 +655,26 @@ function calculator(area) {
 
       <p class="summary car-only" id="summary"></p>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <div class="car-only" id="two">
+        <button type="button" class="btn btn-secondary two-add" id="two-add">Jämför med en bil till</button>
+        <article class="card" id="two-card" aria-labelledby="two-title" hidden>
+          <h2 id="two-title" tabindex="-1">Jämför två elbilar</h2>
+          <div class="field" id="two-pick" hidden>
+            <label class="label" for="car2">Bilmodell</label>
+            <select id="car2"></select>
+          </div>
+          <div class="two-cols" id="two-cols"></div>
+          <small class="ai-note" id="two-ai" hidden>Bilderna är AI-genererade.</small>
+          <p class="two-low" id="two-low"></p>
+          <div class="two-both" id="two-both">
+            <h3>Ladda båda efter varandra</h3>
+            <p class="two-cost" id="two-sum"></p>
+            <p class="best-time" id="two-time"></p>
+            <p class="hint" id="two-basis"></p>
+          </div>
+          <p class="two-act"><button type="button" class="link-btn" id="two-change">Byt bil</button> <button type="button" class="link-btn" id="two-remove">Ta bort</button></p>
+        </article>
+      </div>
       <article class="card" id="chart-card">
         <div class="card-head">
           <h2>Elpriset idag och imorgon</h2>
@@ -798,7 +818,7 @@ const areaFaq = (area, info) => [
     `Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka ${fmt(40 * EXPRIS)} kronor vid ett totalt elpris på ${EXPRIS_TXT} per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i ${area}.`]
 ];
 
-const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("prisgraf.js")}"></script>\n  <script src="${ver("app.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`;
+const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("prisgraf.js")}"></script>\n  <script src="${ver("app.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`;
 // Bilsidorna har ingen kalkylator, bara rutan med dagens kostnad (carPrice).
 const CAR_SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("app.js")}"></script>`;
 const written = [];
@@ -2275,7 +2295,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Annonslänkar är alltid märkta med <strong>&rdquo;Annonslänk&rdquo;</strong>. Provisionen påverkar inte hur elpriserna eller laddkostnaderna räknas ut.</p>
 
 ` : ""}    <h2>Integritet</h2>
-    <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bil, laddnivåer, körsträcka, elavtal, priser du fyllt i, ljust eller mörkt läge och att du har sett att bilen går att svepa) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
+    <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bilar, laddnivåer, körsträcka, elavtal, priser du fyllt i, ljust eller mörkt läge och att du har sett att bilen går att svepa) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
