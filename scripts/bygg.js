@@ -607,6 +607,13 @@ function calculator(area) {
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+          <label class="toggle"><span>Räkna med effektavgift</span><input type="checkbox" role="switch" id="effekt" name="effekt" aria-controls="effekt-field"></label>
+          <div class="field effekt-field" id="effekt-field" hidden>
+            <label class="label" for="effekt-bolag">Elnätsbolag</label>
+            <select id="effekt-bolag" name="effekt-bolag" aria-describedby="effekt-hint"><option value="">Välj ditt nätbolag</option></select>
+            <div class="input-unit" id="effekt-egen-field" hidden><input id="effekt-egen" name="effekt-egen" type="number" min="0" max="500" step="0.01" placeholder="t.ex. 50" inputmode="decimal" aria-label="Effektavgift i kronor per kW och månad, inkl. moms"><span aria-hidden="true">kr/kW</span></div>
+            <small class="hint" id="effekt-hint">Nätbolaget äger elnätet där du bor och står på fakturan för elnätet. Det är ofta ett annat bolag än det du köper el av.</small>
+          </div>
           <label class="toggle" id="vinter"><span>Räkna med vinter</span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="winter-field"></label>
         </div>
         <div class="field winter-field" id="winter-field" hidden>
@@ -655,6 +662,37 @@ function calculator(area) {
 
       <p class="summary car-only" id="summary"></p>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
+        <h2 id="effekt-title">Effektavgift</h2>
+        <div class="two-cols effekt-cols" id="effekt-cols">
+          <div><h3>Laddar från kl.&nbsp;17</h3><p class="two-cost" id="effekt-kvall"></p></div>
+          <div><h3>Laddar från kl.&nbsp;22</h3><p class="two-cost" id="effekt-natt"></p></div>
+        </div>
+        <p class="two-low" id="effekt-rad"></p>
+        <p class="hint" id="effekt-info"></p>
+        <details class="calc-info" id="effekt-mer"><summary>Så räknar vi</summary><p class="hint" id="effekt-hur"></p></details>
+        <p class="hint"><a href="effektavgift.html">Så fungerar effektavgiften</a></p>
+      </article>
+      <div class="car-only" id="two">
+        <button type="button" class="btn btn-secondary two-add" id="two-add">Jämför med en bil till</button>
+        <article class="card" id="two-card" aria-labelledby="two-title" hidden>
+          <h2 id="two-title" tabindex="-1">Jämför två elbilar</h2>
+          <div class="field" id="two-pick" hidden>
+            <label class="label" for="car2">Bilmodell</label>
+            <select id="car2"></select>
+          </div>
+          <div class="two-cols" id="two-cols"></div>
+          <small class="ai-note" id="two-ai" hidden>Bilderna är AI-genererade.</small>
+          <p class="two-low" id="two-low"></p>
+          <div class="two-both" id="two-both">
+            <h3>Ladda båda efter varandra</h3>
+            <p class="two-cost" id="two-sum"></p>
+            <p class="best-time" id="two-time"></p>
+            <p class="hint" id="two-basis"></p>
+          </div>
+          <p class="two-act"><button type="button" class="link-btn" id="two-change">Byt bil</button> <button type="button" class="link-btn" id="two-remove">Ta bort</button></p>
+        </article>
+      </div>
       <article class="card" id="chart-card">
         <div class="card-head">
           <h2>Elpriset idag och imorgon</h2>
@@ -798,7 +836,7 @@ const areaFaq = (area, info) => [
     `Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka ${fmt(40 * EXPRIS)} kronor vid ett totalt elpris på ${EXPRIS_TXT} per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i ${area}.`]
 ];
 
-const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("prisgraf.js")}"></script>\n  <script src="${ver("app.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`;
+const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("prisgraf.js")}"></script>\n  <script src="${ver("app.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`;
 // Bilsidorna har ingen kalkylator, bara rutan med dagens kostnad (carPrice).
 const CAR_SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("app.js")}"></script>`;
 const written = [];
@@ -1018,6 +1056,10 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
   }));
 }
 
+// De sex märkena med flest nyregistrerade elbilar i Sverige 2025, i ordning (Mobility Swedens siffror via
+// Börskollen och auto motor & sport). Se över i januari när siffrorna för 2026 är klara, och ändra då året i texten under listan.
+const TOP_BRANDS = ["Volvo", "Volkswagen", "Kia", "Polestar", "Tesla", "BMW"];
+
 written.push(page({
   file: "bilar.html",
   title: `Vad kostar det att ladda elbilen? Alla bilar | ${NAME}`,
@@ -1035,12 +1077,14 @@ written.push(page({
       <small class="hint" id="car-filter-status" role="status" aria-live="polite"></small>
     </div>
 
+    ${[["Populärast", TOP_BRANDS], ["Fler märken", [...new Set(CARS.map((c) => c.brand))].filter((b) => !TOP_BRANDS.includes(b)).sort((a, b) => a.localeCompare(b, "sv"))]].map(([title, list]) => `<section class="brand-group">
+    <h2>${title}</h2>
     <div class="brand-list card">
-      ${[...new Set(CARS.map((c) => c.brand))].sort((a, b) => a.localeCompare(b, "sv")).map((b) => {
+      ${list.map((b) => {
         const cars = CARS.filter((c) => c.brand === b);
         // name gör att bara ett märke är öppet i taget även utan JavaScript.
         return `<details class="brand" name="marke" id="marke-${brandSlug(b)}">
-        <summary><span class="brand-mark">${brandTag(b)}</span><h2>${b}</h2><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
+        <summary><span class="brand-mark">${brandTag(b)}</span><h3>${b}</h3><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
         ${AI_NOTES}` : ""}
         <ul>
           ${cars.map((c) => `<li data-id="${c.id}"><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.fran ? `${c.till ? (c.till === c.fran ? c.fran : `${c.fran}–${c.till}`) : `Från ${c.fran}`}<br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
@@ -1048,7 +1092,8 @@ written.push(page({
       </details>`;
       }).join("\n      ")}
     </div>
-    <p class="hint">Batteristorleken är den del som går att använda. I modellnamnet står ofta hela batteriet, så siffrorna kan skilja sig. Åren är när bilen gick att beställa i Europa. Allt är ungefärligt och varierar mellan versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
+    </section>`).join("\n    ")}
+    <p class="hint">Populärast är de sex märken som det registrerades flest nya elbilar av i Sverige 2025. Batteristorleken är den del som går att använda. I modellnamnet står ofta hela batteriet, så siffrorna kan skilja sig. Åren är när bilen gick att beställa i Europa. Allt är ungefärligt och varierar mellan versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
 
   </main>`,
   scripts: `
@@ -1101,7 +1146,10 @@ written.push(page({
       });
       if (!hits) before = null;
       status.textContent = hits ? (n ? bilar(n) + (/\\b20(1[1-9]|2\\d)\\b/.test(input.value) ? " som gick att köpa då" : "") : "Ingen bil matchar – prova bara märket eller modellen, utan årtal.") : "";
-      document.querySelector(".brand-list").hidden = !!hits && !n;
+      document.querySelectorAll(".brand-group").forEach(function (g) {
+        g.hidden = !g.querySelector(".brand:not([hidden])");
+        g.querySelector("h2").hidden = !!hits; // träffarna visas utan rubriker
+      });
     });
   })();
   </script>`
@@ -1937,7 +1985,7 @@ written.push(page({
       </form>
       <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista.</p>
       <ul class="cmp-rows" id="ef-rows"></ul>
-      <p class="hint">Förenklad uppskattning: utgår från att toppen sätts av den högsta timmen och att huset drar ungefär 1 kW på natten. Verklig avgift beror på ditt nätbolags modell.</p>
+      <p class="hint">Förenklad uppskattning: utgår från att toppen sätts av den högsta timmen och att huset drar ungefär 1 kW på natten. Verklig avgift beror på ditt nätbolags modell. I <a href="./">kalkylatorn</a> kan du välja nätbolag under Fler inställningar.</p>
     </div>
 
     <h2 id="tips">Så håller du nere effekttopparna</h2>
@@ -2265,7 +2313,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Annonslänkar är alltid märkta med <strong>&rdquo;Annonslänk&rdquo;</strong>. Provisionen påverkar inte hur elpriserna eller laddkostnaderna räknas ut.</p>
 
 ` : ""}    <h2>Integritet</h2>
-    <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bil, laddnivåer, körsträcka, elavtal, priser du fyllt i, ljust eller mörkt läge och att du har sett att bilen går att svepa) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
+    <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bilar, laddnivåer, körsträcka, elavtal, priser du fyllt i, ljust eller mörkt läge och att du har sett att bilen går att svepa) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
