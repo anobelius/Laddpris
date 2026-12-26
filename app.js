@@ -965,6 +965,37 @@
   // "Bilen ska vara klar": nästa gång klockan (svensk tid) visar den valda tiden. Priserna dit behöver
   // inte vara publicerade – då räcker alla laddningar som ryms i priserna.
   // Entydigt dagord för klartiden: idag, imorgon eller i övermorgon (svenska datum).
+  // Hela tiden runt det billigaste passet då det är nästan lika billigt att ladda: var man än lägger laddningen där
+  // blir den högst SPAN_ORE per kWh (eller 3 %) dyrare. Ger null när tiden knappt är längre än själva laddningen.
+  var SPAN_ORE = 3;
+  function cheapSpan(slots, s, now, best, energy, deadline) {
+    if (!best) return null;
+    var STEP = 5 * 6e4, Q = 15 * 6e4, len = best.end - best.start, b0 = best.start.getTime();
+    var limit = best.cost + Math.max(SPAN_ORE / 100 * energy, Math.abs(best.cost) * .03);
+    function ok(t) {
+      var r = t < now ? null : simulate(slots, t, energy, s);
+      return r && r.cost <= limit + 1e-9 && (!deadline || r.end.getTime() <= deadline.getTime() + 1000) ? r : null;
+    }
+    var a = b0, z = b0, t;
+    for (t = Math.ceil(b0 / STEP) * STEP - STEP; ok(t); t -= STEP) a = t;
+    if (t < now && ok(now)) a = now;
+    for (t = Math.floor(b0 / STEP) * STEP + STEP; ok(t); t += STEP) z = t;
+    // Jämna kvartar inåt, om det billigaste passet ändå får plats.
+    var from = a, to = z + len;
+    if (a > now && Math.ceil(a / Q) * Q <= b0) from = Math.ceil(a / Q) * Q;
+    if (Math.floor(to / Q) * Q >= b0 + len) to = Math.floor(to / Q) * Q;
+    if (to - from < len + 30 * 6e4) return null;
+    var worst = best.cost;
+    for (t = from; t <= to - len; t += STEP) { var x = simulate(slots, t, energy, s); if (x) worst = Math.max(worst, x.cost); }
+    return { start: new Date(from), end: new Date(to), extra: Math.max(1, Math.ceil(worst - best.cost - .005)) };
+  }
+  // "i kväll kl. 21:30 – imorgon kl. 08:15", eller "fram till imorgon kl. 08:15" när den redan pågår.
+  function spanText(span, now, today) {
+    var end = endAt(span.end, span.start, today);
+    return span.start.getTime() <= now + 1000 ? "fram till " + end :
+      dayWord(span.start, today) + " kl. " + hm(span.start) + (end.indexOf("kl. ") === 0 ? "–" + end.slice(4) : "\u00a0– " + end);
+  }
+
   function readyDay(d, today) {
     var a = stockholmDate(d), n = Math.round((Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10)) -
       Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10))) / 864e5);
@@ -1279,8 +1310,9 @@
       $("results").hidden = false;
       renderStats(slots, s, data);
       var win = bestWindow(slots, s, now);
-      renderChart(slots, s, now, win, data);
-      renderBestWindow(win, data, now);
+      var wide = win && cheapSpan(slots, { vat: s.vat, fees: 0, power: 1 }, now, { cost: win.sum, start: win.start, end: win.end }, 4, null);
+      renderChart(slots, s, now, win, data, wide);
+      renderBestWindow(win, data, now, wide);
       return;
     }
 
@@ -1331,6 +1363,8 @@
       best = odd && (!quarter || odd.cost < quarter.cost - 0.1) ? odd : quarter;
     }
 
+    var span = ready && ready.tooLate ? null : cheapSpan(slots, s, now, best, energy, deadline);
+
     var info = num(energy) + "\u00a0kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + "\u00a0kW" +
       (s.power < s.powerRaw ? (s.dcActive ? " i snitt" : " (bilen klarar inte mer)") : "");
 
@@ -1342,7 +1376,7 @@
     $("best-title").textContent = unsure ? "Billigast hittills idag" : "Billigast idag/i natt";
     setSingle(false);
     if (s.contract !== "hour") {
-      renderContract(s, data, slots, now, energy, best, info);
+      renderContract(s, data, slots, now, energy, best, info, span);
       return;
     }
     renderLevel(current, slots, now, nowRun, best);
@@ -1384,20 +1418,29 @@
       $("best-time").textContent = "Ladda " + (startTxt === "nu" ? "nu, klar " + endAt(best.end, best.start, data.today) :
         dayWord(best.start, data.today) + " kl. " + startTxt + "–" + hm(shownEnd(best.end, best.start)));
       $("cost-best-sub").textContent = tooLate ? "Klar " + endAt(best.end, best.start, data.today) : "";
+      // Finns det gott om billig tid visas hela den, och den allra billigaste tiden under.
+      var spanNow = span && span.start.getTime() <= now + 1000;
+      if (span && startTxt === "nu") {
+        $("cost-best-sub").textContent = "Nästan lika billigt " + spanText(span, now, data.today) + ", högst " + span.extra + " kr dyrare.";
+      } else if (span) {
+        $("best-time").textContent = "Ladda " + (spanNow ? "när som helst " : "") + spanText(span, now, data.today);
+        $("cost-best-sub").textContent = "Laddningen tar ca " + duration(chargeHours) + ". Allra billigast kl.\u00a0" + startTxt + "–" + hm(shownEnd(best.end, best.start)) +
+          ", annars högst " + span.extra + " kr dyrare.";
+      }
 
       if (nowRun && nowRun.cost - best.cost > 0.005 && best.start.getTime() > now + 1000) {
         var save = nowRun.cost - best.cost;
         var pct = nowRun.cost > 0 ? Math.round(save / nowRun.cost * 100) : null;
         var b2, saveTxt = kr(save) + (pct !== null && pct > 0 && pct <= 100 ? " (" + pct + " %)" : "");
         // Ett säkert och tydligt råd visas stort, som en rubrik. Annars är besparingen en rad bland de andra.
-        if (!unsure && !(ready && ready.tooLate) && pct !== null && pct >= 5) {
+        if (!unsure && !(ready && ready.tooLate) && pct !== null && pct >= 5 && !spanNow) {
           b2 = document.createElement("strong");
           b2.textContent = saveTxt;
           big = bigLine("Vänta så sparar du ", b2, ".");
         } else {
           b2 = document.createElement("strong");
           b2.textContent = saveTxt;
-          big = leadLine(pct !== null && pct < 5 ? "Vänta så sparar du bara " : "Vänta så sparar du ", b2, ".");
+          big = leadLine(spanNow || (pct !== null && pct < 5) ? "Vänta så sparar du bara " : "Vänta så sparar du ", b2, ".");
         }
       } else {
         // Billigast att ladda direkt: ett kort i stället för två med samma belopp.
@@ -1436,7 +1479,7 @@
     updateShare(s, best || nowRun, data, now, nowRun, unsure || !!(ready && ready.tooLate));
 
     renderStats(slots, s, data);
-    renderChart(slots, s, now, best, data);
+    renderChart(slots, s, now, best, data, span);
     $("chart-best").hidden = true;
     renderCompare(slots, s, best, energy, data);
   }
@@ -1604,7 +1647,7 @@
 
   // Månads- eller fastprisavtal: samma pris dygnet runt. Visar kostnaden och vad samma laddning
   // hade kostat med kvartspris vid det billigaste tillfället.
-  function renderContract(s, data, slots, now, energy, best, info) {
+  function renderContract(s, data, slots, now, energy, best, info, span) {
     var name = s.contract === "fixed" ? "fast pris" : "månadspris";
     var price = contractPrice(s, data);
     $("now-level").hidden = true;
@@ -1637,7 +1680,8 @@
     if (best) {
       setVal($("cost-best"), best.cost, kr);
       $("cost-best-sub").textContent = "Om du laddar " + (best.start.getTime() <= now + 1000 ? "nu" : dayWord(best.start, data.today) + " kl. " + hm(best.start)) +
-        " · klar " + endAt(best.end, best.start, data.today);
+        " · klar " + endAt(best.end, best.start, data.today) +
+        (span ? ". Nästan lika billigt " + spanText(span, now, data.today) + "." : "");
     } else {
       $("cost-best").removeAttribute("data-v");
       $("cost-best").textContent = "–";
@@ -1646,7 +1690,7 @@
     renderFacts(big, [info + ". " + basisText(s)]);
     updateShare(s, price == null ? null : { cost: energy * price, contract: name }, data, now);
     renderStats(slots, s, data);
-    renderChart(slots, s, now, best, data);
+    renderChart(slots, s, now, best, data, span);
     $("chart-best").hidden = true;
     renderCompare(slots, s, best, energy, data);
   }
@@ -1759,7 +1803,7 @@
     el.hidden = false;
   }
 
-  function renderChart(slots, s, now, best, data) {
+  function renderChart(slots, s, now, best, data, span) {
     var chart = $("chart");
     var sp = spotOnly(s);
     // Hela dagen från midnatt (det som har varit tonas ned) plus morgondagen när den finns.
@@ -1770,10 +1814,10 @@
     var area = s.area;
     window.Prisgraf(chart, pts, {
       now: now,
-      best: best && { start: best.start, end: shownEnd(best.end, best.start) }, // samma sluttid som i resultatet
+      best: span || (best && { start: best.start, end: shownEnd(best.end, best.start) }), // samma tider som i resultatet
       animate: chart._area !== area,
       label: "Linjediagram med elpris" + (s.vat ? " inkl. moms" : " exkl. moms") + " idag" + (data.hasTomorrow ? " och imorgon" : "") +
-        ", från " + ore(min) + " till " + ore(max) + " per kWh resten av perioden." + (best ? " Bästa laddfönstret är markerat." : "")
+        ", från " + ore(min) + " till " + ore(max) + " per kWh resten av perioden." + (best ? " Tiden då det är billigast att ladda är markerad." : "")
     });
     chart._area = area;
 
@@ -1875,14 +1919,14 @@
     });
     return best;
   }
-  function renderBestWindow(win, data, now) {
+  function renderBestWindow(win, data, now, wide) {
     var el = $("chart-best");
     el.textContent = "";
     el.hidden = !win;
     if (!win) return;
     var b = document.createElement("strong");
     b.textContent = (win.start.getTime() <= now + 1000 ? "nu" : dayWord(win.start, data.today) + " kl. " + hm(win.start)) + "–" + hm(win.end);
-    el.append("Billigast att ladda 4 timmar i följd: ", b, ", i snitt " + ore(win.sum / 4) + "/kWh. Välj din bil ovan för att räkna på just din laddning.");
+    el.append("Billigast att ladda 4 timmar i följd: ", b, ", i snitt " + ore(win.sum / 4) + "/kWh. " + (wide ? "Nästan lika billigt " + spanText(wide, now, data.today) + ". " : "") + "Välj din bil ovan för att räkna på just din laddning.");
   }
 
   // Jämför månadskostnaden för laddning med olika elavtal, inkl. moms och de rörliga
