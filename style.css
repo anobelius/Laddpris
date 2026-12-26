@@ -1112,7 +1112,7 @@ html[data-theme="dark"] .area-list input:checked + span :is(.area-city, .area-un
 .pg-mm-dot { fill: var(--text); stroke: var(--card); stroke-width: 2; }
 .pg-mm, .pg-best-t { font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; paint-order: stroke; stroke: var(--card); stroke-width: 4px; stroke-linejoin: round; }
 .pg-mm { fill: var(--text); }
-.pg-best-t { fill: var(--brand); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+.pg-best-t { fill: var(--brand); font-size: 13px; }
 .pg-guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
 .pg-mark { fill: var(--card); stroke: var(--text); stroke-width: 2; }
 .pg-anim, .grow .pg-plot { animation: pg-draw 1s cubic-bezier(.3, .7, .2, 1) both; }

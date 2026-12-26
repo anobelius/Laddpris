@@ -33,8 +33,8 @@
     if (!pts.length) return;
     var id = box._pgId || (box._pgId = "pg" + (++uid));
     var W = Math.max(260, box.clientWidth || 320);
-    var H = W < 500 ? 230 : 260;
-    var L = 2, R = 34, T = 50, B = 24; // prisskalan står till höger
+    var H = W < 500 ? 222 : 252;
+    var L = 2, R = 34, T = 42, B = 24; // prisskalan står till höger
     var pw = W - L - R, ph = H - T - B;
 
     var t0 = pts[0].start.getTime(), t1 = pts[pts.length - 1].end.getTime();
@@ -143,13 +143,13 @@
     // Bästa laddfönstrets tider, i grönt ovanför grafen
     if (hasBest) {
       var hh = function (d) { var s = hm(d); return s.slice(3) === "00" ? s.slice(0, 2) : s; };
-      var bt = "Ladda " + hh(opt.best.start) + "–" + hh(opt.best.end), half = bt.length * 4.8;
+      var bt = "Ladda " + hh(opt.best.start) + "–" + hh(opt.best.end), half = bt.length * 3.4;
       var bm = Math.max(L + half, Math.min(W - R - half, (bx0 + bx1) / 2));
       // Fältet går genom hela grafen, med en tydlig grön kant längs tidsaxeln.
       band.setAttribute("y", T - 4);
       band.setAttribute("height", ph + 4);
       el("rect", { x: bx0, y: T + ph - 1.5, width: Math.max(3, bx1 - bx0), height: 3, rx: 1.5, "class": "pg-best-edge" }, plot);
-      el("text", { x: bm, y: T - 12, "text-anchor": "middle", "class": "pg-best-t" }, svg).textContent = bt;
+      el("text", { x: bm, y: T - 10, "text-anchor": "middle", "class": "pg-best-t" }, svg).textContent = bt;
     }
 
     // Visare som följer fingret/musen
