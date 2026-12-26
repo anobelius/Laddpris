@@ -1041,27 +1041,19 @@ html[data-theme="dark"] .area-list input:checked + span :is(.area-city, .area-un
 .area-list input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 1px; }
 .area-map { display: block; height: 228px; width: auto; overflow: visible; }
 .area-map path {
-  fill: color-mix(in srgb, var(--muted) 30%, var(--card));
+  fill: var(--map-off);
   stroke: none;
   cursor: pointer; transition: fill .25s;
 }
 /* Bara med mus: på mobil hänger :hover kvar på det senast tryckta området */
-@media (hover: hover) { .area-map path:hover { fill: color-mix(in srgb, var(--map-on) 45%, var(--card)); } }
+@media (hover: hover) { .area-map path:hover { fill: color-mix(in srgb, var(--map-on) 45%, var(--map-off)); } }
 .area-pick:has(input[value="SE1"]:checked) [data-area-map="SE1"],
 .area-pick:has(input[value="SE2"]:checked) [data-area-map="SE2"],
 .area-pick:has(input[value="SE3"]:checked) [data-area-map="SE3"],
 .area-pick:has(input[value="SE4"]:checked) [data-area-map="SE4"] { fill: var(--map-on); stroke: none; }
-/* Det valda området lyser (filtret ligger i kartans SVG, se mapGlow i scripts/bygg.js) */
-.area-map .glow { display: none; pointer-events: none; fill: var(--map-on); }
-.glow-color { flood-color: #14b8a6; flood-opacity: .7; }
-/* Mörkt läge: en lugn, gråare grön utan sken, eftersom den starka färgen bländade. */
-:root { --map-on: var(--brand); }
-:root[data-theme="dark"] { --map-on: #5b9089; }
-html[data-theme="dark"] .area-map .glow { filter: none; }
-.area-pick:has(input[value="SE1"]:checked) [data-area-glow="SE1"],
-.area-pick:has(input[value="SE2"]:checked) [data-area-glow="SE2"],
-.area-pick:has(input[value="SE3"]:checked) [data-area-glow="SE3"],
-.area-pick:has(input[value="SE4"]:checked) [data-area-glow="SE4"],
+/* Två grå, samma som skenan och den valda brickan i listan bredvid. I ljust läge är brickan vit, så där är det valda mörkare. */
+:root { --map-off: #e5e5ea; --map-on: #a1a1a6; }
+:root[data-theme="dark"] { --map-off: var(--fill); --map-on: var(--pill); }
 .area-vat { margin-top: 12px; font-size: .9rem; }
 .area-note { margin: 4px 0 0; font-size: .8rem; color: var(--muted); }
 @media (max-width: 370px) {
