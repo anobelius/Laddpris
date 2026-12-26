@@ -1601,13 +1601,15 @@
       var sl = slots[i];
       if (sl.end.getTime() <= now) continue;
       if (ore(sl) <= CHEAP_ORE) {
-        if (!run) run = { start: sl.start, end: sl.end, min: ore(sl) };
-        else if (sl.start.getTime() === run.end.getTime()) { run.end = sl.end; run.min = Math.min(run.min, ore(sl)); }
+        if (!run) run = { start: sl.start, end: sl.end, min: ore(sl), max: ore(sl) };
+        else if (sl.start.getTime() === run.end.getTime()) { run.end = sl.end; run.min = Math.min(run.min, ore(sl)); run.max = Math.max(run.max, ore(sl)); }
         else break;
       } else if (run) break;
     }
     if (!run) { box.hidden = true; return; }
-    var when = (run.start.getTime() <= now ? "Just nu och fram till kl. " + hm(run.end) : dayWord(run.start, data.today) + " kl. " + hm(run.start) + "\u2060–\u2060" + hm(run.end));
+    var when = (run.start.getTime() <= now ? "Just nu och fram till " + endAt(run.end, new Date(now), data.today) :
+      dayWord(run.start, data.today) + " kl. " + hm(run.start) + (/^kl/.test(endAt(run.end, run.start, data.today)) ? "\u2060–\u2060" + hm(run.end) :
+        " till " + endAt(run.end, run.start, data.today))); // slutar perioden ett annat dygn sägs vilket
     var neg = run.min < 0;
     box.textContent = "";
     var h = document.createElement("strong");
@@ -1616,7 +1618,7 @@
     var lowest = Math.abs(run.min) < 0.95 ? run.min.toLocaleString("sv-SE", { maximumSignificantDigits: 1 })
       : Math.round(run.min).toLocaleString("sv-SE");
     var txt = " " + when.charAt(0).toUpperCase() + when.slice(1) + " är elpriset " +
-      (neg ? "under noll (lägst " + lowest + " öre/kWh)" : "under " + CHEAP_ORE + " öre/kWh (lägst " + lowest + " öre)") +
+      (neg ? (run.max < 0 ? "" : "nära eller ") + "under noll (lägst " + lowest + " öre/kWh)" : "under " + CHEAP_ORE + " öre/kWh (lägst " + lowest + " öre)") +
       ". Du betalar i princip bara nätavgift, skatt och påslag – ett bra tillfälle att ladda.";
     box.append(h, txt);
     box.hidden = false;
