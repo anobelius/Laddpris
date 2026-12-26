@@ -352,7 +352,11 @@
   "date": "2026-12-26"
  },
  "ladda-dacia-spring.html": {
-  "hash": "713cc942b353e73841227af31cd5e810",
+  "hash": "dc5cd0f02ab1ea65a5936cf33a7d31f4",
+  "date": "2026-12-26"
+ },
+ "ladda-dacia-spring-28-kwh.html": {
+  "hash": "addeecf570c4d89d15371a21355ae668",
   "date": "2026-12-26"
  },
  "ladda-denza-z9-gt.html": {
@@ -657,6 +661,10 @@
  },
  "ladda-kia-soul-ev-27-kwh.html": {
   "hash": "4a604cb19a354048d95b89acdb276b1d",
+  "date": "2026-12-26"
+ },
+ "ladda-kia-soul-ev-30-kwh.html": {
+  "hash": "dd097bfceca25e0ccfe7d2739bf6fa87",
   "date": "2026-12-26"
  },
  "ladda-land-rover-range-rover-electric.html": {
@@ -1828,7 +1836,7 @@
   "date": "2026-12-26"
  },
  "bilar.html": {
-  "hash": "2168bcd7bb0372355135c07a55a38d9a",
+  "hash": "a5ac8f7cede9f0daf14145a71e9e2651",
   "date": "2026-12-26"
  },
  "elpris-imorgon.html": {
