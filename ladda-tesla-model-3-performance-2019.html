@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vad kostar det att ladda en Tesla Model 3 Performance (2019–2020)?</title>
+  <meta name="description" content="Se vad det kostar att ladda en Tesla Model 3 Performance (2019–2020) (73,5 kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.">
+  <link rel="canonical" href="https://www.elladda.nu/ladda-tesla-model-3-performance-2019">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Elladda.nu">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="Vad kostar det att ladda en Tesla Model 3 Performance (2019–2020)?">
+  <meta property="og:description" content="Se vad det kostar att ladda en Tesla Model 3 Performance (2019–2020) (73,5 kWh) med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.">
+  <meta property="og:url" content="https://www.elladda.nu/ladda-tesla-model-3-performance-2019">
+  <meta property="og:image" content="https://www.elladda.nu/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <script>
+    (function () {
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#(bil=|dela&)/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
+      var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+      function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
+      function apply(t) {
+        d.setAttribute("data-theme", t);
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#000000" : "#0f766e";
+        document.querySelectorAll("[data-set-theme]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme") === t)); });
+      }
+      // Safari på iPhone (iOS 26) färgar fältet med klockan efter det som ligger överst på sidan. Den genomskinliga
+      // toppen läses bara av en gång, så .topp-farg i style.css ligger över den med en hel färg. En ny kopia vid
+      // byte av läge får Safari att läsa av färgen igen.
+      function retint() {
+        var t = document.querySelector(".topp-farg");
+        if (t) t.replaceWith(t.cloneNode(false));
+      }
+      apply(saved() || (mq && mq.matches ? "dark" : "light"));
+      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) { apply(e.matches ? "dark" : "light"); retint(); } });
+      document.addEventListener("DOMContentLoaded", function () { apply(d.getAttribute("data-theme")); });
+      // Vid omladdning börjar sidan högst upp. Annars hoppar webbläsaren till den gamla platsen innan
+      // elpriserna har hämtats, och hamnar fel. En del webbläsare hoppar ändå, även flera gånger medan
+      // sidan växer, så den hålls högst upp tills besökaren rör den (högst 5 s). Länkar med # rörs inte.
+      try {
+        var nav = performance.getEntriesByType("navigation")[0];
+        if (nav && nav.type === "reload" && !location.hash) {
+          var acts = ["touchstart", "wheel", "keydown", "mousedown"];
+          var top = function () { if (window.scrollY > 0) window.scrollTo(0, 0); };
+          var stop = function () {
+            window.removeEventListener("scroll", top);
+            acts.forEach(function (n) { window.removeEventListener(n, stop, true); });
+          };
+          history.scrollRestoration = "manual";
+          window.addEventListener("pagehide", function () { history.scrollRestoration = "auto"; });
+          window.addEventListener("scroll", top);
+          acts.forEach(function (n) { window.addEventListener(n, stop, { capture: true, passive: true }); });
+          setTimeout(stop, 5000);
+        }
+      } catch (e) { /* äldre webbläsare */ }
+      document.addEventListener("touchstart", function () {}, { passive: true }); // Safari på iPhone: slår på :active i style.css
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest("[data-set-theme]"), t = b && b.getAttribute("data-set-theme");
+        if (!t || t === d.getAttribute("data-theme")) return;
+        try { localStorage.setItem(K, t); } catch (err) {}
+        apply(t); retint();
+      });
+      // Menyn (tre streck): öppna/stäng, stäng med Esc, klick utanför eller val av länk.
+      function menu(open) {
+        var btn = document.querySelector(".menu-toggle"), m = document.getElementById("site-menu");
+        if (!btn || !m) return;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
+        m.hidden = !open;
+        // På mobilen täcker menyn hela sidan: då ska sidan bakom varken skrolla eller gå att nå.
+        var full = open && matchMedia("(max-width: 760px)").matches;
+        d.classList.toggle("menu-open", full);
+        document.querySelectorAll("main, .site-footer").forEach(function (el) { el.inert = full; });
+      }
+      if (window.matchMedia) {
+        var menuMq = matchMedia("(max-width: 760px)");
+        if (menuMq.addEventListener) menuMq.addEventListener("change", function () { menu(false); });
+      }
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest) return;
+        var btn = document.querySelector(".menu-toggle");
+        if (!btn) return;
+        var isOpen = btn.getAttribute("aria-expanded") === "true";
+        if (e.target.closest(".menu-toggle")) { menu(!isOpen); return; }
+        if (isOpen && (!e.target.closest(".site-menu") || e.target.closest(".site-menu a"))) menu(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        var btn = document.querySelector(".menu-toggle");
+        if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { menu(false); btn.focus(); }
+      });
+      // Frågor, "Så räknar vi" och bilmärkena vecklas ut och ihop mjukt. Görs här eftersom Safari inte kan
+      // animera till innehållets höjd med bara CSS. Trycker man igen mitt i vänder rörelsen där den är.
+      window.vik = function (el, open) {
+        // Beräknad höjd, inte den synliga: korten skalas lite när de glider in vid skroll.
+        var high = function () { return parseFloat(getComputedStyle(el).height) || 0; };
+        var from = high(), kids = [].slice.call(el.children, 1);
+        var see = el._vik && kids[0] ? getComputedStyle(kids[0]).opacity : open ? 0 : 1;
+        if (el._vik) { el._vik.forEach(function (a) { a.onfinish = null; a.cancel(); }); el._vik = null; }
+        el.classList.toggle("viker", !open);
+        if (!el.animate || !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.open = open; el.classList.remove("viker"); return;
+        }
+        el.open = open;
+        var to = high();
+        el.open = true;
+        el.style.overflow = "hidden";
+        var t = { duration: Math.min(550, 320 + Math.abs(to - from) * .25), easing: "cubic-bezier(.32,.72,0,1)", fill: "both" };
+        var size = el.animate([{ height: from + "px", boxSizing: "border-box" }, { height: to + "px", boxSizing: "border-box" }], t);
+        el._vik = [size].concat(kids.map(function (k) { return k.animate([{ opacity: see }, { opacity: open ? 1 : 0 }], t); }));
+        size.onfinish = function () {
+          el.open = open;
+          el.classList.remove("viker");
+          el.style.overflow = "";
+          el._vik.forEach(function (a) { a.cancel(); });
+          el._vik = null;
+        };
+      };
+      document.addEventListener("click", function (e) {
+        var s = e.target.closest && e.target.closest(".faq > summary, .calc-info > summary, .more-set > summary");
+        if (!s || e.defaultPrevented) return;
+        e.preventDefault();
+        var el = s.parentNode;
+        window.vik(el, !el.open || el.classList.contains("viker"));
+      });
+      // Sidfoten på mobilen: rubrikerna blir knappar som fäller ut sina länkar. På dator, och utan skript, syns allt.
+      document.addEventListener("DOMContentLoaded", function () {
+        var nav = document.querySelector(".footer-nav");
+        if (!nav || !window.matchMedia) return;
+        var mq = matchMedia("(max-width: 760px)");
+        function fold() {
+          nav.classList.toggle("fold", mq.matches);
+          nav.querySelectorAll(".footer-col").forEach(function (col) {
+            var h = col.querySelector("h2"), name = h.textContent;
+            col.classList.remove("open");
+            h.textContent = mq.matches ? "" : name;
+            if (!mq.matches) return;
+            var b = document.createElement("button");
+            b.type = "button"; b.textContent = name; b.setAttribute("aria-expanded", "false");
+            b.addEventListener("click", function () { b.setAttribute("aria-expanded", String(col.classList.toggle("open"))); });
+            h.appendChild(b);
+          });
+        }
+        fold();
+        if (mq.addEventListener) mq.addEventListener("change", fold);
+      });
+      // Loggan "laddar": hover/fokus på dator, tryck på mobil. Pågår den redan får den spela klart.
+      var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function zap(a) {
+        if (still || !a || a.classList.contains("zap")) return;
+        a.classList.add("zap");
+        setTimeout(function () { a.classList.remove("zap"); }, 1300);
+      }
+      function logo(e) { return e.target.closest && e.target.closest(".logo"); }
+      document.addEventListener("mouseover", function (e) {
+        var a = logo(e);
+        if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) zap(a);
+      });
+      document.addEventListener("focusin", function (e) { var a = logo(e); if (a && a.matches(":focus-visible")) zap(a); });
+      document.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") zap(logo(e)); });
+      document.addEventListener("click", function (e) {
+        var a = logo(e);
+        if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        var here = a.pathname.replace(/index([.]html)?$/, "") === location.pathname.replace(/index([.]html)?$/, "");
+        if (here) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      });
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css?v=30656fb8">
+  <script>
+    // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
+    window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
+  </script>
+  <script data-goatcounter="https://elladda.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <div class="topp-farg" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="./"><svg class="logo-mark" viewBox="9 3.4 15.1 21" aria-hidden="true"><path class="logo-bolt" d="M18 4.5 10.2 15.6c-.3.5 0 1.1.6 1.1h4.4l-1.1 6.3c-.1.5.6.8.9.3l7.8-11.1c.3-.5 0-1.1-.6-1.1h-4.4l1.1-6.3c.1-.5-.6-.8-.9-.3z" fill="currentColor"/></svg><span class="logo-name">Elladda.nu</span></a>
+      <nav>
+        <a href="./">Kalkylator</a>
+        <a href="laddstationer">Karta</a>
+      </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
+        <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
+      </button>
+      <div class="site-menu" id="site-menu" hidden>
+        <nav class="menu-nav" aria-label="Meny">
+          <div class="footer-col">
+          <h2 id="meny-0">Elpris</h2>
+          <ul aria-labelledby="meny-0">
+            <li><a href="elpris-se1">SE1 Luleå</a></li>
+            <li><a href="elpris-se2">SE2 Sundsvall</a></li>
+            <li><a href="elpris-se3">SE3 Stockholm</a></li>
+            <li><a href="elpris-se4">SE4 Malmö</a></li>
+            <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="elpris-historik">Elprishistorik</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-1">Räkna och jämför</h2>
+          <ul aria-labelledby="meny-1">
+            <li><a href="./">Kalkylator</a></li>
+            <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="snabbladdning">Snabbladdning</a></li>
+            <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
+            <li><a href="laddstationer">Laddstationer – karta</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-2">Guider</h2>
+          <ul aria-labelledby="meny-2">
+            <li><a href="guide">Ladda billigt</a></li>
+            <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
+            <li><a href="effektavgift">Effektavgift</a></li>
+            <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
+            <li><a href="elbil-vinter">Elbil på vintern</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-3">Elladda.nu</h2>
+          <ul aria-labelledby="meny-3">
+            <li><a href="om">Om sajten</a></li>
+            <li><a href="om#kontakt">Kontakt</a></li>
+          </ul>
+        </div>
+        </nav>
+        <div class="theme-toggle" role="group" aria-label="Utseende">
+          <span class="theme-label" aria-hidden="true">Utseende</span>
+          <span class="theme-seg"><button type="button" data-set-theme="light" aria-pressed="false">Ljust</button><button type="button" data-set-theme="dark" aria-pressed="false">Mörkt</button></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" data-car="tesla-model-3-performance-2019">
+    <section class="intro intro-car">
+      <p class="eyebrow"><img class="brand-logo" src="marken/tesla.webp?v=a2bd41b7" alt="" width="82" height="72" aria-hidden="true"><span>Tesla</span></p>
+      <h1>Vad kostar det att ladda en Tesla Model 3 Performance (2019–2020)?</h1>
+      <p>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
+      <div class="swipe" id="bil-svep">
+        <div class="swipe-stage"><img src="bilder/tesla-model-3-tidig.webp" width="600" height="250" class="car-img" style="view-transition-name:bil-tesla-model-3-performance-2019" alt="Tesla Model 3 Performance (2019–2020)" fetchpriority="high" draggable="false"></div>
+        <a class="swipe-nav prev" href="ladda-tesla-model-3-long-range" data-bild="tesla-model-3-highland" aria-label="Föregående bil: Tesla Model 3 Long Range (2023–2025)" draggable="false"><svg viewBox="0 0 12 22" width="12" height="22" aria-hidden="true" focusable="false"><path d="M10 2 2 11l8 9"/></svg></a>
+        <a class="swipe-nav next" href="ladda-tesla-model-3-performance" data-bild="tesla-model-3-performance" aria-label="Nästa bil: Tesla Model 3 Performance (2024–2025)" draggable="false"><svg viewBox="0 0 12 22" width="12" height="22" aria-hidden="true" focusable="false"><path d="M2 2l8 9-8 9"/></svg></a>
+      </div>
+      <small class="ai-note">AI-genererad bild</small>
+      <dl class="car-specs">
+          <div><dt>Räckvidd</dt><dd id="car-facts-range">45 <i>mil</i></dd></div>
+          <div><dt>Batteri</dt><dd id="car-facts-kwh">73,5 <i>kWh</i></dd></div>
+          <div><dt>Förbrukning</dt><dd id="car-facts-mil">1,65 <i>kWh/mil</i></dd></div>
+        </dl>
+        <p class="car-specs-note"><span id="car-facts-mil-note">Cirkavärden vid blandad körning.</span> <span id="car-facts-range-soc">36 mil vid 80 %.</span> <a id="car-facts-range-note" href="elbil-vinter">Kortare vintertid</a></p>
+    </section>
+
+    <section class="card car-price" id="car-price" aria-labelledby="best-title">
+      <h2 id="best-title">Ladda från 20 till 80 %</h2>
+      <div class="cp-area" id="cp-area" hidden>
+        <p id="cp-area-label">Var laddar du? Välj elområde.</p>
+        <div class="segmented" role="radiogroup" aria-labelledby="cp-area-label">
+          <label><input type="radio" name="cp-area" value="SE1"><span>SE1<small>Luleå</small></span></label>
+          <label><input type="radio" name="cp-area" value="SE2"><span>SE2<small>Sundsvall</small></span></label>
+          <label><input type="radio" name="cp-area" value="SE3"><span>SE3<small>Stockholm</small></span></label>
+          <label><input type="radio" name="cp-area" value="SE4"><span>SE4<small>Malmö</small></span></label>
+        </div>
+      </div>
+      <div id="cp-result">
+        <p class="big" id="cost-best">–</p>
+        <p class="per-mil" id="best-mil"> </p>
+        <p class="best-time" id="best-time"> </p>
+        <p class="sub" id="cost-best-sub"> </p>
+      </div>
+      <a class="btn cp-go" href="./#bil=tesla-model-3-performance-2019">Räkna i kalkylatorn</a>
+      <p class="hint" id="cp-basis"></p>
+    </section>
+
+    <section class="more prose">
+      <h2>Laddkostnad för Tesla Model 3 Performance (2019–2020) vid olika elpriser</h2>
+      <p>Totalpris per kWh inklusive nätavgift, energiskatt och moms. Beräknat med cirka 10 procent laddförluster.</p>
+      <div class="table-scroll">
+        <table class="price-table">
+          <thead><tr><th>Totalpris per kWh</th><th>20–80 %</th><th>0–100 %</th><th>Per mil</th></tr></thead>
+          <tbody>
+            <tr><td>1,00 kr/kWh</td><td>49 kr</td><td>82 kr</td><td>1,83 kr</td></tr>
+            <tr><td>1,50 kr/kWh</td><td>74 kr</td><td>123 kr</td><td>2,75 kr</td></tr>
+            <tr><td>2,00 kr/kWh</td><td>98 kr</td><td>163 kr</td><td>3,67 kr</td></tr>
+            <tr><td>2,50 kr/kWh</td><td>123 kr</td><td>204 kr</td><td>4,58 kr</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Hur lång tid tar det att ladda en Tesla Model 3 Performance (2019–2020)?</h2>
+      <p>Ungefärlig laddtid hemma och på snabbladdare. Tesla Model 3 Performance (2019–2020) kan ladda med upp till 11 kW växelström. <a href="laddbox">Så väljer du rätt laddbox →</a></p>
+      <div class="table-scroll">
+        <table class="price-table lb-table lb-times">
+          <thead><tr><th>Laddning hemma</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
+          <tbody class="time-rows">
+            <tr><td>Laddbox 1‑fas 16 A<small class="lb-limit">3,7 kW</small></td><td>13 h</td><td>22 h</td></tr>
+            <tr><td>Laddbox 3‑fas 16 A<small class="lb-limit">11 kW</small></td><td>4 h 30 min</td><td>7 h 30 min</td></tr>
+            <tr><td>Vanligt uttag<small class="lb-limit">2,3 kW</small></td><td>21 h 30 min</td><td>35 h 30 min</td></tr>
+          </tbody>
+          <thead class="lb-dc"><tr><th>Snabbladdning</th><th colspan="2">10–80 %</th></tr></thead>
+          <tbody class="time-rows">
+            <tr><td>Snabbladdare<small class="lb-limit">Likström</small></td><td colspan="2">25 min</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">Ladda inte regelbundet i ett vanligt uttag. Det är inte byggt för hög belastning i många timmar, och <a href="https://www.elsakerhetsverket.se/" rel="noopener" target="_blank">Elsäkerhetsverket</a> avråder från det. Hemma räknat med cirka 10 procent laddförluster. Snabbladdningstiden gäller under goda förhållanden med varmt batteri – i <a href="elbil-vinter">kyla</a> eller på en svagare laddare tar det längre tid. Över 80 procent laddar bilen långsamt. Läs om <a href="snabbladdning">vad snabbladdning kostar</a>.</p>
+    </section>
+
+    <section class="more">
+      <h2>Fler elbilar</h2>
+      <p class="ai-note">Bilderna är AI-genererade.</p>
+      <div class="area-grid">
+        <a class="area-card car-card has-img" href="ladda-tesla-model-3-long-range"><img src="bilder/tesla-model-3-highland.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-tesla-model-3-long-range" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo" src="marken/tesla.webp?v=a2bd41b7" alt="" width="82" height="72" aria-hidden="true"><span>Tesla</span></span><strong class="car-model">Model 3 Long Range (2023–2025)</strong><small>75 kWh →</small></a>
+        <a class="area-card car-card has-img" href="ladda-tesla-model-3-long-range-2019"><img src="bilder/tesla-model-3-tidig.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-tesla-model-3-long-range-2019" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo" src="marken/tesla.webp?v=a2bd41b7" alt="" width="82" height="72" aria-hidden="true"><span>Tesla</span></span><strong class="car-model">Model 3 Long Range (2019–2023)</strong><small>75 kWh →</small></a>
+        <a class="area-card car-card has-img" href="ladda-tesla-model-3-performance"><img src="bilder/tesla-model-3-performance.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-tesla-model-3-performance" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo" src="marken/tesla.webp?v=a2bd41b7" alt="" width="82" height="72" aria-hidden="true"><span>Tesla</span></span><strong class="car-model">Model 3 Performance (2024–2025)</strong><small>75 kWh →</small></a>
+        <a class="area-card car-card has-img" href="ladda-audi-q4-e-tron-45"><img src="bilder/audi-q4-e-tron.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-audi-q4-e-tron-45" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo" src="marken/audi.webp?v=8d4a167f" alt="" width="200" height="70" aria-hidden="true"><span>Audi</span></span><strong class="car-model">Q4 e-tron 45</strong><small>77 kWh →</small></a>
+        <a class="area-card car-card has-img" href="ladda-bmw-ix1-xdrive30"><img src="bilder/bmw-ix1.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-bmw-ix1-xdrive30" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo" src="marken/bmw.webp?v=6b8fd8a9" alt="" width="72" height="72" aria-hidden="true"><span>BMW</span></span><strong class="car-model">iX1 xDrive30</strong><small>65 kWh →</small></a>
+        <a class="area-card car-card has-img" href="ladda-kia-ev3-long-range"><img src="bilder/kia-ev3.webp" width="600" height="250" class="card-img" style="view-transition-name:bil-kia-ev3-long-range" alt="" loading="lazy"><span class="card-brand"><img class="brand-logo mono" src="marken/kia.webp?v=0f0421ee" alt="" width="200" height="47" aria-hidden="true"><span>Kia</span></span><strong class="car-model">EV3 Long Range</strong><small>78 kWh →</small></a>
+      </div>
+      <p class="go"><a href="bilar">Se alla bilar →</a></p>
+    </section>
+
+    <section class="more prose">
+      <h2>Vanliga frågor</h2>
+      <details class="faq"><summary>Vad kostar det att ladda en Tesla Model 3 Performance (2019–2020)?</summary><p>Att ladda en Tesla Model 3 Performance (2019–2020) från 20 till 80 procent kräver ungefär 49 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 98 kronor. En full laddning från tomt kostar cirka 163 kronor vid samma pris. Vad det kostar med dagens elpris ser du i rutan överst på sidan.</p></details>
+      <details class="faq"><summary>Hur lång tid tar det att ladda en Tesla Model 3 Performance (2019–2020) hemma?</summary><p>Från 20 till 80 procent tar det ungefär 4 h 30 min med en laddbox på 11 kW, och ungefär 21 h 30 min från ett vanligt uttag. En full laddning från tomt tar ungefär 7 h 30 min med laddboxen.</p></details>
+      <details class="faq"><summary>Hur snabbt kan man snabbladda en Tesla Model 3 Performance (2019–2020)?</summary><p>På en snabbladdare tar det ungefär 25 minuter att ladda Tesla Model 3 Performance (2019–2020) från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.</p></details>
+      <details class="faq"><summary>Vad kostar det att köra en mil med en Tesla Model 3 Performance (2019–2020)?</summary><p>Med en förbrukning på ungefär 1,65 kWh per mil kostar det cirka 3,67 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i rutan överst på sidan.</p></details>
+      <p class="hint">Batteristorlek och förbrukning är ungefärliga och varierar mellan årsmodeller, versioner, körsätt och väder.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="footer-fine">
+        <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Sidfot">
+        <div class="footer-col">
+          <h2 id="fot-0">Elpris</h2>
+          <ul aria-labelledby="fot-0">
+            <li><a href="elpris-se1">SE1 Luleå</a></li>
+            <li><a href="elpris-se2">SE2 Sundsvall</a></li>
+            <li><a href="elpris-se3">SE3 Stockholm</a></li>
+            <li><a href="elpris-se4">SE4 Malmö</a></li>
+            <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="elpris-historik">Elprishistorik</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-1">Räkna och jämför</h2>
+          <ul aria-labelledby="fot-1">
+            <li><a href="./">Kalkylator</a></li>
+            <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="snabbladdning">Snabbladdning</a></li>
+            <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
+            <li><a href="laddstationer">Laddstationer – karta</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-2">Guider</h2>
+          <ul aria-labelledby="fot-2">
+            <li><a href="guide">Ladda billigt</a></li>
+            <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
+            <li><a href="effektavgift">Effektavgift</a></li>
+            <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
+            <li><a href="elbil-vinter">Elbil på vintern</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-3">Elladda.nu</h2>
+          <ul aria-labelledby="fot-3">
+            <li><a href="om">Om sajten</a></li>
+            <li><a href="om#kontakt">Kontakt</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-copy">© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
+    </div>
+  </footer>
+  <script src="cars.js?v=d21e6f1b"></script>
+  <script src="app.js?v=0a9a32ce"></script>
+  <script src="siffror.js?v=034108c6"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Tesla Model 3 Performance (2019–2020)?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Tesla Model 3 Performance (2019–2020) från 20 till 80 procent kräver ungefär 49 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 98 kronor. En full laddning från tomt kostar cirka 163 kronor vid samma pris. Vad det kostar med dagens elpris ser du i rutan överst på sidan."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Tesla Model 3 Performance (2019–2020) hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 4 h 30 min med en laddbox på 11 kW, och ungefär 21 h 30 min från ett vanligt uttag. En full laddning från tomt tar ungefär 7 h 30 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Tesla Model 3 Performance (2019–2020)?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 25 minuter att ladda Tesla Model 3 Performance (2019–2020) från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Tesla Model 3 Performance (2019–2020)?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,65 kWh per mil kostar det cirka 3,67 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i rutan överst på sidan."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"Alla elbilar","item":"https://www.elladda.nu/bilar"},{"@type":"ListItem","position":3,"name":"Tesla Model 3 Performance (2019–2020)","item":"https://www.elladda.nu/ladda-tesla-model-3-performance-2019"}]}</script>
+</body>
+</html>
