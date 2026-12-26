@@ -1932,7 +1932,7 @@ const FAQ_AVTAL = [
   ["Kan jag byta elavtal när jag vill?",
     "Du kan byta elhandelsbolag fritt. Rörliga avtal har oftast kort uppsägningstid. Bryter du ett fastprisavtal i förtid kan det kosta en brytavgift – kontrollera villkoren först."],
   ["Hur vet jag vilket avtal jag har?",
-    "Det står på elhandelsfakturan, ofta som timpris, kvartspris, timmätt, rörligt (månads)pris eller fast pris."]
+    "Det står på elhandelsfakturan, ofta som kvartspris, rörligt (månads)pris eller fast pris."]
 ];
 
 written.push(page({
@@ -1959,7 +1959,7 @@ written.push(page({
 
     <h2 id="avtalen">De tre avtalen</h2>
     <ul>
-      <li><strong>Kvartspris</strong> (även kallat timpris eller timmätt): du betalar elbörsens pris för just den tid du använder elen. Priset ändras varje kvart och är ofta lägst på natten.</li>
+      <li><strong>Kvartspris</strong>: du betalar elbörsens pris för just den tid du använder elen. Priset ändras varje kvart och är ofta lägst på natten.</li>
       <li><strong>Rörligt månadspris</strong>: du betalar ett snittpris för hela månaden. Det spelar ingen roll när på dygnet du laddar, men priset följer marknaden från månad till månad.</li>
       <li><strong>Fast pris</strong>: samma pris under hela avtalstiden, ofta ett till tre år. Du vet vad elen kostar, men får inte del av billiga perioder.</li>
     </ul>
@@ -2215,7 +2215,7 @@ written.push(page({
 
     <h2>Så fungerar det</h2>
     <p>Varje dag hämtar sajten dagens spotpriser för ditt elområde (SE1–SE4) och, när de har publicerats runt kl. 13, även morgondagens priser. Utifrån bilens batteristorlek, laddnivåerna du väljer och laddeffekten räknar ${NAME} ut hur mycket energi som behövs, vad det kostar att börja ladda direkt och vilket sammanhängande laddfönster som blir billigast idag och i natt. Har du månadspris eller fast pris i stället för kvartspris kan du välja det, så räknar kalkylatorn med ditt pris och visar vad samma laddning hade kostat med kvartspris.</p>
-    <p>Elpriserna sätts numera per kvart. ${NAME} använder kvartspriserna i beräkningen när de finns, och timpriser annars.</p>
+    <p>Elpriserna sätts numera per kvart. ${NAME} räknar med kvartspriserna.</p>
 
     <h2>Var kommer elpriserna ifrån?</h2>
     <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och ett förvalt belopp på 80 öre/kWh för nätavgift, energiskatt och påslag. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.</p>

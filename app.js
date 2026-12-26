@@ -1648,7 +1648,7 @@
     var txt = " " + when.charAt(0).toUpperCase() + when.slice(1) + " är elpriset " +
       (neg ? (run.max < 0 ? "" : "nära eller ") + "under noll (lägst " + lowest + " öre/kWh)" : "under " + CHEAP_ORE + " öre/kWh (lägst " + lowest + " öre)") +
       (contract === "hour" ? ". Du betalar i princip bara nätavgift, skatt och påslag – ett bra tillfälle att ladda." :
-        ". Det gäller timpris och kvartspris. Med " + (contract === "fixed" ? "fast pris" : "månadspris") + " är ditt elpris detsamma hela dygnet.");
+        ". Det gäller kvartspris. Med " + (contract === "fixed" ? "fast pris" : "månadspris") + " är ditt elpris detsamma hela dygnet.");
     box.append(h, txt);
     box.hidden = false;
   }
