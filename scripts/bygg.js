@@ -970,13 +970,16 @@ ${c.bild ? `      ${carImg(c, false, `class="car-img" style="view-transition-nam
       </div>
 
       <h2>Hur lång tid tar det att ladda en ${name}?</h2>
-      <p>Ungefärlig laddtid hemma${c.dc ? " och på snabbladdare" : ""}. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.enfas ? ` En 1-fasladdbox på 32 A och en vanlig laddbox på 3 × 16 A (11 kW) laddar ungefär lika snabbt, ${fmt(c.enfas, 1)} kW.` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
+      <p>Ungefärlig laddtid hemma${c.dc ? " och på snabbladdare" : ""}. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.enfas ? ` En 1-fasladdbox på 32 A och en vanlig laddbox på 3 × 16 A (11 kW) laddar ungefär lika snabbt, ${fmt(c.enfas, 1)} kW.` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt}${c.snabbAc ? ` Versionen ${c.snabbAc} kan ta upp till 43 kW växelström på publika stolpar som klarar det. Hemma gör det ingen skillnad.` : ""} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
       <div class="table-scroll">
         <table class="price-table lb-table lb-times">
-          <thead><tr><th>Laddning</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
+          <thead><tr><th>Laddning hemma</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
           <tbody class="time-rows">
             ${timeRows.map(([label, box, kw]) => `<tr><td>${label}<small class="lb-limit">${kwTxt(box)}${kw < box ? ` – bilen tar ${kwTxt(kw)}` : ""}</small></td><td>${hrs(e2080 / kw)}</td><td>${hrs(eFull / kw)}</td></tr>`).join("\n            ")}
-            <tr><td>Snabbladdare<small class="lb-limit">10–80 %</small></td><td colspan="2">${c.dc ? `${c.dc} min` : "går inte"}</td></tr>
+          </tbody>
+          <thead class="lb-dc"><tr><th>Snabbladdning</th><th colspan="2">10–80 %</th></tr></thead>
+          <tbody class="time-rows">
+            <tr><td>Snabbladdare<small class="lb-limit">Likström</small></td><td colspan="2">${c.dc ? `${c.dc} min` : "går inte"}</td></tr>
           </tbody>
         </table>
       </div>
@@ -1081,7 +1084,7 @@ written.push(page({
         d.querySelector(".brand-count").textContent = bilar(k);
       });
       if (!hits) before = null;
-      status.textContent = hits ? (n ? bilar(n) : "Ingen bil matchar – prova bara märket eller modellen.") : "";
+      status.textContent = hits ? (n ? bilar(n) + (/\\b20(1[1-9]|2\\d)\\b/.test(input.value) ? hits.every(window.voltladdHasYear) ? ". Bilar utan årtal i namnet visas inte." : ". Bilar utan årtal i namnet är med, eftersom året inte framgår." : "") : "Ingen bil matchar – prova bara märket eller modellen.") : "";
       document.querySelector(".brand-list").hidden = !!hits && !n;
     });
   })();

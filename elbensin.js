@@ -98,6 +98,9 @@
     var el = num("eb-el", 2);
     var share = num("eb-share", 10, 100) / 100;
     var fast = num("eb-fast", 6.5);
+    // Utan likström (CCS/CHAdeMO) går det inte att snabbladda: då räknas allt som hemmaladdning.
+    if (!car.dc) share = 0;
+    $("eb-share").disabled = $("eb-fast").disabled = !car.dc;
     var petrol = num("eb-petrol", 18.4), lpm = num("eb-lpm", 0.65);
     var diesel = num("eb-diesel", 22.8), dpm = num("eb-dpm", 0.55);
 
@@ -124,7 +127,7 @@
       var c = document.createElement("strong"); c.textContent = kr2(r[1]) + "/mil";
       t.append(n, c);
       var s = document.createElement("small");
-      s.textContent = kr(r[1] * mil) + "/mån · " + kr((i ? r[1] : elYear) * mil * 12) + "/år · " + r[2];
+      s.textContent = kr(r[1] * mil) + (w && !i ? "/vintermånad" : "/mån") + " · " + kr((i ? r[1] : elYear) * mil * 12) + (w && !i ? "/år utan vinterpåslag" : "/år") + " · " + r[2];
       var bar = document.createElement("div"); bar.className = "cmp-bar";
       var f = document.createElement("i"); f.style.width = (r[1] / max * 100) + "%";
       bar.appendChild(f);
@@ -143,6 +146,7 @@
       b.textContent = kr(-save) + " per år";
       out.append("Med de här priserna kostar elbilen ungefär ", b, " mer i drivmedel än bensinbilen.");
     }
+    if (!car.dc) out.append(" " + car.brand + " " + car.model + " kan inte snabbladda med likström, så allt räknas som hemmaladdning. Laddar du på publika stolpar kan du skriva deras pris som elpris.");
     if (w) out.append(" Elbilen räknas med " + w.name + " vinter per mil och månad, som du valt på startsidan. Årsbeloppen är utan vinterpåslag.");
     if (noLoss) out.append(" Laddförluster är inte medräknade, som du valt på startsidan.");
   }

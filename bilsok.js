@@ -13,7 +13,12 @@
     return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
   function words(t) {
-    return String(t).split(/[\s\/-]+/).map(norm).filter(Boolean);
+    return String(t).split(/[\s\/\u2013-]+/).map(norm).filter(Boolean);
+  }
+  // Årtal i modellnamnet: "(2021–2025)", "(2026)" eller "(från 2025)". null om året inte framgår.
+  function years(model) {
+    var m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(model);
+    return m && [+m[2], m[1] ? 9999 : +(m[3] || m[2])];
   }
   function modelAlias(c) {
     var a = [];
@@ -29,17 +34,29 @@
       brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
       modelWords: words(c.model).concat(modelAlias(c)),
       all: norm(c.brand + c.model),
-      model: norm(c.model)
+      model: norm(c.model), years: years(c.model)
     };
   });
   function suggest(q) {
     var qw = words(q);
     if (!qw.length) return SEARCH.filter(function (s) { return s.car.popular; }).map(function (s) { return s.car; });
     var qj = qw.join("");
+    // Ett sökt årtal (2011 och framåt) träffar bilar som såldes det året. e-2008 är ett modellnamn.
+    var qy = qw.filter(function (w) { return /^20(1[1-9]|[2-9]\d)$/.test(w); });
+    var qo = qw.filter(function (w) { return qy.indexOf(w) < 0; });
     var hits = [];
     SEARCH.forEach(function (s) {
       var score = 0;
       var tokens = s.brandWords.concat(s.modelWords);
+      if (qy.length) {
+        if (s.years ? !qy.every(function (y) { return s.years[0] <= +y && +y <= s.years[1]; }) : !qo.length) return;
+        var oj = qo.join("");
+        if (!qo.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); }) &&
+          s.model.indexOf(oj) !== 0 && s.all.indexOf(oj) !== 0) return;
+        // Bilar utan årtal i namnet kommer sist, eftersom året inte framgår.
+        hits.push({ car: s.car, score: s.years ? 5 : 1, i: s.i });
+        return;
+      }
       if (qw.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); })) score = 2;
       if (s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0) score = Math.max(score, 2);
       if (!score && qj.length >= 3 && s.all.indexOf(qj) !== -1) score = 1;
@@ -53,6 +70,7 @@
   }
   // Alla bilar som matchar sökningen, eller null om den är tom. Används av listan på bilar.html.
   window.voltladdFindCars = function (q) { return words(q).length ? suggest(q) : null; };
+  window.voltladdHasYear = function (c) { return !!years(c.model); };
   function label(id) {
     for (var i = 0; i < CARS.length; i++) if (CARS[i].id === id) return CARS[i].brand + " " + CARS[i].model;
     return "";

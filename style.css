@@ -1430,7 +1430,10 @@ html[data-theme="dark"] .summary-lead strong { color: var(--brand); }
 .ls-map-wrap { position: relative; }
 .ls-map { height: 62vh; height: 62svh; min-height: 400px; max-height: 640px; background: #eef0ec; }
 html[data-theme="dark"] .ls-map { background: #2a2a2c; }
-.ls-map-off { display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--muted); }
+.lb-dc th { padding-top: 22px; }
+.ls-map-off p { margin: 0; }
+.ls-map-off .btn { width: auto; }
+.ls-map-off { display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--muted); }
 .ls-tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
 .ls-tools .ls-search { flex: 1 1 280px; min-width: 0; max-width: 100%; }
 .ls-tools .ls-search, .ls-tools .ls-chip { background: var(--card); color: var(--text); }

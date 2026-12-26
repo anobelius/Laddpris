@@ -55,7 +55,8 @@
     if (!hasCar("sn-pick")) return;
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
     var mil = num("sn-mil", 125);
-    var share = num("sn-share", 20, 100) / 100;
+    var share = car.dc ? num("sn-share", 20, 100) / 100 : 0;
+    ["sn-share", "sn-drop", "sn-sub", "sn-fee"].forEach(function (id) { $(id).disabled = !car.dc; });
     var home = num("sn-home", 2);
     var drop = num("sn-drop", 6.5);
     var sub = num("sn-sub", 3.9);
@@ -74,6 +75,8 @@
       ["Med snabbladdning utan abonnemang", month[1], Math.round(share * 100) + " % snabbladdat, " + drop.toLocaleString("sv-SE") + " kr/kWh"],
       [share > 0 ? "Med snabbladdning och abonnemang" : "Med abonnemang som inte används", month[2], Math.round(share * 100) + " % snabbladdat, " + sub.toLocaleString("sv-SE") + " kr/kWh + " + kr(fee) + "/mån"]
     ];
+    // Utan likström (CCS/CHAdeMO) går det inte att snabbladda: då visas bara hemmaladdningen.
+    if (!car.dc) rows.length = 1;
     var max = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1;
     var min = Math.min.apply(null, rows.slice(1).map(function (r) { return r[1]; }));
     var list = $("sn-rows");
@@ -83,10 +86,10 @@
       if (i > 0 && share > 0 && r[1] === min) li.className = "best";
       var t = document.createElement("div"); t.className = "cmp-top";
       var n = document.createElement("span"); n.className = "cmp-name"; n.textContent = r[0];
-      var c = document.createElement("strong"); c.textContent = kr(r[1]) + "/mån";
+      var c = document.createElement("strong"); c.textContent = kr(r[1]) + (w ? "/vintermånad" : "/mån");
       t.append(n, c);
       var s = document.createElement("small");
-      s.textContent = kr(year[i] * 12) + "/år · " + r[2];
+      s.textContent = kr(year[i] * 12) + (w ? "/år utan vinterpåslag · " : "/år · ") + r[2];
       var bar = document.createElement("div"); bar.className = "cmp-bar";
       var f = document.createElement("i"); f.style.width = (r[1] / max * 100) + "%";
       bar.appendChild(f);
@@ -94,15 +97,19 @@
       list.appendChild(li);
     });
 
+    var winterTxt = w ? " Månadsbeloppen räknas med " + w.name + " vinter, som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : "";
+    if (!car.dc) {
+      $("sn-note").textContent = car.brand + " " + car.model + " kan inte snabbladda med likström (CCS eller CHAdeMO), så ett abonnemang för snabbladdning ger ingenting. På resan laddar den på vanliga publika stolpar med växelström." + winterTxt;
+      return;
+    }
     // En laddning 10–80 % på resan
     var e1080 = car.kwh * 0.7 / LOSS_FAST;
     var even = drop > sub ? fee / (drop - sub) : Infinity;
-    $("sn-note").textContent = (car.dc ? "" : "Obs: " + car.brand + " " + car.model + " kan inte snabbladda med likström (CCS eller CHAdeMO), så beloppen för snabbladdning är bara teoretiska. ") +
-      "En snabbladdning 10–80 % i en " + car.brand + " " + car.model + " (ca " +
+    $("sn-note").textContent = "En snabbladdning 10–80 % i en " + car.brand + " " + car.model + " (ca " +
       Math.round(e1080) + " kWh) kostar ungefär " + kr(e1080 * drop) + " utan abonnemang och " +
       kr(e1080 * sub) + " med abonnemang. Samma mängd hemma kostar ca " + kr(car.kwh * 0.7 / (w ? w.loss : LOSS_HOME) * home) + "." +
       (isFinite(even) ? " Abonnemanget lönar sig om du snabbladdar mer än ca " + Math.round(even) + " kWh i månaden." : "") +
-      (w ? " Månadsbeloppen räknas med " + w.name + " vinter, som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : "");
+      winterTxt;
   }
   sel.addEventListener("change", render);
   $("sn-form").addEventListener("input", render);
