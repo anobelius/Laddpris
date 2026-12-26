@@ -450,12 +450,13 @@
     });
   }
 
-  // Startsidan: svep bilen i sidled för att byta till nästa eller föregående (eller piltangenterna).
+  // Startsidan: svep bilen i sidled för att byta till nästa eller föregående (eller pilarna och piltangenterna).
   // Bilar med samma bild räknas som en, annars skulle samma bild glida in flera gånger i rad.
   // Tre bilder turas om att vara i mitten, så att ingen bild behöver laddas om när bytet är klart.
   function heroSwipe() {
     var a = $("hero-car"), stage = a && a.querySelector(".hero-stage");
     if (!stage || !window.PointerEvent || !stage.animate) return;
+    var box = a.parentNode; // bilen och pilarna: ett svep får börja på en pil
     var calm = matchMedia("(prefers-reduced-motion: reduce)");
     var EASE = "cubic-bezier(.22, .9, .3, 1)", SEEN = "elladda-svep";
     var motifs = [], last = {}; // last: vilken version besökaren senast hade av varje bild
@@ -536,21 +537,26 @@
       if (calm.matches) commit(); else glide(from, -step, ms, commit);
     }
 
-    a.addEventListener("dragstart", function (e) { e.preventDefault(); });
-    a.addEventListener("pointerdown", function (e) {
+    function go(step) {
+      while (finish) finish();
+      if (prepare()) change(step, 0, 420);
+    }
+
+    box.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    box.addEventListener("pointerdown", function (e) {
       blockClick = false;
       if (!e.isPrimary || e.button) return;
       while (finish) finish();
       if (prepare()) drag = { id: e.pointerId, x: e.clientX, y: e.clientY, p: 0, on: false, t: e.timeStamp, px: e.clientX, v: 0 };
     });
-    a.addEventListener("pointermove", function (e) {
+    box.addEventListener("pointermove", function (e) {
       if (!drag || e.pointerId !== drag.id) return;
       var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (!drag.on) {
         if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }
         if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return;
         drag.on = true; drag.x += dx > 0 ? 8 : -8; dx = e.clientX - drag.x;
-        try { a.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
+        try { box.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
         a.classList.add("drar"); stage.classList.add("svept");
       }
       var dt = e.timeStamp - drag.t;
@@ -566,19 +572,22 @@
       if (!d.on) return;
       blockClick = true;
       setTimeout(function () { blockClick = false; }, 350);
-      var go = e.type !== "pointercancel" && (Math.abs(d.p) > .28 || (Math.abs(fast) > .35 && fast * d.p > 0));
-      if (go) change(d.p < 0 ? 1 : -1, d.p, Math.round(200 + 180 * (1 - Math.abs(d.p))));
+      var enough = e.type !== "pointercancel" && (Math.abs(d.p) > .28 || (Math.abs(fast) > .35 && fast * d.p > 0));
+      if (enough) change(d.p < 0 ? 1 : -1, d.p, Math.round(200 + 180 * (1 - Math.abs(d.p))));
       else if (calm.matches) rest();
       else glide(d.p, 0, 320, rest);
     }
-    a.addEventListener("pointerup", up);
-    a.addEventListener("pointercancel", up);
-    a.addEventListener("click", function (e) { if (blockClick) { e.preventDefault(); blockClick = false; } });
-    a.addEventListener("keydown", function (e) {
+    box.addEventListener("pointerup", up);
+    box.addEventListener("pointercancel", up);
+    box.addEventListener("click", function (e) {
+      if (blockClick) { e.preventDefault(); blockClick = false; return; }
+      var nav = e.target.closest(".hero-nav");
+      if (nav) go(nav.classList.contains("next") ? 1 : -1);
+    });
+    box.addEventListener("keydown", function (e) {
       if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.altKey || e.metaKey || e.ctrlKey) return;
       e.preventDefault();
-      while (finish) finish();
-      if (prepare()) change(e.key === "ArrowRight" ? 1 : -1, 0, 380);
+      go(e.key === "ArrowRight" ? 1 : -1);
     });
     // Första gången: bilen gungar till lite så att man ser att det finns fler bredvid.
     setTimeout(function () {

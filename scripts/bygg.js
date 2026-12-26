@@ -812,12 +812,16 @@ written.push(page({
       <h1>När är det billigast att ladda elbilen?</h1>
       <p><span class="intro-how">Välj elområde och bil. </span>Se bästa tiden och vad laddningen kostar.</p>
       <p class="intro-trust">Gratis. Inget konto. Dina val sparas bara i din webbläsare.</p>
+      <div class="hero-box">
       <a class="hero-car" id="hero-car" href="bilar.html" hidden>
         <small class="car-pick">Vald bil</small>
         <span id="hero-car-name"></span>
         <span class="hero-stage"><img id="hero-car-img" class="car-img" width="600" height="250" alt="" draggable="false"></span>
         ${AI_NOTE}
       </a>
+        <button type="button" class="hero-nav prev" aria-label="Föregående bil"><svg viewBox="0 0 12 22" width="12" height="22" aria-hidden="true" focusable="false"><path d="M10 2 2 11l8 9"/></svg></button>
+        <button type="button" class="hero-nav next" aria-label="Nästa bil"><svg viewBox="0 0 12 22" width="12" height="22" aria-hidden="true" focusable="false"><path d="M2 2l8 9-8 9"/></svg></button>
+      </div>
       <section class="car-facts" id="car-facts" aria-labelledby="car-facts-name" hidden>
         <p class="car-pick">Vald bil</p>
         <h2 class="car-facts-head"><span id="car-facts-logo"></span><a id="car-facts-name" href="bilar.html"></a></h2>
