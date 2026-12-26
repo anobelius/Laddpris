@@ -193,7 +193,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
   <link rel="manifest" href="${p}site.webmanifest">
   <script>
     (function () {
-      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car) document.documentElement.classList.add("ater"); } catch (e) {}
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#bil=/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
       var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
       function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
       function apply(t) {
@@ -799,6 +799,8 @@ const areaFaq = (area, info) => [
 ];
 
 const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("prisgraf.js")}"></script>\n  <script src="${ver("app.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`;
+// Bilsidorna har ingen kalkylator, bara rutan med dagens kostnad (carPrice).
+const CAR_SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("app.js")}"></script>`;
 const written = [];
 
 // ---------- Startsidan ----------
@@ -931,14 +933,14 @@ for (const c of CARS) {
   const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, beroende på årsmodell och utrustning – kontrollera vilken din har. I kalkylatorn räknar du med den versionen genom att välja Egen laddeffekt och skriva ${fmt(c.acAlt, c.acAlt % 1 ? 1 : 0)}.` : "";
   const faq = [
     [`Vad kostar det att ladda en ${name}?`,
-      `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan.`],
+      `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris. Vad det kostar med dagens elpris ser du i rutan överst på sidan.`],
     [`Hur lång tid tar det att ladda en ${name} hemma?`,
       `Från 20 till 80 procent tar det ungefär ${hrs(e2080 / pBox)} med en laddbox på 11 kW${pBox < 11 ? (c.fas === 1 ? `, eftersom bilen bara laddar på en fas med ungefär ${fmt(pBox, 1)} kW` : `, eftersom bilen tar emot högst ungefär ${fmt(pBox, 1)} kW växelström`) : ""}, och ungefär ${hrs(e2080 / 2.3)} från ett vanligt uttag. En full laddning från tomt tar ungefär ${hrs(eFull / pBox)} med laddboxen.`],
     [`Hur snabbt kan man snabbladda en ${name}?`,
       !c.dc ? `${name} kan inte snabbladda med likström (CCS eller CHAdeMO). Den laddar i stället med växelström, upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW på en publik laddstolpe med Typ 2-uttag. Från 20 till 80 procent tar det då ungefär ${hrs(e2080 / c.ac)}.` :
       `På en snabbladdare tar det ungefär ${c.dc} minuter att ladda ${name} från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.`],
     [`Vad kostar det att köra en mil med en ${name}?`,
-      `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i kalkylatorn överst på sidan.`]
+      `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i rutan överst på sidan.`]
   ];
   // Tre från samma märke och resten populära bilar från andra märken.
   const sameBrand = CARS.filter((o) => o !== c && o.brand === c.brand).slice(0, 3);
@@ -949,7 +951,7 @@ for (const c of CARS) {
     title: `Vad kostar det att ladda en ${name}? | ${NAME}`,
     description: `Se vad det kostar att ladda en ${name}${/kWh/.test(name) ? "" : ` (${c.kwh.toLocaleString("sv-SE")} kWh)`} med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.`,
     active: "",
-    scripts: SCRIPT,
+    scripts: CAR_SCRIPT,
     jsonld: {
       "@context": "https://schema.org",
       "@type": "FAQPage",
@@ -959,7 +961,7 @@ for (const c of CARS) {
     <section class="intro intro-car">
       <p class="eyebrow">${brandLabel(c.brand)}</p>
       <h1>Vad kostar det att ladda en ${name}?</h1>
-      <p><span class="intro-how">Välj elområde och laddnivå. </span>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
+      <p>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
 ${c.bild ? `      <div class="swipe" id="bil-svep">
         <div class="swipe-stage">${carImg(c, false, `class="car-img" style="view-transition-name:bil-${c.id}" alt="${esc(name)}" fetchpriority="high" draggable="false"`)}</div>
         ${swipeNav(c)}
@@ -969,7 +971,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
       <p class="car-specs-note">Bilen har inte börjat levereras. Uppgifterna är preliminära, och förbrukning och räckvidd är uppskattade.</p>` : ""}
     </section>
 
-    ${calculator(null)}
+    ${carPrice(c)}
 
     <section class="more prose">
       <h2>Laddkostnad för ${name} vid olika elpriser</h2>
@@ -1451,6 +1453,27 @@ if (HIST) {
   }));
 }
 
+// Bilsidorna: vad 20–80 % kostar idag och när det är billigast. Fylls i av bilPris i app.js. Resten finns i kalkylatorn.
+function carPrice(c) {
+  const areas = [["SE1", "Luleå"], ["SE2", "Sundsvall"], ["SE3", "Stockholm"], ["SE4", "Malmö"]];
+  return `<section class="card car-price" id="car-price" aria-labelledby="best-title">
+      <h2 id="best-title">Ladda från 20 till 80 %</h2>
+      <div class="cp-area" id="cp-area" hidden>
+        <p id="cp-area-label">Var laddar du? Välj elområde.</p>
+        <div class="segmented" role="radiogroup" aria-labelledby="cp-area-label">
+          ${areas.map(([a, t]) => `<label><input type="radio" name="cp-area" value="${a}"><span>${a}<small>${t}</small></span></label>`).join("\n          ")}
+        </div>
+      </div>
+      <div id="cp-result">
+        <p class="big" id="cost-best">–</p>
+        <p class="per-mil" id="best-mil">\u00a0</p>
+        <p class="best-time" id="best-time">\u00a0</p>
+        <p class="sub" id="cost-best-sub">\u00a0</p>
+      </div>
+      <a class="btn cp-go" href="./#bil=${c.id}">Räkna i kalkylatorn</a>
+      <p class="hint" id="cp-basis"></p>
+    </section>`;
+}
 // Bilens tre siffror. Startsidan fyller i dem med app.js (c = null), bilsidorna har värdena från början.
 function carSpecs(c) {
   const v = (n, u) => c ? `${n} <i>${u}</i>` : "";

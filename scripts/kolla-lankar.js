@@ -34,6 +34,7 @@ function resolve(urlPath) {
   return null;
 }
 
+const cars = new Set([...read("cars.js").matchAll(/\bid: "([^"]+)"/g)].map((m) => m[1]));
 const errors = [];
 function check(file, raw, attr) {
   const url = raw.trim().replace(/&amp;/g, "&");
@@ -49,6 +50,12 @@ function check(file, raw, attr) {
     const abs = p.startsWith("/") ? p : "/" + path.posix.join(path.posix.dirname("/" + file), p);
     resolved = resolve(abs);
     if (!resolved) return errors.push(`${file}: ${attr}="${raw}" pekar på en fil som inte finns`);
+  }
+  // "Räkna i kalkylatorn" (./#bil=kia-ev9): app.js på startsidan läser bilen, så den ska finnas i cars.js.
+  const car = hash && resolved === "index.html" && /^bil=(.+)$/.exec(hash);
+  if (car) {
+    if (!cars.has(car[1])) errors.push(`${file}: ${attr}="${raw}" pekar på en bil som inte finns i cars.js`);
+    return;
   }
   if (hash && resolved.endsWith(".html") && !idsOf(resolved).has(decodeURIComponent(hash))) {
     errors.push(`${file}: ${attr}="${raw}" pekar på #${hash}, som saknas i ${resolved}`);

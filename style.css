@@ -305,8 +305,8 @@ html[data-theme="dark"] .status.error { background: #3a1416; color: #ffb4b6; }
 /* Results */
 /* Ett kort: kostnaden stort överst, billigaste tiden i grönt och jämförelsen i mindre storlek under. */
 .result-grid { margin-top: 16px; }
-.stat h2 { font-size: .95rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
-.stat .big {
+:is(.stat, .car-price) h2 { font-size: .95rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+:is(.stat, .car-price) .big {
   margin: 0;
   font-size: clamp(3.3rem, 16.5vw, 4.6rem);
   line-height: 1.04;
@@ -315,10 +315,14 @@ html[data-theme="dark"] .status.error { background: #3a1416; color: #ffb4b6; }
   font-variant-numeric: tabular-nums;
 }
 .per-mil { margin: 4px 0 0; color: var(--muted); font-size: 1.05rem; font-weight: 500; font-variant-numeric: tabular-nums; }
-.stat .sub { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
-.stat .sub:empty { display: none; }
+:is(.stat, .car-price) .sub { margin: 8px 0 0; color: var(--muted); font-size: .9rem; }
+:is(.stat, .car-price) .sub:empty { display: none; }
 .best-time { margin: 16px 0 0; padding: 13px 16px; border-radius: 14px; background: var(--brand-soft); color: var(--brand-dark); font-size: 1.08rem; font-weight: 600; line-height: 1.3; letter-spacing: -.015em; font-variant-numeric: tabular-nums; text-wrap: balance; }
 html[data-theme="dark"] .best-time { color: var(--brand); }
+/* Bilsidorna: dagens kostnad och en knapp till kalkylatorn. */
+.cp-area p { margin: 0 0 12px; font-size: 1.3rem; font-weight: 700; letter-spacing: -.025em; line-height: 1.25; }
+.cp-go { width: 100%; margin-top: 18px; }
+.car-price .hint { margin: 14px 0 0; text-align: center; }
 .stat:not([hidden]) + .stat { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
 .stat:not([hidden]) + .stat .big { font-size: 1.7rem; line-height: 1.15; letter-spacing: -.03em; }
 .stat:not([hidden]) + .stat .sub { margin-top: 4px; }
@@ -1377,7 +1381,7 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
 
 /* Den som har sparade val: kalkylatorn visas när app.js har fällt ihop inställningarna och satt in bilen (.klar),
    så att innehållet inte hoppar. Efter en sekund visas den ändå. */
-.ater:not(.klar) :is(main:has(#hero-car), main[data-car]) { visibility: hidden; animation: visa-anda 0s 1s forwards; }
+.ater:not(.klar) main:has(#hero-car) { visibility: hidden; animation: visa-anda 0s 1s forwards; }
 @keyframes visa-anda { to { visibility: visible; } }
 
 /* Mjuka övergångar mellan sidorna. Bilen har samma view-transition-name (bil-<id>) i Alla elbilar och på
