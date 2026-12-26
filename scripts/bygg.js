@@ -815,7 +815,7 @@ written.push(page({
       <a class="hero-car" id="hero-car" href="bilar.html" hidden>
         <small class="car-pick">Vald bil</small>
         <span id="hero-car-name"></span>
-        <img id="hero-car-img" class="car-img" width="600" height="250" alt="">
+        <span class="hero-stage"><img id="hero-car-img" class="car-img" width="600" height="250" alt="" draggable="false"></span>
         ${AI_NOTE}
       </a>
       <section class="car-facts" id="car-facts" aria-labelledby="car-facts-name" hidden>
@@ -2227,7 +2227,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Annonslänkar är alltid märkta med <strong>&rdquo;Annonslänk&rdquo;</strong>. Provisionen påverkar inte hur elpriserna eller laddkostnaderna räknas ut.</p>
 
 ` : ""}    <h2>Integritet</h2>
-    <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bil, laddnivåer, körsträcka, elavtal, priser du fyllt i och ljust eller mörkt läge) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
+    <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bil, laddnivåer, körsträcka, elavtal, priser du fyllt i, ljust eller mörkt läge och att du har sett att bilen går att svepa) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
@@ -2244,7 +2244,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
   </main>
   <script>
     document.getElementById("clear-settings").addEventListener("click", function () {
-      try { localStorage.removeItem("voltladd-settings-v1"); localStorage.removeItem("voltladd-theme"); localStorage.removeItem("voltladd-area-vat"); } catch (e) {}
+      try { localStorage.removeItem("voltladd-settings-v1"); localStorage.removeItem("voltladd-theme"); localStorage.removeItem("voltladd-area-vat"); localStorage.removeItem("elladda-svep"); } catch (e) {}
       this.textContent = "Dina sparade val är borttagna";
       this.disabled = true;
     });
