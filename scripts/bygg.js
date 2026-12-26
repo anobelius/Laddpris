@@ -17,9 +17,9 @@ const UPDATED = new Date().toISOString().slice(0, 10);
 const GUIDE_DATES = {
   "guide.html": "2026-12-23",
   "laddbox.html": "2026-12-20",
-  "effektavgift.html": "2026-12-16",
+  "effektavgift.html": "2026-12-26",
   "elavtal-elbil.html": "2026-12-20",
-  "ladda-bostadsratt.html": "2026-12-16",
+  "ladda-bostadsratt.html": "2026-12-26",
   "snabbladdning.html": "2026-12-23",
   "elbil-eller-bensinbil.html": "2026-12-23",
   "elbil-vinter.html": "2026-12-21",
@@ -129,6 +129,10 @@ const logoSize = (brand) => {
 const AI_NOTE = `<small class="ai-note">AI-genererad bild</small>`;
 // bildAr i cars.js: vad bilden visar, när bilen har sålts med flera utseenden.
 const aiNote = (c) => c.bildAr ? AI_NOTE.replace("bild</", `bild. Visar ${c.bildAr}.</`) : AI_NOTE;
+// Alt-texten säger vad bilden visar, inte bara vilken bil sidan handlar om.
+const carAlt = (c) => esc(`${c.brand} ${c.model}`) + (c.bildAr ? ` (bilden visar ${esc(c.bildAr)})` : "");
+// Åren bilen gick att beställa i Europa, för bilar utan årtal i modellnamnet: "från 2021" eller "2021–2025".
+const period = (c) => !c.fran ? "" : !c.till ? `från ${c.fran}` : c.till === c.fran ? `${c.fran}` : `${c.fran}–${c.till}`;
 const AI_NOTES = `<p class="ai-note">Bilderna är AI-genererade.</p>`;
 // Bilbilder i bilder/ (från användaren), angivna med "bild" i cars.js. Bygget stannar om en fil saknas.
 const carImg = (c, small, attrs) => {
@@ -193,7 +197,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
   <link rel="manifest" href="${p}site.webmanifest">
   <script>
     (function () {
-      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#bil=/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#(bil=|dela&)/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
       var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
       function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
       function apply(t) {
@@ -820,7 +824,7 @@ const INDEX_FAQ = [
   ["När kommer morgondagens elpris?",
     `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar ${NAME} även de billigaste tiderna i natt och imorgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
   ["Ingår nätavgift och skatt i priserna?",
-    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre i kommuner med nedsatt skatt i norra Sverige). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.`]
+    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.`]
 ];
 
 const areaFaq = (area, info) => [
@@ -957,7 +961,6 @@ for (const c of CARS) {
   const pBox = carPower(11, c);
   const kwTxt = (v) => fmt(v, v % 1 ? 1 : 0) + "\u00a0kW";
   const timeRows = [
-    ["Vanligt uttag", 2.3, 2.3],
     ["Laddbox 1\u2011fas 16\u00a0A", 3.7, carPower(3.7, c)],
     ...(c.fas ? [["Laddbox 1\u2011fas 32\u00a0A", 7.4, carPower(7.4, c)]] : []),
     ["Laddbox 3\u2011fas 16\u00a0A", 11, pBox],
@@ -968,6 +971,12 @@ for (const c of CARS) {
     const box = c.acAlt > 11 ? ["Laddbox 3\u2011fas 32\u00a0A", 22] : c.acAlt > 7.4 ? ["Laddbox 3\u2011fas 16\u00a0A", 11] : ["Laddbox 1\u2011fas 32\u00a0A", 7.4];
     timeRows.push([`${box[0]}, version med ${kwTxt(c.acAlt)}`, box[1], c.acAlt]);
   }
+  // Uttaget ligger sist, med varningen från kalkylatorn: en lång tid där är ingen rekommendation.
+  timeRows.push(["Vanligt uttag", 2.3, 2.3]);
+  // Så kort laddtid kräver en laddare som är starkare än de flesta (snitteffekt till batteriet 10–80 %).
+  const dcKw = c.dc ? c.kwh * 0.7 / (c.dc / 60) : 0;
+  const dcTxt = (c.dcVal ? " Det gäller bara bilar med CCS-uttag, som var tillval." : "") +
+    (dcKw >= 250 ? ` Så kort tid kräver en laddare som klarar minst ${fmt(Math.ceil(dcKw / 10) * 10)} kW i snitt.` : "");
   const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, beroende på årsmodell och utrustning – kontrollera vilken din har. I kalkylatorn räknar du med den versionen genom att välja Egen laddeffekt och skriva ${fmt(c.acAlt, c.acAlt % 1 ? 1 : 0)}.` : "";
   const faq = [
     [`Vad kostar det att ladda en ${name}?`,
@@ -975,8 +984,8 @@ for (const c of CARS) {
     [`Hur lång tid tar det att ladda en ${name} hemma?`,
       `Från 20 till 80 procent tar det ungefär ${hrs(e2080 / pBox)} med en laddbox på 11 kW${pBox < 11 ? (c.fas === 1 ? `, eftersom bilen bara laddar på en fas med ungefär ${fmt(pBox, 1)} kW` : `, eftersom bilen tar emot högst ungefär ${fmt(pBox, 1)} kW växelström`) : ""}, och ungefär ${hrs(e2080 / 2.3)} från ett vanligt uttag. En full laddning från tomt tar ungefär ${hrs(eFull / pBox)} med laddboxen.`],
     [`Hur snabbt kan man snabbladda en ${name}?`,
-      !c.dc ? `${name} kan inte snabbladda med likström (CCS eller CHAdeMO). Den laddar i stället med växelström, upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW på en publik laddstolpe med Typ 2-uttag. Från 20 till 80 procent tar det då ungefär ${hrs(e2080 / c.ac)}.` :
-      `På en snabbladdare tar det ungefär ${c.dc} minuter att ladda ${name} från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.`],
+      !c.dc ? `${name} kan inte snabbladda med likström (CCS eller CHAdeMO). Den laddar i stället med växelström, upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW på en publik laddstolpe med Typ 2-uttag. Från 20 till 80 procent tar det då ungefär ${hrs(e2080 / c.ac)}.${c.snabbAc ? ` Versionen ${c.snabbAc} kan ta upp till 43 kW växelström på stolpar som klarar det.` : ""}` :
+      `På en snabbladdare tar det ungefär ${c.dc} minuter att ladda ${name} från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.${dcTxt}`],
     [`Vad kostar det att köra en mil med en ${name}?`,
       `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i rutan överst på sidan.`]
   ];
@@ -997,15 +1006,16 @@ for (const c of CARS) {
     },
     body: `  <main class="wrap" data-car="${c.id}">
     <section class="intro intro-car">
-      <p class="eyebrow">${brandLabel(c.brand)}</p>
+      <p class="eyebrow">${brandLabel(c.brand)}${c.fran ? `<span class="car-years">${period(c)}</span>` : ""}</p>
       <h1>Vad kostar det att ladda en ${name}?</h1>
       <p>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
 ${c.bild ? `      <div class="swipe" id="bil-svep">
-        <div class="swipe-stage">${carImg(c, false, `class="car-img" style="view-transition-name:bil-${c.id}" alt="${esc(name)}" fetchpriority="high" draggable="false"`)}</div>
+        <div class="swipe-stage">${carImg(c, false, `class="car-img" style="view-transition-name:bil-${c.id}" alt="${carAlt(c)}" fetchpriority="high" draggable="false"`)}</div>
         ${swipeNav(c)}
       </div>
       ${aiNote(c)}
-` : ""}      ${carSpecs(c)}${c.prel ? `
+` : `      ${CAR_OUTLINE("car-outline")}
+`}      ${carSpecs(c)}${c.prel ? `
       <p class="car-specs-note">Bilen har inte börjat levereras. Uppgifterna är preliminära, och förbrukning och räckvidd är uppskattade.</p>` : ""}
     </section>
 
@@ -1033,11 +1043,11 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
           </tbody>
           <thead class="lb-dc"><tr><th>Snabbladdning</th><th colspan="2">10–80 %</th></tr></thead>
           <tbody class="time-rows">
-            <tr><td>Snabbladdare<small class="lb-limit">Likström</small></td><td colspan="2">${c.dc ? `${c.dc} min` : "går inte"}</td></tr>
+            <tr><td>Snabbladdare<small class="lb-limit">Likström</small></td><td colspan="2">${c.dc ? `${c.dc} min${c.dcVal ? '<small class="lb-limit">med CCS-uttag (tillval)</small>' : ""}` : "går inte"}</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="hint">Hemma räknat med cirka 10 procent laddförluster.${c.dc ? ` Snabbladdningstiden gäller under goda förhållanden med varmt batteri – i <a href="elbil-vinter.html">kyla</a> eller på en svagare laddare tar det längre tid.` : ""} Över 80 procent laddar bilen långsamt. Läs om <a href="snabbladdning.html">vad snabbladdning kostar</a>.</p>
+      <p class="hint">Ladda inte regelbundet i ett vanligt uttag. Det är inte byggt för hög belastning i många timmar, och <a href="https://www.elsakerhetsverket.se/" rel="noopener" target="_blank">Elsäkerhetsverket</a> avråder från det. Hemma räknat med cirka 10 procent laddförluster.${c.dc ? ` Snabbladdningstiden gäller under goda förhållanden med varmt batteri – i <a href="elbil-vinter.html">kyla</a> eller på en svagare laddare tar det längre tid.${dcTxt}` : ""} Över 80 procent laddar bilen långsamt. Läs om <a href="snabbladdning.html">vad snabbladdning kostar</a>.</p>
     </section>
 
     <section class="more">
@@ -1087,7 +1097,7 @@ written.push(page({
         <summary><span class="brand-mark">${brandTag(b)}</span><h3>${b}</h3><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
         ${AI_NOTES}` : ""}
         <ul>
-          ${cars.map((c) => `<li data-id="${c.id}"><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.fran ? `${c.till ? (c.till === c.fran ? c.fran : `${c.fran}–${c.till}`) : `Från ${c.fran}`}<br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
+          ${cars.map((c) => `<li data-id="${c.id}"><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.bildAr ? `Bilden visar ${esc(c.bildAr)}<br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
         </ul>
       </details>`;
       }).join("\n      ")}
@@ -1242,7 +1252,7 @@ written.push(page({
 
 const FAQ_BRF = [
   ["Kan föreningen säga nej till att jag installerar en laddbox?",
-    "Sedan den 29 maj 2026 har bostadsrättshavare och hyresgäster i vissa fall rätt att begära att en laddpunkt installeras på den egna parkeringsplatsen, på egen bekostnad. Föreningen får bara vägra om det finns befogad anledning. Det är föreningen som låter utföra installationen – du får inte göra den på egen hand."],
+    "Sedan den 29 maj 2026 har bostadsrättshavare och hyresgäster i vissa fall rätt att begära att en laddpunkt installeras på den egna parkeringsplatsen, på egen bekostnad. Platsen ska ligga i eller nära huset och vara upplåten av föreningen eller hyresvärden, inte av någon annan eller i andra hand. Föreningen får bara vägra om det finns befogad anledning. Det är föreningen som låter utföra installationen – du får inte göra den på egen hand."],
   ["Vem betalar laddningen i en bostadsrättsförening?",
     "Vanligast är att föreningen mäter hur mycket varje laddplats använder och tar betalt per kWh, ibland med en fast månadsavgift för platsen. Begär du en egen laddpunkt enligt den nya lagen betalar du själv installationen."],
   ["Kan föreningen få bidrag för laddplatser?",
@@ -1288,10 +1298,11 @@ written.push(page({
     <p>Den 29 maj 2026 trädde nya regler i kraft som ska göra det lättare att ladda hemma i flerbostadshus. I korthet:</p>
     <ul>
       <li>Har du en parkeringsplats i eller nära huset kan du som bostadsrättshavare eller hyresgäst begära att en laddpunkt installeras där.</li>
+      <li>Avtalen avgör: platsen ska vara upplåten till dig av <strong>din förening eller hyresvärd</strong>. Hyr du parkeringen av någon annan, till exempel ett parkeringsbolag, kan du stå utan rätten. Har du bostaden eller platsen i andra hand gäller den inte.</li>
       <li>Föreningen eller hyresvärden får bara säga nej om det finns <strong>befogad anledning</strong>.</li>
       <li>Det är föreningen eller hyresvärden som låter utföra installationen, men <strong>du betalar</strong> kostnaden.</li>
     </ul>
-    <p>Reglerna är nya och det finns ännu lite praxis om vad som räknas som befogad anledning. Läs mer hos <a href="https://www.regeringen.se/pressmeddelanden/2026/03/fler-ska-kunna-ladda-bilen-hemma/" rel="noopener" target="_blank">regeringen</a> eller fråga din förening.</p>
+    <p>Reglerna är nya och det finns ännu lite praxis om vad som räknas som befogad anledning. Läs mer hos <a href="https://www.regeringen.se/pressmeddelanden/2026/03/fler-ska-kunna-ladda-bilen-hemma/" rel="noopener" target="_blank">regeringen</a> eller i lagtexten: <a href="https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bostadsrattslag-1991614_sfs-1991-614/" rel="noopener" target="_blank">bostadsrättslagen</a> (7 kap.) och för hyresgäster <a href="https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/jordabalk-1970994_sfs-1970-994/" rel="noopener" target="_blank">jordabalken</a> (12 kap.).</p>
 
     <h2 id="foreningen">Så får du med föreningen</h2>
     <ol class="steps">
@@ -1919,7 +1930,7 @@ const FAQ_EFF = [
   ["Vad är effektavgift?",
     "En effektavgift är en del av elnätsavgiften som beror på hur mycket el du använder samtidigt, mätt i kilowatt (kW), i stället för bara hur mycket el du använder totalt (kWh). Ofta räknas den på medelvärdet av dina högsta timmar under månaden."],
   ["Har alla nätbolag effektavgift?",
-    "Nej. Regeringen stoppade i mars 2026 kravet på att alla elnätsbolag skulle införa effektavgift till 2027. Nu bestämmer varje nätbolag själv. Vissa har effektavgift, andra har tagit bort den eller aldrig infört den. Kontrollera ditt nätbolags prislista."],
+    "Nej. Kravet på att alla elnätsbolag skulle införa effektavgift till 2027 stoppades i mars 2026, och föreskrifterna upphävdes i juni. Nu bestämmer varje nätbolag själv. Vissa har effektavgift, andra har tagit bort den eller aldrig infört den. Kontrollera ditt nätbolags prislista."],
   ["Kan jag byta nätbolag för att slippa effektavgift?",
     "Nej. Elnätet är ett monopol – nätbolaget bestäms av var du bor. Du kan däremot byta elhandelsbolag fritt, men det påverkar inte nätavgiften."],
   ["Hur mycket dyrare blir det att ladda elbilen med effektavgift?",
@@ -1957,7 +1968,7 @@ written.push(page({
     <p>En elbil som laddar med 11 kW är ofta det som drar mest i hela huset. Om laddningen sker samtidigt som spisen, tvättmaskinen och värmen är igång kan toppen – och avgiften – bli betydligt högre.</p>
 
     <h2 id="lage">Läget 2026: alla har inte effektavgift</h2>
-    <p>Tidigare skulle alla elnätsbolag vara tvungna att införa effektavgift senast 2027. I mars 2026 stoppade regeringen det kravet och gav Energimarknadsinspektionen i uppdrag att upphäva föreskrifterna senast den 30 juni 2026 och att lämna ett nytt förslag. Nu bestämmer varje nätbolag själv. Ellevio, ett av de största nätbolagen, tog till exempel bort sin effektavgift för villakunder den 1 juni 2026, medan andra nätbolag har kvar sin.</p>
+    <p>Tidigare skulle alla elnätsbolag vara tvungna att införa effektavgift senast 2027. I mars 2026 stoppade regeringen det kravet, och i juni 2026 <a href="https://ei.se/konsument/el/elnatsavgiften-och-elnatsreglering/effektavgifter" rel="noopener" target="_blank">upphävde Energimarknadsinspektionen föreskrifterna</a>. Effektavgifter är fortfarande tillåtna, så nu bestämmer varje nätbolag själv. Ett förslag till en ny modell ska vara klart senast den 12 april 2027. Ellevio, ett av de största nätbolagen, tog till exempel bort sin effektavgift för villakunder den 1 juni 2026, medan andra nätbolag har kvar sin.</p>
     <p><strong>Så tar du reda på vad som gäller för dig:</strong> titta på din elnätsfaktura eller på ditt nätbolags prislista. Står det &rdquo;effektavgift&rdquo;, &rdquo;effekttariff&rdquo; eller ett pris i kr/kW har du effektavgift.</p>
 
     <h2 id="rakna">Räkna på din laddning</h2>

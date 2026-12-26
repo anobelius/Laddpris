@@ -16,10 +16,12 @@
     return String(t).split(/[\s\/\u2013-]+/).map(norm).filter(Boolean);
   }
   // Årtal i modellnamnet: "(2021–2025)", "(2026)" eller "(från 2025)". null om året inte framgår.
+  // Bilar som fortfarande säljs räknas till och med i år: vad som går att köpa senare vet ingen.
+  var NOW_YEAR = new Date().getFullYear();
   function years(c) {
-    if (c.fran) return [c.fran, c.till || 9999];
+    if (c.fran) return [c.fran, c.till || NOW_YEAR];
     var m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(c.model);
-    return m && [+m[2], m[1] ? 9999 : +(m[3] || m[2])];
+    return m && [+m[2], m[1] ? NOW_YEAR : +(m[3] || m[2])];
   }
   function modelAlias(c) {
     var a = [];
