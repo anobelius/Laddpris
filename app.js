@@ -215,8 +215,9 @@
     return String(t).split(/[\s\/\u2013-]+/).map(norm).filter(Boolean);
   }
   // Årtal i modellnamnet: "(2021–2025)", "(2026)" eller "(från 2025)". null om året inte framgår.
-  function years(model) {
-    var m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(model);
+  function years(c) {
+    if (c.fran) return [c.fran, c.till || 9999];
+    var m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(c.model);
     return m && [+m[2], m[1] ? 9999 : +(m[3] || m[2])];
   }
   var MONO = {Cadillac: 1, Cupra: 1, Dacia: 1, Ferrari: 1, Genesis: 1, Jaecoo: 1, Jeep: 1, Kia: 1, Leapmotor: 1, Lotus: 1, "Lynk & Co": 1, Maserati: 1, Mini: 1, NIO: 1, Nissan: 1, Omoda: 1, Opel: 1, Polestar: 1, Smart: 1, Volkswagen: 1, Volvo: 1, XPeng: 1, Zeekr: 1}; // mörka loggor som ljusas upp i mörkt läge – samma som MONO i scripts/bygg.js
@@ -231,13 +232,17 @@
     if (/ID\.\d/.test(c.model)) a.push(norm(c.model.match(/ID\.\d/)[0]));
     return a;
   }
+  // "från 2026" eller "2019–2024" för bilar utan årtal i namnet.
+  function yearText(c) {
+    return !c.fran ? "" : !c.till ? "från " + c.fran : c.till === c.fran ? String(c.fran) : c.fran + "\u2013" + c.till;
+  }
   var SEARCH = CARS.map(function (c, i) {
     return {
       car: c, i: i,
       brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
       modelWords: words(c.model).concat(modelAlias(c)),
       all: norm(c.brand + c.model),
-      model: norm(c.model), years: years(c.model)
+      model: norm(c.model), years: years(c)
     };
   });
 
@@ -255,12 +260,11 @@
       var score = 0;
       var tokens = s.brandWords.concat(s.modelWords);
       if (qy.length) {
-        if (s.years ? !qy.every(function (y) { return s.years[0] <= +y && +y <= s.years[1]; }) : !qo.length) return;
+        if (!s.years || !qy.every(function (y) { return s.years[0] <= +y && +y <= s.years[1]; })) return;
         var oj = qo.join("");
         if (!qo.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); }) &&
           s.model.indexOf(oj) !== 0 && s.all.indexOf(oj) !== 0) return;
-        // Bilar utan årtal i namnet kommer sist, eftersom året inte framgår.
-        hits.push({ car: s.car, score: s.years ? 5 : 1, i: s.i });
+        hits.push({ car: s.car, score: 2, i: s.i });
         return;
       }
       var allWords = qw.every(function (w) {
@@ -268,12 +272,17 @@
       });
       if (allWords) score = 2;
       if (s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0) score = Math.max(score, 2);
+      var inuti = !score;
       if (!score && qj.length >= 3 && s.all.indexOf(qj) !== -1) score = 1;
       if (!score) return;
       if (s.brandWords.some(function (t) { return t.indexOf(qw[0]) === 0; })) score += 2;
       if (s.car.popular) score += 1;
-      hits.push({ car: s.car, score: score, i: s.i });
+      hits.push({ car: s.car, score: score, i: s.i, start: s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0, inuti: inuti });
     });
+    // "NIO" ska inte ge Junior: träffar mitt i ett ord visas bara när inget annat passar.
+    if (hits.some(function (h) { return !h.inuti; })) hits = hits.filter(function (h) { return !h.inuti; });
+    // "EV 6" ska inte ge EV2 61 kWh: slutar sökningen på en siffra går modellnamnet före.
+    if (qw.length > 1 && /^\d/.test(qw[qw.length - 1]) && hits.some(function (h) { return h.start; })) hits = hits.filter(function (h) { return h.start; });
     hits.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
     return hits.map(function (h) { return h.car; });
   }
@@ -352,7 +361,7 @@
       li.appendChild(name);
       var kwh = document.createElement("span");
       kwh.className = "sug-kwh";
-      kwh.textContent = c.kwh + " kWh";
+      kwh.textContent = (yearText(c) ? yearText(c) + " · " : "") + c.kwh + " kWh";
       li.appendChild(kwh);
       ul.appendChild(li);
     });
@@ -462,12 +471,14 @@
     if (!on) return;
     setCarImg($("hero-car-img"), c);
     a.href = "ladda-" + c.id;
+    a.querySelector(".ai-note").textContent = aiText(c);
     var name = $("hero-car-name"), logo = brandLogo(c.brand);
     name.textContent = c.brand + " " + c.model;
     if (logo) name.prepend(logo);
   }
 
   // Ingen bil vald än: visa en bilkontur. När en bil är vald visas dess bild, om det finns en.
+  function aiText(c) { return "AI-genererad bild" + (c && c.bildAr ? ". Visar " + c.bildAr + "." : ""); }
   function renderPhoto() {
     var fig = $("car-photo");
     if (!fig) return;
@@ -477,6 +488,7 @@
     fig.querySelector(".car-outline").toggleAttribute("hidden", !!id);
     setCarImg($("car-photo-img"), c);
     $("car-photo-ai").hidden = !(c && c.bild);
+    $("car-photo-ai").textContent = aiText(c);
   }
 
   // Startsidan: den valda bilens logga, batteri, förbrukning och räckvidd – samma siffror som på bilens sida.
@@ -639,8 +651,15 @@
     });
   }
 
+  var carTouched = false; // besökaren har använt kalkylatorn på sidan, inte bara öppnat den
   function saveSettings(s) {
     try {
+      // Att bara titta på en annan bils sida byter inte den sparade bilen.
+      var page = document.querySelector("[data-car]");
+      if (page && !carTouched && s.car === page.getAttribute("data-car")) {
+        var had = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+        if (had.car && had.car !== s.car) s = Object.assign({}, s, { car: had.car });
+      }
       // Elområdessidorna (elpris-se1 m.fl.) ändrar inte det sparade elområdet.
       if (document.querySelector("[data-area]")) {
         var old = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
@@ -913,7 +932,7 @@
     var parts = [], shown = findCar(s.car) && ($("car-facts") || document.querySelector("[data-car]"));
     if (!document.querySelector("[data-area]")) parts.push(s.area || "Välj elområde");
     if (!shown) parts.push(s.car === "custom" ? "Annan bil, " + num(s.battery) + "\u00a0kWh" : carLabel(s.car).replace(/ \(\d{4}[^)]*\)$/, ""));
-    parts.push(s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", num(s.powerRaw) + "\u00a0kW");
+    parts.push(s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", num(s.powerRaw) + "\u00a0kW" + (findCar(s.car) && !s.dcActive && s.power < s.powerRaw ? " (bilen tar " + num(s.power) + ")" : ""));
     if (s.contract === "fixed") parts.push("Fast pris" + (s.contractFixed != null ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : ""));
     if (s.contract === "month") parts.push("Månadspris");
     if (s.ready) parts.push("Klar " + s.ready);
@@ -1486,6 +1505,11 @@
 
   // Delning av resultatet: Dela (mobilens delningsmeny), WhatsApp, Facebook, e-post och kopiera.
   var share = { text: "", url: "https://www.elladda.nu/" };
+  // "i natt 27 december kl. 02:00 i SE3": den som får texten läser den kanske en annan dag och i ett annat område.
+  function shareWhen(d, today, area) {
+    var w = dayWord(d, today);
+    return (/^\d/.test(w) ? "" : w + " ") + d.toLocaleDateString("sv-SE", { timeZone: TZ, day: "numeric", month: "long" }) + " kl. " + hm(d) + (area ? " i " + area : "");
+  }
   // unsure: nattens priser saknas eller klartiden hinns inte – då påstås inte att "nu" är billigast.
   function updateShare(s, run, data, now, nowRun, unsure) {
     var car = findCar(s.car);
@@ -1503,7 +1527,7 @@
       // Det lönar sig att vänta: visa skillnaden, det är den som väcker nyfikenhet.
       share.text = "Visste du att samma laddning kan kosta " + pct + " % mindre om du väntar? ⚡ " +
         (car ? "Min " + name : "Min elbil") + ": " + k(nowRun.cost) + " nu, " + k(run.cost) + " " +
-        dayWord(run.start, data.today) + " kl. " + hm(run.start) + " 🔋 Se vad din bil kostar att ladda på Elladda.nu:";
+        shareWhen(run.start, data.today, s.area) + " 🔋 Se vad din bil kostar att ladda på Elladda.nu:";
     } else if (run && !later && unsure) {
       share.text = "Att ladda " + mine + " från " + s.from + " till " + s.to + " % kostar " + k(run.cost) +
         " just nu ⚡ Se vad din bil kostar att ladda på Elladda.nu:";
@@ -1512,7 +1536,7 @@
         ". Se när det är billigast för din elbil på Elladda.nu:";
     } else if (run) {
       share.text = "Att ladda " + mine + " från " + s.from + " till " + s.to + " % kostar " + k(run.cost) + " " +
-        dayWord(run.start, data.today) + " kl. " + hm(run.start) + " ⚡ Se vad din bil kostar att ladda på Elladda.nu:";
+        shareWhen(run.start, data.today, s.area) + " ⚡ Se vad din bil kostar att ladda på Elladda.nu:";
     } else {
       share.text = "Se när det är billigast att ladda elbilen idag och i natt ⚡ Gratis på Elladda.nu:";
     }
@@ -1644,6 +1668,7 @@
     h.textContent = neg ? "Minuspris på elen!" : "Nästan gratis el!";
     // Under 1 öre visas en värdesiffra (−0,3), så att det inte står "lägst −0 öre".
     var lowest = Math.abs(run.min) < 0.95 ? run.min.toLocaleString("sv-SE", { maximumSignificantDigits: 1 })
+      : run.min > CHEAP_ORE - 0.5 ? (Math.floor(run.min * 10 + 1e-6) / 10).toLocaleString("sv-SE") // 4,8 och inte "lägst 5" under gränsen 5
       : Math.round(run.min).toLocaleString("sv-SE");
     var txt = " " + when.charAt(0).toUpperCase() + when.slice(1) + " är elpriset " +
       (neg ? (run.max < 0 ? "" : "nära eller ") + "under noll (lägst " + lowest + " öre/kWh)" : "under " + CHEAP_ORE + " öre/kWh (lägst " + lowest + " öre)") +
@@ -1746,7 +1771,7 @@
 
     var monthKwh = s.milPerMonth * s.kwhPerMil * useFactor(s) / lossFactor(s);
     // Helst de senaste 30 dygnens riktiga priser; annars dagens priser tills de är hämtade.
-    var st = contractStats(loadLast30(s.area, data.today), monthKwh / 30, s.power);
+    var st = contractStats(loadLast30(s.area, data.today), (monthKwh || 125 * s.kwhPerMil / lossFactor(s)) / 30, s.power);
     if (st) { smart = st.smart * 1.25; avg = st.avg * 1.25; }
     renderPerMil(slots, s, smartToday, best, energy, st, data);
     var mine = s.contract === "fixed" ? 2 : s.contract === "month" ? 1 : 0;
@@ -1757,7 +1782,7 @@
         price: fixedOre != null ? fixedOre / 100 : null }
     ];
     rows[mine].mine = true;
-    rows.forEach(function (r) { r.month = r.price == null || !monthKwh ? null : (r.price + s.fees / 100) * monthKwh; });
+    rows.forEach(function (r) { r.month = r.price == null ? null : (r.price + s.fees / 100) * monthKwh; });
     var valid = rows.filter(function (r) { return r.month != null; });
     var maxMonth = Math.max.apply(null, valid.map(function (r) { return Math.max(r.month, 0); }).concat([1]));
     var cheapest = valid.slice().sort(function (a, b) { return a.month - b.month; })[0];
@@ -1768,7 +1793,7 @@
       var li = document.createElement("li");
       // Rutan markerar avtalet du valt under Elavtal; det billigaste får bara etiketten "Billigast"
       // och grön stapel – annars ser ett billigare avtal ut att vara valt.
-      var isCheapest = r === cheapest && valid.length > 1;
+      var isCheapest = r === cheapest && valid.length > 1 && monthKwh > 0;
       li.className = (r.mine ? "mine" : "") + (isCheapest ? " cheapest" : "");
       var top = document.createElement("div");
       top.className = "cmp-top";
@@ -1801,7 +1826,7 @@
       }
       var bar = document.createElement("div");
       bar.className = "cmp-bar";
-      bar.hidden = r.month == null;
+      bar.hidden = r.month == null || !monthKwh;
       var fill = document.createElement("i");
       fill.style.width = r.month == null ? "0" : Math.max(2, Math.max(r.month, 0) / maxMonth * 100) + "%";
       bar.appendChild(fill);
@@ -2089,6 +2114,7 @@
   });
   form.addEventListener("input", function (e) {
     if (e.target.id === "car-search") { openSuggest(); return; }
+    if (e.isTrusted && e.target.name !== "area") carTouched = true;
     // På en elområdessida öppnar ett annat elområde det områdets sida.
     if (pageArea && e.target.name === "area" && e.target.value !== pageArea.getAttribute("data-area")) {
       location.href = "elpris-" + e.target.value.toLowerCase();
@@ -2123,7 +2149,7 @@
       var pr = form.querySelector('input[name="area"][value="' + pageArea.getAttribute("data-area") + '"]');
       if (pr) pr.checked = true;
     }
-    if (pageCar && findCar(pageCar.getAttribute("data-car")) && !(fromStorage && $("car").value)) $("car").value = pageCar.getAttribute("data-car");
+    if (pageCar && findCar(pageCar.getAttribute("data-car")) && !(fromStorage && carTouched && $("car").value)) $("car").value = pageCar.getAttribute("data-car");
     showChosen();
     $("car-search-status").textContent = "";
     // Låt fälten uppdatera sina reglage, markeringar och följdfält, utan att byta sida eller område.

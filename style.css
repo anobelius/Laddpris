@@ -1432,6 +1432,7 @@ html[data-theme="dark"] .summary-lead strong { color: var(--brand); }
 html[data-theme="dark"] .ls-map { background: #2a2a2c; }
 .lb-dc th { padding-top: 22px; }
 .ls-map-off p { margin: 0; }
+.ls-utan-karta .ls-onmap { display: none; }
 .ls-map-off .btn { width: auto; }
 .ls-map-off { display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; padding: 24px; text-align: center; color: var(--muted); }
 .ls-tools { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }

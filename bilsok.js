@@ -16,8 +16,9 @@
     return String(t).split(/[\s\/\u2013-]+/).map(norm).filter(Boolean);
   }
   // Årtal i modellnamnet: "(2021–2025)", "(2026)" eller "(från 2025)". null om året inte framgår.
-  function years(model) {
-    var m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(model);
+  function years(c) {
+    if (c.fran) return [c.fran, c.till || 9999];
+    var m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(c.model);
     return m && [+m[2], m[1] ? 9999 : +(m[3] || m[2])];
   }
   function modelAlias(c) {
@@ -28,13 +29,17 @@
     if (/ID\.\d/.test(c.model)) a.push(norm(c.model.match(/ID\.\d/)[0]));
     return a;
   }
+  // "från 2026" eller "2019–2024" för bilar utan årtal i namnet.
+  function yearText(c) {
+    return !c.fran ? "" : !c.till ? "från " + c.fran : c.till === c.fran ? String(c.fran) : c.fran + "\u2013" + c.till;
+  }
   var SEARCH = CARS.map(function (c, i) {
     return {
       car: c, i: i,
       brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
       modelWords: words(c.model).concat(modelAlias(c)),
       all: norm(c.brand + c.model),
-      model: norm(c.model), years: years(c.model)
+      model: norm(c.model), years: years(c)
     };
   });
   function suggest(q) {
@@ -49,28 +54,31 @@
       var score = 0;
       var tokens = s.brandWords.concat(s.modelWords);
       if (qy.length) {
-        if (s.years ? !qy.every(function (y) { return s.years[0] <= +y && +y <= s.years[1]; }) : !qo.length) return;
+        if (!s.years || !qy.every(function (y) { return s.years[0] <= +y && +y <= s.years[1]; })) return;
         var oj = qo.join("");
         if (!qo.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); }) &&
           s.model.indexOf(oj) !== 0 && s.all.indexOf(oj) !== 0) return;
-        // Bilar utan årtal i namnet kommer sist, eftersom året inte framgår.
-        hits.push({ car: s.car, score: s.years ? 5 : 1, i: s.i });
+        hits.push({ car: s.car, score: 2, i: s.i });
         return;
       }
       if (qw.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); })) score = 2;
       if (s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0) score = Math.max(score, 2);
+      var inuti = !score;
       if (!score && qj.length >= 3 && s.all.indexOf(qj) !== -1) score = 1;
       if (!score) return;
       if (s.brandWords.some(function (t) { return t.indexOf(qw[0]) === 0; })) score += 2;
       if (s.car.popular) score += 1;
-      hits.push({ car: s.car, score: score, i: s.i });
+      hits.push({ car: s.car, score: score, i: s.i, start: s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0, inuti: inuti });
     });
+    // "NIO" ska inte ge Junior: träffar mitt i ett ord visas bara när inget annat passar.
+    if (hits.some(function (h) { return !h.inuti; })) hits = hits.filter(function (h) { return !h.inuti; });
+    // "EV 6" ska inte ge EV2 61 kWh: slutar sökningen på en siffra går modellnamnet före.
+    if (qw.length > 1 && /^\d/.test(qw[qw.length - 1]) && hits.some(function (h) { return h.start; })) hits = hits.filter(function (h) { return h.start; });
     hits.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
     return hits.map(function (h) { return h.car; });
   }
   // Alla bilar som matchar sökningen, eller null om den är tom. Används av listan på bilar.html.
   window.voltladdFindCars = function (q) { return words(q).length ? suggest(q) : null; };
-  window.voltladdHasYear = function (c) { return !!years(c.model); };
   function label(id) {
     for (var i = 0; i < CARS.length; i++) if (CARS[i].id === id) return CARS[i].brand + " " + CARS[i].model;
     return "";
@@ -167,7 +175,7 @@
         name.textContent = c.brand + " " + c.model;
         var kwh = document.createElement("span");
         kwh.className = "sug-kwh";
-        kwh.textContent = c.kwh + " kWh";
+        kwh.textContent = (yearText(c) ? yearText(c) + " · " : "") + c.kwh + " kWh";
         li.append(name, kwh);
         ul.appendChild(li);
       });
