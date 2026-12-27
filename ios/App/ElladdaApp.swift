@@ -5,7 +5,14 @@ import WidgetKit
 struct ElladdaApp: App {
     @State private var model = AppModel()
     var body: some Scene {
-        WindowGroup { RootView().environment(model).tint(.brand) }
+        WindowGroup {
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "flik") == "widgetar" { WidgetGallery().environment(model) }
+            else { RootView().environment(model).tint(.brand) }
+            #else
+            RootView().environment(model).tint(.brand)
+            #endif
+        }
     }
 }
 
@@ -24,6 +31,7 @@ final class AppModel {
     var prices: Prices?
     var failed = false
     var tab: Tab = .charge
+    let reminder = Reminder()
     @ObservationIgnored private var widgets: Task<Void, Never>?
 
     enum Tab: String { case charge = "ladda", price = "elpris", map = "karta", cars = "bilar", settings = "installningar" }
@@ -85,3 +93,36 @@ struct RootView: View {
         }
     }
 }
+
+#if DEBUG
+/// Widgetarna i sina riktiga storlekar, för skärmbilderna i GitHub Actions.
+private struct WidgetGallery: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let now = Date()
+        ScrollView {
+            if let p = model.prices, let car = model.car {
+                let charge = ChargeEntry(date: now, car: car.name, advice: Advice(model.settings, car: car, prices: p, month: nil, now: now), note: "20–80 %")
+                let price = PriceEntry(date: now, area: .SE3, prices: PriceHours(p, now: now))
+                VStack(spacing: 16) {
+                    HStack(spacing: 16) { box(170, 170) { ChargeWidgetView(entry: charge, family: .systemSmall) }; box(170, 170) { PriceWidgetView(entry: price, family: .systemSmall) } }
+                    box(364, 170) { PriceWidgetView(entry: price, family: .systemMedium) }
+                    box(364, 170) { ChargeWidgetView(entry: charge, family: .systemMedium) }
+                    HStack(spacing: 12) {
+                        ChargeWidgetView(entry: charge, family: .accessoryRectangular).frame(width: 160, height: 72)
+                        PriceWidgetView(entry: price, family: .accessoryRectangular).frame(width: 130, height: 72)
+                        PriceWidgetView(entry: price, family: .accessoryCircular).frame(width: 58, height: 58)
+                    }
+                    Text(charge.advice!.spoken(car: car)).font(.footnote)
+                    Text(price.prices!.spoken(now: now, area: .SE3)).font(.footnote)
+                }
+                .padding(.horizontal, 12).padding(.top, 20)
+            }
+        }
+        .frame(maxWidth: .infinity).background(Color(.systemGray4)).task { await model.refresh() }
+    }
+    private func box(_ w: CGFloat, _ h: CGFloat, @ViewBuilder _ content: () -> some View) -> some View {
+        content().padding(16).frame(width: w, height: h).background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24, style: .continuous))
+    }
+}
+#endif

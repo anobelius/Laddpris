@@ -85,6 +85,7 @@ struct ChargeView: View {
                     .animation(.snappy, value: best.cost)
                     Text(details(c, best, span, nowRun, prices, now).replacingOccurrences(of: "kl. ", with: "kl.\u{a0}")).font(.subheadline).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    ReminderRow(best: best, car: car, now: now)
                 } else {
                     Text("Elpriserna räcker inte hela laddningen").font(.title3.weight(.semibold))
                     Text("Den tar ca \(Fmt.duration(c.hours))." + (prices.hasTomorrow ? "" : " Morgondagens priser kommer vanligtvis runt kl. 13."))
