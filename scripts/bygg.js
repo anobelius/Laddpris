@@ -133,13 +133,37 @@ const aiNote = (c) => c.andra ? AI_NOTE.replace("genererad bild</", `genererade 
 const carAlt = (c) => esc(`${carName(c)}`) + (c.bildAr ? ` (bilden visar ${esc(c.bildAr)})` : "");
 // Åren bilen gick att beställa i Europa, för bilar utan årtal i modellnamnet: "från 2021" eller "2021–2025".
 const period = (c) => !c.fran ? "" : c.fran > new Date().getFullYear() ? `väntas ${c.fran}` : !c.till ? `från ${c.fran}` : c.till === c.fran ? `${c.fran}` : `${c.fran}–${c.till}`;
+// Åren varje annat utseende gäller: "Före 2023" → [0, 2022] och "Från 2021" → [2021, 9999].
+const lookYears = (when) => {
+  const m = /^(Före|Från) (20\d\d)$/.exec(when);
+  if (!m) throw new Error(`Okänt årtal för bilden: ${when}`);
+  return m[1] === "Före" ? [0, m[2] - 1] : [+m[2], 9999];
+};
+// Kommer man från en sökning med årtal (ladda-…#2022) byter den stora och den lilla bilden plats om den lilla är från det året.
+const LOOK_SCRIPT = `
+      <script>
+      (function () {
+        var m = /^#(20\\d\\d)$/.exec(location.hash), big = document.querySelector("#bil-svep .car-img");
+        if (!m || !big) return;
+        document.querySelectorAll(".car-looks li").forEach(function (li) {
+          if (+m[1] < +li.getAttribute("data-fran") || +m[1] > +li.getAttribute("data-till")) return;
+          var img = li.querySelector("img"), txt = li.querySelector("small"), note = document.querySelector(".intro-car .ai-note");
+          var nu = /modellen (.+)\\.$/.exec(note.textContent)[1], ny = txt.textContent.toLowerCase(), namn = big.alt.replace(/ \\(bilden.*$/, "");
+          var src = big.getAttribute("src");
+          big.src = img.getAttribute("src"); img.src = src;
+          big.alt = namn + " (bilden visar modellen " + ny + ")"; img.alt = namn + ", " + nu;
+          txt.textContent = nu.charAt(0).toUpperCase() + nu.slice(1);
+          note.textContent = note.textContent.replace("modellen " + nu, "modellen " + ny);
+        });
+      })();
+      </script>`.replace(/\\\\/g, "\\");
 // andra i cars.js: samma bil med ett annat utseende, som en liten bild med årtal under den stora.
 const otherLooks = (c) => !c.andra ? "" : `
       <ul class="car-looks" aria-label="Andra utseenden">${c.andra.map(([when, bild]) => {
   const f = `bilder/${bild}.webp`;
   if (!fs.existsSync(path.join(ROOT, f))) throw new Error(`Bilden ${f} saknas (${c.id})`);
-  return `<li><img src="${f}" width="600" height="250" alt="${esc(`${carName(c)}, ${when.toLowerCase()}`)}" loading="lazy"><small>${when}</small></li>`;
-}).join("")}</ul>`;
+  return `<li data-fran="${lookYears(when)[0]}" data-till="${lookYears(when)[1]}"><img src="${f}" width="600" height="250" alt="${esc(`${carName(c)}, ${when.toLowerCase()}`)}" loading="lazy"><small>${when}</small></li>`;
+}).join("")}</ul>${LOOK_SCRIPT}`;
 const AI_NOTES = `<p class="ai-note">Bilderna är AI-genererade.</p>`;
 // Bilbilder i bilder/ (från användaren), angivna med "bild" i cars.js. Bygget stannar om en fil saknas.
 const carImg = (c, small, attrs) => {
@@ -1130,7 +1154,7 @@ written.push(page({
         <summary><span class="brand-mark">${brandTag(b)}</span><h3>${b}</h3><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
         ${AI_NOTES}` : ""}
         <ul>
-          ${cars.map((c) => `<li data-id="${c.id}"><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.bildAr ? `Bilden visar ${esc(c.bildAr)}<br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
+          ${cars.map((c) => `<li data-id="${c.id}"${c.andra ? ` data-looks="${esc(JSON.stringify(c.andra.map(([when, bild]) => [...lookYears(when), bild, "modellen " + when.toLowerCase()])))}"` : ""}><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.bildAr ? `Bilden visar <span class="bild-ar">${esc(c.bildAr)}</span><br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
         </ul>
       </details>`;
       }).join("\n      ")}
@@ -1168,6 +1192,11 @@ written.push(page({
         history.replaceState(null, "", open ? "#" + d.id : location.pathname + location.search);
       });
     });
+    // Bilar som sålts med flera utseenden (data-looks: från år, till år, bild, text).
+    var looks = Array.prototype.map.call(document.querySelectorAll("li[data-looks]"), function (li) {
+      var a = li.querySelector("a"), img = li.querySelector("img"), ar = li.querySelector(".bild-ar");
+      return { alla: JSON.parse(li.getAttribute("data-looks")), a: a, href: a.getAttribute("href"), img: img, src: img.getAttribute("src"), ar: ar, text: ar.textContent };
+    });
     function fromHash() {
       var d = document.getElementById(location.hash.slice(1));
       if (!d || brands.indexOf(d) < 0) return;
@@ -1188,6 +1217,15 @@ written.push(page({
         d.querySelector(".brand-count").textContent = bilar(k);
       });
       if (!hits) before = null;
+      // Ett sökt årtal visar bilen som den såg ut då, här och på bilens sida.
+      var y = (input.value.match(/\\b20(1[1-9]|2\\d)\\b/g) || []).slice(-1)[0];
+      looks.forEach(function (x) {
+        var l = y && x.alla.filter(function (v) { return v[0] <= +y && +y <= v[1]; })[0];
+        var src = l ? "bilder/" + l[2] + "-liten.webp" : x.src;
+        if (x.img.getAttribute("src") !== src) x.img.src = src;
+        x.ar.textContent = l ? l[3] : x.text;
+        x.a.setAttribute("href", x.href + (l ? "#" + y : ""));
+      });
       status.textContent = hits ? (n ? bilar(n) + (/\\b20(1[1-9]|2\\d)\\b/.test(input.value) ? " som gick att köpa då" : "") : "Ingen bil matchar – prova bara märket eller modellen, utan årtal.") : "";
       document.querySelectorAll(".brand-group").forEach(function (g) {
         g.hidden = !g.querySelector(".brand:not([hidden])");
@@ -2359,17 +2397,20 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>${NAME} är gratis att använda. För att täcka kostnaderna innehåller sajten annonslänkar, till exempel till tjänster där du kan jämföra elavtal. Om du klickar på en sådan länk och tecknar ett avtal kan ${NAME} få provision från företaget. Det kostar inget extra för dig.</p>
     <p>Annonslänkar är alltid märkta med <strong>&rdquo;Annonslänk&rdquo;</strong>. Provisionen påverkar inte hur elpriserna eller laddkostnaderna räknas ut.</p>
 
-` : ""}    <h2>Integritet</h2>
+` : ""}    <h2 id="integritet">Integritet</h2>
+    <p>Ansvarig för ${NAME} och för hur personuppgifter behandlas här är <strong>Alfred Nobelius</strong>. Mejla <a href="mailto:info@elladda.nu">info@elladda.nu</a> om du har frågor.</p>
     <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bilar, laddnivåer, körsträcka, elavtal, priser du fyllt i, ljust eller mörkt läge och att du har sett att bilen går att svepa) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten. De skickas inte till oss, används inte för statistik eller reklam och ligger kvar tills du tar bort dem här nedanför eller rensar webbläsaren.</p>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
-    <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
+    <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server. Sajten ligger hos <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" rel="noopener" target="_blank">GitHub Pages</a>, som loggar besökarens IP-adress av säkerhetsskäl.</p>
+    <p>Mejlar du används din e-postadress och det du skriver bara för att svara dig och rätta fel. Du kan när som helst be att få veta vilka uppgifter som finns om dig, få dem rättade eller raderade eller invända mot hur de används. Är du inte nöjd kan du klaga hos <a href="https://www.imy.se" rel="noopener" target="_blank">Integritetsskyddsmyndigheten</a>.</p>
     <p>Kartan över elområdena bygger på fri kartdata från <a href="https://www.naturalearthdata.com" rel="noopener" target="_blank">Natural Earth</a>, med gränserna för elområdena från <a href="https://github.com/EnergieID/entsoe-py" rel="noopener" target="_blank">entsoe-py</a> (<a href="scripts/elomraden-LICENSE.txt">MIT-licens</a>). Gränserna är förenklade.</p>
     <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från <a href="https://openfreemap.org" rel="noopener" target="_blank">OpenFreeMap</a> (© <a href="https://openmaptiles.org" rel="noopener" target="_blank">OpenMapTiles</a>, kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap: <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a>, licens <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL</a>. Uttaget som sidan använder, där bara stationer i Sverige och de viktigaste uppgifterna är med, finns <a href="data/laddstationer.json">här som fil</a> under samma licens.</p>
     <p>Väljer du att visa din position räknas avstånden ut i din webbläsare, och den exakta positionen skickas inte vidare. Kartbilderna för området du tittar på hämtas däremot från OpenFreeMap, som därför kan se ungefär var på kartan du är. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim) när du trycker på Sök. Skriv en ort eller en allmän plats, inte din hemadress.</p>
     <p>I kalkylatorn kan du räkna med temperaturen där du är. Trycker du på den knappen skickas din position, avrundad till ungefär en kilometer, till SMHI för att hämta temperaturen. Positionen sparas inte, bara temperaturen, i din webbläsare. Har du redan tillåtit platsåtkomst uppdateras en äldre temperatur när du öppnar kalkylatorn igen. Väderdata: <a href="https://www.smhi.se/data" rel="noopener" target="_blank">SMHI</a>, licens <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" rel="noopener" target="_blank">CC BY 4.0</a>. Temperaturen är avrundad till hela grader.</p>
 
     <h2 id="kontakt">Kontakt</h2>
+    <p>Bakom ${NAME} står Alfred Nobelius.</p>
     <p>Har du frågor, hittat ett fel eller saknar en bil? Mejla <a href="mailto:info@elladda.nu">info@elladda.nu</a>.</p>
 
     <h2>Ansvar</h2>
