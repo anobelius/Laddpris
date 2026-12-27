@@ -187,7 +187,7 @@
       }
       var o = document.createElement("option");
       o.value = c.id;
-      o.textContent = c.brand + " " + c.model + " – " + num(c.kwh, 1) + " kWh";
+      o.textContent = window.voltladdName(c) + " – " + num(c.kwh, 1) + " kWh";
       groups[c.brand].appendChild(o);
     });
     // Förstagångsbesök: ingen bil vald förrän besökaren väljer sin egen.
@@ -233,6 +233,8 @@
     if (/ID\.\d/.test(c.model)) a.push(norm(c.model.match(/ID\.\d/)[0]));
     return a;
   }
+  // Det som inte står i rubriken: "från 2026", "2021–2024" eller "från 2025 · 95 hk".
+  function extraText(c) { return [yearText(c), window.voltladdExtra(c)].filter(Boolean).join(" · "); }
   // "från 2026" eller "2019–2024" för bilar utan årtal i namnet.
   function yearText(c) {
     return !c.fran ? "" : c.fran > NOW_YEAR ? "väntas " + c.fran : !c.till ? "från " + c.fran : c.till === c.fran ? String(c.fran) : c.fran + "\u2013" + c.till;
@@ -311,7 +313,7 @@
   function carLabel(id) {
     if (id === "custom") return "Annan bil";
     var c = findCar(id);
-    return c ? c.brand + " " + c.model : "";
+    return c ? window.voltladdName(c) : "";
   }
   function showChosen() {
     var input = $("car-search");
@@ -358,7 +360,7 @@
       if (img) li.appendChild(img);
       var name = document.createElement("span");
       name.className = "sug-name";
-      name.textContent = c.brand + " " + c.model;
+      name.textContent = window.voltladdName(c);
       if (c.drift) name.append(Object.assign(document.createElement("small"), { textContent: c.drift }));
       li.appendChild(name);
       var kwh = document.createElement("span");
@@ -1017,7 +1019,7 @@
       if (!ready) {
         ready = true;
         sel.add(new Option("", ""));
-        CARS.forEach(function (c) { sel.add(new Option(c.brand + " " + c.model, c.id)); });
+        CARS.forEach(function (c) { sel.add(new Option(window.voltladdName(c), c.id)); });
         window.voltladdCarSearch("car2");
       }
       twoPick = true;
@@ -1060,8 +1062,9 @@
     a.href = "ladda-" + c.id;
     a.querySelector(".ai-note").textContent = aiText(c);
     var name = $("hero-car-name"), logo = brandLogo(c.brand);
-    name.textContent = c.brand + " " + c.model;
+    name.textContent = window.voltladdName(c, true);
     if (logo) name.prepend(logo);
+    $("hero-car-years").textContent = extraText(c);
   }
 
   // Ingen bil vald än: visa en bilkontur. När en bil är vald visas dess bild, om det finns en.
@@ -1110,7 +1113,8 @@
     var logo = brandLogo(c.brand);
     $("car-facts-logo").textContent = "";
     if (logo) $("car-facts-logo").appendChild(logo);
-    $("car-facts-name").textContent = c.brand + " " + c.model;
+    $("car-facts-name").textContent = window.voltladdName(c, true);
+    $("car-facts-years").textContent = extraText(c);
     setUnit($("car-facts-kwh"), num(c.kwh), "kWh");
     $("car-facts-name").href = "ladda-" + c.id;
   }
@@ -1784,7 +1788,7 @@
         capEl.hidden = false;
         var capD = document.createElement("strong");
         if (capCar) {
-          capD.textContent = capCar.brand + " " + capCar.model + " snabbladdar i snitt med ca " + num(s.power, 0) + "\u00a0kW.";
+          capD.textContent = window.voltladdName(capCar) + " snabbladdar i snitt med ca " + num(s.power, 0) + "\u00a0kW.";
           capEl.append(capD, " Det motsvarar ca " + capCar.dc + " min från 10 till 80 %, även om laddaren ger " + num(s.powerRaw) +
             "\u00a0kW, eftersom effekten avtar under laddningen. Över 80 % och i kyla tar det längre tid." +
             (capCar.dcVal ? " Det gäller bara om bilen har CCS-uttag, som var tillval." : "") +
@@ -1796,19 +1800,19 @@
       }
       if (capCar && !capCar.dc && s.powerSel === "custom" && s.powerDc) {
         capEl.hidden = false;
-        capEl.append(capCar.brand + " " + capCar.model + " kan inte ladda med likström, så vi räknar med växelström. ");
+        capEl.append(window.voltladdName(capCar) + " kan inte ladda med likström, så vi räknar med växelström. ");
       }
       if (limited) {
         var capB = document.createElement("strong");
         if (capCar.fas === 1) {
           // Enfasbilar tar bara en av laddboxens tre faser.
-          capB.textContent = capCar.brand + " " + capCar.model + " laddar bara på en fas.";
+          capB.textContent = window.voltladdName(capCar) + " laddar bara på en fas.";
           capEl.append(capB, " Med " + num(s.powerRaw) + "\u00a0kW blir det därför " + num(s.power) + "\u00a0kW.");
         } else if (capCar.fas === 2 && !capCar.enfas && s.powerRaw <= 7.4) {
-          capB.textContent = capCar.brand + " " + capCar.model + " laddar på två faser.";
+          capB.textContent = window.voltladdName(capCar) + " laddar på två faser.";
           capEl.append(capB, " Med en 1-fasladdbox på " + num(s.powerRaw) + "\u00a0kW blir det därför högst " + num(s.power) + "\u00a0kW.");
         } else {
-          capB.textContent = capCar.brand + " " + capCar.model + " laddar högst " + num(s.power) + "\u00a0kW hemma.";
+          capB.textContent = window.voltladdName(capCar) + " laddar högst " + num(s.power) + "\u00a0kW hemma.";
           capEl.append(capB, " Med " + num(s.powerRaw) + "\u00a0kW blir laddtiden densamma som med " + num(s.power) +
             "\u00a0kW, eftersom bilens inbyggda laddare sätter taket.");
         }
@@ -2316,7 +2320,7 @@
   // unsure: nattens priser saknas eller klartiden hinns inte – då påstås inte att "nu" är billigast.
   function updateShare(s, run, data, now, nowRun, unsure) {
     var car = findCar(s.car);
-    var name = car ? car.brand + " " + car.model : "min elbil";
+    var name = car ? window.voltladdName(car) : "min elbil";
     var mine = car ? "min " + name : name;
     var k = function (v) { return kr(v).replace(/\u00a0/g, " "); };
     // Länken öppnar samma beräkning. Facebook tar inte med det som står efter #, så där länkas bilens sida.

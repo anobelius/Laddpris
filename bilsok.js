@@ -82,7 +82,7 @@
   // Alla bilar som matchar sökningen, eller null om den är tom. Används av listan på bilar.html.
   window.voltladdFindCars = function (q) { return words(q).length ? suggest(q) : null; };
   function label(id) {
-    for (var i = 0; i < CARS.length; i++) if (CARS[i].id === id) return CARS[i].brand + " " + CARS[i].model;
+    for (var i = 0; i < CARS.length; i++) if (CARS[i].id === id) return window.voltladdName(CARS[i]);
     return "";
   }
 
@@ -174,7 +174,7 @@
         }
         var name = document.createElement("span");
         name.className = "sug-name";
-        name.textContent = c.brand + " " + c.model;
+        name.textContent = window.voltladdName(c);
         if (c.drift) name.append(Object.assign(document.createElement("small"), { textContent: c.drift }));
         var kwh = document.createElement("span");
         kwh.className = "sug-kwh";

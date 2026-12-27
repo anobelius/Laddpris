@@ -22,7 +22,7 @@
     }
     var o = document.createElement("option");
     o.value = c.id;
-    o.textContent = c.brand + " " + c.model + " – " + c.kwh.toLocaleString("sv-SE") + " kWh";
+    o.textContent = window.voltladdName(c) + " – " + c.kwh.toLocaleString("sv-SE") + " kWh";
     groups[c.brand].appendChild(o);
   });
   // Ingen förvald bil: besökaren väljer sin egen. Valet sparas och gäller på alla sidor.
@@ -90,9 +90,9 @@
       body.appendChild(tr);
     });
     $("lb-note").textContent = "20–80 % motsvarar ungefär " + Math.round(energy) + " kWh från elnätet för " +
-      car.brand + " " + car.model + ", inklusive laddförluster. 4 mil per dag ≈ " +
+      window.voltladdName(car) + ", inklusive laddförluster. 4 mil per dag ≈ " +
       daily.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) +
-      " kWh. " + car.brand + " " + car.model + " laddar med högst " + car.ac.toLocaleString("sv-SE") + " kW växelström" +
+      " kWh. " + window.voltladdName(car) + " laddar med högst " + car.ac.toLocaleString("sv-SE") + " kW växelström" +
       (car.fas === 1 ? " på en fas, så en 3-fasladdbox ger bara en fas av effekten."
         : car.enfas ? ", på två faser eller på en fas med 32 A."
         : car.fas === 2 ? " på två faser, så en 1-fasladdbox ger högst " + (car.ac / 2).toLocaleString("sv-SE") + " kW."

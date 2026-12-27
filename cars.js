@@ -559,6 +559,13 @@ window.voltladdLevel = function (level) {
 };
 /* Förbrukningen i vinterläget w jämfört med årssnittet för en bil. */
 window.voltladdUse = function (w, car) { return !w ? 1 : car && car.vp === 0 ? w.useNoHp : w.use; };
+/* Bilens namn. "MG MG5" blir "MG5". Med kort: utan parentesen sist, för rubriker där årtalen står bredvid. */
+window.voltladdName = function (c, kort) {
+  var n = c.model.indexOf(c.brand) === 0 ? c.model : c.brand + " " + c.model;
+  return kort ? n.replace(/ \([^)]*\)$/, "") : n;
+};
+/* Det som rubriken utelämnar: "2021–2024", "75 kWh" eller "". */
+window.voltladdExtra = function (c) { return (/ \(([^)]*)\)$/.exec(c.model) || ["", ""])[1]; };
 /* Vinterläget som besökaren valt i kalkylatorn på startsidan, eller null. Används av guidernas räknare. */
 window.voltladdWinter = function () {
   try {

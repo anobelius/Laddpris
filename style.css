@@ -818,6 +818,8 @@ html[data-theme="dark"] :is(.calc-photo, .brand) .ai-note { color: #86868b; }
 .hero-car .car-img { margin: 10px auto 0; }
 #hero-car-name { margin-top: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
 #hero-car-name .brand-logo { flex: none; height: 1.8em; margin: 0; }
+#hero-car-years { display: block; margin-top: 2px; text-align: center; }
+:is(#car-facts-years, #hero-car-years) { color: var(--muted); font-size: .85rem; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
 .hero-car:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 16px; }
 @media (prefers-reduced-motion: no-preference) {
   .hero-car:not([hidden]) .car-img { animation: bil-in .8s cubic-bezier(.2, .8, .2, 1) both; }

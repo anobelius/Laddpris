@@ -66,7 +66,7 @@ const ver = (f) => f + "?v=" + require("crypto").createHash("md5").update(fs.rea
 const CARS = carSandbox.window.VOLTLADD_CARS;
 const WINTER = carSandbox.window.VOLTLADD_WINTER;
 const POPULAR = CARS.filter((c) => c.popular);
-const carName = (c) => `${c.brand} ${c.model}`;
+const carName = carSandbox.window.voltladdName; // carName(c, true) är utan årtal, för rubriker
 const carFile = (c) => `ladda-${c.id}.html`;
 const TOP_BRANDS = ["Volvo", "Volkswagen", "Kia", "Polestar", "Tesla", "BMW"];
 const OTHER_BRANDS = [...new Set(CARS.map((c) => c.brand))].filter((b) => !TOP_BRANDS.includes(b)).sort((a, b) => a.localeCompare(b, "sv"));
@@ -76,7 +76,7 @@ const swipeNav = (c) => {
   const n = SWIPE_ORDER.length, at = SWIPE_ORDER.indexOf(c);
   const link = (step, cls, label, d) => {
     const o = SWIPE_ORDER[(at + step + n) % n];
-    return `<a class="swipe-nav ${cls}" href="${carFile(o)}" data-bild="${o.bild}" aria-label="${label}: ${esc(`${o.brand} ${o.model}`)}" draggable="false"><svg viewBox="0 0 12 22" width="12" height="22" aria-hidden="true" focusable="false"><path d="${d}"/></svg></a>`;
+    return `<a class="swipe-nav ${cls}" href="${carFile(o)}" data-bild="${o.bild}" aria-label="${label}: ${esc(`${carName(o)}`)}" draggable="false"><svg viewBox="0 0 12 22" width="12" height="22" aria-hidden="true" focusable="false"><path d="${d}"/></svg></a>`;
   };
   return link(-1, "prev", "Föregående bil", "M10 2 2 11l8 9") + "\n        " + link(1, "next", "Nästa bil", "M2 2l8 9-8 9");
 };
@@ -130,7 +130,7 @@ const AI_NOTE = `<small class="ai-note">AI-genererad bild</small>`;
 // bildAr i cars.js: vad bilden visar, när bilen har sålts med flera utseenden.
 const aiNote = (c) => c.andra ? AI_NOTE.replace("genererad bild</", `genererade bilder. Den stora visar ${c.bildAr}.</`) : c.bildAr ? AI_NOTE.replace("bild</", `bild. Visar ${c.bildAr}.</`) : AI_NOTE;
 // Alt-texten säger vad bilden visar, inte bara vilken bil sidan handlar om.
-const carAlt = (c) => esc(`${c.brand} ${c.model}`) + (c.bildAr ? ` (bilden visar ${esc(c.bildAr)})` : "");
+const carAlt = (c) => esc(`${carName(c)}`) + (c.bildAr ? ` (bilden visar ${esc(c.bildAr)})` : "");
 // Åren bilen gick att beställa i Europa, för bilar utan årtal i modellnamnet: "från 2021" eller "2021–2025".
 const period = (c) => !c.fran ? "" : c.fran > new Date().getFullYear() ? `väntas ${c.fran}` : !c.till ? `från ${c.fran}` : c.till === c.fran ? `${c.fran}` : `${c.fran}–${c.till}`;
 // andra i cars.js: samma bil med ett annat utseende, som en liten bild med årtal under den stora.
@@ -138,7 +138,7 @@ const otherLooks = (c) => !c.andra ? "" : `
       <ul class="car-looks" aria-label="Andra utseenden">${c.andra.map(([when, bild]) => {
   const f = `bilder/${bild}.webp`;
   if (!fs.existsSync(path.join(ROOT, f))) throw new Error(`Bilden ${f} saknas (${c.id})`);
-  return `<li><img src="${f}" width="600" height="250" alt="${esc(`${c.brand} ${c.model}, ${when.toLowerCase()}`)}" loading="lazy"><small>${when}</small></li>`;
+  return `<li><img src="${f}" width="600" height="250" alt="${esc(`${carName(c)}, ${when.toLowerCase()}`)}" loading="lazy"><small>${when}</small></li>`;
 }).join("")}</ul>`;
 const AI_NOTES = `<p class="ai-note">Bilderna är AI-genererade.</p>`;
 // Bilbilder i bilder/ (från användaren), angivna med "bild" i cars.js. Bygget stannar om en fil saknas.
@@ -901,12 +901,13 @@ written.push(page({
       <a class="hero-car" id="hero-car" href="bilar.html" hidden>
         <small class="car-pick">Vald bil</small>
         <span id="hero-car-name"></span>
+        <small id="hero-car-years"></small>
         <img id="hero-car-img" class="car-img" width="600" height="250" alt="">
         ${AI_NOTE}
       </a>
       <section class="car-facts" id="car-facts" aria-labelledby="car-facts-name" hidden>
         <p class="car-pick">Vald bil</p>
-        <h2 class="car-facts-head"><span id="car-facts-logo"></span><a id="car-facts-name" href="bilar.html"></a></h2>
+        <h2 class="car-facts-head"><span id="car-facts-logo"></span><a id="car-facts-name" href="bilar.html"></a> <small id="car-facts-years"></small></h2>
         ${carSpecs(null)}
       </section>
     </section>
@@ -984,7 +985,8 @@ const hrs = (h) => {
 };
 
 for (const c of CARS) {
-  const name = carName(c);
+  const name = carName(c), kort = carName(c, true);
+  const extra = [period(c), carSandbox.window.voltladdExtra(c)].filter(Boolean).join(" · ");
   const e2080 = (c.kwh * 0.6) / LOSS;
   const eFull = c.kwh / LOSS;
   const perMil = (p) => (c.mil / LOSS) * p;
@@ -1009,14 +1011,14 @@ for (const c of CARS) {
     (dcKw >= 250 ? ` Så kort tid kräver en laddare som klarar minst ${fmt(Math.ceil(dcKw / 10) * 10)} kW i snitt.` : "");
   const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, beroende på årsmodell och utrustning – kontrollera vilken din har. I kalkylatorn räknar du med den versionen genom att välja Egen laddeffekt och skriva ${fmt(c.acAlt, c.acAlt % 1 ? 1 : 0)}.` : "";
   const faq = [
-    [`Vad kostar det att ladda en ${name}?`,
+    [`Vad kostar det att ladda en ${kort}?`,
       `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris. Det är räknat utan vinterpåslag. Vad det kostar med dagens elpris och dina egna val ser du i rutan överst på sidan.`],
-    [`Hur lång tid tar det att ladda en ${name} hemma?`,
+    [`Hur lång tid tar det att ladda en ${kort} hemma?`,
       `Från 20 till 80 procent tar det ungefär ${hrs(e2080 / pBox)} med en laddbox på 11 kW${pBox < 11 ? (c.fas === 1 ? `, eftersom bilen bara laddar på en fas med ungefär ${fmt(pBox, 1)} kW` : `, eftersom bilen tar emot högst ungefär ${fmt(pBox, 1)} kW växelström`) : ""}, och ungefär ${hrs(e2080 / 2.3)} från ett vanligt uttag. En full laddning från tomt tar ungefär ${hrs(eFull / pBox)} med laddboxen.`],
-    [`Hur snabbt kan man snabbladda en ${name}?`,
+    [`Hur snabbt kan man snabbladda en ${kort}?`,
       !c.dc ? `${name} kan inte snabbladda med likström (CCS eller CHAdeMO). Den laddar i stället med växelström, upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW på en publik laddstolpe med Typ 2-uttag. Från 20 till 80 procent tar det då ungefär ${hrs(e2080 / c.ac)}.${c.snabbAc ? ` Versionen ${c.snabbAc} kan ta upp till 43 kW växelström på stolpar som klarar det.` : ""}` :
       `På en snabbladdare tar det ungefär ${c.dc} minuter att ladda ${name} från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.${dcTxt}`],
-    [`Vad kostar det att köra en mil med en ${name}?`,
+    [`Vad kostar det att köra en mil med en ${kort}?`,
       `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster men utan vinterpåslag. Vad det kostar med dagens elpris och dina egna val ser du i rutan överst på sidan.`]
   ];
   // Tre från samma märke och resten populära bilar från andra märken.
@@ -1036,8 +1038,8 @@ for (const c of CARS) {
     },
     body: `  <main class="wrap" data-car="${c.id}">
     <section class="intro intro-car">
-      <p class="eyebrow">${brandLabel(c.brand)}${c.fran ? `<span class="car-years">${period(c)}</span>` : ""}</p>
-      <h1>Vad kostar det att ladda en ${name}?</h1>
+      <p class="eyebrow">${brandLabel(c.brand)}${extra ? `<span class="car-years">${extra}</span>` : ""}</p>
+      <h1>Vad kostar det att ladda en ${kort}?</h1>
       <p>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
 ${c.bild ? `      <div class="swipe" id="bil-svep">
         <div class="swipe-stage">${carImg(c, false, `class="car-img" style="view-transition-name:bil-${c.id}" alt="${carAlt(c)}" fetchpriority="high" draggable="false"`)}</div>
@@ -1053,7 +1055,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
     ${carPrice(c)}
 
     <section class="more prose">
-      <h2>Laddkostnad för ${name} vid olika elpriser</h2>
+      <h2>Laddkostnad för ${kort} vid olika elpriser</h2>
       <p>Totalpris per kWh inklusive nätavgift, energiskatt och moms. Beräknat med cirka 10 procent laddförluster och utan vinterpåslag. Rutan överst på sidan följer i stället dina egna val.</p>
       <div class="table-scroll">
         <table class="price-table">
@@ -1064,7 +1066,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
         </table>
       </div>
 
-      <h2>Hur lång tid tar det att ladda en ${name}?</h2>
+      <h2>Hur lång tid tar det att ladda en ${kort}?</h2>
       <p>Ungefärlig laddtid hemma${c.dc ? " och på snabbladdare" : ""}. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : c.acAlt > c.ac ? "En kraftigare laddbox hjälper bara om din bil har den starkare inbyggda laddaren." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.enfas ? ` En 1-fasladdbox på 32 A och en vanlig laddbox på 3 × 16 A (11 kW) laddar ungefär lika snabbt, ${fmt(c.enfas, 1)} kW.` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt}${c.snabbAc ? ` Versionen ${c.snabbAc} kan ta upp till 43 kW växelström på publika stolpar som klarar det. Hemma gör det ingen skillnad.` : ""} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
       <div class="table-scroll">
         <table class="price-table lb-table lb-times">

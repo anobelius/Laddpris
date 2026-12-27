@@ -15,7 +15,7 @@
     }
     var o = document.createElement("option");
     o.value = c.id;
-    o.textContent = c.brand + " " + c.model;
+    o.textContent = window.voltladdName(c);
     groups[c.brand].appendChild(o);
   });
   // Ingen förvald bil: besökaren väljer sin egen. Valet sparas och gäller på alla sidor.
@@ -80,7 +80,7 @@
       li.append(t, s, bar);
       list.appendChild(li);
     });
-    $("brf-note").textContent = mil + " mil/månad med " + car.brand + " " + car.model + " ≈ " +
+    $("brf-note").textContent = mil + " mil/månad med " + window.voltladdName(car) + " ≈ " +
       Math.round(kwh) + " kWh inklusive laddförluster" + (w ? " och " + w.text + ", som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : ".") +
       " Laddförlusterna räknas som vid vanlig laddning (AC, ca " + Math.round((1 - (w ? w.loss : LOSS)) * 100) + " %).";
   }
