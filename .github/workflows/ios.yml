@@ -102,6 +102,7 @@ jobs:
                   d = json.load(e).get("errors", [{}])[0]
                   print("::warning::%s: HTTP %d %s %s" % (vad, e.code, d.get("code"), d.get("detail")))
           PY
+          "$RUNNER_TEMP/v/bin/pip" -q install certifi && "$RUNNER_TEMP/v/bin/python" ios/scripts/signera.py id
       - name: Ta bort nyckeln
         if: always()
         run: rm -f "$RUNNER_TEMP/key.p8"
@@ -131,6 +132,10 @@ jobs:
           os.write(fd, ("-----BEGIN PRIVATE KEY-----\n" + "\n".join(body[i:i + 64] for i in range(0, len(body), 64)) + "\n-----END PRIVATE KEY-----\n").encode())
           PY
           openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 är inte en hel nyckel."; exit 1; }
+      - name: Certifikat och profiler
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install 'pyjwt[crypto]==2.10.1' certifi
+          "$RUNNER_TEMP/v/bin/python" ios/scripts/signera.py forbered
       - name: Bygg och skicka
         run: |
           KEY=$(printf %s "$KEY" | tr -d '[:space:]'); ISSUER=$(printf %s "$ISSUER" | tr -d '[:space:]')
@@ -139,25 +144,15 @@ jobs:
           echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/x.zip" | shasum -a 256 -c
           unzip -q "$RUNNER_TEMP/x.zip" -d "$RUNNER_TEMP" && cd ios && "$RUNNER_TEMP/xcodegen/bin/xcodegen"
           fel() { grep -iE 'error|fail' "$1" | sort -u | head -20 | while read -r l; do echo "::error::$l"; done; tail -30 "$1"; exit 1; }
-          # Arkivet signeras tillfälligt, så att rättigheterna följer med. Den riktiga signeringen görs av Apple vid exporten.
+          # Arkivet signeras tillfälligt, så att rättigheterna följer med. Den riktiga signeringen görs vid exporten.
           xcodebuild archive -project Elladda.xcodeproj -scheme Elladda -destination 'generic/platform=iOS' -archivePath build/Elladda.xcarchive \
             CURRENT_PROJECT_VERSION=${{ github.run_number }} DEVELOPMENT_TEAM=J8CY8L6H6R CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES > arkiv.log 2>&1 || fel arkiv.log
-          cat > export.plist <<'P'
-          <?xml version="1.0" encoding="UTF-8"?>
-          <plist version="1.0"><dict>
-            <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
-            <key>teamID</key><string>J8CY8L6H6R</string>
-            <key>signingStyle</key><string>automatic</string>
-            <key>manageAppVersionAndBuildNumber</key><false/>
-          </dict></plist>
-          P
-          xcodebuild -exportArchive -archivePath build/Elladda.xcarchive -exportPath build/ut -exportOptionsPlist export.plist -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER" > export.log 2>&1 || {
-              # Apples egna svar ur Xcodes logg, utan inloggningsuppgifter.
-              find "$TMPDIR" /var/folders -name 'IDEDistribution*.log' 2>/dev/null | head -8 | while read -r l; do grep -hoE '"?(resultString|userString|resultCode|detail|title|status|code)"? ?[:=] ?[^;{}]{1,250}' "$l"; done | grep -viE 'bearer|token|authorization' | sort -u | head -30
-              fel export.log; }
-          tail -5 export.log
-      - name: Ta bort nyckeln
+          xcodebuild -exportArchive -archivePath build/Elladda.xcarchive -exportPath build/ut -exportOptionsPlist "$RUNNER_TEMP/export.plist" > export.log 2>&1 || fel export.log
+          mkdir -p ~/.appstoreconnect/private_keys && cp "$RUNNER_TEMP/key.p8" ~/.appstoreconnect/private_keys/AuthKey_$KEY.p8
+          xcrun altool --upload-app -t ios -f build/ut/*.ipa --apiKey "$KEY" --apiIssuer "$ISSUER" > upp.log 2>&1 && ! grep -q 'ERROR' upp.log || fel upp.log
+          tail -5 upp.log; echo "::notice::Uppladdad: version 1.0 (${{ github.run_number }})"
+      - name: Städa
         if: always()
-        run: rm -f "$RUNNER_TEMP/key.p8"
+        run: |
+          rm -rf ~/.appstoreconnect/private_keys
+          "$RUNNER_TEMP/v/bin/python" ios/scripts/signera.py stada; rm -f "$RUNNER_TEMP/key.p8"
