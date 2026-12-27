@@ -164,3 +164,37 @@ jobs:
         run: |
           rm -rf ~/.appstoreconnect/private_keys
           "$RUNNER_TEMP/v/bin/python" ios/scripts/signera.py stada; rm -f "$RUNNER_TEMP/key.p8"
+
+  # Säger till när Apple har behandlat versionen, så att den går att installera i TestFlight.
+  behandlad:
+    needs: testflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      KEY: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nyckeln från App Store Connect
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          [ -n "$KEY" ] && [ -n "$ISSUER" ] && [ -n "$P8" ] || { echo "::error::Någon av hemligheterna ASC_KEY_ID, ASC_ISSUER_ID och ASC_KEY_P8 saknas."; exit 1; }
+          # Radbrytningar och streck kan ändras när texten kopieras på telefonen: nyckeln skrivs om i rätt form.
+          python3 - <<'PY'
+          import os, re, sys
+          p = os.environ["P8"]
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", re.sub(r"(BEGIN|END)\s*PRIVATE\s*KEY", "", p, flags=re.I))
+          print("::notice::Nyckeln: %d tecken, BEGIN %s, END %s" % (len(body), "ja" if "BEGIN" in p.upper() else "nej", "ja" if "END PR" in p.upper() else "nej"))
+          if p.strip() in (os.environ["ISSUER"].strip(), os.environ["KEY"].strip()):
+              print("::error::ASC_KEY_P8 innehåller Issuer ID eller Key ID i stället för texten i filen.")
+          fd = os.open(os.environ["RUNNER_TEMP"] + "/key.p8", os.O_WRONLY | os.O_CREAT, 0o600)
+          os.write(fd, ("-----BEGIN PRIVATE KEY-----\n" + "\n".join(body[i:i + 64] for i in range(0, len(body), 64)) + "\n-----END PRIVATE KEY-----\n").encode())
+          PY
+          openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 är inte en hel nyckel."; exit 1; }
+      - name: Vänta på Apple
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install 'pyjwt[crypto]==2.10.1' certifi
+          "$RUNNER_TEMP/v/bin/python" ios/scripts/signera.py vanta ${{ github.run_number }}
+      - name: Ta bort nyckeln
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"

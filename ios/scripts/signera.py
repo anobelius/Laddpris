@@ -2,6 +2,7 @@
 
   signera.py id        lägger till widgetens app-ID om det saknas
   signera.py forbered  skapar ett tillfälligt certifikat och en profil för varje app-ID, och skriver export.plist
+  signera.py vanta N   väntar tills Apple har behandlat bygge N
   signera.py stada     tar bort dem igen (påverkar inte versioner som redan är uppladdade)
 
 KEY, ISSUER och RUNNER_TEMP ska finnas i miljön, och nyckeln i $RUNNER_TEMP/key.p8. Inget hemligt skrivs ut.
@@ -97,6 +98,17 @@ def forbered():
     print("::notice::Certifikat och profiler är klara")
 
 
+def vanta():
+    app = api("GET", "apps?filter[bundleId]=" + APP)[0]["id"]
+    for _ in range(80):
+        b = api("GET", "builds?filter[app]=%s&filter[version]=%s" % (app, sys.argv[2]))
+        state = b[0]["attributes"]["processingState"] if b else "syns inte än"
+        if state not in ("PROCESSING", "syns inte än"):
+            sys.exit(print("::%s::Bygge %s hos Apple: %s" % ("notice" if state == "VALID" else "error", sys.argv[2], state)) or state != "VALID")
+        time.sleep(30)
+    sys.exit("::warning::Apple är inte klara än: " + state)
+
+
 def stada():
     if STATE.exists():
         s = json.loads(STATE.read_text())
@@ -108,4 +120,4 @@ def stada():
         (T / f).unlink(missing_ok=True)
 
 
-{"id": id_, "forbered": forbered, "stada": stada}[sys.argv[1]]()
+{"id": id_, "forbered": forbered, "stada": stada, "vanta": vanta}[sys.argv[1]]()
