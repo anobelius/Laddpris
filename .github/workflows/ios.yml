@@ -1,0 +1,49 @@
+name: iPhone-appen
+
+# Bygger appen i ios/, jämför uträkningarna med sajtens och tar skärmbilder i simulatorn.
+on:
+  push:
+    paths: ["ios/**", "cars.js", "app.js", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bilar och facit stämmer med sajten
+        run: node ios/scripts/bilar.js && git diff --exit-code --stat ios
+      - name: Skapa Xcode-projektet
+        run: brew install xcodegen && cd ios && xcodegen
+      - name: Bygg och testa
+        run: |
+          cd ios && xcodebuild -version
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone 17") or x["name"].startswith("iPhone 16")][-1])')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          set -o pipefail
+          xcodebuild test -project Elladda.xcodeproj -scheme Elladda -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || {
+            grep -E 'error:|failed|Testing failed' build.log | sort -u | head -40 | while read -r l; do echo "::error::${l//$'\n'/ }"; done; tail -40 build.log; exit 1; }
+          grep -E 'warning: .*swift|Executed' build.log | sort -u | head -20
+      - name: Skärmbilder
+        run: |
+          mkdir -p bilder-app; APP=$(find ios/build/Build/Products -name Elladda.app | head -1)
+          xcrun simctl bootstatus "$UDID" -b; xcrun simctl install "$UDID" "$APP"
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
+          for mode in light dark; do
+            xcrun simctl ui "$UDID" appearance $mode
+            for tab in ladda elpris bilar installningar; do
+              xcrun simctl launch --terminate-running-process "$UDID" nu.elladda.app -flik $tab -bil volvo-ex30-extended-range
+              sleep 9; xcrun simctl io "$UDID" screenshot "bilder-app/$mode-$tab.png"
+            done
+          done
+          sips -Z 1200 bilder-app/*.png >/dev/null
+      - uses: actions/upload-artifact@v4
+        with: { name: skarmbilder, path: bilder-app }
