@@ -943,6 +943,18 @@ written.push(page({
 
     ${calculator(null)}
 
+    <section class="more" aria-labelledby="appen">
+      <div class="card app-card">
+        <div class="app-text">
+          <p class="app-snart">Snart i App Store</p>
+          <h2 id="appen">Elladda blir en app</h2>
+          <p>Se direkt i din iPhone när det är billigast att ladda, vad det kostar och var närmaste laddstation finns. Lägg den billigaste tiden som widget på hemskärmen.</p>
+          <p class="hint">Gratis och utan konto.</p>
+        </div>
+        ${["ljus", "mork"].map((l) => `<img class="app-bild app-${l}" src="bilder/app-${l}.webp" width="1120" height="1240" loading="lazy" decoding="async" alt="Elladdas app på två iPhone: billigaste laddtiden och kartan över laddstationer.">`).join("\n        ")}
+      </div>
+    </section>
+
     <section class="more">
       <h2 id="billigare">Så laddar du billigare</h2>
       <ol class="steps steps-swipe" tabindex="0" role="list" aria-labelledby="billigare">
