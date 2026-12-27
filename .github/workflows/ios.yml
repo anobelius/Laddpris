@@ -15,7 +15,9 @@ concurrency:
 
 jobs:
   app:
-    runs-on: macos-15 # har Xcode 26, och oftare lediga datorer än macos-26
+    # Två sorters Mac, eftersom GitHub ibland saknar lediga datorer med Apple-chip.
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -49,12 +51,12 @@ jobs:
           # Små kopior i loggen, för den som inte kommer åt filerna.
           mkdir sma; for f in bilder-app/*.png; do n=$(basename "$f" .png); sips -Z 1100 -s format jpeg -s formatOptions 60 "$f" --out "sma/$n.jpg" >/dev/null; echo "BILD $n $(base64 -i "sma/$n.jpg" | tr -d '\n')"; done
       - uses: actions/upload-artifact@v4
-        with: { name: skarmbilder, path: bilder-app }
+        with: { name: "skarmbilder-${{ matrix.os }}", path: bilder-app }
 
   # Skickar appen till TestFlight. Körs bara när committen har [testflight] i texten, eller startas för hand.
   testflight:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 40
     env:
       KEY: ${{ secrets.ASC_KEY_ID }}
