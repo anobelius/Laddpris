@@ -193,7 +193,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=82741966">
+  <link rel="stylesheet" href="style.css?v=3a278c48">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -465,6 +465,21 @@
 
       <p class="summary car-only" id="summary"></p>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <article class="card" id="chart-card">
+        <div class="card-head">
+          <h2>Elpriset idag och imorgon</h2>
+        </div>
+        <div class="pgraf" id="chart"></div>
+        <p class="summary chart-best" id="chart-best" hidden></p>
+        <p class="hint" id="chart-note"></p>
+        <p class="hint price-stamp" id="price-stamp"></p>
+        <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
+        <div class="stats3">
+          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
+          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
+          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
+        </div>
+      </article>
       <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
         <h2 id="effekt-title" tabindex="-1">Effektavgift</h2>
         <div class="two-cols effekt-cols" id="effekt-cols">
@@ -497,21 +512,6 @@
           <p class="two-act"><button type="button" class="link-btn" id="two-change">Byt bil</button> <button type="button" class="link-btn" id="two-remove">Ta bort</button></p>
         </article>
       </div>
-      <article class="card" id="chart-card">
-        <div class="card-head">
-          <h2>Elpriset idag och imorgon</h2>
-        </div>
-        <div class="pgraf" id="chart"></div>
-        <p class="summary chart-best" id="chart-best" hidden></p>
-        <p class="hint" id="chart-note"></p>
-        <p class="hint price-stamp" id="price-stamp"></p>
-        <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
-        <div class="stats3">
-          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
-          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
-          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
-        </div>
-      </article>
 
       <div class="share car-only" id="share">
         <button type="button" class="share-btn share-main" id="share-native" aria-expanded="false" aria-controls="share-more"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 14.5V2.8M8.2 6.4 12 2.6l3.8 3.8M8.5 9.8H7a2 2 0 0 0-2 2v7.4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.4a2 2 0 0 0-2-2h-1.5"/></svg>Dela resultatet</button>
