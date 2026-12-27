@@ -84,7 +84,7 @@ jobs:
           "$RUNNER_TEMP/v/bin/python" - <<'PY'
           import json, jwt, os, sys, time, urllib.error, urllib.request
           k, i = os.environ["KEY"].strip(), os.environ["ISSUER"].strip()
-          print("::notice::Key ID %d tecken, Issuer ID %d tecken" % (len(k), len(i)))
+          print("::notice::Key ID %d tecken, Issuer ID %d tecken, extra blanktecken runt dem: %s" % (len(k), len(i), "ja" if k != os.environ["KEY"] or i != os.environ["ISSUER"] else "nej"))
           t = jwt.encode({"iss": i, "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"},
                          open(os.environ["RUNNER_TEMP"] + "/key.p8").read(), algorithm="ES256", headers={"kid": k})
           try:
@@ -92,6 +92,15 @@ jobs:
           except urllib.error.HTTPError as e:
               print("::error::Apple godtar inte nyckeln (HTTP %d). Kontrollera att ASC_KEY_ID och ASC_ISSUER_ID hör till samma nyckel." % e.code); sys.exit(1)
           print("::notice::Nyckeln fungerar. Appen finns: %s" % ("ja" if r["data"] else "nej"))
+          # Signeringen behöver också komma åt certifikat, app-ID:n och profiler.
+          for vad in ("certificates", "bundleIds", "profiles"):
+              try:
+                  r = json.load(urllib.request.urlopen(urllib.request.Request("https://api.appstoreconnect.apple.com/v1/" + vad, headers={"Authorization": "Bearer " + t})))
+                  a = [x["attributes"] for x in r["data"]]
+                  print("::notice::%s: %s" % (vad, ", ".join(x.get("identifier") or x.get("certificateType") or x.get("name") or "?" for x in a) or "inga"))
+              except urllib.error.HTTPError as e:
+                  d = json.load(e).get("errors", [{}])[0]
+                  print("::warning::%s: HTTP %d %s %s" % (vad, e.code, d.get("code"), d.get("detail")))
           PY
       - name: Ta bort nyckeln
         if: always()
@@ -124,6 +133,7 @@ jobs:
           openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 är inte en hel nyckel."; exit 1; }
       - name: Bygg och skicka
         run: |
+          KEY=$(printf %s "$KEY" | tr -d '[:space:]'); ISSUER=$(printf %s "$ISSUER" | tr -d '[:space:]')
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
           curl -sfL -o "$RUNNER_TEMP/x.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
           echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/x.zip" | shasum -a 256 -c
@@ -143,7 +153,10 @@ jobs:
           </dict></plist>
           P
           xcodebuild -exportArchive -archivePath build/Elladda.xcarchive -exportPath build/ut -exportOptionsPlist export.plist -allowProvisioningUpdates \
-            -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER" > export.log 2>&1 || fel export.log
+            -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER" > export.log 2>&1 || {
+              # Apples egna svar ur Xcodes logg, utan inloggningsuppgifter.
+              find "$TMPDIR" /var/folders -name 'IDEDistribution*.log' 2>/dev/null | head -8 | while read -r l; do grep -hoE '"?(resultString|userString|resultCode|detail|title|status|code)"? ?[:=] ?[^;{}]{1,250}' "$l"; done | grep -viE 'bearer|token|authorization' | sort -u | head -30
+              fel export.log; }
           tail -5 export.log
       - name: Ta bort nyckeln
         if: always()
