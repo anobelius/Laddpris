@@ -53,8 +53,53 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "skarmbilder-${{ matrix.os }}", path: bilder-app }
 
+  # Provar nyckeln mot App Store Connect på en vanlig dator, så att fel syns inom en minut.
+  nyckel:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      KEY: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - name: Nyckeln från App Store Connect
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          [ -n "$KEY" ] && [ -n "$ISSUER" ] && [ -n "$P8" ] || { echo "::error::Någon av hemligheterna ASC_KEY_ID, ASC_ISSUER_ID och ASC_KEY_P8 saknas."; exit 1; }
+          # Radbrytningar och streck kan ändras när texten kopieras på telefonen: nyckeln skrivs om i rätt form.
+          python3 - <<'PY'
+          import os, re, sys
+          p = os.environ["P8"]
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", re.sub(r"(BEGIN|END)\s*PRIVATE\s*KEY", "", p, flags=re.I))
+          print("::notice::Nyckeln: %d tecken, BEGIN %s, END %s" % (len(body), "ja" if "BEGIN" in p.upper() else "nej", "ja" if "END PR" in p.upper() else "nej"))
+          if p.strip() in (os.environ["ISSUER"].strip(), os.environ["KEY"].strip()):
+              print("::error::ASC_KEY_P8 innehåller Issuer ID eller Key ID i stället för texten i filen.")
+          fd = os.open(os.environ["RUNNER_TEMP"] + "/key.p8", os.O_WRONLY | os.O_CREAT, 0o600)
+          os.write(fd, ("-----BEGIN PRIVATE KEY-----\n" + "\n".join(body[i:i + 64] for i in range(0, len(body), 64)) + "\n-----END PRIVATE KEY-----\n").encode())
+          PY
+          openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 är inte en hel nyckel."; exit 1; }
+      - name: Prova mot Apple
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install 'pyjwt[crypto]==2.10.1'
+          "$RUNNER_TEMP/v/bin/python" - <<'PY'
+          import json, jwt, os, sys, time, urllib.error, urllib.request
+          k, i = os.environ["KEY"].strip(), os.environ["ISSUER"].strip()
+          print("::notice::Key ID %d tecken, Issuer ID %d tecken" % (len(k), len(i)))
+          t = jwt.encode({"iss": i, "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"},
+                         open(os.environ["RUNNER_TEMP"] + "/key.p8").read(), algorithm="ES256", headers={"kid": k})
+          try:
+              r = json.load(urllib.request.urlopen(urllib.request.Request("https://api.appstoreconnect.apple.com/v1/apps?filter[bundleId]=nu.elladda.app", headers={"Authorization": "Bearer " + t})))
+          except urllib.error.HTTPError as e:
+              print("::error::Apple godtar inte nyckeln (HTTP %d). Kontrollera att ASC_KEY_ID och ASC_ISSUER_ID hör till samma nyckel." % e.code); sys.exit(1)
+          print("::notice::Nyckeln fungerar. Appen finns: %s" % ("ja" if r["data"] else "nej"))
+          PY
+      - name: Ta bort nyckeln
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"
+
   # Skickar appen till TestFlight. Körs bara när committen har [testflight] i texten, eller startas för hand.
   testflight:
+    needs: nyckel
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
     runs-on: macos-15-intel
     timeout-minutes: 40
