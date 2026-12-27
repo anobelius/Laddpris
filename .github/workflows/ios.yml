@@ -15,12 +15,16 @@ concurrency:
 
 jobs:
   app:
-    runs-on: macos-26
+    # Två versioner, eftersom GitHub ibland saknar lediga Mac-datorer av den ena.
+    strategy: { fail-fast: false, matrix: { os: [macos-26, macos-15] } }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Bilar och facit stämmer med sajten
         run: node ios/scripts/bilar.js && git diff --exit-code --stat ios
+      - name: Nyaste Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
       - name: Skapa Xcode-projektet
         run: brew install xcodegen && cd ios && xcodegen
       - name: Bygg och testa
@@ -46,4 +50,45 @@ jobs:
           done
           sips -Z 1200 bilder-app/*.png >/dev/null
       - uses: actions/upload-artifact@v4
-        with: { name: skarmbilder, path: bilder-app }
+        with: { name: skarmbilder-${{ matrix.os }}, path: bilder-app }
+
+  # Skickar appen till TestFlight. Körs bara när committen har [testflight] i texten, eller startas för hand.
+  testflight:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      KEY: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nyckeln från App Store Connect
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          [ -n "$KEY" ] && [ -n "$ISSUER" ] && [ -n "$P8" ] || { echo "::error::Någon av hemligheterna ASC_KEY_ID, ASC_ISSUER_ID och ASC_KEY_P8 saknas."; exit 1; }
+          (umask 077; printf '%s\n' "$P8" > "$RUNNER_TEMP/key.p8")
+          openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 är inte en hel nyckel. Klistra in all text i filen, även raderna med BEGIN och END."; exit 1; }
+      - name: Bygg och skicka
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          brew install xcodegen && cd ios && xcodegen
+          fel() { grep -iE 'error|fail' "$1" | sort -u | head -20 | while read -r l; do echo "::error::$l"; done; tail -30 "$1"; exit 1; }
+          # Arkivet signeras tillfälligt, så att rättigheterna följer med. Den riktiga signeringen görs av Apple vid exporten.
+          xcodebuild archive -project Elladda.xcodeproj -scheme Elladda -destination 'generic/platform=iOS' -archivePath build/Elladda.xcarchive \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} DEVELOPMENT_TEAM=J8CY8L6H6R CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES > arkiv.log 2>&1 || fel arkiv.log
+          cat > export.plist <<'P'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>J8CY8L6H6R</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath build/Elladda.xcarchive -exportPath build/ut -exportOptionsPlist export.plist -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/key.p8" -authenticationKeyID "$KEY" -authenticationKeyIssuerID "$ISSUER" > export.log 2>&1 || fel export.log
+          tail -5 export.log
+      - name: Ta bort nyckeln
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"
