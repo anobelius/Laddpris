@@ -162,10 +162,9 @@ const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, 
 
 // ---------- Gemensamma delar ----------
 
-// Loggan: rutan, ett ljussvep (syns bara under animationen), en priskurva och blixten.
-const LOGO_NAME = `<span class="logo-name">${NAME}</span>`;
-// Bara blixten, utan ruta. Samma blixt finns i favicon.svg och scripts/bilder.js.
-const LOGO = `<svg class="logo-mark" viewBox="9 3.4 15.1 21" aria-hidden="true"><path class="logo-bolt" d="M18 4.5 10.2 15.6c-.3.5 0 1.1.6 1.1h4.4l-1.1 6.3c-.1.5.6.8.9.3l7.8-11.1c.3-.5 0-1.1-.6-1.1h-4.4l1.1-6.3c.1-.5-.6-.8-.9-.3z" fill="currentColor"/></svg>`;
+// Loggan: blixten i laddringen (scripts/logga.js) och namnet med ".nu" i grått.
+const LOGO_NAME = `<span class="logo-name">${NAME.replace(".nu", '<span class="logo-nu">.nu</span>')}</span>`;
+const LOGO = `<svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">${require("./logga.js")}</svg>`;
 
 // Adresser utan .html: www.elladda.nu/bilar i stället för /bilar.html.
 // GitHub Pages serverar bilar.html på /bilar, så filerna heter fortfarande .html.

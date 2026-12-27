@@ -16,8 +16,8 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 - `index.html`, `elpris-se1–4.html`, `elpris-imorgon.html`, `ladda-<bil>.html`, `bilar.html`, `guide.html`, `laddbox.html`, `effektavgift.html`, `ladda-bostadsratt.html`, `elpris-historik.html`, `om.html`, `404.html`, `sitemap.xml` – **genereras** av `scripts/bygg.js`
 - Adresserna visas utan `.html` (t.ex. `www.elladda.nu/bilar`); GitHub Pages serverar `bilar.html` på `/bilar`. `bygg.js` skriver om alla interna länkar, canonical och sitemap därefter. Gamla `.html`-länkar fungerar fortfarande.
 - `scripts/sidor-datum.json` – senaste innehållsändring per sida (för `lastmod` i sitemap). Skrivs av `bygg.js`; committa den tillsammans med sidorna.
-- `robots.txt`, `site.webmanifest`, `favicon.svg`, `CNAME`, `.nojekyll` – statiska filer
-- `og.png`, `apple-touch-icon.png`, `icon-*.png`, `favicon.ico` (16/32/48 px) och `favicon-96.png` – genereras av `scripts/bilder.js` (Google vill ha en favikon på minst 48 px)
+- `robots.txt`, `site.webmanifest`, `CNAME`, `.nojekyll` – statiska filer
+- `og.png`, `favicon.svg`, `apple-touch-icon.png`, `icon-*.png`, `favicon.ico` (16/32/48 px) och `favicon-96.png` – genereras av `scripts/bilder.js` (Google vill ha en favikon på minst 48 px)
 
 ## Elprishistorik
 

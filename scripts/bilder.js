@@ -7,27 +7,29 @@ const path = require("path");
 const { chromium } = require("playwright");
 
 const ROOT = path.join(__dirname, "..");
-// Loggan: bara blixten, centrerad. Utan ruta i sidhuvudet och fliken, på en grön ruta som ikon på hemskärmen.
-const bolt = (scale, color) => `<path transform="translate(16 16) scale(${scale}) translate(-16.55 -13.9)" d="M18 4.5 10.2 15.6c-.3.5 0 1.1.6 1.1h4.4l-1.1 6.3c-.1.5.6.8.9.3l7.8-11.1c.3-.5 0-1.1-.6-1.1h-4.4l1.1-6.3c.1-.5-.6-.8-.9-.3z" fill="${color}"/>`;
+const LOGGA = require("./logga.js");
+// Loggan centrerad. Utan ruta i fliken, på en grön ruta som ikon på hemskärmen.
+const mark = (scale, color) => `<g style="color:${color}" transform="translate(16 16) scale(${scale}) translate(-16 -16)">${LOGGA}</g>`;
 const svg = (size, inner) => `<html><body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="${size}" height="${size}" style="display:block">${inner}</svg></body></html>`;
-// Maskable: blixten mindre, inom säker zon.
-const icon = (size, maskable) => svg(size, `<rect width="32" height="32" fill="#0f766e"/>${bolt(maskable ? .75 : 1.1, "#fff")}`);
+// Maskable: loggan mindre, inom säker zon.
+const icon = (size, maskable) => svg(size, `<rect width="32" height="32" fill="#0f766e"/>${mark(maskable ? .56 : .68, "#fff")}`);
 // En grön som syns på både ljusa och mörka flikar (favicon.svg byter färg själv).
-const fav = (size) => svg(size, bolt(1.55, "#0d9488"));
+const fav = (size) => svg(size, mark(1.08, "#0d9488"));
 
 const OG = `<html><head><style>
   body { margin:0; width:1200px; height:630px; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     background: linear-gradient(135deg, #0f766e 0%, #0b5952 100%); color:#fff; display:flex; overflow:hidden; }
   .l { padding: 80px 0 80px 84px; display:flex; flex-direction:column; justify-content:center; flex: 1; }
   .brand { display:flex; align-items:center; gap:16px; font-size:44px; font-weight:800; letter-spacing:-.02em; }
-  .brand svg { width:42px; height:58px; }
+  .brand svg { width:62px; height:62px; }
+  .brand span { opacity:.65; }
   h1 { font-size: 68px; line-height:1.05; margin: 42px 0 20px; letter-spacing:-.03em; font-weight:800; max-width: 640px; }
   p { font-size: 30px; margin:0; opacity:.85; max-width: 600px; }
   .r { width: 420px; display:flex; align-items:flex-end; gap:12px; padding: 0 70px 110px 0; }
   .b { flex:1; border-radius: 10px 10px 4px 4px; }
 </style></head><body>
   <div class="l">
-    <div class="brand"><svg viewBox="9 3.4 15.1 21"><path d="M18 4.5 10.2 15.6c-.3.5 0 1.1.6 1.1h4.4l-1.1 6.3c-.1.5.6.8.9.3l7.8-11.1c.3-.5 0-1.1-.6-1.1h-4.4l1.1-6.3c.1-.5-.6-.8-.9-.3z" fill="#fff"/></svg>Elladda.nu</div>
+    <div class="brand"><svg viewBox="0 0 32 32">${LOGGA}</svg><div>Elladda<span>.nu</span></div></div>
     <h1>När är det billigast att ladda elbilen?</h1>
     <p>Dagens elpriser för SE1–SE4 och vad laddningen kostar.</p>
   </div>
@@ -36,6 +38,9 @@ const OG = `<html><head><style>
       `<div class="b" style="height:${h * 3.6}px;background:${i >= 5 && i <= 7 ? "#5eead4" : h > 60 ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.6)"}"></div>`).join("")}
   </div>
 </body></html>`;
+
+// favicon.svg byter färg efter ljust och mörkt läge.
+fs.writeFileSync(path.join(ROOT, "favicon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><style>svg{color:#0f766e}@media (prefers-color-scheme:dark){svg{color:#2dd4bf}}</style><g transform="translate(16 16) scale(1.08) translate(-16 -16)">${LOGGA.replace(/ class="[^"]*"/g, "")}</g></svg>\n`);
 
 (async () => {
   const browser = await chromium.launch();
