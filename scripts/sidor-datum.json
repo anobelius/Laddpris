@@ -424,67 +424,91 @@
   "date": "2026-12-27"
  },
  "ladda-ford-capri-extended-range.html": {
-  "hash": "71ab7a3213c42bbdd05c582ad4156192",
+  "hash": "f639eb727ff031179fd0bec22ad9d601",
+  "date": "2026-12-27"
+ },
+ "ladda-ford-capri-extended-range-2024.html": {
+  "hash": "085b5ec69a1009b6606eb130e9864b86",
   "date": "2026-12-27"
  },
  "ladda-ford-capri-extended-range-awd.html": {
-  "hash": "f946d46dbe09f4e87d1fcc72d73ea9f1",
+  "hash": "09c9b03cdb7b787b50dee75846d4a47e",
   "date": "2026-12-27"
  },
  "ladda-ford-capri-extended-range-awd-2024.html": {
-  "hash": "54657d332bb7b74a7e9bf5ab5dfeb1a3",
+  "hash": "28187115ab8df01a05d7159ce02d7ec2",
   "date": "2026-12-27"
  },
  "ladda-ford-capri-standard-range.html": {
-  "hash": "2b8626482996fbc86d2abb95d8b13881",
+  "hash": "609fb96699683ee1ddfe1326c82f96d2",
   "date": "2026-12-27"
  },
  "ladda-ford-capri-standard-range-2024.html": {
-  "hash": "0f537267b81ead86258aea94546c7563",
+  "hash": "df60c5edf809eb1b442795bca1dbee76",
   "date": "2026-12-27"
  },
  "ladda-ford-explorer-extended-range.html": {
-  "hash": "b3f57a1ad6f24741f67db2af6862925b",
+  "hash": "3e11cdc85dd30bb341b61497130926c4",
+  "date": "2026-12-27"
+ },
+ "ladda-ford-explorer-extended-range-2024.html": {
+  "hash": "ee6f0b4ffe6dd5e36ddd900c2f33360d",
   "date": "2026-12-27"
  },
  "ladda-ford-explorer-extended-range-awd.html": {
-  "hash": "e2393d849f2b9ab85bc3f9a665c35b0d",
+  "hash": "6f5a1726a960d6ebcb2bd12eda5a0257",
   "date": "2026-12-27"
  },
  "ladda-ford-explorer-extended-range-awd-2024.html": {
-  "hash": "d24b9d220ce61d243f140fbca003b0e4",
+  "hash": "20fb6ab76314d7ac24a79f4f765f2a6d",
   "date": "2026-12-27"
  },
  "ladda-ford-explorer-standard-range.html": {
-  "hash": "a672b17ce52633b4294154a5ce358257",
+  "hash": "d8a28b47fbbc9ebcc8d42c399dbbc62e",
   "date": "2026-12-27"
  },
  "ladda-ford-explorer-standard-range-2024.html": {
-  "hash": "8fdb51144b3dc407f0c6264835630cbe",
+  "hash": "7925111856c39ef819e6bd9480caf458",
   "date": "2026-12-27"
  },
  "ladda-ford-mustang-mach-e-extended-range.html": {
-  "hash": "2ca214a54f5066ebedf80f0f2b9fc32a",
+  "hash": "8e23b941d6c78618b22e1f6caac0b3fd",
+  "date": "2026-12-27"
+ },
+ "ladda-ford-mustang-mach-e-extended-range-2023.html": {
+  "hash": "00ec09334f31d81eaf66d205344ed38d",
+  "date": "2026-12-27"
+ },
+ "ladda-ford-mustang-mach-e-extended-range-2022.html": {
+  "hash": "9382148ca0eab3c1f769354e89c5816e",
+  "date": "2026-12-27"
+ },
+ "ladda-ford-mustang-mach-e-extended-range-2021.html": {
+  "hash": "f523cd82ece9689ab48c7a75a0121751",
   "date": "2026-12-27"
  },
  "ladda-ford-mustang-mach-e-gt.html": {
-  "hash": "c68d58b94329d0fd784c6778fc8a95cd",
+  "hash": "d1217d173b53a85d22bf5bc275e57a5b",
   "date": "2026-12-27"
  },
  "ladda-ford-mustang-mach-e-standard-range.html": {
-  "hash": "550fa8fe73053bf8e0ee14d2a9256385",
+  "hash": "148fd5bba8682fdcc183ea0d61c5bc97",
+  "date": "2026-12-27"
+ },
+ "ladda-ford-mustang-mach-e-standard-range-2022.html": {
+  "hash": "5bf3f16b165afa98c19e0c06447ea678",
   "date": "2026-12-27"
  },
  "ladda-ford-mustang-mach-e-standard-range-2021.html": {
-  "hash": "8b9a339b9f9c0434263296c2ab9d45ac",
+  "hash": "1774dcc82333919fc135263f2df9033c",
   "date": "2026-12-27"
  },
  "ladda-ford-puma-gen-e.html": {
-  "hash": "9ff939fc9b407caa0c9811663554bbc0",
+  "hash": "ef15946223e1883b4f8f9d93d7c49b96",
   "date": "2026-12-27"
  },
  "ladda-ford-puma-gen-e-2024.html": {
-  "hash": "41f355ae6656893ecfbb3e1079a8e407",
+  "hash": "05fe945efdff292ec2f1fedf2a657b38",
   "date": "2026-12-27"
  },
  "ladda-genesis-g80-electrified.html": {
@@ -496,7 +520,7 @@
   "date": "2026-12-27"
  },
  "ladda-genesis-gv60.html": {
-  "hash": "e474a2d14eed9293df89a7e60ccd8653",
+  "hash": "dc51d80816c3febecefaa5cef252c416",
   "date": "2026-12-27"
  },
  "ladda-genesis-gv60-2022.html": {
@@ -504,7 +528,7 @@
   "date": "2026-12-27"
  },
  "ladda-genesis-gv70-electrified.html": {
-  "hash": "f08266d0ea9d7131e2b8934c191ce2e8",
+  "hash": "12226f94ed2b05a7c8d1cb96acbb51b8",
   "date": "2026-12-27"
  },
  "ladda-genesis-gv70-electrified-2022.html": {
@@ -812,15 +836,23 @@
   "date": "2026-12-27"
  },
  "ladda-mazda-6e.html": {
-  "hash": "266cce0f77ccfc03f420c0d8fd6c7211",
+  "hash": "1231de5480492af5b70a50148ebccf01",
+  "date": "2026-12-27"
+ },
+ "ladda-mazda-6e-2025.html": {
+  "hash": "95a99d3cbd0cbeaad08d939ba102936e",
+  "date": "2026-12-27"
+ },
+ "ladda-mazda-6e-long-range-2025.html": {
+  "hash": "2c87c5ccbc148d8a3952edf8f1be6589",
   "date": "2026-12-27"
  },
  "ladda-mazda-cx-6e.html": {
-  "hash": "b38cf043af8db1e7a861626c685dea81",
+  "hash": "dbdc93d595ece16a84a6d01f8659d2e4",
   "date": "2026-12-27"
  },
  "ladda-mazda-mx-30.html": {
-  "hash": "febe1963cfab63fac50fa729ea78f179",
+  "hash": "36ecb8c3d44ebe0a6d50b3fa9c274982",
   "date": "2026-12-27"
  },
  "ladda-mercedes-benz-amg-gt-4-dorrars-coupe-53.html": {
@@ -1372,19 +1404,19 @@
   "date": "2026-12-27"
  },
  "ladda-skoda-enyaq-60.html": {
-  "hash": "35619b152031d02212ea8113d767480c",
+  "hash": "8ed8dc4887b4641b13a060f5ce47696b",
   "date": "2026-12-27"
  },
  "ladda-skoda-enyaq-iv-60.html": {
-  "hash": "b8f66ca147af450e3973714553f0af6a",
+  "hash": "ef155cf8021605e5e6857c8fe41b1b83",
   "date": "2026-12-27"
  },
  "ladda-skoda-enyaq-iv-80.html": {
-  "hash": "5ed1b14896ed76a29b1ad6f59dc07a7c",
+  "hash": "dc3b7a74e65bfc7727d41241a74b6dc6",
   "date": "2026-12-27"
  },
  "ladda-skoda-enyaq-iv-80x.html": {
-  "hash": "56e7f3356f9a440f6c737f50dcfff634",
+  "hash": "b3aa9f81d42a7988395f99cee33d61af",
   "date": "2026-12-27"
  },
  "ladda-skoda-enyaq-85.html": {
@@ -1636,19 +1668,27 @@
   "date": "2026-12-27"
  },
  "ladda-volkswagen-id-3-50-kwh.html": {
-  "hash": "dd2c79c33d924ad61f98353125b6ec53",
+  "hash": "1d08687c9e66e12d02c8d1831cd55f03",
   "date": "2026-12-27"
  },
  "ladda-volkswagen-id-3-77-kwh.html": {
-  "hash": "c4f3046abd6d65a38e4047d921f34bb8",
+  "hash": "e865fbf413b9e0e4f1366b3be9bb83c7",
+  "date": "2026-12-27"
+ },
+ "ladda-volkswagen-id-3-pro-s-2024.html": {
+  "hash": "56f2c9524a54e3c322dbf2b8f13f62e1",
   "date": "2026-12-27"
  },
  "ladda-volkswagen-id-3-79-kwh.html": {
-  "hash": "750a3d8d284bc114b1d374592f29f904",
+  "hash": "8dd8e95a0ff0d2a214fa8d955630c83d",
+  "date": "2026-12-27"
+ },
+ "ladda-volkswagen-id-3-gtx-2024.html": {
+  "hash": "5579c07ac58c5b19f266e3a0ecf013e3",
   "date": "2026-12-27"
  },
  "ladda-volkswagen-id-3-pro.html": {
-  "hash": "7b71b79421d005f77d1e85758ebabaf4",
+  "hash": "a7a05378bc56d111c6e4a583924d7c99",
   "date": "2026-12-27"
  },
  "ladda-volkswagen-id-3-pro-2023.html": {
@@ -1680,23 +1720,23 @@
   "date": "2026-12-27"
  },
  "ladda-volkswagen-id-4-pure-58-kwh.html": {
-  "hash": "1e9446b03e74f33c497ce656fae49f4a",
+  "hash": "14bee40bf8870ba2d75308863f73d524",
   "date": "2026-12-27"
  },
  "ladda-volkswagen-id-5-gtx.html": {
-  "hash": "3593c603d199f67a75b0ad7734ae2833",
+  "hash": "c808e18dda8be5f2b158bbc5afe5d25e",
   "date": "2026-12-27"
  },
  "ladda-volkswagen-id-5-gtx-2023.html": {
-  "hash": "4b6dc8e1d537a46344c0b81118e64e3a",
+  "hash": "0b64cce6e9bb3b92ba46e7f98e318601",
   "date": "2026-12-27"
  },
  "ladda-volkswagen-id-5-pro.html": {
-  "hash": "61422feba82dd792135bf00be27ef21a",
+  "hash": "2be3b984f2aabf64076aea5c1fc3a512",
   "date": "2026-12-27"
  },
  "ladda-volkswagen-id-5-pro-2023.html": {
-  "hash": "4d8049f32da11e7a88abfd8327984c43",
+  "hash": "7febf22c661b9cb4f82fda533a510c88",
   "date": "2026-12-27"
  },
  "ladda-volkswagen-id-5-pure.html": {
@@ -1860,7 +1900,7 @@
   "date": "2026-12-27"
  },
  "ladda-xpeng-g6-standard-range.html": {
-  "hash": "50cf1cffc1419a36323c494bb75fe89f",
+  "hash": "b2a979ff3f4861830ae688bbc091d987",
   "date": "2026-12-27"
  },
  "ladda-xpeng-g6-standard-range-2024.html": {
@@ -1868,11 +1908,15 @@
   "date": "2026-12-27"
  },
  "ladda-xpeng-g9-long-range.html": {
-  "hash": "f20f87760f1ef926ff504b8e2bdee08a",
+  "hash": "61b07c5913aaae5511c21ebe663d17f4",
+  "date": "2026-12-27"
+ },
+ "ladda-xpeng-g9-long-range-2023.html": {
+  "hash": "bbdbe0dccaca55d68606a5871d345c6c",
   "date": "2026-12-27"
  },
  "ladda-xpeng-g9-standard-range.html": {
-  "hash": "3feaf8b128734d3d1c275ebd4975fa76",
+  "hash": "3f0780405a73e8ad038e1c4408590b91",
   "date": "2026-12-27"
  },
  "ladda-xpeng-g9-standard-range-2023.html": {
@@ -1928,7 +1972,7 @@
   "date": "2026-12-27"
  },
  "bilar.html": {
-  "hash": "e4d5a2fd5444a8d22957df090d7cc59a",
+  "hash": "bdfd07cb481077bcb286b3fcd57ec87d",
   "date": "2026-12-27"
  },
  "elpris-imorgon.html": {
