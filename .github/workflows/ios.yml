@@ -50,7 +50,7 @@ jobs:
           done
           sips -Z 1200 bilder-app/*.png >/dev/null
       - uses: actions/upload-artifact@v4
-        with: { name: skarmbilder-${{ matrix.os }}, path: bilder-app }
+        with: { name: "skarmbilder-${{ matrix.os }}", path: bilder-app }
 
   # Skickar appen till TestFlight. Körs bara när committen har [testflight] i texten, eller startas för hand.
   testflight:
