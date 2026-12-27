@@ -60,13 +60,12 @@ final class FacitTests: XCTestCase {
         XCTAssertEqual(Station.text(meters: 2540), "2,5 km")
     }
 
-    /// Val som sparades av version 1.0 (16), innan utseendet fanns, ska fortfarande gå att läsa.
+    /// Val som sparades av version 1.0 (16), ska fortfarande gå att läsa.
     func testAldreInstallningar() throws {
         let old = #"{"area":"SE4","car":"volvo-ex30-extended-range","box":7.4,"fees":65,"winter":"cold","from":30,"to":90}"#
         let s = try JSONDecoder().decode(Settings.self, from: Data(old.utf8))
         XCTAssertEqual(s.area, .SE4)
         XCTAssertEqual(s.box, 7.4)
-        XCTAssertNil(s.theme)
     }
 
     func testBilar() {
