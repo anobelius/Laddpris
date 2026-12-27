@@ -45,11 +45,18 @@ jobs:
             xcrun simctl ui "$UDID" appearance $mode
             for tab in ladda elpris bilar installningar; do
               xcrun simctl launch --terminate-running-process "$UDID" nu.elladda.app -flik $tab -bil volvo-ex30-extended-range
-              sleep 9; xcrun simctl io "$UDID" screenshot "bilder-app/$mode-$tab.png"
+              # Simulatorn är långsam på Intel: vänta tills appen har ritat något (en tom startbild blir en liten fil).
+              for i in 1 2 3 4 5 6 7 8 9 10; do
+                sleep 6; xcrun simctl io "$UDID" screenshot "bilder-app/$mode-$tab.png" >/dev/null 2>&1
+                sips -Z 1100 -s format jpeg -s formatOptions 60 "bilder-app/$mode-$tab.png" --out t.jpg >/dev/null; [ "$(stat -f %z t.jpg)" -gt 38000 ] && break
+              done
+              echo "$mode $tab: $(stat -f %z t.jpg) byte efter $i försök"
             done
           done
+          if ls ~/Library/Logs/DiagnosticReports/Elladda* >/dev/null 2>&1; then echo "::error::Appen kraschade i simulatorn"; head -c 3000 "$(ls -t ~/Library/Logs/DiagnosticReports/Elladda* | head -1)"; KRASCH=1; fi
           # Små kopior i loggen, för den som inte kommer åt filerna.
           mkdir sma; for f in bilder-app/*.png; do n=$(basename "$f" .png); sips -Z 1100 -s format jpeg -s formatOptions 60 "$f" --out "sma/$n.jpg" >/dev/null; echo "BILD $n $(base64 -i "sma/$n.jpg" | tr -d '\n')"; done
+          [ -z "$KRASCH" ]
       - uses: actions/upload-artifact@v4
         with: { name: "skarmbilder-${{ matrix.os }}", path: bilder-app }
 
