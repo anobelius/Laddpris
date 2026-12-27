@@ -682,7 +682,7 @@
         isNow ? "Billigast att ladda nu" : "Billigast " + dayWord(best.start, today) + " kl. " + hm(best.start) + "–" + hm(shownEnd(best.end, best.start)));
       say("cost-best-sub", "Laddningen tar ca " + duration(energy / s.power) + "." +
         // Beloppet gäller den allra billigaste tiden, inte hela den gröna raden.
-        (span ? " Allra billigast " + (isNow ? "nu" : "kl.\u00a0" + hm(best.start) + "–" + hm(shownEnd(best.end, best.start))) + ", annars högst " + span.extra + " kr dyrare." : "") +
+        (span ? " Allra billigast " + (isNow ? "nu" : "kl.\u00a0" + hm(best.start) + "–" + hm(shownEnd(best.end, best.start))) + ", annars högst " + extraKr(span) + " dyrare. Börja senast " + endAt(span.latest, isNow ? new Date(now) : span.start, today) + "." : "") +
         (nowRun && nowRun.cost - best.cost > (span ? Math.max(5, span.extra) : 1) ? " Laddar du nu kostar det " + kr(nowRun.cost) + "." : "") +
         (data.hasTomorrow ? "" : " Nattens priser kommer " + (hourOf(new Date(now)) < 13 ? "runt kl.\u00a013" : "snart") + "."));
     }
@@ -1138,9 +1138,12 @@
     $("car-facts-mil-note").textContent = "Cirkavärden " + (w ? "i " + w.name + " vinter." : "vid blandad körning.");
     setUnit($("car-facts-range"), num(c.kwh / (c.mil * useFactor(s)), 0), "mil");
     // Räckvidden gäller fullt batteri. Texten under visar hur långt man kommer på den valda laddnivån.
-    var soc = $("car-facts-range-soc"), part = s.to > 0 && s.to < 100;
-    soc.hidden = !part;
-    if (part) soc.textContent = num(c.kwh * s.to / 100 / (c.mil * useFactor(s)), 0) + "\u00a0mil vid\u00a0" + num(s.to, 0) + "\u00a0%.";
+    // Och hur långt man kör mellan två laddningar, från den övre nivån ner till den undre.
+    var soc = $("car-facts-range-soc"), part = s.to > 0 && s.to < 100, pass = s.from > 0 && s.to > s.from;
+    var milAv = function (v) { return num(c.kwh * v / 100 / (c.mil * useFactor(s)), 0) + "\u00a0mil "; }, pc = function (v) { return num(v, 0) + "\u00a0%"; };
+    soc.hidden = !part && !pass;
+    soc.textContent = (part ? milAv(s.to) + "vid\u00a0" + pc(s.to) : "") + (part && pass ? ", " : "") +
+      (pass ? milAv(s.to - s.from) + "från\u00a0" + pc(s.to) + " till\u00a0" + pc(s.from) : "") + ".";
     $("car-facts-range-note").textContent = w ? range + " mil utan vinter" : "Kortare vintertid";
   }
 
@@ -1451,8 +1454,11 @@
     if (to - from < len + 30 * 6e4) return null;
     var worst = best.cost;
     for (t = from; t <= to - len; t += STEP) { var x = simulate(slots, t, energy, s); if (x) worst = Math.max(worst, x.cost); }
-    return { start: new Date(from), end: new Date(to), extra: Math.max(1, Math.ceil(worst - best.cost - .005)) };
+    // extra avrundas uppåt till närmaste 50 öre. latest: senaste start, avrundad nedåt till fem minuter.
+    return { start: new Date(from), end: new Date(to), latest: new Date(Math.max(b0, Math.floor((to - len) / STEP) * STEP)),
+      extra: Math.max(.5, Math.ceil((worst - best.cost - .005) * 2) / 2) };
   }
+  function extraKr(span) { return span.extra % 1 ? kr(span.extra) : krHel(span.extra); }
   // "i kväll kl. 21:30 – imorgon kl. 08:15", eller "fram till imorgon kl. 08:15" när den redan pågår.
   function spanText(span, now, today) {
     var end = endAt(span.end, span.start, today);
@@ -1845,7 +1851,7 @@
     var lastEnd = slots.length ? slots[slots.length - 1].end.getTime() : 0;
     var unsure = !data.hasTomorrow && !(ready && (ready.tooLate || ready.at.getTime() <= lastEnd));
     $("now-title").textContent = "Ladda nu";
-    $("best-title").textContent = unsure ? "Billigast hittills idag" : "Billigast idag/i natt";
+    $("best-title").textContent = unsure ? "Billigast resten av dagen" : "Billigast idag/i natt";
     setSingle(false);
     renderTwo(s, data, slots, now);
     renderEffekt(s, data, slots, now, energy, best, ready, unsure);
@@ -1895,11 +1901,11 @@
       // Finns det gott om billig tid visas hela den, och den allra billigaste tiden under.
       var spanNow = span && span.start.getTime() <= now + 1000;
       if (span && startTxt === "nu") {
-        $("cost-best-sub").textContent = "Nästan lika billigt " + spanText(span, now, data.today) + ", högst " + span.extra + " kr dyrare.";
+        $("cost-best-sub").textContent = "Du kan också börja senare, senast " + endAt(span.latest, new Date(now), data.today) + ". Det blir högst " + extraKr(span) + " dyrare.";
       } else if (span) {
         $("best-time").textContent = "Ladda " + (spanNow ? "när som helst " : "") + spanText(span, now, data.today);
         $("cost-best-sub").textContent = "Laddningen tar ca " + duration(chargeHours) + ". Allra billigast kl.\u00a0" + startTxt + "–" + hm(shownEnd(best.end, best.start)) +
-          ", annars högst " + span.extra + " kr dyrare.";
+          ", annars högst " + extraKr(span) + " dyrare. Börja senast " + endAt(span.latest, spanNow ? new Date(now) : span.start, data.today) + ".";
       }
 
       // Effektavgiften kan väga tyngre än elpriset: säg vad den gör när det påverkar rådet.
@@ -1923,7 +1929,7 @@
       } else {
         // Billigast att ladda direkt: ett kort i stället för två med samma belopp.
         setSingle(true);
-        $("best-title").textContent = ready && ready.tooLate ? "Ladda nu – snabbast klar" : unsure ? "Billigast hittills idag" : "Ladda nu";
+        $("best-title").textContent = ready && ready.tooLate ? "Ladda nu – snabbast klar" : unsure ? "Billigast resten av dagen" : "Ladda nu";
         $("best-level").hidden = !!(ready && ready.tooLate) || unsure;
       }
       if (s.avgift && !tooLate) {
@@ -2174,7 +2180,7 @@
       setVal($("cost-best"), best.cost, kr);
       $("cost-best-sub").textContent = "Om du laddar " + (best.start.getTime() <= now + 1000 ? "nu" : dayWord(best.start, data.today) + " kl. " + hm(best.start)) +
         " · klar " + endAt(best.end, best.start, data.today) +
-        (span ? ". Nästan lika billigt " + spanText(span, now, data.today) + "." : "");
+        (span ? ". Nästan lika billigt om du börjar senast " + endAt(span.latest, new Date(now), data.today) + "." : "");
     } else {
       $("cost-best").removeAttribute("data-v");
       $("cost-best").textContent = "–";
@@ -2356,14 +2362,15 @@
     var area = s.area;
     window.Prisgraf(chart, pts, {
       now: now,
-      best: span || (best && { start: best.start, end: shownEnd(best.end, best.start) }), // samma tider som i resultatet
+      best: best && { start: best.start, end: shownEnd(best.end, best.start) }, // samma tider som i resultatet
+      span: span, // hela tiden då det är nästan lika billigt, i ljusare grönt
       animate: chart._area !== area,
       label: "Linjediagram med elpris" + (s.vat ? " inkl. moms" : " exkl. moms") + " idag" + (data.hasTomorrow ? " och imorgon" : "") +
         ", från " + ore(min) + " till " + ore(max) + " per kWh resten av perioden." + (best ? " Tiden då det är billigast att ladda är markerad." : "")
     });
     chart._area = area;
 
-    $("chart-note").textContent = "Öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") + ", utan nätavgift, skatt och påslag. " + (s.avgift ? "Den gröna tiden tar hänsyn till effektavgiften. " : "") + "Dra i grafen för att se priset.";
+    $("chart-note").textContent = "Öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") + ", utan nätavgift, skatt och påslag. " + (s.avgift ? "Den gröna tiden tar hänsyn till effektavgiften. " : "") + (span ? "Mörkare grönt är billigast, ljusare grönt nästan lika billigt. " : "") + "Dra i grafen för att se priset.";
     renderStamp(data);
     renderCheapAlert(slots, now, data, s.contract);
   }
@@ -2393,10 +2400,21 @@
       } else if (run) break;
     }
     if (!run) { box.hidden = true; return; }
-    var when = (run.start.getTime() <= now ? "Just nu och fram till " + endAt(run.end, new Date(now), data.today) :
-      dayWord(run.start, data.today) + " kl. " + hm(run.start) + (/^kl/.test(endAt(run.end, run.start, data.today)) ? "\u2060–\u2060" + hm(run.end) :
-        " till " + endAt(run.end, run.start, data.today))); // slutar perioden ett annat dygn sägs vilket
-    var neg = run.min < 0;
+    // Minuspris och nästan gratis hålls isär: först tiden under noll, sedan resten av perioden under 5 öre.
+    var neg = null, hela = run;
+    slots.some(function (sl) {
+      if (sl.end.getTime() <= now || sl.start < run.start) return false;
+      if (sl.start >= run.end || ore(sl) >= 0) return !!neg;
+      neg = { start: neg ? neg.start : sl.start, end: sl.end, min: neg ? Math.min(neg.min, ore(sl)) : ore(sl) };
+      return false;
+    });
+    if (neg) run = neg;
+    var nar = function (r) {
+      return r.start.getTime() <= now ? "just nu och fram till " + endAt(r.end, new Date(now), data.today) :
+        dayWord(r.start, data.today) + " kl. " + hm(r.start) + (/^kl/.test(endAt(r.end, r.start, data.today)) ? "\u2060–\u2060" + hm(r.end) :
+          " till " + endAt(r.end, r.start, data.today)); // slutar perioden ett annat dygn sägs vilket
+    };
+    var when = nar(run);
     box.textContent = "";
     var h = document.createElement("strong");
     h.textContent = neg ? "Minuspris på elen!" : "Nästan gratis el!";
@@ -2405,7 +2423,9 @@
       : run.min > CHEAP_ORE - 0.5 ? (Math.floor(run.min * 10 + 1e-6) / 10).toLocaleString("sv-SE") // 4,8 och inte "lägst 5" under gränsen 5
       : Math.round(run.min).toLocaleString("sv-SE");
     var txt = " " + when.charAt(0).toUpperCase() + when.slice(1) + " är elpriset " +
-      (neg ? (run.max < 0 ? "" : "nära eller ") + "under noll (lägst " + lowest + " öre/kWh)" : "under " + CHEAP_ORE + " öre/kWh (lägst " + lowest + " öre)") +
+      (neg ? "under noll (lägst " + lowest + " öre/kWh)" : "under " + CHEAP_ORE + " öre/kWh (lägst " + lowest + " öre)") +
+      (neg && (hela.start < neg.start || hela.end > neg.end) ? (neg.start.getTime() <= now || neg.start.getTime() === hela.start.getTime() ? ". Sedan är det under " + CHEAP_ORE + " öre fram till " + endAt(hela.end, new Date(now), data.today) :
+        ". Under " + CHEAP_ORE + " öre är det " + nar(hela)) : "") +
       (contract === "hour" ? ". Du betalar i princip bara nätavgift, skatt och påslag – ett bra tillfälle att ladda." :
         ". Det gäller kvartspris. Med " + (contract === "fixed" ? "fast pris" : "månadspris") + " är ditt elpris detsamma hela dygnet.");
     box.append(h, txt);
@@ -2468,7 +2488,7 @@
     if (!win) return;
     var b = document.createElement("strong");
     b.textContent = (win.start.getTime() <= now + 1000 ? "nu" : dayWord(win.start, data.today) + " kl. " + hm(win.start)) + "–" + hm(win.end);
-    el.append("Billigast att ladda 4 timmar i följd: ", b, ", i snitt " + ore(win.sum / 4) + "/kWh. " + (wide ? "Nästan lika billigt " + spanText(wide, now, data.today) + ". " : "") + "Välj din bil ovan för att räkna på just din laddning.");
+    el.append("Billigast att ladda 4 timmar i följd: ", b, ", i snitt " + ore(win.sum / 4) + "/kWh. " + (wide ? "Nästan lika billigt om du börjar senast " + endAt(wide.latest, new Date(now), data.today) + ". " : "") + "Välj din bil ovan för att räkna på just din laddning.");
   }
 
   // Jämför månadskostnaden för laddning med olika elavtal, inkl. moms och de rörliga

@@ -4,7 +4,7 @@
  *
  * Prisgraf(el, punkter, val)
  *   punkter: [{ start: Date, end: Date, price: SEK/kWh }]
- *   val: { now: ms, best: { start, end }, label: "beskrivning", animate: bool }
+ *   val: { now: ms, best: { start, end }, span: { start, end } (ljusare grönt runt best), label: "beskrivning", animate: bool }
  */
 (function () {
   "use strict";
@@ -117,14 +117,19 @@
       return cp[cp.length - 1][1];
     }
     var plot = el("g", { "class": "pg-plot" + (opt.animate ? " pg-anim" : "") }, svg);
-    // Linjen är grå. Bara bästa laddfönstret är grönt.
+    // Linjen är grå. Bara bästa laddfönstret är grönt, med tiden som är nästan lika billig i en ljusare ton.
     var bx0 = 0, bx1 = 0;
     if (opt.best) { bx0 = Math.max(L, x(opt.best.start.getTime())); bx1 = Math.min(W - R, x(opt.best.end.getTime())); }
     var hasBest = bx1 > bx0;
+    var sx0 = bx0, sx1 = bx1;
+    if (hasBest && opt.span) {
+      sx0 = Math.min(bx0, Math.max(L, x(opt.span.start.getTime()))); sx1 = Math.max(bx1, Math.min(W - R, x(opt.span.end.getTime())));
+      el("rect", { x: sx0, y: T - 4, width: sx1 - sx0, height: ph + 4, rx: 4, "class": "pg-best pg-span" }, plot);
+    }
     var band = hasBest ? el("rect", { x: bx0, width: Math.max(3, bx1 - bx0), rx: 4, "class": "pg-best" }, plot) : null;
     el("path", { d: d, "class": "pg-line pg-line-grey" }, plot);
     if (hasBest) {
-      el("rect", { x: bx0, y: 0, width: Math.max(3, bx1 - bx0), height: H }, el("clipPath", { id: id + "c" }, defs));
+      el("rect", { x: sx0, y: 0, width: Math.max(3, sx1 - sx0), height: H }, el("clipPath", { id: id + "c" }, defs));
       el("path", { d: d, "class": "pg-line", "clip-path": "url(#" + id + "c)" }, plot);
     }
 
@@ -143,7 +148,7 @@
     // Bästa laddfönstrets tider, i grönt ovanför grafen
     if (hasBest) {
       var hh = function (d) { var s = hm(d); return s.slice(3) === "00" ? s.slice(0, 2) : s; };
-      var bt = "Ladda " + hh(opt.best.start) + "–" + hh(opt.best.end), half = bt.length * 3.4;
+      var bt = (opt.span ? "Billigast " : "Ladda ") + hh(opt.best.start) + "–" + hh(opt.best.end), half = bt.length * 3.4;
       var bm = Math.max(L + half, Math.min(W - R - half, (bx0 + bx1) / 2));
       // Fältet går genom hela grafen, med en tydlig grön kant längs tidsaxeln.
       band.setAttribute("y", T - 4);
