@@ -3,11 +3,12 @@ import SwiftUI
 
 /// Lugn vit (eller mörkgrå) ruta, som på sajten.
 struct Card<Content: View>: View {
+    var vertical: CGFloat = 20
     @ViewBuilder var content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 12) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
+            .padding(.horizontal, 20).padding(.vertical, vertical)
             .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22, style: .continuous))
     }
 }
