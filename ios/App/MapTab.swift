@@ -389,10 +389,12 @@ extension MapModel {
         }
         while stations.isEmpty { try? await Task.sleep(for: .milliseconds(200)) }
         try? await Task.sleep(for: .seconds(4))
-        let before = memory()
-        var peak = before
+        let before = memory(), clock = ContinuousClock(), started = clock.now
+        var peak = before, slowest = Duration.zero, slowStep = 0
         for i in 0..<150 {
-            let s = stations[(i * 977) % stations.count]
+            // Läget skrivs varje steg, så att loggen visar var det tog stopp om appen hänger sig eller kraschar.
+            try? "steg \(i), \(started.duration(to: clock.now).components.seconds) s, minne \(memory()) MB".write(to: URL.documentsDirectory.appending(path: "stress-steg.txt"), atomically: true, encoding: .utf8)
+            let s = stations[(i * 977) % stations.count], step = clock.now
             switch i % 6 {
             case 0: open(s)
             case 1: onlyFast.toggle()
@@ -402,10 +404,12 @@ extension MapModel {
             default: app.tab = .map; listing = i % 4 == 1; map.setRegion(Self.sweden, animated: true)
             }
             try? await Task.sleep(for: .milliseconds(200))
+            let took = step.duration(to: clock.now)
+            if took > slowest { slowest = took; slowStep = i }
             listing = false
             peak = max(peak, memory())
         }
-        try? "klar, 150 steg, kartor \(Self.created), minne \(before) till \(memory()) MB, högst \(peak) MB".write(to: out, atomically: true, encoding: .utf8)
+        try? "klar, 150 steg, kartor \(Self.created), minne \(before) till \(memory()) MB, högst \(peak) MB, \(started.duration(to: clock.now).components.seconds) s, längsta steget nr \(slowStep) tog \(slowest)".write(to: out, atomically: true, encoding: .utf8)
     }
 }
 #endif
