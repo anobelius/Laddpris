@@ -433,6 +433,14 @@
       dot.className = "ls-dot" + (s.fast ? " fast" : "");
       dot.setAttribute("aria-hidden", "true");
       li.appendChild(dot);
+      // Gränsen för "inom 5 km" i texten ovanför syns också i listan.
+      if (s.dist > 5 && idx && shown[idx - 1].dist <= 5) {
+        var far = document.createElement("p");
+        far.className = "ls-far";
+        far.textContent = "Längre bort än 5 km";
+        li.classList.add("ls-first-far");
+        li.insertBefore(far, dot);
+      }
       var body = document.createElement("div");
       body.className = "ls-item-body";
       var head = document.createElement("div");
@@ -630,6 +638,17 @@
       if (mine !== searchNo) return;
       setStatus("Kunde inte söka efter platsen just nu. Försök igen om en stund.", true);
     });
+  });
+
+  // Töms sökfältet försvinner också den sökta orten och listan.
+  $("ls-place").addEventListener("input", function () {
+    if (this.value.trim()) return;
+    searchNo++;
+    if (originKind !== "place") return;
+    origin = null; originKind = originName = "";
+    listEl.textContent = "";
+    $("ls-results").hidden = true;
+    setStatus("Sök på en ort eller tryck på Nära mig.");
   });
 
   // ---------- Snabbladdare och "visa närmaste här" ----------

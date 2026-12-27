@@ -23,6 +23,11 @@
     var m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(c.model);
     return m && [+m[2], m[1] ? NOW_YEAR : +(m[3] || m[2])];
   }
+  // Modellnamnet ord för ord: "e", "ec4", "ec454"… för att känna igen när hela namnet är skrivet.
+  function namn(c) {
+    var t = "";
+    return words(c.model).map(function (w) { return t += w; }).filter(function (w) { return w.length > 1; });
+  }
   function modelAlias(c) {
     var a = [];
     var m = /^Model ([3YSX])\b/.exec(c.model);
@@ -41,7 +46,7 @@
       brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
       modelWords: words(c.model).concat(modelAlias(c)),
       all: norm(c.brand + c.model),
-      model: norm(c.model), years: years(c)
+      model: norm(c.model), namn: namn(c), years: years(c)
     };
   });
   function suggest(q) {
@@ -70,6 +75,8 @@
       if (!score) return;
       if (s.brandWords.some(function (t) { return t.indexOf(qw[0]) === 0; })) score += 2;
       if (s.car.popular) score += 1;
+      // Hela modellnamnet före början av ett annat: "e-C4" ger ë-C4 före EC40.
+      if (s.namn.indexOf(qj) >= 0) score += 4;
       hits.push({ car: s.car, score: score, i: s.i, start: s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0, inuti: inuti });
     });
     // "NIO" ska inte ge Junior: träffar mitt i ett ord visas bara när inget annat passar.

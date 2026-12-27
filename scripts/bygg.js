@@ -158,7 +158,8 @@ const brandTag = (brand) => {
 const tagSays = (brand) => !logoSize(brand) && (BRAND_TAG[brand] || [""])[0] === brand.toUpperCase();
 const brandLabel = (brand) => `${brandTag(brand)}<span${tagSays(brand) ? ' class="visually-hidden"' : ""}>${brand}</span>`;
 
-const fmt = (v, d = 0) => v.toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
+// Det lilla tillägget gör att 48,5 som blivit 48,4999… i flyttalen avrundas uppåt, som alla andra halvor.
+const fmt = (v, d = 0) => (v + Math.sign(v) * 1e-9).toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // ---------- Gemensamma delar ----------
 
@@ -1331,10 +1332,12 @@ written.push(page({
     <ul>
       <li>Har du en parkeringsplats i eller nära huset kan du som bostadsrättshavare eller hyresgäst begära att en laddpunkt installeras där.</li>
       <li>Avtalen avgör: platsen ska vara upplåten till dig av <strong>din förening eller hyresvärd</strong>. Hyr du parkeringen av någon annan, till exempel ett parkeringsbolag, kan du stå utan rätten. Har du bostaden eller platsen i andra hand gäller den inte.</li>
+      <li>Hyr du platsen med ett eget avtal, till exempel en plats utomhus, kan den räknas som <strong>arrende</strong>. Då är det andra regler, men de ger en liknande rätt.</li>
       <li>Föreningen eller hyresvärden får bara säga nej om det finns <strong>befogad anledning</strong>.</li>
       <li>Det är föreningen eller hyresvärden som låter utföra installationen, men <strong>du betalar</strong> kostnaden.</li>
     </ul>
-    <p>Reglerna är nya och det finns ännu lite praxis om vad som räknas som befogad anledning. Läs mer hos <a href="https://www.regeringen.se/pressmeddelanden/2026/03/fler-ska-kunna-ladda-bilen-hemma/" rel="noopener" target="_blank">regeringen</a> eller i lagtexten: <a href="https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bostadsrattslag-1991614_sfs-1991-614/" rel="noopener" target="_blank">bostadsrättslagen</a> (7 kap.) och för hyresgäster <a href="https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/jordabalk-1970994_sfs-1970-994/" rel="noopener" target="_blank">jordabalken</a> (12 kap.).</p>
+    <p>Får du nej kan du be <strong>hyresnämnden</strong> pröva saken, eller <strong>arrendenämnden</strong> om platsen är ett arrende.</p>
+    <p>Reglerna är nya och det finns ännu lite praxis om vad som räknas som befogad anledning. Läs mer hos <a href="https://www.regeringen.se/pressmeddelanden/2026/03/fler-ska-kunna-ladda-bilen-hemma/" rel="noopener" target="_blank">regeringen</a> eller i lagtexten: <a href="https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/bostadsrattslag-1991614_sfs-1991-614/" rel="noopener" target="_blank">bostadsrättslagen</a> (7 kap., paragrafen om laddpunkt) och för hyra och arrende <a href="https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/jordabalk-1970994_sfs-1970-994/" rel="noopener" target="_blank">jordabalken</a> (12 kap. 27 a § för hyra, 8 kap. 20 a § för arrende).</p>
 
     <h2 id="foreningen">Så får du med föreningen</h2>
     <ol class="steps">
@@ -1539,7 +1542,7 @@ if (HIST) {
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ_HIST.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
 
-    <p class="hint">Snittpriserna är beräknade från spotpriserna hos <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Varje dygn räknas lika i månads- och årssnittet. Det du betalar beror på ditt elavtal, nätavgift och energiskatt.</p>
+    <p class="hint">Snittpriserna är beräknade från spotpriserna hos <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. De hämtas därifrån för hela perioden, från den 1 januari 2022, i kronor utan moms. Dygnets snitt är medelvärdet av dygnets priser i svensk tid: per timme till och med september 2025, därefter per kvart. Med moms läggs 25 procent på. Varje dygn räknas lika i månads- och årssnittet. Det du betalar beror på ditt elavtal, nätavgift och energiskatt.</p>
   </main>`
   }));
 }
@@ -1727,7 +1730,7 @@ written.push(page({
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ_EB.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
 
-    <p class="hint">Exemplen är ungefärliga och gäller priser i december 2026. Elpriset i räknaren är snittet i ditt elområde de senaste 365 dagarna, om du inte har valt fast pris.</p>
+    <p class="hint">Exemplen är ungefärliga och gäller priser i december 2026. Elpriset i räknaren fylls i med snittet i ditt elområde de senaste 365 dagarna, eller med ditt fasta pris om du har valt det. Ändrar du priset räknas det med ditt eget.</p>
     <p class="cta-row"><a class="btn" href="./">Se dagens laddkostnad</a></p>
   </main>`
 }));
@@ -1738,7 +1741,7 @@ const FAQ_VINTER = [
   ["Hur mycket kortare blir räckvidden på vintern?",
     "Räkna med ungefär 10 procent kortare räckvidd runt noll, 20–25 procent vid −10 grader och 30–35 procent i sträng kyla runt −20 grader, jämfört med bilens snitt över året. Jämfört med tillverkarens WLTP-siffra blir skillnaden större. Det beror mest på att kupén ska värmas och att ett kallt batteri är trögare. Bilar med värmepump tappar ofta mindre."],
   ["Kan batteriet frysa sönder?",
-    "Nej, inte i svensk vinter. Bilens batterisystem håller koll på temperaturen och värmer batteriet vid behov. Kylan gör däremot att bilen kan begränsa laddeffekten och regenereringen tills batteriet blivit varmare."],
+    "Det är ovanligt att batteriet skadas av vanlig svensk vinterkyla, men i sträng kyla kan bilen tillfälligt sluta fungera. Nissan varnar till exempel för att batteriet i Leaf kan frysa vid −25 grader eller kallare, och då går det varken att köra eller ladda förrän det blivit varmare. Alla bilar värmer inte batteriet själva, och de som gör det kan behöva vara inkopplade eller ha tillräckligt med laddning. Ska bilen stå länge i sträng kyla: koppla in den om du kan, undvik låg laddnivå och läs i bilens manual vad som gäller. I mildare kyla begränsar bilen ofta laddeffekten och regenereringen tills batteriet blivit varmare."],
   ["Ska jag ladda till 100 procent på vintern?",
     "Till vardags räcker det oftast att ladda till 80–90 procent, som annars. Inför en lång resa i kyla är det bra att ladda fullt strax före avresan, så att batteriet dessutom är varmt när du åker. Undvik att låta bilen stå länge med väldigt låg laddnivå i sträng kyla."],
   ["Vad händer om jag fastnar i en bilkö i snöstorm?",
@@ -1887,7 +1890,7 @@ written.push(page({
     <ul>
       <li>Priset skiljer sig mellan operatörer och platser. Vissa operatörer har <strong>lägre pris på natten</strong> och högre när det är mest trafik.</li>
       <li>Ofta blir det billigare att betala i operatörens egen app än med kort direkt i laddaren.</li>
-      <li>Teslas Superchargers är billigast för Teslaägare. Andra bilar kan ladda där på många platser, men till högre pris om de inte har ett medlemskap.</li>
+      <li>På Teslas Superchargers betalar Teslaägare lägre pris än andra. Andra bilar kan ladda där på många platser, men till högre pris om de inte har ett medlemskap.</li>
       <li>Vissa laddare har <strong>tidsavgift</strong> om bilen står kvar efter att laddningen är klar.</li>
     </ul>
     <p>Priserna ändras ofta. <strong>Kontrollera alltid priset i operatörens app eller på laddaren</strong> innan du börjar ladda.</p>
@@ -2054,9 +2057,9 @@ const FAQ_AVTAL = [
   ["Lönar sig kvartspris med elbil?",
     "Oftast, om bilen laddar när elen är billig – vanligen på natten. Elbilen är en stor förbrukning som går att flytta i tid, och det är just det kvartspris belönar. Laddar du direkt när du kommer hem på kvällen blir vinsten mindre, och ibland kan kvartspris bli dyrare än månadspris."],
   ["Vad är skillnaden mellan rörligt månadspris och kvartspris?",
-    "Med kvartspris betalar du elbörsens pris för varje kvart när du använder elen. Med rörligt månadspris betalar du ett snitt för hela månaden, och då spelar det ingen roll när på dygnet du laddar."],
+    "Med kvartspris betalar du elbörsens pris för varje kvart när du använder elen. Med rörligt månadspris betalar du ett snitt för hela månaden, och då är elpriset detsamma oavsett när på dygnet du laddar."],
   ["Kan jag ha fast pris och ändå tjäna på att ladda på natten?",
-    "Elpriset blir detsamma, men nätavgiften kan påverkas. Har ditt nätbolag effektavgift eller tidstariff blir det billigare att ladda på natten och med lagom effekt, oavsett elavtal."],
+    "Elpriset blir detsamma, men nätavgiften kan påverkas. Har ditt nätbolag effektavgift eller tidstariff kan det bli billigare att ladda på natten och med lagom effekt, oavsett elavtal. Med effektavgift sparar du bara om laddningen annars hade höjt husets högsta effekt."],
   ["Kan jag byta elavtal när jag vill?",
     "Du kan byta elhandelsbolag fritt. Rörliga avtal har oftast kort uppsägningstid. Bryter du ett fastprisavtal i förtid kan det kosta en brytavgift – kontrollera villkoren först."],
   ["Hur vet jag vilket avtal jag har?",
@@ -2088,7 +2091,7 @@ written.push(page({
     <h2 id="avtalen">De tre avtalen</h2>
     <ul>
       <li><strong>Kvartspris</strong>: du betalar elbörsens pris för just den tid du använder elen. Priset ändras varje kvart och är ofta lägst på natten.</li>
-      <li><strong>Rörligt månadspris</strong>: du betalar ett snittpris för hela månaden. Det spelar ingen roll när på dygnet du laddar, men priset följer marknaden från månad till månad.</li>
+      <li><strong>Rörligt månadspris</strong>: du betalar ett snittpris för hela månaden. Elpriset är detsamma oavsett när på dygnet du laddar, men det följer marknaden från månad till månad.</li>
       <li><strong>Fast pris</strong>: samma pris under hela avtalstiden, ofta ett till tre år. Du vet vad elen kostar, men får inte del av billiga perioder.</li>
     </ul>
     <p>Till alla avtal kommer elhandlarens påslag och månadsavgift, energiskatt, moms och nätavgiften till ditt nätbolag.</p>
@@ -2132,7 +2135,7 @@ const FAQ_BOX = [
   ["Lönar det sig med 22 kW?",
     "Sällan. De flesta elbilar kan bara ta emot 11 kW eller mindre från en laddbox, och 22 kW kräver ofta en större huvudsäkring. För de flesta villaägare är 11 kW det bästa valet."],
   ["Får jag installera laddboxen själv?",
-    "Nej. En laddbox ska installeras av en behörig elinstallatör. Det krävs också för att få skattereduktion för grön teknik."],
+    "Nej, anlita ett registrerat elinstallationsföretag. Du kan kontrollera företaget i Elsäkerhetsverkets tjänst Kolla elföretaget. Det ska vara registrerat för ”Övriga anläggningar för användning av el”. Skattereduktion för grön teknik är en egen fråga, med egna villkor hos Skatteverket."],
   ["Vad är lastbalansering?",
     "Lastbalansering gör att laddboxen sänker laddeffekten när resten av huset drar mycket ström, så att huvudsäkringen inte löser ut. Det gör det möjligt att ladda med högre effekt utan att uppgradera säkringen, och kan också hjälpa dig att hålla nere en effektavgift."]
 ];
@@ -2205,13 +2208,14 @@ written.push(page({
       <li><strong>Laddbox:</strong> ofta runt 5 000–15 000 kronor beroende på effekt och funktioner.</li>
       <li><strong>Installation:</strong> ofta runt 5 000–15 000 kronor, mer om det krävs lång kabeldragning, grävning eller ändringar i elcentralen.</li>
     </ul>
-    <p>Begär gärna offert från flera elinstallatörer och fråga vad som ingår – till exempel jordfelsbrytare, kabeldragning och anmälan till nätbolaget.</p>
+    <p><strong>Kontrollera företaget först.</strong> Den som installerar laddboxen ska arbeta för ett registrerat elinstallationsföretag. Sök upp företaget i Elsäkerhetsverkets tjänst <a href="https://www.elsakerhetsverket.se/kollaelforetaget" rel="noopener" target="_blank">Kolla elföretaget</a> och se att det är registrerat för &rdquo;Övriga anläggningar för användning av el&rdquo;.</p>
+    <p>Begär gärna offert från flera företag och fråga vad som ingår – till exempel jordfelsbrytare, kabeldragning och anmälan till nätbolaget.</p>
 
     ${adBox("laddbox", "Jämför laddboxar och installation", "Få priser på laddbox inklusive installation från flera leverantörer.")}
 
     <h2 id="skattereduktion">Skattereduktion för grön teknik</h2>
-    <p>Installerar du en laddbox i din bostad kan du få skattereduktion för grön teknik. Avdraget är 50 procent av kostnaden för arbete och material, upp till 50 000 kronor per person och år. Avdraget görs oftast direkt på fakturan av installatören, på samma sätt som rot-avdraget. Skattereduktionen gäller själva laddpunkten med kabeldragning, men inte en ny eller utökad elcentral. Köper du laddboxen själv från någon annan än installatören gäller den bara arbetet.</p>
-    <p>Regler och nivåer kan ändras – kontrollera vad som gäller just nu hos <a href="https://www.skatteverket.se" rel="noopener" target="_blank">Skatteverket</a> innan du beställer.</p>
+    <p>Installerar du en laddbox i din bostad kan du få skattereduktion för grön teknik. Avdraget är 50 procent av kostnaden för arbete och material, upp till 50 000 kronor per person och år. Avdraget görs oftast direkt på fakturan av installatören, på samma sätt som rot-avdraget. Skattereduktionen gäller själva laddpunkten med kabeldragning, men inte en ny eller utökad elcentral. Köper du laddboxen själv från någon annan än installatören gäller den bara arbetet. Resor räknas inte in, och inte heller lösa laddkablar.</p>
+    <p>Uppgifterna är kontrollerade i december 2026. Regler och nivåer kan ändras, så se Skatteverkets lista över <a href="https://www.skatteverket.se/privat/fastigheterochbostad/gronteknik/godkandaarbetengronteknik.4.676f4884175c97df419290e.html" rel="noopener" target="_blank">godkända arbeten</a> innan du beställer.</p>
 
     <h2 id="smart">Smarta funktioner som sparar pengar</h2>
     <ul>
@@ -2230,7 +2234,7 @@ written.push(page({
       <li>Fast kabel eller uttag (Typ 2)? Fast kabel är smidigt, uttag passar flera bilar.</li>
       <li>Vill du kunna styra laddningen efter kvartspriset?</li>
       <li>Bor du i bostadsrätt? Prata med föreningen innan du gör något – läs <a href="ladda-bostadsratt.html">guiden om laddning i bostadsrätt</a>.</li>
-      <li>Begär offert från flera behöriga elinstallatörer.</li>
+      <li>Begär offert från flera elinstallationsföretag, och kontrollera dem i <a href="https://www.elsakerhetsverket.se/kollaelforetaget" rel="noopener" target="_blank">Kolla elföretaget</a>. De ska vara registrerade för &rdquo;Övriga anläggningar för användning av el&rdquo;.</li>
     </ol>
 
     <h2 id="fragor">Vanliga frågor</h2>
@@ -2292,7 +2296,7 @@ written.push(page({
     <p>En elbil står oftast parkerad många timmar i sträck, så du kan nästan alltid välja de billigaste timmarna. <a href="./">Kalkylatorn</a> visar vilket laddfönster som är billigast idag och i natt.</p>
 
     <h2 id="elavtal">2. Välj ett elavtal som följer priset</h2>
-    <p>För att tjäna på billiga timmar behöver du ett elavtal där du betalar det faktiska priset när du använder elen – ett så kallat kvartsprisavtal. Med ett vanligt rörligt avtal betalar du i stället ett snittpris för hela månaden, och med fast pris samma pris hela tiden. Då spelar det ingen roll för din kostnad när du laddar.</p>
+    <p>För att tjäna på billiga timmar behöver du ett elavtal där du betalar det faktiska priset när du använder elen – ett så kallat kvartsprisavtal. Med ett vanligt rörligt avtal betalar du i stället ett snittpris för hela månaden, och med fast pris samma pris hela tiden. Då är själva elpriset detsamma oavsett när på dygnet du laddar. Nätavgiften kan ändå skilja, om ditt nätbolag har <a href="effektavgift.html">effektavgift</a> eller tidstariff.</p>
     <p>Kör du mycket och kan ladda på natten är ett kvartsprisavtal ofta det billigaste alternativet. Jämför avtalens påslag och månadsavgifter innan du byter. I <a href="./#compare-card">kalkylatorn</a> kan du räkna på om kvartspris lönar sig för dig jämfört med ditt nuvarande pris. <a href="elavtal-elbil.html">Läs mer om att välja elavtal →</a></p>
 
     ${ad("Hitta ett billigare elavtal", "Jämför elavtal med kvartspris och se vad du kan spara.")}
@@ -2356,20 +2360,21 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Annonslänkar är alltid märkta med <strong>&rdquo;Annonslänk&rdquo;</strong>. Provisionen påverkar inte hur elpriserna eller laddkostnaderna räknas ut.</p>
 
 ` : ""}    <h2>Integritet</h2>
-    <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bilar, laddnivåer, körsträcka, elavtal, priser du fyllt i, ljust eller mörkt läge och att du har sett att bilen går att svepa) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten.</p>
+    <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bilar, laddnivåer, körsträcka, elavtal, priser du fyllt i, ljust eller mörkt läge och att du har sett att bilen går att svepa) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten. De skickas inte till oss, används inte för statistik eller reklam och ligger kvar tills du tar bort dem här nedanför eller rensar webbläsaren.</p>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
-    <p>Kartan över elområdena bygger på fri kartdata från <a href="https://www.naturalearthdata.com" rel="noopener" target="_blank">Natural Earth</a>, med gränserna för elområdena från <a href="https://github.com/EnergieID/entsoe-py" rel="noopener" target="_blank">entsoe-py</a> (MIT-licens).</p>
-    <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från OpenFreeMap (kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap och ligger sparade på ${NAME}, så om du väljer att visa din position räknas avstånden ut i din webbläsare – positionen skickas inte till ${NAME} eller någon annan. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim).</p>
-    <p>I kalkylatorn kan du räkna med temperaturen där du är. Trycker du på den knappen skickas din position, avrundad till ungefär en kilometer, till SMHI för att hämta temperaturen. Positionen sparas inte, bara temperaturen, i din webbläsare. Har du redan tillåtit platsåtkomst uppdateras en äldre temperatur när du öppnar kalkylatorn igen. Väderdata: SMHI (CC BY 4.0).</p>
+    <p>Kartan över elområdena bygger på fri kartdata från <a href="https://www.naturalearthdata.com" rel="noopener" target="_blank">Natural Earth</a>, med gränserna för elområdena från <a href="https://github.com/EnergieID/entsoe-py" rel="noopener" target="_blank">entsoe-py</a> (<a href="scripts/elomraden-LICENSE.txt">MIT-licens</a>). Gränserna är förenklade.</p>
+    <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från <a href="https://openfreemap.org" rel="noopener" target="_blank">OpenFreeMap</a> (© <a href="https://openmaptiles.org" rel="noopener" target="_blank">OpenMapTiles</a>, kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap: <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a>, licens <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL</a>. Uttaget som sidan använder, där bara stationer i Sverige och de viktigaste uppgifterna är med, finns <a href="data/laddstationer.json">här som fil</a> under samma licens.</p>
+    <p>Väljer du att visa din position räknas avstånden ut i din webbläsare, och den exakta positionen skickas inte vidare. Kartbilderna för området du tittar på hämtas däremot från OpenFreeMap, som därför kan se ungefär var på kartan du är. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim) när du trycker på Sök. Skriv en ort eller en allmän plats, inte din hemadress.</p>
+    <p>I kalkylatorn kan du räkna med temperaturen där du är. Trycker du på den knappen skickas din position, avrundad till ungefär en kilometer, till SMHI för att hämta temperaturen. Positionen sparas inte, bara temperaturen, i din webbläsare. Har du redan tillåtit platsåtkomst uppdateras en äldre temperatur när du öppnar kalkylatorn igen. Väderdata: <a href="https://www.smhi.se/data" rel="noopener" target="_blank">SMHI</a>, licens <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" rel="noopener" target="_blank">CC BY 4.0</a>. Temperaturen är avrundad till hela grader.</p>
 
     <h2 id="kontakt">Kontakt</h2>
     <p>Har du frågor, hittat ett fel eller saknar en bil? Mejla <a href="mailto:info@elladda.nu">info@elladda.nu</a>.</p>
 
     <h2>Ansvar</h2>
     <p>Innehållet på ${NAME} är allmän information och uppskattningar, inte ekonomisk, juridisk eller skattemässig rådgivning. Vi gör vårt bästa för att uppgifterna ska stämma, men kan inte garantera att elpriser, bildata, regler eller beräkningar alltid är korrekta eller aktuella. Kontrollera viktiga beslut med ditt elbolag, ditt nätbolag, din elinstallatör eller berörd myndighet.</p>
-    <p>Bilmärken och modellnamn används bara för att beskriva bilarna. ${NAME} har inget samarbete med biltillverkarna. Batteristorlek och förbrukning är ungefärliga uppgifter sammanställda från offentliga källor.</p>
+    <p>Bilmärken och modellnamn används bara för att beskriva bilarna. ${NAME} har inget samarbete med biltillverkarna. Batteristorlek och förbrukning är ungefärliga uppgifter sammanställda från offentliga källor. Bilregistret bygger på versioner som sålts i Europa. Alla har inte sålts i Sverige, och enstaka versioner för andra marknader kan saknas. Hittar du inte din bil kan du välja Annan bil i kalkylatorn och fylla i batteriet själv.</p>
     <p class="cta-row"><a class="btn" href="./">Till laddkalkylatorn</a></p>
   </main>
   <script>
@@ -2415,9 +2420,9 @@ written.push(page({
 
     <div class="ls-tools">
       <form id="ls-search" class="ls-search" role="search">
-        <label for="ls-place" class="visually-hidden">Sök ort eller adress</label>
+        <label for="ls-place" class="visually-hidden">Sök ort eller plats</label>
         <svg class="ls-search-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-3.6-3.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-        <input id="ls-place" type="search" placeholder="Ort eller adress" autocomplete="off" enterkeyhint="search">
+        <input id="ls-place" type="search" placeholder="Ort eller plats" autocomplete="off" enterkeyhint="search">
         <button type="submit" class="btn">Sök</button>
       </form>
       <div class="ls-chips">
@@ -2438,7 +2443,7 @@ written.push(page({
           <li><span class="ls-dot" aria-hidden="true"></span>Vanlig laddare</li>
           <li>Siffra = så många ligger nära varandra</li>
         </ul>
-        <p class="ls-source">Från OpenStreetMap, uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
+        <p class="ls-source"><a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a>. Uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
       </div>
     </section>
 
@@ -2446,6 +2451,7 @@ written.push(page({
       <h2>Närmaste laddstationer</h2>
       <ol class="ls-list" id="ls-list"></ol>
       <button type="button" class="btn btn-secondary ls-more" id="ls-more" hidden>Visa fler</button>
+      <p class="ls-source">Laddstationer: <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a></p>
     </section>
 
     <section class="card prose">

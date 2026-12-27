@@ -135,7 +135,10 @@
       if (rowsT && rowsI) {
         // Skillnaden mellan de avrundade snittpriserna (106 och 142 öre ger 36 öre), som på övriga sidor.
         var diff = (Math.round(a * 100) - Math.round(avg(hourly(rowsI, vat)) * 100)) / 100;
-        var pct = Math.round(Math.abs(diff) / Math.abs(avg(hourly(rowsI, vat)) || 1) * 100);
+        // Procenten räknas på de oavrundade snitten, så att den blir densamma med och utan moms.
+        // Nära noll (under 5 öre utan moms) eller vid minuspris säger procent ingenting: då visas bara öre.
+        var base = avg(hourly(rowsI, false));
+        var pct = base < 0.05 ? 0 : Math.round(Math.abs(avg(hourly(rowsT, false)) / base - 1) * 100);
         var b = document.createElement("strong");
         b.textContent = Math.abs(Math.round(diff * 100)) + " öre " + (diff < 0 ? "billigare" : "dyrare") + " per kWh";
         if (Math.abs(diff) < 0.005) {

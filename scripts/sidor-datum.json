@@ -184,7 +184,7 @@
   "date": "2026-12-27"
  },
  "ladda-bmw-i4-edrive40.html": {
-  "hash": "45382b745e1e5f9c0dec1c8d82fdcab3",
+  "hash": "b2337688e1a25101b9ba0b36e48a230f",
   "date": "2026-12-27"
  },
  "ladda-bmw-i4-m50.html": {
@@ -608,7 +608,7 @@
   "date": "2026-12-27"
  },
  "ladda-hyundai-kona-electric-48-kwh.html": {
-  "hash": "9f0489f566c5a1ff54a907cf8b1587ba",
+  "hash": "bc861c463264677af64bd007b8fef537",
   "date": "2026-12-27"
  },
  "ladda-hyundai-kona-electric-64-kwh.html": {
@@ -728,7 +728,7 @@
   "date": "2026-12-27"
  },
  "ladda-kia-soul-ev-27-kwh.html": {
-  "hash": "1264ebf7ffae65f0240d02a5070dc0da",
+  "hash": "dc34e3db3aae2ae8a8d2e69b25f7aa61",
   "date": "2026-12-27"
  },
  "ladda-kia-soul-ev-30-kwh.html": {
@@ -776,7 +776,7 @@
   "date": "2026-12-27"
  },
  "ladda-leapmotor-t03.html": {
-  "hash": "29f1d5e7bfe88a7d848ccb1c642dd7aa",
+  "hash": "adbf4dbaa16d619ae712a20008d2b067",
   "date": "2026-12-27"
  },
  "ladda-lexus-es-350e.html": {
@@ -840,7 +840,7 @@
   "date": "2026-12-27"
  },
  "ladda-mazda-6e-2025.html": {
-  "hash": "0ed2fdb430fd9e21545418f05d9378a2",
+  "hash": "443796bcde6b55f70fd35cb62c2f6308",
   "date": "2026-12-27"
  },
  "ladda-mazda-6e-long-range-2025.html": {
@@ -1196,19 +1196,23 @@
   "date": "2026-12-27"
  },
  "ladda-peugeot-e-2008.html": {
-  "hash": "40eedccfce2d54162e43b19e5f6a7289",
+  "hash": "9cd460d2e18e551cc9a1be5cbb04df17",
   "date": "2026-12-27"
  },
  "ladda-peugeot-e-2008-50-kwh.html": {
-  "hash": "d44eeab0bb25facaadfd1e94abf5aa9e",
+  "hash": "7c6b85de0dc0f5b97005250cba2d8362",
   "date": "2026-12-27"
  },
  "ladda-peugeot-e-208-50-kwh.html": {
-  "hash": "2210ac0b2d3ec65ac9337a2d587dc67e",
+  "hash": "099192201c85d42484428b9413d7f4f5",
+  "date": "2026-12-27"
+ },
+ "ladda-peugeot-e-208-51-kwh.html": {
+  "hash": "5eade89bb79c9b103a18c9c2590d515e",
   "date": "2026-12-27"
  },
  "ladda-peugeot-e-208-54-kwh.html": {
-  "hash": "3595c1bcc3ce13787f94732e1ba2dd67",
+  "hash": "ec45f9325a6cabdf55ca8aec8949512c",
   "date": "2026-12-27"
  },
  "ladda-peugeot-e-3008-73-kwh.html": {
@@ -1404,11 +1408,15 @@
   "date": "2026-12-27"
  },
  "ladda-skoda-enyaq-60.html": {
-  "hash": "8ed8dc4887b4641b13a060f5ce47696b",
+  "hash": "05310cc0000871708e2346b0f46f584b",
+  "date": "2026-12-27"
+ },
+ "ladda-skoda-enyaq-60-2023.html": {
+  "hash": "5adf18702663cf1af23b46dcf2480f02",
   "date": "2026-12-27"
  },
  "ladda-skoda-enyaq-iv-60.html": {
-  "hash": "d606c5bef16f389936561071b28f0004",
+  "hash": "7fe0c80034512d137c436c35806d0951",
   "date": "2026-12-27"
  },
  "ladda-skoda-enyaq-iv-80.html": {
@@ -1972,7 +1980,7 @@
   "date": "2026-12-27"
  },
  "bilar.html": {
-  "hash": "bdfd07cb481077bcb286b3fcd57ec87d",
+  "hash": "e1f0882a882a5e53a2ad1eb1608220f2",
   "date": "2026-12-27"
  },
  "elpris-imorgon.html": {
@@ -1980,23 +1988,23 @@
   "date": "2026-12-27"
  },
  "ladda-bostadsratt.html": {
-  "hash": "27f82f8a252cf597382cd31bd668c04f",
+  "hash": "484938aa0777ea9f29da60959fc8b242",
   "date": "2026-12-27"
  },
  "elpris-historik.html": {
-  "hash": "b0df790150c0dee8887b1bc02b6ec8f3",
+  "hash": "d80f4cc95119b4b515e98497a3ecb4ef",
   "date": "2026-12-27"
  },
  "elbil-eller-bensinbil.html": {
-  "hash": "afa716db088261157b1b458609ddd797",
+  "hash": "efc650380db6b8b7d5d524f942d3ac20",
   "date": "2026-12-27"
  },
  "elbil-vinter.html": {
-  "hash": "696994b6c2b49411af703de59b9d89cd",
+  "hash": "0edd1b59d5718c76819aeb4b70ce2b44",
   "date": "2026-12-27"
  },
  "snabbladdning.html": {
-  "hash": "84b06d0a58fe950ad3b37532b6492131",
+  "hash": "fe4a6f477816d9e28b04f7630b146638",
   "date": "2026-12-27"
  },
  "effektavgift.html": {
@@ -2004,23 +2012,23 @@
   "date": "2026-12-27"
  },
  "elavtal-elbil.html": {
-  "hash": "9cb46d81f44bec4e7276ee06b3e2b9bc",
+  "hash": "cccdb18ff7fda188fbb08a47540bc0b6",
   "date": "2026-12-27"
  },
  "laddbox.html": {
-  "hash": "e89866b286757df72e5d6140ab47397a",
+  "hash": "1ea0c07e74de28386eaeb7539fac7594",
   "date": "2026-12-27"
  },
  "guide.html": {
-  "hash": "15c948546519ee681bb40643f2ee5649",
+  "hash": "9f69d623a97a80db3ebd9bbbd04c1e4b",
   "date": "2026-12-27"
  },
  "om.html": {
-  "hash": "379771e8055c1f318c05e664c0ed639c",
+  "hash": "f594dffb51b036e626f28097e1845b19",
   "date": "2026-12-27"
  },
  "laddstationer.html": {
-  "hash": "9254e32f0798a8250153dbadcde953f2",
+  "hash": "8e8a14e619ac23c9c9de5348f40fa045",
   "date": "2026-12-27"
  }
 }
