@@ -1,4 +1,4 @@
-name: iPhone-appen
+name: iPhone-app
 
 # Bygger appen i ios/, jämför uträkningarna med sajtens och tar skärmbilder i simulatorn.
 on:
