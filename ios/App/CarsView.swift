@@ -20,7 +20,10 @@ struct CarList: View {
     @State private var query = ""
     @State private var asking = false
     @State private var battery = ""
+    /// Bilen som är markerad i välkomstskärmen, innan valet är sparat.
+    var chosen: Car?
     let pick: (Car) -> Void
+    private var marked: String? { chosen?.id ?? model.settings.car }
 
     private static let brands: [(String, [Car])] = Dictionary(grouping: Car.all, by: \.brand)
         .sorted { $0.key.compare($1.key, locale: Locale(identifier: "sv_SE")) == .orderedAscending }.map { ($0.key, $0.value) }
@@ -56,7 +59,12 @@ struct CarList: View {
 
     private var other: some View {
         Button { ask() } label: {
-            Text("Annan bil").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+            HStack {
+                Text(chosen?.isCustom == true ? "Annan bil, \(Fmt.num(chosen!.kwh)) kWh" : "Annan bil")
+                Spacer()
+                if chosen?.isCustom == true { Image(systemName: "checkmark").foregroundStyle(Color.brand).accessibilityLabel("Vald") }
+            }
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
     }
@@ -73,7 +81,7 @@ struct CarList: View {
                     Text(["\(Fmt.num(car.kwh)) kWh", car.detail()].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
-                if car.id == model.settings.car { Image(systemName: "checkmark").foregroundStyle(Color.brand).accessibilityLabel("Vald") }
+                if car.id == marked { Image(systemName: "checkmark").foregroundStyle(Color.brand).accessibilityLabel("Vald") }
             }
             .contentShape(.rect)
         }
