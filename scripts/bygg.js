@@ -592,7 +592,7 @@ function calculator(area) {
             <label><input type="radio" name="power-pick" value="7.4"><span>7,4 kW<small>Laddbox 32 A</small></span></label>
             <label><input type="radio" name="power-pick" value="11" checked><span>11 kW<small>Vanligast laddbox</small></span></label>
             <label><input type="radio" name="power-pick" value="22"><span>22 kW<small>3-fas 32 A</small></span></label>
-            <label><input type="radio" name="power-pick" value="custom"><span>Egen<small>Annan effekt</small></span></label>
+            <label><input type="radio" name="power-pick" value="custom"><span>Egen<small>Valfri kW</small></span></label>
           </div>
           <p class="power-cap" id="power-cap" role="status" hidden></p>
           <select id="power" name="power" hidden aria-hidden="true" tabindex="-1">
@@ -606,6 +606,7 @@ function calculator(area) {
           <div class="custom-power" id="custom-power-field" hidden>
             <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
             <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
+            <small class="hint">Trefas: 6 A ger 4,1 kW, 8 A 5,5 kW, 10 A 6,9 kW, 13 A 9 kW och 16 A 11 kW.</small>
             <label class="toggle check"><span>Laddboxen ger likström (DC)</span><input type="checkbox" role="switch" id="power-dc" name="power-dc"></label>
             <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger, upp till vad bilen klarar i snitt.</small>
           </div>
@@ -614,7 +615,7 @@ function calculator(area) {
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
           <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="0.1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
-          <small class="hint" id="fees-hint">Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Byt till ditt eget från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
+          <small class="hint" id="fees-hint">Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Lägg ihop dina egna belopp från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, 13–18 % med vinterläget</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
@@ -1551,7 +1552,7 @@ function carSpecs(c) {
           <div><dt>Batteri</dt><dd id="car-facts-kwh">${c ? v(c.kwh.toLocaleString("sv-SE"), "kWh") : ""}</dd></div>
           <div><dt>Förbrukning</dt><dd id="car-facts-mil">${v(mil, "kWh/mil")}</dd></div>
         </dl>
-        <p class="car-specs-note"><span id="car-facts-mil-note">${c ? "Cirkavärden vid blandad körning." : ""}</span> <span id="car-facts-range-soc"${c ? "" : " hidden"}>${c ? `${fmt(c.kwh * 0.8 / c.mil)}\u00a0mil vid\u00a080\u00a0%.` : ""}</span> <a id="car-facts-range-note" href="elbil-vinter.html">Kortare vintertid</a></p>`;
+        <p class="car-specs-note"><span id="car-facts-mil-note">${c ? "Cirkavärden vid blandad körning." : ""}</span> <span id="car-facts-range-soc"${c ? "" : " hidden"}>${c ? `${fmt(c.kwh * 0.8 / c.mil)}\u00a0mil vid\u00a080\u00a0%, ${fmt(c.kwh * 0.6 / c.mil)}\u00a0mil från\u00a080\u00a0% till\u00a020\u00a0%.` : ""}</span> <a id="car-facts-range-note" href="elbil-vinter.html">Kortare vintertid</a></p>`;
 }
 
 // Tecknad bil som visas innan någon bil är vald. Samma vinkel, storlek och plats som bilbilderna i bilder/
