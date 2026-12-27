@@ -19,7 +19,7 @@
   // Bilar som fortfarande säljs räknas till och med i år: vad som går att köpa senare vet ingen.
   var NOW_YEAR = new Date().getFullYear();
   function years(c) {
-    if (c.fran) return [c.fran, c.till || NOW_YEAR];
+    if (c.fran) return [c.fran, c.till || Math.max(NOW_YEAR, c.fran)]; // väntade bilar hittas på sitt startår
     var m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(c.model);
     return m && [+m[2], m[1] ? NOW_YEAR : +(m[3] || m[2])];
   }

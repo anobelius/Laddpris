@@ -37,6 +37,12 @@
     return out;
   }
 
+  // Byter man elavtal betyder beloppen något annat: då visas alla nya belopp direkt, så att ingen läser en mellansumma.
+  var direkt = -1e9;
+  ["input", "change"].forEach(function (typ) {
+    document.addEventListener(typ, function (e) { if (e.target.name === "contract") direkt = performance.now(); }, true);
+  });
+
   var tweens = [], running = false, obs;
   function loop(t) {
     tweens = tweens.filter(function (tw) {
@@ -93,6 +99,7 @@
     var nodes = texts(root), now = nodes.map(function (n) { return n.nodeValue; });
     var before = root._numTexts || [];
     root._numTexts = now;
+    if (performance.now() - direkt < 400) return;
     nodes.forEach(function (node, i) {
       var oldT = before[i], newT = now[i];
       if (oldT == null || oldT === newT || /\d:\d/.test(newT)) return;

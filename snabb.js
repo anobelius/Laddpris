@@ -108,7 +108,8 @@
     $("sn-note").textContent = "En snabbladdning 10–80 % i en " + car.brand + " " + car.model + " (ca " +
       Math.round(e1080) + " kWh) kostar ungefär " + kr(e1080 * drop) + " utan abonnemang och " +
       kr(e1080 * sub) + " med abonnemang. Samma mängd hemma kostar ca " + kr(car.kwh * 0.7 / (w ? w.loss : LOSS_HOME) * home) + "." +
-      (isFinite(even) ? " Abonnemanget lönar sig om du snabbladdar mer än ca " + Math.round(even) + " kWh i månaden." : "") +
+      (isFinite(even) ? " Abonnemanget lönar sig om du snabbladdar mer än ca " + Math.round(even) + " kWh i månaden." :
+        fee > 0 ? " Med de här priserna lönar sig abonnemanget aldrig, eftersom priset per kWh inte blir lägre." : "") +
       (car.dcVal ? " Räkna bara med snabbladdning om din bil har CCS-uttag, som var tillval. Utan det ger ett abonnemang ingenting." : "") +
       winterTxt;
   }
