@@ -14,7 +14,7 @@ targets:
   Elladda:
     type: application
     platform: iOS
-    sources: [App, Shared]
+    sources: [App, Shared, { path: ../data/laddstationer.json, buildPhase: resources }]
     dependencies: [{ target: ElladdaWidget }]
     settings:
       base:
@@ -30,6 +30,7 @@ targets:
         CFBundleLocalizations: [sv]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSLocationWhenInUseUsageDescription: Din plats används för att visa laddstationer nära dig. Den skickas inte till Elladda.
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.utilities
     entitlements:

@@ -51,6 +51,24 @@ final class FacitTests: XCTestCase {
         }
     }
 
+    func testLaddstationer() {
+        let all = StationStore.local()
+        XCTAssertGreaterThan(all.count, 3000)
+        XCTAssertTrue(all.allSatisfy { (54...70).contains($0.lat) && (10...25).contains($0.lon) && !$0.name.isEmpty })
+        XCTAssertTrue(all.contains { $0.fast && $0.maxKw >= 50 })
+        XCTAssertEqual(Station.text(meters: 444), "440 m")
+        XCTAssertEqual(Station.text(meters: 2540), "2,5 km")
+    }
+
+    /// Val som sparades av version 1.0 (16), innan utseendet fanns, ska fortfarande gå att läsa.
+    func testAldreInstallningar() throws {
+        let old = #"{"area":"SE4","car":"volvo-ex30-extended-range","box":7.4,"fees":65,"winter":"cold","from":30,"to":90}"#
+        let s = try JSONDecoder().decode(Settings.self, from: Data(old.utf8))
+        XCTAssertEqual(s.area, .SE4)
+        XCTAssertEqual(s.box, 7.4)
+        XCTAssertNil(s.theme)
+    }
+
     func testBilar() {
         XCTAssertGreaterThan(Car.all.count, 480)
         XCTAssertEqual(Set(Car.all.map(\.id)).count, Car.all.count)

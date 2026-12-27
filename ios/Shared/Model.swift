@@ -108,6 +108,11 @@ enum Winter: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+enum Theme: String, Codable, CaseIterable, Identifiable {
+    case light, dark
+    var id: String { rawValue }
+}
+
 /// Besökarens val. Delas mellan appen och widgeten.
 struct Settings: Codable, Equatable {
     static let boxes: [Double] = [2.3, 3.7, 7.4, 11, 22]
@@ -121,6 +126,8 @@ struct Settings: Codable, Equatable {
     var winter: Winter = .none
     var from: Double = 20
     var to: Double = 80
+    /// nil följer telefonen. Nya fält måste vara valfria, annars går sparade val från äldre versioner förlorade.
+    var theme: Theme?
 
     static var store: UserDefaults { UserDefaults(suiteName: group) ?? .standard }
     static func load() -> Settings {
