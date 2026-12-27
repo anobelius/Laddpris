@@ -12,7 +12,53 @@ final class FacitTests: XCTestCase {
             let from, to, power, energy: Double; let nu, best: Pass?; let span: Tid?
             let tid: String; let kostnad: String?; let perMil: Double; let rackvidd: String
         }
-        let serier: [Serie]; let cases: [Fall]
+        struct Extra: Decodable {
+            let serie: Int; let now: Double; let bil: String; let batteri, box: Double; let egen: Bool; let fees: Double; let vinter: Winter
+            let from, to: Double; let avtal: Contract; let fast: Double; let bolag: String; let egenAvgift, power, energy: Double
+            let best: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
+        }
+        struct Kort: Decodable { let start, end: Double }
+        let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]
+    }
+
+    /// Elavtal, effektavgift, egen laddeffekt och annan bil.
+    func testAvtalOchEffektavgift() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "facit", withExtension: "json"))
+        let facit = try JSONDecoder().decode(Facit.self, from: Data(contentsOf: url))
+        XCTAssertGreaterThan(facit.extra.count, 100)
+        func date(_ ms: Double) -> Date { Date(timeIntervalSince1970: ms / 1000) }
+        for (i, f) in facit.extra.enumerated() {
+            let serie = facit.serier[f.serie], now = date(f.now), id = "\(i) \(f.bil) \(f.bolag) \(serie.today)"
+            let slots = zip(serie.start, serie.spot).map { Slot(start: date($0), end: date($0 + 9e5), spot: $1) }
+            var s = Settings()
+            s.area = .SE3; s.car = f.bil; s.battery = f.batteri; s.fees = f.fees; s.winter = f.vinter; s.from = f.from; s.to = f.to
+            if f.egen { s.ownPower = true; s.ownKw = f.box } else { s.box = f.box }
+            s.contract = f.avtal; s.fixedPrice = f.fast; s.powerFee = true; s.network = f.bolag; s.ownFee = f.egenAvgift
+            // Valen ska överleva att sparas och läsas igen.
+            XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s)), s, id)
+            let c = Charge(car: try XCTUnwrap(s.chosenCar), settings: s, now: now), left = slots.filter { $0.end > now }
+            XCTAssertEqual(c.power, f.power, accuracy: 1e-9, id)
+            XCTAssertEqual(c.energy, f.energy, accuracy: 1e-9, id)
+            let best = c.cheapest(left, now: now), span = c.span(left, now: now, best: best)
+            XCTAssertEqual(best == nil, f.best == nil, id)
+            if let best, let b = f.best {
+                XCTAssertEqual(best.cost, b.cost, accuracy: 1e-6, id)
+                XCTAssertEqual(best.start.timeIntervalSince(date(b.start)), 0, accuracy: 0.01, id)
+                XCTAssertEqual(best.fee, f.avgift, accuracy: 1e-6, id)
+            }
+            XCTAssertEqual(c.run(left, at: now)?.fee ?? 0, f.avgiftNu, accuracy: 1e-6, id)
+            XCTAssertEqual(c.fee?.increase(startingAt: 17, hours: c.hours, power: c.power) ?? 0, f.fran17, accuracy: 1e-6, id)
+            XCTAssertEqual(c.fee?.increase(startingAt: 22, hours: c.hours, power: c.power) ?? 0, f.fran22, accuracy: 1e-6, id)
+            XCTAssertEqual(span == nil, f.span == nil, id)
+            if let span, let t = f.span {
+                XCTAssertEqual(span.start.timeIntervalSince(date(t.start)), 0, accuracy: 0.01, id)
+                XCTAssertEqual(span.end.timeIntervalSince(date(t.end)), 0, accuracy: 0.01, id)
+            }
+            let prices = Prices(area: .SE3, slots: slots, day: Day.start(now), hasTomorrow: true, fetched: now)
+            let price = s.contractPrice(facit.manad, prices: prices, now: now)
+            XCTAssertEqual(price == nil, f.avtalspris == nil, id)
+            XCTAssertEqual(price ?? 0, f.avtalspris ?? 0, accuracy: 1e-9, id)
+        }
     }
 
     func testSammaSvarSomSajten() throws {
@@ -66,6 +112,8 @@ final class FacitTests: XCTestCase {
         let s = try JSONDecoder().decode(Settings.self, from: Data(old.utf8))
         XCTAssertEqual(s.area, .SE4)
         XCTAssertEqual(s.box, 7.4)
+        XCTAssertEqual(s.contract, .hour)
+        XCTAssertEqual(s.ownPower, false)
     }
 
     func testBilar() {

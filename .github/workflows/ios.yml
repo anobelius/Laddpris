@@ -43,8 +43,15 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance $mode
-            for tab in ladda elpris karta karta-nara bilar installningar; do
-              xcrun simctl launch --terminate-running-process "$UDID" nu.elladda.app -flik ${tab%-nara} -bil volvo-ex30-extended-range $([ $tab = karta-nara ] && echo "-ort 59.3326/18.0649")
+            for tab in ladda ladda-effekt ladda-fast elpris karta karta-nara bilar installningar; do
+              mer=""
+              case $tab in
+                karta-nara) mer="-ort 59.3326/18.0649" ;;
+                ladda-effekt) mer="-natbolag goteborgtid" ;;
+                ladda-fast) mer="-avtal fixed" ;;
+                installningar) mer="-natbolag goteborg" ;;
+              esac
+              xcrun simctl launch --terminate-running-process "$UDID" nu.elladda.app -flik ${tab%%-*} -bil volvo-ex30-extended-range $mer
               # Simulatorn är långsam på Intel: vänta tills appen har ritat något (en tom startbild blir en liten fil).
               for i in 1 2 3 4 5 6 7 8 9 10; do
                 sleep 6; xcrun simctl io "$UDID" screenshot "bilder-app/$mode-$tab.png" >/dev/null 2>&1
