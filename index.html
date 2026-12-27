@@ -173,7 +173,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=30656fb8">
+  <link rel="stylesheet" href="style.css?v=26af29c7">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -443,12 +443,13 @@
       <p class="summary car-only" id="summary"></p>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
       <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
-        <h2 id="effekt-title">Effektavgift</h2>
+        <h2 id="effekt-title" tabindex="-1">Effektavgift</h2>
         <div class="two-cols effekt-cols" id="effekt-cols">
-          <div><h3>Laddar från kl.&nbsp;17</h3><p class="two-cost" id="effekt-kvall"></p></div>
-          <div><h3>Laddar från kl.&nbsp;22</h3><p class="two-cost" id="effekt-natt"></p></div>
+          <div><h3 id="effekt-h1"></h3><p class="two-cost" id="effekt-v1"></p></div>
+          <div><h3 id="effekt-h2"></h3><p class="two-cost" id="effekt-v2"></p></div>
         </div>
         <p class="two-low" id="effekt-rad"></p>
+        <button type="button" class="btn btn-secondary effekt-byt" id="effekt-byt" hidden></button>
         <p class="hint" id="effekt-info"></p>
         <details class="calc-info" id="effekt-mer"><summary>Så räknar vi</summary><p class="hint" id="effekt-hur"></p></details>
         <p class="hint"><a href="effektavgift">Så fungerar effektavgiften</a></p>
@@ -621,7 +622,7 @@
   <script src="cars.js?v=7043d855"></script>
   <script src="bilsok.js?v=a851375b"></script>
   <script src="prisgraf.js?v=1a4e9442"></script>
-  <script src="app.js?v=0a9a32ce"></script>
+  <script src="app.js?v=b81f8e99"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladda.nu/#webbplats","name":"Elladda.nu","alternateName":["Elladda","elladda.nu","Elladd"],"url":"https://www.elladda.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladda.nu/#org"}},{"@type":"Organization","@id":"https://www.elladda.nu/#org","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vilken tid på dygnet är det billigast att ladda?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladda.nu även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning."}}]}]}</script>
