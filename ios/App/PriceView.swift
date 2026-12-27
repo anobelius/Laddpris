@@ -10,16 +10,20 @@ struct PriceView: View {
         NavigationStack {
             ScrollView {
                 VStack(spacing: 14) {
-                    Card { AreaPicker() }
-                    if model.settings.area == nil {
-                        ContentUnavailableView("Välj elområde", systemImage: "mappin.and.ellipse", description: Text("Då visas elpriset där du laddar."))
-                    } else if let prices = model.prices {
+                    if let prices = model.prices {
                         TimelineView(.everyMinute) { t in content(prices, now: t.date) }
                     } else if model.failed {
                         Card { LoadFailed() }
                     } else {
                         Card { ProgressView("Hämtar elpriserna").frame(maxWidth: .infinity, minHeight: 160) }
                     }
+                    // Längst ner: de flesta väljer elområde en enda gång.
+                    Card(vertical: 16) {
+                        Text("Elområde").font(.headline)
+                        AreaPicker()
+                    }
+                    Text("Med moms, utan nätavgift och skatt. Elpriser från Elpriset just nu.se.").font(.caption).foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20)
                 }
                 .padding(.horizontal, 16).padding(.bottom, 24)
             }
@@ -34,7 +38,7 @@ struct PriceView: View {
         let slots = prices.slots(on: next ? Day.adding(1, to: now) : now)
         VStack(spacing: 14) {
             if let slot = prices.slot(at: now) {
-                Card {
+                Card(vertical: 14) {
                     Text("Just nu, \(Day.clock(slot.start))–\(Day.clock(slot.end))").font(.subheadline).foregroundStyle(.secondary)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(Fmt.num(slot.ore, 0)).font(.system(size: 46, weight: .bold, design: .rounded)).monospacedDigit()
@@ -49,7 +53,7 @@ struct PriceView: View {
                 if tomorrow && !prices.hasTomorrow {
                     ContentUnavailableView("Inte klart än", systemImage: "clock", description: Text("Morgondagens priser kommer vanligtvis runt kl. 13."))
                 } else {
-                    PriceChart(slots: slots, now: now, marked: nil, selected: $selected).frame(height: 220)
+                    PriceChart(slots: slots, now: now, marked: nil, selected: $selected).frame(height: 200)
                     if let low = slots.min(by: { $0.spot < $1.spot }), let high = slots.max(by: { $0.spot < $1.spot }) {
                         HStack(alignment: .top) {
                             stat("Lägst", low.ore, "kl. " + Day.clock(low.start))
@@ -59,8 +63,6 @@ struct PriceView: View {
                     }
                 }
             }
-            Text("Med moms, utan nätavgift och skatt. Elpriser från Elpriset just nu.se.").font(.caption).foregroundStyle(.secondary)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20)
         }
         .onChange(of: tomorrow) { selected = nil }
     }
