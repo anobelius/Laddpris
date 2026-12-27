@@ -177,10 +177,7 @@
         var tryck = +sessionStorage.getItem("elladda-logga");
         sessionStorage.removeItem("elladda-logga");
         if (tryck && Date.now() - tryck < 15000) {
-          var byte = null, spela = function () { zap(document.querySelector(".logo")); };
-          addEventListener("pagereveal", function (e) { byte = e.viewTransition; if (byte) byte.ready.catch(function () { /* avbrutet sidbyte */ }); });
-          // Efter det mjuka sidbytet, så att den gamla loggan inte ligger kvar ovanpå.
-          addEventListener("pageshow", function () { if (byte) byte.finished.then(spela, spela); else setTimeout(spela, 100); }, { once: true });
+          addEventListener("pageshow", function () { setTimeout(function () { zap(document.querySelector(".logo")); }, 100); }, { once: true });
         }
       } catch (err) { /* ok */ }
     })();
