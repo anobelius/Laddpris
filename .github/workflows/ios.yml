@@ -9,12 +9,9 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ios-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   app:
+    if: ${{ !contains(github.event.head_commit.message, '[testflight]') }}
     # Två sorters Mac, eftersom GitHub ibland saknar lediga datorer med Apple-chip.
     strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel] } }
     runs-on: ${{ matrix.os }}
@@ -67,8 +64,16 @@ jobs:
         env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
         run: |
           [ -n "$KEY" ] && [ -n "$ISSUER" ] && [ -n "$P8" ] || { echo "::error::Någon av hemligheterna ASC_KEY_ID, ASC_ISSUER_ID och ASC_KEY_P8 saknas."; exit 1; }
-          (umask 077; printf '%s\n' "$P8" > "$RUNNER_TEMP/key.p8")
-          openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 är inte en hel nyckel. Klistra in all text i filen, även raderna med BEGIN och END."; exit 1; }
+          # Radbrytningar och streck kan ändras när texten kopieras på telefonen: nyckeln skrivs om i rätt form.
+          python3 - <<'PY'
+          import os, re, sys
+          p = os.environ["P8"]
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", re.sub(r"(BEGIN|END)\s*PRIVATE\s*KEY", "", p, flags=re.I))
+          print("::notice::Nyckeln: %d tecken, BEGIN %s, END %s" % (len(body), "ja" if "BEGIN" in p.upper() else "nej", "ja" if "END PR" in p.upper() else "nej"))
+          fd = os.open(os.environ["RUNNER_TEMP"] + "/key.p8", os.O_WRONLY | os.O_CREAT, 0o600)
+          os.write(fd, ("-----BEGIN PRIVATE KEY-----\n" + "\n".join(body[i:i + 64] for i in range(0, len(body), 64)) + "\n-----END PRIVATE KEY-----\n").encode())
+          PY
+          openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 är inte en hel nyckel."; exit 1; }
       - name: Bygg och skicka
         run: |
           sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
