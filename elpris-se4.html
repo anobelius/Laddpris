@@ -173,7 +173,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=30656fb8">
+  <link rel="stylesheet" href="style.css?v=26af29c7">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -427,12 +427,13 @@
       <p class="summary car-only" id="summary"></p>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
       <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
-        <h2 id="effekt-title">Effektavgift</h2>
+        <h2 id="effekt-title" tabindex="-1">Effektavgift</h2>
         <div class="two-cols effekt-cols" id="effekt-cols">
-          <div><h3>Laddar från kl.&nbsp;17</h3><p class="two-cost" id="effekt-kvall"></p></div>
-          <div><h3>Laddar från kl.&nbsp;22</h3><p class="two-cost" id="effekt-natt"></p></div>
+          <div><h3 id="effekt-h1"></h3><p class="two-cost" id="effekt-v1"></p></div>
+          <div><h3 id="effekt-h2"></h3><p class="two-cost" id="effekt-v2"></p></div>
         </div>
         <p class="two-low" id="effekt-rad"></p>
+        <button type="button" class="btn btn-secondary effekt-byt" id="effekt-byt" hidden></button>
         <p class="hint" id="effekt-info"></p>
         <details class="calc-info" id="effekt-mer"><summary>Så räknar vi</summary><p class="hint" id="effekt-hur"></p></details>
         <p class="hint"><a href="effektavgift">Så fungerar effektavgiften</a></p>
@@ -611,7 +612,7 @@
   <script src="cars.js?v=7043d855"></script>
   <script src="bilsok.js?v=a851375b"></script>
   <script src="prisgraf.js?v=1a4e9442"></script>
-  <script src="app.js?v=0a9a32ce"></script>
+  <script src="app.js?v=b81f8e99"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=034108c6"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar elen idag i SE4?","acceptedAnswer":{"@type":"Answer","text":"Dagens elpris i SE4 visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer."}},{"@type":"Question","name":"När är elen billigast i SE4?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. I diagrammet ovan ser du när det är billigast i SE4, och väljer du bil räknar Elladda.nu ut den billigaste tiden att ladda."}},{"@type":"Question","name":"Vilka orter ligger i elområde SE4?","acceptedAnswer":{"@type":"Answer","text":"Elområde SE4 omfattar bland annat Malmö, Helsingborg, Lund och Kristianstad. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen."}},{"@type":"Question","name":"När kommer morgondagens elpris för SE4?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och Elladda.nu räknar ut den billigaste tiden att ladda i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Vad kostar det att ladda elbilen i SE4?","acceptedAnswer":{"@type":"Answer","text":"Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka 80 kronor vid ett totalt elpris på 2 kr per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i SE4."}}]}</script>

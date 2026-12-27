@@ -667,12 +667,13 @@ function calculator(area) {
       <p class="summary car-only" id="summary"></p>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
       <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
-        <h2 id="effekt-title">Effektavgift</h2>
+        <h2 id="effekt-title" tabindex="-1">Effektavgift</h2>
         <div class="two-cols effekt-cols" id="effekt-cols">
-          <div><h3>Laddar från kl.&nbsp;17</h3><p class="two-cost" id="effekt-kvall"></p></div>
-          <div><h3>Laddar från kl.&nbsp;22</h3><p class="two-cost" id="effekt-natt"></p></div>
+          <div><h3 id="effekt-h1"></h3><p class="two-cost" id="effekt-v1"></p></div>
+          <div><h3 id="effekt-h2"></h3><p class="two-cost" id="effekt-v2"></p></div>
         </div>
         <p class="two-low" id="effekt-rad"></p>
+        <button type="button" class="btn btn-secondary effekt-byt" id="effekt-byt" hidden></button>
         <p class="hint" id="effekt-info"></p>
         <details class="calc-info" id="effekt-mer"><summary>Så räknar vi</summary><p class="hint" id="effekt-hur"></p></details>
         <p class="hint"><a href="effektavgift.html">Så fungerar effektavgiften</a></p>
