@@ -463,7 +463,63 @@
 
   // Bilsidorna: svep bilen i sidled (eller använd pilarna och piltangenterna) för att gå till nästa bils sida.
   // Grannarna står som vanliga länkar i sidan (swipeNav i scripts/bygg.js), så pilarna fungerar även utan skript.
-  function bilSvep() {
+  // Nästa sidas innehåll läggs in på plats (bytBil) i stället för att hela sidan laddas om: då hoppar varken
+  // skrollen, texten eller priset. bilNr räknas upp vid varje byte, så att den gamla bilens lyssnare slutar.
+  var bilNr = 0, bilSidor = {};
+  function bilSida(url) {
+    if (!bilSidor[url]) {
+      bilSidor[url] = fetch(url).then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      }).then(function (t) { return new DOMParser().parseFromString(t, "text/html"); });
+      bilSidor[url].catch(function () { delete bilSidor[url]; });
+    }
+    return bilSidor[url];
+  }
+  // Delarna av sidan: text som tonas, och block som glider till sin nya plats.
+  function bilDelar() {
+    var main = document.querySelector("[data-car]"), box = $("bil-svep"), intro = box.parentNode, price = $("car-price");
+    var kids = [].slice.call(intro.children).filter(function (e) { return e !== box && e.tagName !== "SCRIPT"; });
+    return { text: kids.concat([].slice.call(price.children), [].slice.call(main.querySelectorAll(".more"))),
+      rubrik: intro.querySelector("h1"), box: box, under: kids.filter(function (e) { return box.compareDocumentPosition(e) & 4; }), price: price };
+  }
+  function bytBil(doc, url, calm, focus) {
+    var old = document.querySelector("[data-car]"), ny = doc.querySelector("[data-car]"), a = bilDelar();
+    var top = function (e) { return e.getBoundingClientRect().top; };
+    var y = window.scrollY, box0 = top(a.box), price0 = top(a.price), dold = a.rubrik.getBoundingClientRect().bottom < 64;
+    bilNr++;
+    document.title = doc.title;
+    ["link[rel=canonical]", "meta[name=description]", "meta[property='og:url']", "meta[property='og:title']", "meta[property='og:description']", "meta[property='og:image']"].forEach(function (q) {
+      var x = document.querySelector(q), n = doc.querySelector(q);
+      if (x && n) x.replaceWith(document.importNode(n, true));
+    });
+    // Ersätter sidan i historiken, så att bakåt går till Alla elbilar och inte genom varje bil man svept förbi.
+    history.replaceState(null, "", url.replace(/\.html$/, ""));
+    old.replaceWith(document.importNode(ny, true));
+    bilSvep(true); bilPris();
+    var b = bilDelar();
+    window.scrollTo({ top: y, behavior: "instant" });
+    // Är rubriken bortskrollad ligger bilen kvar exakt där den var. Annars glider den till sin nya höjd.
+    if (dold) window.scrollBy({ top: top(b.box) - box0, behavior: "instant" });
+    if (focus) $("bil-svep").querySelector(focus).focus({ preventScroll: true });
+    var live = $("bil-live");
+    if (!live) {
+      live = document.createElement("p");
+      live.id = "bil-live"; live.className = "visually-hidden"; live.setAttribute("role", "status");
+      document.body.append(live);
+    }
+    live.textContent = b.rubrik.textContent;
+    if (window.goatcounter && window.goatcounter.count) window.goatcounter.count();
+    if (calm) return;
+    var t = { duration: 380, easing: "cubic-bezier(.22, .9, .3, 1)" };
+    var glid = function (e, d) { if (Math.abs(d) >= 1) e.animate([{ translate: "0 " + d + "px" }, { translate: "0 0" }], t); };
+    var dBox = box0 - top(b.box), dPrice = price0 - top(b.price);
+    glid(b.box, dBox);
+    b.under.forEach(function (e) { glid(e, dBox); });
+    glid(b.price, dPrice);
+    b.text.forEach(function (e) { e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" }); });
+  }
+  function bilSvep(svept) {
     var box = $("bil-svep"), page = document.querySelector("[data-car]"), here = page && findCar(page.getAttribute("data-car"));
     if (!box || !here || !window.PointerEvent || !box.animate) return;
     var stage = box.querySelector(".swipe-stage"), mid = stage.querySelector(".car-img");
@@ -504,27 +560,39 @@
       setTimeout(function () { if (!ended && finish) finish(); }, ms + 250); // om fliken var gömd
     }
     function seen() { try { localStorage.setItem(SEEN, "1"); } catch (e) { /* ok */ } }
-    function leave(step, from, ms) {
+    function leave(step, from, ms, focus) {
       if (leaving) return;
       leaving = true;
       seen();
-      var i = step > 0 ? 1 : 0, url = links[i].href;
-      // Sidan hämtas medan bilen glider, så att den är framme när bilen är det.
-      if (window.fetch) fetch(url).catch(function () { /* ok */ });
+      var i = step > 0 ? 1 : 0, url = links[i].href, framme = false, bild = new Image();
+      bild.src = sides[i].src;
+      // Sidan och bilden hämtas medan bilen glider, så att de är framme när bilen är det.
+      var klar = !window.fetch || !window.DOMParser ? Promise.reject() :
+        Promise.all([bilSida(url), bild.decode ? bild.decode().catch(function () { /* ok */ }) : null]).then(function (r) { return r[0]; });
+      klar.catch(function () { /* hanteras i open */ });
+      // Går det inte att byta på plats öppnas sidan som vanligt.
+      function ladda() { if (!framme) { framme = true; location.replace(url); } }
       function open() {
         if (!calm.matches) place(-step);
-        // Bilen som gled in är samma som på nästa sida: då ligger den stilla genom sidbytet.
-        sides[i].style.viewTransitionName = "bil-" + url.split("/ladda-").pop().replace(/\.html$/, "");
-        mid.style.viewTransitionName = "none";
-        // Ersätter sidan i historiken, så att bakåt går till Alla elbilar och inte genom varje bil man svept förbi.
-        location.replace(url);
+        var vakt = setTimeout(ladda, 5000);
+        klar.then(function (doc) {
+          if (framme) return;
+          clearTimeout(vakt);
+          // En ny version av sajten: ladda om, så att sida och skript hör ihop.
+          var ver = function (d) { return [].map.call(d.querySelectorAll('script[src*="app.js"], script[src*="cars.js"], link[href*="style.css"]'), function (e) { return e.getAttribute("src") || e.getAttribute("href"); }).join(); };
+          if (!doc.querySelector("[data-car] #bil-svep") || !doc.querySelector("#car-price") || ver(doc) !== ver(document)) return ladda();
+          framme = true;
+          bytBil(doc, url, calm.matches, focus);
+        }).catch(function () { clearTimeout(vakt); ladda(); });
       }
-      if (calm.matches) open(); else glide(from, -step, ms, open);
+      if (calm.matches) return open();
+      bilDelar().text.forEach(function (e) { e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: Math.min(220, ms), easing: "ease-out", fill: "forwards" }); });
+      glide(from, -step, ms, open);
     }
     function go(step) {
       while (finish && !leaving) finish();
       prepare();
-      leave(step, 0, 420);
+      leave(step, 0, 420, box.contains(document.activeElement) && (step > 0 ? ".next" : ".prev"));
     }
 
     box.addEventListener("dragstart", function (e) { e.preventDefault(); });
@@ -544,6 +612,7 @@
         drag.on = true; drag.x += dx > 0 ? 8 : -8; dx = e.clientX - drag.x;
         try { box.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
         box.classList.add("drar");
+        if (window.fetch && window.DOMParser) bilSida(links[dx < 0 ? 1 : 0].href).catch(function () { /* ok */ });
       }
       var dt = e.timeStamp - drag.t;
       if (dt > 0) { drag.v = .6 * (e.clientX - drag.px) / dt + .4 * drag.v; drag.t = e.timeStamp; drag.px = e.clientX; }
@@ -578,15 +647,16 @@
       go(e.key === "ArrowRight" ? 1 : -1);
     });
     // Kommer man tillbaka hit med bakåtknappen ska bilen ligga i mitten igen.
+    var nr = bilNr;
     addEventListener("pageshow", function (e) {
-      if (!e.persisted) return;
+      if (!e.persisted || nr !== bilNr) return;
       leaving = false; rest();
-      mid.style.viewTransitionName = "bil-" + here.id;
-      (sides || []).forEach(function (x) { x.style.viewTransitionName = ""; });
+      document.getAnimations().forEach(function (n) { if (n.effect && n.effect.getTiming().fill === "forwards") n.cancel(); });
     });
+    if (svept) { prepare(); return; } // nästa svep kan komma direkt: grannbilarna hämtas på en gång
     // Första gången: bilen gungar till lite så att man ser att det finns fler bredvid.
     setTimeout(function () {
-      if (drag || finish || leaving) return;
+      if (drag || finish || leaving || nr !== bilNr) return;
       prepare();
       if (calm.matches || scrollY > 200) return;
       try { if (localStorage.getItem(SEEN)) return; } catch (e) { return; }
@@ -597,9 +667,11 @@
 
   // Bilsidorna: vad 20–80 % kostar med dagens elpris och när det är billigast. Räknas som i kalkylatorn,
   // med de val som är sparade där. Den sparade bilen ändras inte.
+  var bilData = { data: null, area: "", tid: 0 };
   function bilPris() {
     var car = findCar(document.querySelector("[data-car]").getAttribute("data-car"));
-    var data = null, dataArea = "", lastTry = 0, arrow = false;
+    // Priserna följer med från förra bilen när man sveper, så att beloppet står där direkt.
+    var data = bilData.data, dataArea = bilData.area, lastTry = bilData.tid, arrow = false, nr = bilNr;
     function saved() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch (e) { return {}; }
     }
@@ -687,9 +759,9 @@
       var a = area;
       lastTry = Date.now();
       loadPrices(a).then(function (d) {
-        if (a === area) { data = d; dataArea = a; draw(); }
+        if (nr === bilNr && a === area) { data = d; dataArea = a; bilData = { data: d, area: a, tid: lastTry }; draw(); }
       }).catch(function () {
-        if (a !== area || (data && dataArea === a && data.today === stockholmDate(new Date()))) return;
+        if (nr !== bilNr || a !== area || (data && dataArea === a && data.today === stockholmDate(new Date()))) return;
         data = null;
         $("cost-best").textContent = "–";
         say("best-mil", ""); say("best-time", "");
@@ -723,10 +795,11 @@
     var on = area && $("cp-area").querySelector('input[value="' + area + '"]');
     if (on) on.checked = true;
     redraw = draw;
-    draw(); load();
-    setInterval(tick, 6e4);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
-    addEventListener("pageshow", function (e) { if (e.persisted) { area = saved().area || area; choosing = !area; tick(); } });
+    draw();
+    if (!data || dataArea !== area) load();
+    var klocka = setInterval(function () { if (nr === bilNr) tick(); else clearInterval(klocka); }, 6e4);
+    document.addEventListener("visibilitychange", function () { if (nr === bilNr && !document.hidden) tick(); });
+    addEventListener("pageshow", function (e) { if (e.persisted && nr === bilNr) { area = saved().area || area; choosing = !area; tick(); } });
   }
 
   // ---------- Två elbilar ----------
