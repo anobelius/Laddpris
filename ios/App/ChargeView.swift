@@ -87,6 +87,7 @@ struct ChargeView: View {
                         Text("ca \(Fmt.kr(best.cost / c.energy * c.gridPerMil)) per mil").font(.subheadline).foregroundStyle(.secondary)
                     }
                     .animation(.snappy, value: best.cost)
+                    costNote
                     Text(details(c, best, span, nowRun, prices, now).replacingOccurrences(of: "kl. ", with: "kl.\u{a0}")).font(.subheadline).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                     ReminderRow(best: best, car: car, now: now)
@@ -116,6 +117,10 @@ struct ChargeView: View {
         }
     }
 
+    /// Vad som ingår i beloppet. Avgifterna är nätavgift, energiskatt och påslag, och går att ändra i Inställningar.
+    private var vatText: String { model.settings.fees > 0 ? "Med moms och avgifter" : "Med moms, utan avgifter" }
+    private var costNote: some View { Text(vatText).font(.caption).foregroundStyle(.secondary).padding(.top, -6) }
+
     /// Månadspris och fast pris: samma pris dygnet runt.
     @ViewBuilder private func contractCard(_ c: Charge, _ prices: Prices, _ now: Date, _ best: Run?) -> some View {
         let s = model.settings, name = s.contract == .fixed ? "Med ditt fasta pris" : "Med ditt månadspris"
@@ -129,6 +134,7 @@ struct ChargeView: View {
                     Text("ca \(Fmt.kr(price * c.gridPerMil)) per mil").font(.subheadline).foregroundStyle(.secondary)
                 }
                 .animation(.snappy, value: cost)
+                costNote
                 Text("Laddningen tar ca \(Fmt.duration(c.hours)) med \(Fmt.num(c.power)) kW. Elen kostar lika mycket när du än laddar."
                      + (s.contract == .month ? " Räknat på månadens snittpris hittills." : "") + (best.map { compare(cost - $0.cost) } ?? ""))
                     .font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -162,7 +168,7 @@ struct ChargeView: View {
         }
     }
     private func monthText(_ s: Settings, _ kwh: Double, _ c: Charge) -> String {
-        var t = "Räknat på \(Fmt.num(kwh, 0)) kWh" + (s.contract == .hour ? " och elpriserna de senaste \(model.month30.count) dygnen, om du laddar när det är billigast varje dygn." : " och ditt \(s.contract.name.lowercased()).")
+        var t = "\(vatText). Räknat på \(Fmt.num(kwh, 0)) kWh" + (s.contract == .hour ? " och elpriserna de senaste \(model.month30.count) dygnen, om du laddar när det är billigast varje dygn." : " och ditt \(s.contract.name.lowercased()).")
         if s.powerFee { t += " Effektavgiften ingår inte." }
         if kwh > 720 * c.power { t += " Så mycket hinner bilen inte ladda på en månad med \(Fmt.num(c.power)) kW." }
         return t
