@@ -152,7 +152,7 @@
         if (mq.addEventListener) mq.addEventListener("change", fold);
       });
       // Loggan "laddar": hover/fokus på dator, tryck på mobil. Pågår den redan får den spela klart.
-      // Trycker man på en annan sida än startsidan hinner den inte spelas innan sidan byts: då spelas den på startsidan.
+      // Trycker man på en annan sida än startsidan fylls ringen först, lite snabbare, och sedan byts sidan.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       function zap(a) {
         if (still || !a || a.classList.contains("zap")) return;
@@ -171,18 +171,29 @@
         var a = logo(e);
         if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
         if (same(a)) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); }
-        else try { sessionStorage.setItem("elladda-logga", Date.now()); } catch (err) { /* ok */ }
+        else { e.preventDefault(); byt(a); }
       });
-      try {
-        var tryck = +sessionStorage.getItem("elladda-logga");
-        sessionStorage.removeItem("elladda-logga");
-        if (tryck && Date.now() - tryck < 15000) {
-          addEventListener("pageshow", function () { setTimeout(function () { zap(document.querySelector(".logo")); }, 100); }, { once: true });
-        }
-      } catch (err) { /* ok */ }
+      var byter = false;
+      function byt(a) {
+        if (byter) return;
+        byter = true;
+        if (window.fetch) fetch(a.href).catch(function () { /* ok */ }); // hämtas medan ringen fylls
+        a.classList.remove("zap");
+        a.getBoundingClientRect(); // börjar om från början om den redan pågick
+        a.classList.add("zap", "byter");
+        setTimeout(function () { location.href = a.href; }, 700);
+        setTimeout(function () { byter = false; a.classList.remove("zap", "byter"); }, 4000);
+      }
+      // Tillbaka med bakåtknappen: loggan ska gå att trycka på direkt.
+      addEventListener("pageshow", function (e) {
+        if (!e.persisted) return;
+        var a = document.querySelector(".logo");
+        byter = false;
+        if (a) a.classList.remove("zap", "byter");
+      });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=17f2d5bf">
+  <link rel="stylesheet" href="style.css?v=ba364149">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.

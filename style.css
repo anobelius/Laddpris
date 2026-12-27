@@ -126,6 +126,9 @@ html[data-theme="dark"] .topp-farg { background-color: #18181a; }
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     animation: logo-ljus .9s .32s cubic-bezier(.4, .2, .5, .9) both;
   }
+  /* Sidan byts när ringen är full (se byt i scripts/bygg.js), så allt ska hinnas på 0,65 s. */
+  .logo.byter .logo-ring { animation-duration: .6s; }
+  .logo.byter .logo-name { animation-duration: .55s; animation-delay: .1s; }
   @keyframes logo-fyll { from { stroke-dasharray: 0 100; } to { stroke-dasharray: 80 100; } }
   @keyframes logo-ljus { from { background-position: 100% 0; } to { background-position: 0 0; } }
 }
