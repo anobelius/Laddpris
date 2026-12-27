@@ -50,6 +50,7 @@ final class AppModel {
         if let n = args.string(forKey: "natbolag") { s.powerFee = true; s.network = n }
         if let a = args.string(forKey: "avtal").flatMap(Contract.init) { s.contract = a; s.fixedPrice = 90 }
         if args.bool(forKey: "temp") { s.winter = Winter(temperature: 0) }
+        if args.integer(forKey: "valkomst") > 0 { s.area = nil }
         #endif
         settings = s
         prices = s.area.flatMap { PriceService.cached($0) }
@@ -103,6 +104,8 @@ struct RootView: View {
             SettingsView().tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
         }
         .sensoryFeedback(.selection, trigger: model.tab)
+        // Stängs av sig själv när elområdet är valt. Den som redan har valt ser den aldrig.
+        .fullScreenCover(isPresented: Binding(get: { model.settings.area == nil }, set: { _ in })) { WelcomeView().environment(model).tint(.brand) }
         #if DEBUG
         .task { if UserDefaults.standard.bool(forKey: "stress") { await model.map.stress(model) } }
         #endif

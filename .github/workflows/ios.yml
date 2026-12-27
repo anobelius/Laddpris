@@ -43,10 +43,12 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance $mode
-            for tab in ladda ladda-manad widgetar ladda-paminnelse ladda-effekt ladda-fast elpris karta karta-nara bilar bilar-en installningar installningar-temp; do
+            for tab in ladda valkomst valkomst-vald ladda-manad widgetar ladda-paminnelse ladda-effekt ladda-fast elpris karta karta-nara bilar bilar-en installningar installningar-temp; do
               mer=""
               case $tab in
                 karta-nara) mer="-ort 59.3326/18.0649" ;;
+                valkomst) mer="-valkomst 1" ;;
+                valkomst-vald) mer="-valkomst 2" ;;
                 ladda-manad) mer="-ner 1" ;;
                 ladda-effekt) mer="-natbolag goteborgtid" ;;
                 ladda-paminnelse) mer="-paminnelse 1" ;;

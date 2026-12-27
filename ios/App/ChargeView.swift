@@ -11,13 +11,6 @@ struct ChargeView: View {
         NavigationStack {
             ScrollViewReader { scroll in ScrollView {
                 VStack(spacing: 14) {
-                    if model.settings.area == nil {
-                        Card {
-                            Text("Var laddar du?").font(.title3.bold())
-                            Text("Elpriset skiljer sig mellan elområdena.").foregroundStyle(.secondary)
-                            AreaPicker()
-                        }
-                    }
                     carCard
                     if let car = model.car, model.settings.area != nil {
                         if let prices = model.prices {
