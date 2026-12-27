@@ -360,6 +360,7 @@
       var name = document.createElement("span");
       name.className = "sug-name";
       name.textContent = c.brand + " " + c.model;
+      if (c.drift) name.append(Object.assign(document.createElement("small"), { textContent: c.drift }));
       li.appendChild(name);
       var kwh = document.createElement("span");
       kwh.className = "sug-kwh";

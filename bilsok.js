@@ -175,6 +175,7 @@
         var name = document.createElement("span");
         name.className = "sug-name";
         name.textContent = c.brand + " " + c.model;
+        if (c.drift) name.append(Object.assign(document.createElement("small"), { textContent: c.drift }));
         var kwh = document.createElement("span");
         kwh.className = "sug-kwh";
         kwh.textContent = (yearText(c) ? yearText(c) + " · " : "") + c.kwh.toLocaleString("sv-SE") + " kWh";
