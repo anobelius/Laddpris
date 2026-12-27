@@ -16,7 +16,7 @@
     }
     var o = document.createElement("option");
     o.value = c.id;
-    o.textContent = c.brand + " " + c.model;
+    o.textContent = window.voltladdName(c);
     groups[c.brand].appendChild(o);
   });
   // Ingen förvald bil: besökaren väljer sin egen. Valet sparas och gäller på alla sidor.
@@ -99,13 +99,13 @@
 
     var winterTxt = w ? " Månadsbeloppen räknas med " + w.text + ", som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : "";
     if (!car.dc) {
-      $("sn-note").textContent = car.brand + " " + car.model + " kan inte snabbladda med likström (CCS eller CHAdeMO), så ett abonnemang för snabbladdning ger ingenting. På resan laddar den på vanliga publika stolpar med växelström." + winterTxt;
+      $("sn-note").textContent = window.voltladdName(car) + " kan inte snabbladda med likström (CCS eller CHAdeMO), så ett abonnemang för snabbladdning ger ingenting. På resan laddar den på vanliga publika stolpar med växelström." + winterTxt;
       return;
     }
     // En laddning 10–80 % på resan
     var e1080 = car.kwh * 0.7 / LOSS_FAST;
     var even = drop > sub ? fee / (drop - sub) : Infinity;
-    $("sn-note").textContent = "En snabbladdning 10–80 % i en " + car.brand + " " + car.model + " (ca " +
+    $("sn-note").textContent = "En snabbladdning 10–80 % i en " + window.voltladdName(car) + " (ca " +
       Math.round(e1080) + " kWh) kostar ungefär " + kr(e1080 * drop) + " utan abonnemang och " +
       kr(e1080 * sub) + " med abonnemang. Samma mängd hemma kostar ca " + kr(car.kwh * 0.7 / (w ? w.loss : LOSS_HOME) * home) + "." +
       (isFinite(even) ? " Abonnemanget lönar sig om du snabbladdar mer än ca " + Math.round(even) + " kWh i månaden." :

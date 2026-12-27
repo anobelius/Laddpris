@@ -19,7 +19,7 @@
     }
     var o = document.createElement("option");
     o.value = c.id;
-    o.textContent = c.brand + " " + c.model;
+    o.textContent = window.voltladdName(c);
     groups[c.brand].appendChild(o);
   });
   var saved = {};
@@ -110,7 +110,7 @@
     var homeLoss = noLoss ? 1 : LOSS_HOME;
     var elMil = w ? elCost(window.voltladdUse(w, car), noLoss ? 1 : w.loss) : elCost(1, homeLoss), elYear = elCost(1, homeLoss);
     var rows = [
-      ["Elbil: " + car.brand + " " + car.model, elMil,
+      ["Elbil: " + window.voltladdName(car), elMil,
         (car.mil * window.voltladdUse(w, car)).toLocaleString("sv-SE", { maximumFractionDigits: 2 }) + " kWh/mil" + (share > 0 ? ", " + Math.round(share * 100) + " % snabbladdat" : ", laddas hemma")],
       ["Bensinbil", petrol * lpm, lpm.toLocaleString("sv-SE") + " l/mil à " + petrol.toLocaleString("sv-SE") + " kr"],
       ["Dieselbil", diesel * dpm, dpm.toLocaleString("sv-SE") + " l/mil à " + diesel.toLocaleString("sv-SE") + " kr"]
@@ -148,7 +148,7 @@
       b.textContent = kr(-save) + " per år";
       out.append("Med de här priserna kostar elbilen ungefär ", b, " mer i drivmedel än bensinbilen.");
     }
-    if (!car.dc) out.append(" " + car.brand + " " + car.model + " kan inte snabbladda med likström, så allt räknas som hemmaladdning. Laddar du på publika stolpar kan du skriva deras pris som elpris.");
+    if (!car.dc) out.append(" " + window.voltladdName(car) + " kan inte snabbladda med likström, så allt räknas som hemmaladdning. Laddar du på publika stolpar kan du skriva deras pris som elpris.");
     if (w) out.append(" Elbilen räknas med " + w.text + " per mil och månad, som du valt på startsidan. Årsbeloppen är utan vinterpåslag.");
     if (noLoss) out.append(" Laddförluster är inte medräknade, som du valt på startsidan.");
   }
