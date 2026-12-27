@@ -68,14 +68,14 @@ const WINTER = carSandbox.window.VOLTLADD_WINTER;
 const POPULAR = CARS.filter((c) => c.popular);
 const carName = (c) => `${c.brand} ${c.model}`;
 const carFile = (c) => `ladda-${c.id}.html`;
-// Bilsidorna: grannarna man sveper till (bilSvep i app.js). Bilar med samma bild räknas som en, och den populära
-// eller första versionen får stå för bilden.
+const TOP_BRANDS = ["Volvo", "Volkswagen", "Kia", "Polestar", "Tesla", "BMW"];
+const OTHER_BRANDS = [...new Set(CARS.map((c) => c.brand))].filter((b) => !TOP_BRANDS.includes(b)).sort((a, b) => a.localeCompare(b, "sv"));
+// Bilsidorna: grannarna man sveper till (bilSvep i app.js). Alla bilar är med, i samma ordning som på Alla elbilar.
+const SWIPE_ORDER = [...TOP_BRANDS, ...OTHER_BRANDS].flatMap((b) => CARS.filter((c) => c.brand === b && c.bild));
 const swipeNav = (c) => {
-  const reps = new Map();
-  CARS.forEach((o) => { if (o.bild && (!reps.has(o.bild) || (o.popular && !reps.get(o.bild).popular))) reps.set(o.bild, o); });
-  const order = [...reps.keys()], n = order.length, at = order.indexOf(c.bild);
+  const n = SWIPE_ORDER.length, at = SWIPE_ORDER.indexOf(c);
   const link = (step, cls, label, d) => {
-    const o = reps.get(order[(at + step + n) % n]);
+    const o = SWIPE_ORDER[(at + step + n) % n];
     return `<a class="swipe-nav ${cls}" href="${carFile(o)}" data-bild="${o.bild}" aria-label="${label}: ${esc(`${o.brand} ${o.model}`)}" draggable="false"><svg viewBox="0 0 12 22" width="12" height="22" aria-hidden="true" focusable="false"><path d="${d}"/></svg></a>`;
   };
   return link(-1, "prev", "Föregående bil", "M10 2 2 11l8 9") + "\n        " + link(1, "next", "Nästa bil", "M2 2l8 9-8 9");
@@ -1078,7 +1078,6 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
 
 // De sex märkena med flest nyregistrerade elbilar i Sverige 2025, i ordning (Mobility Swedens siffror via
 // Börskollen och auto motor & sport). Se över i januari när siffrorna för 2026 är klara, och ändra då året i texten under listan.
-const TOP_BRANDS = ["Volvo", "Volkswagen", "Kia", "Polestar", "Tesla", "BMW"];
 
 written.push(page({
   file: "bilar.html",
@@ -1097,7 +1096,7 @@ written.push(page({
       <small class="hint" id="car-filter-status" role="status" aria-live="polite"></small>
     </div>
 
-    ${[["Populärast", TOP_BRANDS], ["Fler märken", [...new Set(CARS.map((c) => c.brand))].filter((b) => !TOP_BRANDS.includes(b)).sort((a, b) => a.localeCompare(b, "sv"))]].map(([title, list]) => `<section class="brand-group">
+    ${[["Populärast", TOP_BRANDS], ["Fler märken", OTHER_BRANDS]].map(([title, list]) => `<section class="brand-group">
     <h2>${title}</h2>
     <div class="brand-list card">
       ${list.map((b) => {

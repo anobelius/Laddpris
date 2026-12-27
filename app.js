@@ -461,20 +461,8 @@
     var stage = box.querySelector(".swipe-stage"), mid = stage.querySelector(".car-img");
     var links = [box.querySelector(".prev"), box.querySelector(".next")];
     var calm = matchMedia("(prefers-reduced-motion: reduce)");
-    var EASE = "cubic-bezier(.22, .9, .3, 1)", SEEN = "elladda-svep", MEM = "elladda-versioner";
+    var EASE = "cubic-bezier(.22, .9, .3, 1)", SEEN = "elladda-svep";
     var sides = null, drag = null, finish = null, blockClick = false, leaving = false, width = 1;
-
-    // Sveper man tillbaka kommer man till den version man hade, inte till en annan med samma bild.
-    var mem = {};
-    try { mem = JSON.parse(sessionStorage.getItem(MEM)) || {}; } catch (e) { /* ok */ }
-    mem[here.bild] = here.id;
-    try { sessionStorage.setItem(MEM, JSON.stringify(mem)); } catch (e) { /* ok */ }
-    links.forEach(function (l) {
-      var c = findCar(mem[l.getAttribute("data-bild")]);
-      if (!c || c.bild !== l.getAttribute("data-bild")) return;
-      l.href = "ladda-" + c.id;
-      l.setAttribute("aria-label", l.getAttribute("aria-label").split(":")[0] + ": " + c.brand + " " + c.model);
-    });
 
     // Lägger grannbilarna på plats. De hämtas i förväg så att de finns när man börjar svepa.
     function prepare() {
@@ -1610,7 +1598,7 @@
     if (s.contract === "month") parts.push("Månadspris");
     if (s.ready) parts.push("Klar " + s.ready);
     if (s.effekt) parts.push("Effektavgift");
-    if (s.winter) parts.push("Vinter");
+    if (s.winter) parts.push("Vinter\u00a0–\u00a0" + winterOf(s).name);
     var key = parts.join("|");
     if (out.getAttribute("data-key") === key) return;
     out.setAttribute("data-key", key);
