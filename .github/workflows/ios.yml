@@ -1,0 +1,207 @@
+name: iPhone-app
+
+# Bygger appen i ios/, jämför uträkningarna med sajtens och tar skärmbilder i simulatorn.
+on:
+  push:
+    paths: ["ios/**", "cars.js", "app.js", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    if: ${{ !contains(github.event.head_commit.message, '[testflight]') }}
+    # Två sorters Mac, eftersom GitHub ibland saknar lediga datorer med Apple-chip.
+    strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel] } }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bilar och facit stämmer med sajten
+        run: node ios/scripts/bilar.js && git diff --exit-code --stat ios
+      - name: Nyaste Xcode
+        run: sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)" && xcodebuild -version
+      - name: Skapa Xcode-projektet
+        run: |
+          curl -sfL -o "$RUNNER_TEMP/x.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/x.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/x.zip" -d "$RUNNER_TEMP" && cd ios && "$RUNNER_TEMP/xcodegen/bin/xcodegen"
+      - name: Bygg och testa
+        run: |
+          cd ios && xcodebuild -version
+          UDID=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print([x["udid"] for k in sorted(d) if "iOS" in k for x in d[k] if x["name"].startswith("iPhone 17") or x["name"].startswith("iPhone 16")][-1])')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          set -o pipefail
+          xcodebuild test -project Elladda.xcodeproj -scheme Elladda -destination "id=$UDID" -derivedDataPath build CODE_SIGNING_ALLOWED=NO > build.log 2>&1 || {
+            grep -E 'error:|failed|Testing failed' build.log | sort -u | head -40 | while read -r l; do echo "::error::${l//$'\n'/ }"; done; tail -40 build.log; exit 1; }
+          grep -E 'warning: .*swift|Executed' build.log | sort -u | head -20
+      - name: Skärmbilder
+        run: |
+          mkdir -p bilder-app; APP=$(find ios/build/Build/Products -name Elladda.app | head -1)
+          xcrun simctl bootstatus "$UDID" -b; xcrun simctl install "$UDID" "$APP"
+          xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
+          for mode in light dark; do
+            xcrun simctl ui "$UDID" appearance $mode
+            for tab in ladda ladda-effekt ladda-fast elpris karta karta-nara bilar installningar; do
+              mer=""
+              case $tab in
+                karta-nara) mer="-ort 59.3326/18.0649" ;;
+                ladda-effekt) mer="-natbolag goteborgtid" ;;
+                ladda-fast) mer="-avtal fixed" ;;
+                installningar) mer="-natbolag goteborg" ;;
+              esac
+              xcrun simctl launch --terminate-running-process "$UDID" nu.elladda.app -flik ${tab%%-*} -bil volvo-ex30-extended-range $mer
+              # Simulatorn är långsam på Intel: vänta tills appen har ritat något (en tom startbild blir en liten fil).
+              for i in 1 2 3 4 5 6 7 8 9 10; do
+                sleep 6; xcrun simctl io "$UDID" screenshot "bilder-app/$mode-$tab.png" >/dev/null 2>&1
+                sips -Z 1100 -s format jpeg -s formatOptions 60 "bilder-app/$mode-$tab.png" --out t.jpg >/dev/null; [ "$(stat -f %z t.jpg)" -gt 38000 ] && break
+              done
+              echo "$mode $tab: $(stat -f %z t.jpg) byte efter $i försök"
+            done
+          done
+          if ls ~/Library/Logs/DiagnosticReports/Elladda* >/dev/null 2>&1; then echo "::error::Appen kraschade i simulatorn"; head -c 3000 "$(ls -t ~/Library/Logs/DiagnosticReports/Elladda* | head -1)"; KRASCH=1; fi
+          # Små kopior i loggen, för den som inte kommer åt filerna.
+          mkdir sma; for f in bilder-app/*.png; do n=$(basename "$f" .png); sips -Z 1100 -s format jpeg -s formatOptions 60 "$f" --out "sma/$n.jpg" >/dev/null; echo "BILD $n $(base64 -i "sma/$n.jpg" | tr -d '\n')"; done
+          [ -z "$KRASCH" ]
+      - uses: actions/upload-artifact@v4
+        with: { name: "skarmbilder-${{ matrix.os }}", path: bilder-app }
+
+  # Provar nyckeln mot App Store Connect på en vanlig dator, så att fel syns inom en minut.
+  nyckel:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      KEY: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nyckeln från App Store Connect
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          [ -n "$KEY" ] && [ -n "$ISSUER" ] && [ -n "$P8" ] || { echo "::error::Någon av hemligheterna ASC_KEY_ID, ASC_ISSUER_ID och ASC_KEY_P8 saknas."; exit 1; }
+          # Radbrytningar och streck kan ändras när texten kopieras på telefonen: nyckeln skrivs om i rätt form.
+          python3 - <<'PY'
+          import os, re, sys
+          p = os.environ["P8"]
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", re.sub(r"(BEGIN|END)\s*PRIVATE\s*KEY", "", p, flags=re.I))
+          print("::notice::Nyckeln: %d tecken, BEGIN %s, END %s" % (len(body), "ja" if "BEGIN" in p.upper() else "nej", "ja" if "END PR" in p.upper() else "nej"))
+          if p.strip() in (os.environ["ISSUER"].strip(), os.environ["KEY"].strip()):
+              print("::error::ASC_KEY_P8 innehåller Issuer ID eller Key ID i stället för texten i filen.")
+          fd = os.open(os.environ["RUNNER_TEMP"] + "/key.p8", os.O_WRONLY | os.O_CREAT, 0o600)
+          os.write(fd, ("-----BEGIN PRIVATE KEY-----\n" + "\n".join(body[i:i + 64] for i in range(0, len(body), 64)) + "\n-----END PRIVATE KEY-----\n").encode())
+          PY
+          openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 är inte en hel nyckel."; exit 1; }
+      - name: Prova mot Apple
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install 'pyjwt[crypto]==2.10.1'
+          "$RUNNER_TEMP/v/bin/python" - <<'PY'
+          import json, jwt, os, sys, time, urllib.error, urllib.request
+          k, i = os.environ["KEY"].strip(), os.environ["ISSUER"].strip()
+          print("::notice::Key ID %d tecken, Issuer ID %d tecken, extra blanktecken runt dem: %s" % (len(k), len(i), "ja" if k != os.environ["KEY"] or i != os.environ["ISSUER"] else "nej"))
+          t = jwt.encode({"iss": i, "iat": int(time.time()), "exp": int(time.time()) + 600, "aud": "appstoreconnect-v1"},
+                         open(os.environ["RUNNER_TEMP"] + "/key.p8").read(), algorithm="ES256", headers={"kid": k})
+          try:
+              r = json.load(urllib.request.urlopen(urllib.request.Request("https://api.appstoreconnect.apple.com/v1/apps?filter[bundleId]=nu.elladda.app", headers={"Authorization": "Bearer " + t})))
+          except urllib.error.HTTPError as e:
+              print("::error::Apple godtar inte nyckeln (HTTP %d). Kontrollera att ASC_KEY_ID och ASC_ISSUER_ID hör till samma nyckel." % e.code); sys.exit(1)
+          print("::notice::Nyckeln fungerar. Appen finns: %s" % ("ja" if r["data"] else "nej"))
+          # Signeringen behöver också komma åt certifikat, app-ID:n och profiler.
+          for vad in ("certificates", "bundleIds", "profiles"):
+              try:
+                  r = json.load(urllib.request.urlopen(urllib.request.Request("https://api.appstoreconnect.apple.com/v1/" + vad, headers={"Authorization": "Bearer " + t})))
+                  a = [x["attributes"] for x in r["data"]]
+                  print("::notice::%s: %s" % (vad, ", ".join(x.get("identifier") or x.get("certificateType") or x.get("name") or "?" for x in a) or "inga"))
+              except urllib.error.HTTPError as e:
+                  d = json.load(e).get("errors", [{}])[0]
+                  print("::warning::%s: HTTP %d %s %s" % (vad, e.code, d.get("code"), d.get("detail")))
+          PY
+          "$RUNNER_TEMP/v/bin/pip" -q install certifi && "$RUNNER_TEMP/v/bin/python" ios/scripts/signera.py id
+      - name: Ta bort nyckeln
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"
+
+  # Skickar appen till TestFlight. Körs bara när committen har [testflight] i texten, eller startas för hand.
+  testflight:
+    needs: nyckel
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[testflight]')
+    runs-on: macos-15-intel
+    timeout-minutes: 40
+    env:
+      KEY: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nyckeln från App Store Connect
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          [ -n "$KEY" ] && [ -n "$ISSUER" ] && [ -n "$P8" ] || { echo "::error::Någon av hemligheterna ASC_KEY_ID, ASC_ISSUER_ID och ASC_KEY_P8 saknas."; exit 1; }
+          # Radbrytningar och streck kan ändras när texten kopieras på telefonen: nyckeln skrivs om i rätt form.
+          python3 - <<'PY'
+          import os, re, sys
+          p = os.environ["P8"]
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", re.sub(r"(BEGIN|END)\s*PRIVATE\s*KEY", "", p, flags=re.I))
+          print("::notice::Nyckeln: %d tecken, BEGIN %s, END %s" % (len(body), "ja" if "BEGIN" in p.upper() else "nej", "ja" if "END PR" in p.upper() else "nej"))
+          fd = os.open(os.environ["RUNNER_TEMP"] + "/key.p8", os.O_WRONLY | os.O_CREAT, 0o600)
+          os.write(fd, ("-----BEGIN PRIVATE KEY-----\n" + "\n".join(body[i:i + 64] for i in range(0, len(body), 64)) + "\n-----END PRIVATE KEY-----\n").encode())
+          PY
+          openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 är inte en hel nyckel."; exit 1; }
+      - name: Certifikat och profiler
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install 'pyjwt[crypto]==2.10.1' certifi
+          "$RUNNER_TEMP/v/bin/python" ios/scripts/signera.py forbered
+      - name: Bygg och skicka
+        run: |
+          KEY=$(printf %s "$KEY" | tr -d '[:space:]'); ISSUER=$(printf %s "$ISSUER" | tr -d '[:space:]')
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          curl -sfL -o "$RUNNER_TEMP/x.zip" https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip
+          echo "85a9fc411a8d0c1679093b9cd56f6cc4d6b360758eb8a0819cc730e10730f63b  $RUNNER_TEMP/x.zip" | shasum -a 256 -c
+          unzip -q "$RUNNER_TEMP/x.zip" -d "$RUNNER_TEMP" && cd ios && "$RUNNER_TEMP/xcodegen/bin/xcodegen"
+          fel() { grep -iE 'error|fail' "$1" | sort -u | head -20 | while read -r l; do echo "::error::$l"; done; tail -30 "$1"; exit 1; }
+          # Arkivet signeras tillfälligt, så att rättigheterna följer med. Den riktiga signeringen görs vid exporten.
+          xcodebuild archive -project Elladda.xcodeproj -scheme Elladda -destination 'generic/platform=iOS' -archivePath build/Elladda.xcarchive \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} DEVELOPMENT_TEAM=J8CY8L6H6R CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES > arkiv.log 2>&1 || fel arkiv.log
+          xcodebuild -exportArchive -archivePath build/Elladda.xcarchive -exportPath build/ut -exportOptionsPlist "$RUNNER_TEMP/export.plist" > export.log 2>&1 || fel export.log
+          mkdir -p ~/.appstoreconnect/private_keys && cp "$RUNNER_TEMP/key.p8" ~/.appstoreconnect/private_keys/AuthKey_$KEY.p8
+          xcrun altool --upload-app -t ios -f build/ut/*.ipa --apiKey "$KEY" --apiIssuer "$ISSUER" > upp.log 2>&1 && ! grep -q 'ERROR' upp.log || fel upp.log
+          tail -5 upp.log; echo "::notice::Uppladdad: version 1.0 (${{ github.run_number }})"
+      - name: Städa
+        if: always()
+        run: |
+          rm -rf ~/.appstoreconnect/private_keys
+          "$RUNNER_TEMP/v/bin/python" ios/scripts/signera.py stada; rm -f "$RUNNER_TEMP/key.p8"
+
+  # Säger till när Apple har behandlat versionen, så att den går att installera i TestFlight.
+  behandlad:
+    needs: testflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      KEY: ${{ secrets.ASC_KEY_ID }}
+      ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nyckeln från App Store Connect
+        env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
+        run: |
+          [ -n "$KEY" ] && [ -n "$ISSUER" ] && [ -n "$P8" ] || { echo "::error::Någon av hemligheterna ASC_KEY_ID, ASC_ISSUER_ID och ASC_KEY_P8 saknas."; exit 1; }
+          # Radbrytningar och streck kan ändras när texten kopieras på telefonen: nyckeln skrivs om i rätt form.
+          python3 - <<'PY'
+          import os, re, sys
+          p = os.environ["P8"]
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", re.sub(r"(BEGIN|END)\s*PRIVATE\s*KEY", "", p, flags=re.I))
+          print("::notice::Nyckeln: %d tecken, BEGIN %s, END %s" % (len(body), "ja" if "BEGIN" in p.upper() else "nej", "ja" if "END PR" in p.upper() else "nej"))
+          if p.strip() in (os.environ["ISSUER"].strip(), os.environ["KEY"].strip()):
+              print("::error::ASC_KEY_P8 innehåller Issuer ID eller Key ID i stället för texten i filen.")
+          fd = os.open(os.environ["RUNNER_TEMP"] + "/key.p8", os.O_WRONLY | os.O_CREAT, 0o600)
+          os.write(fd, ("-----BEGIN PRIVATE KEY-----\n" + "\n".join(body[i:i + 64] for i in range(0, len(body), 64)) + "\n-----END PRIVATE KEY-----\n").encode())
+          PY
+          openssl pkey -in "$RUNNER_TEMP/key.p8" -noout 2>/dev/null || { echo "::error::ASC_KEY_P8 är inte en hel nyckel."; exit 1; }
+      - name: Vänta på Apple
+        run: |
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" -q install 'pyjwt[crypto]==2.10.1' certifi
+          "$RUNNER_TEMP/v/bin/python" ios/scripts/signera.py vanta ${{ github.run_number }}
+      - name: Ta bort nyckeln
+        if: always()
+        run: rm -f "$RUNNER_TEMP/key.p8"
