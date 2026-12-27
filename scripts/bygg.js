@@ -567,8 +567,10 @@ function calculator(area) {
         </div>
 
         <div class="card settings-summary" id="settings-summary" hidden>
-          <h3 class="visually-hidden">Dina inställningar</h3>
-          <p class="ss-line" id="settings-summary-text"></p>
+          <div class="ss-text">
+            <h3 class="ss-title">Inställningar</h3>
+            <p class="ss-line" id="settings-summary-text"></p>
+          </div>
           <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="area-card car-card" aria-describedby="settings-summary-text">Ändra</button>
         </div>
 
