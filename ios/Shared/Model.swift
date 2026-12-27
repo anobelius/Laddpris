@@ -12,6 +12,8 @@ struct Car: Codable, Identifiable, Hashable {
     let kwh: Double
     let mil: Double
     let ac: Double?
+    /// Effekten som en annan version av samma bil laddar med.
+    let acAlt: Double?
     let fas: Int?
     let enfas: Double?
     /// Ungefärlig tid i minuter för snabbladdning 10–80 %.
@@ -43,6 +45,14 @@ struct Car: Codable, Identifiable, Hashable {
     }()
     static let byID: [String: Car] = Dictionary(uniqueKeysWithValues: all.map { ($0.id, $0) })
     static func find(_ id: String?) -> Car? { id.flatMap { byID[$0] } }
+
+    static let customID = "custom"
+    /// "Annan bil": bara batteriets storlek är känd. Förbrukningen är samma antagande som på sajten.
+    static func custom(kwh: Double) -> Car {
+        Car(id: customID, brand: "", name: "Annan bil", extra: "", fran: nil, till: nil, kwh: kwh, mil: 1.8, ac: nil, acAlt: nil, fas: nil, enfas: nil,
+            dc: nil, vp: nil, popular: nil, prel: nil, drift: nil)
+    }
+    var isCustom: Bool { id == Self.customID }
 
     /// Sökning på början av orden, utan accenter: "vw id4", "skoda 85", "model y".
     static func search(_ query: String, in cars: [Car]) -> [Car] {
@@ -108,6 +118,18 @@ enum Winter: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+enum Contract: String, Codable, CaseIterable, Identifiable {
+    case hour, month, fixed
+    var id: String { rawValue }
+    var name: String {
+        switch self {
+        case .hour: return "Kvartspris"
+        case .month: return "Månadspris"
+        case .fixed: return "Fast pris"
+        }
+    }
+}
+
 /// Besökarens val. Delas mellan appen och widgeten.
 struct Settings: Codable, Equatable {
     static let boxes: [Double] = [2.3, 3.7, 7.4, 11, 22]
@@ -121,6 +143,21 @@ struct Settings: Codable, Equatable {
     var winter: Winter = .none
     var from: Double = 20
     var to: Double = 80
+    var contract: Contract = .hour
+    /// Elpriset i ett fast avtal, i öre/kWh med moms.
+    var fixedPrice: Double?
+    /// Egen laddeffekt i kW i stället för box.
+    var ownPower = false
+    var ownKw: Double = 6.9
+    /// Batteriet i "Annan bil", i kWh.
+    var battery: Double = 60
+    var powerFee = false
+    var network: String?
+    /// kr/kW för "Annat nätbolag".
+    var ownFee: Double?
+
+    var kw: Double { ownPower ? min(400, max(0.5, ownKw)) : box }
+    var chosenCar: Car? { car == Car.customID ? .custom(kwh: min(250, max(5, battery))) : Car.find(car) }
 
     static var store: UserDefaults { UserDefaults(suiteName: group) ?? .standard }
     static func load() -> Settings {
@@ -128,4 +165,20 @@ struct Settings: Codable, Equatable {
         return (try? JSONDecoder().decode(Settings.self, from: data)) ?? Settings()
     }
     func save() { if let data = try? JSONEncoder().encode(self) { Self.store.set(data, forKey: "settings") } }
+}
+
+extension Settings {
+    /// Varje fält läses för sig, så att val från äldre versioner av appen följer med när nya fält tillkommer.
+    init(from decoder: Decoder) throws {
+        self.init()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) { if let v = try? c.decode(T.self, forKey: key) { value = v } }
+        area = try? c.decode(Area.self, forKey: .area)
+        car = try? c.decode(String.self, forKey: .car)
+        read(.box, &box); read(.fees, &fees); read(.winter, &winter); read(.from, &from); read(.to, &to)
+        read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.powerFee, &powerFee)
+        fixedPrice = try? c.decode(Double.self, forKey: .fixedPrice)
+        network = try? c.decode(String.self, forKey: .network)
+        ownFee = try? c.decode(Double.self, forKey: .ownFee)
+    }
 }

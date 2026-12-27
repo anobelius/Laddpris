@@ -35,15 +35,21 @@ final class AppModel {
         let args = UserDefaults.standard
         if let t = args.string(forKey: "flik").flatMap(Tab.init) { tab = t }
         if let c = args.string(forKey: "bil") { s.car = c; s.area = .SE3 }
+        if let n = args.string(forKey: "natbolag") { s.powerFee = true; s.network = n }
+        if let a = args.string(forKey: "avtal").flatMap(Contract.init) { s.contract = a; s.fixedPrice = 90 }
         #endif
         settings = s
         prices = s.area.flatMap { PriceService.cached($0) }
+        month = MonthFile.cached()
     }
 
-    var car: Car? { Car.find(settings.car) }
+    var car: Car? { settings.chosenCar }
+    /// Dygnens snittpriser, som bara hämtas när elavtalet är månadspris.
+    var month: MonthFile?
 
     func refresh() async {
         guard let area = settings.area else { return }
+        if settings.contract == .month, let m = await MonthFile.load(), m != month { month = m }
         do {
             let p = try await PriceService.load(area)
             guard area == settings.area else { return }
@@ -69,7 +75,7 @@ struct RootView: View {
             SettingsView().tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
         }
         .sensoryFeedback(.selection, trigger: model.tab)
-        .task(id: "\(phase) \(model.settings.area?.rawValue ?? "")") {
+        .task(id: "\(phase) \(model.settings.area?.rawValue ?? "") \(model.settings.contract == .month)") {
             // Priserna hålls färska så länge appen är framme.
             guard phase == .active else { return }
             while !Task.isCancelled {

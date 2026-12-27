@@ -13,6 +13,10 @@ struct Run: Equatable {
     let cost: Double
     let start: Date
     let end: Date
+    /// Så mycket ökar passet månadens effektavgift, i kr.
+    var fee: Double = 0
+    /// Det som jämförs när tiden väljs: kostnaden och passets del av effektavgiften.
+    var rank: Double = 0
 }
 
 /// Hela tiden runt det billigaste passet då det är nästan lika billigt att ladda.
@@ -34,22 +38,32 @@ struct Charge {
     let fees: Double
     /// kWh från elnätet per mil.
     let gridPerMil: Double
+    /// Effektavgiften när den räknas med och gäller så här års, och hur många laddningar i månaden den delas på.
+    private(set) var fee: PowerFee?
+    private(set) var passes = 1.0
 
-    init(car: Car, box: Double, fees: Double, winter: Winter, from: Double, to: Double) {
+    init(car: Car, box: Double, own: Bool = false, fees: Double, winter: Winter, from: Double, to: Double) {
         self.car = car
         self.fees = fees
-        power = Self.power(box: box, car: car)
+        power = Self.power(box: box, car: car, own: own)
         energy = car.kwh * max(0, to - from) / 100 / winter.loss
         gridPerMil = car.mil * winter.use(car) / winter.loss
     }
-    init(car: Car, settings s: Settings) {
-        self.init(car: car, box: s.box, fees: s.fees, winter: s.winter, from: s.from, to: s.to)
+    init(car: Car, settings s: Settings, now: Date) {
+        self.init(car: car, box: s.kw, own: s.ownPower, fees: s.fees, winter: s.winter, from: s.from, to: s.to)
+        if let f = PowerFee(s, now: now), f.applies, energy > 0 {
+            fee = f
+            passes = max(1, Double(f.peaks), Self.milPerMonth * gridPerMil / energy)
+        }
     }
+    /// Sajtens förvalda körsträcka.
+    static let milPerMonth = 125.0
 
     var hours: Double { energy / power }
 
-    static func power(box: Double, car: Car) -> Double {
+    static func power(box: Double, car: Car, own: Bool = false) -> Double {
         guard let ac = car.ac else { return box }
+        if own, let alt = car.acAlt, abs(box - alt) < 0.05 { return box }
         if car.fas == 1 { return min(box == 11 ? 3.7 : box == 22 ? 7.4 : box, ac) }
         if car.fas == 2 && box <= 7.4 { return min(box, car.enfas ?? ac / 2) }
         return min(box, ac)
@@ -66,7 +80,10 @@ struct Charge {
             let e = min(left, slot.end.timeIntervalSince(from) / 3600 * power)
             cost += e * price(slot.spot)
             left -= e
-            if left <= 1e-9 { return Run(cost: cost, start: start, end: from.addingTimeInterval(e / power * 3600)) }
+            if left <= 1e-9 {
+                let end = from.addingTimeInterval(e / power * 3600), extra = fee?.increase(from: start, to: end, power: power) ?? 0
+                return Run(cost: cost, start: start, end: end, fee: extra, rank: cost + extra / passes)
+            }
             t = slot.end
         }
         return nil
@@ -77,14 +94,14 @@ struct Charge {
         func best(_ starts: [Date], _ first: Run?) -> Run? {
             starts.reduce(first) { best, start in
                 guard start > now, let r = run(slots, at: start) else { return best }
-                return best == nil || r.cost < best!.cost - 1e-9 ? r : best
+                return best == nil || r.rank < best!.rank - 1e-9 ? r : best
             }
         }
         let whole = best(slots.map(\.start), run(slots, at: now))
         let ending = best(slots.map { $0.end.addingTimeInterval(-hours * 3600).floored(to: 60) }, nil)
         guard let ending else { return whole }
         guard let whole else { return ending }
-        return ending.cost < whole.cost - 0.1 ? ending : whole
+        return ending.rank < whole.rank - 0.1 ? ending : whole
     }
 
     func span(_ slots: [Slot], now: Date, best: Run?) -> Span? {
@@ -93,7 +110,7 @@ struct Charge {
         let limit = best.cost + max(0.03 * energy, abs(best.cost) * 0.03)
         func ok(_ t: Date) -> Bool {
             guard t >= now, let r = run(slots, at: t) else { return false }
-            return r.cost <= limit + 1e-9
+            return r.cost <= limit + 1e-9 && r.fee <= best.fee + 1
         }
         var first = b0, last = b0
         var t = b0.ceiled(to: step).addingTimeInterval(-step)

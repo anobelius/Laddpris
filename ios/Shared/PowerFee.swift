@@ -1,0 +1,157 @@
+import Foundation
+
+/// Ett nätbolag ur natbolag.json, som skrivs av ios/scripts/bilar.js från listan i sajtens app.js.
+struct Network: Decodable, Identifiable {
+    struct Part: Decodable {
+        let vinter, sommar: Double
+        /// Timmarna som räknas, från och till. Tomt betyder hela dygnet.
+        let tider: [[Int]]
+        func covers(_ h: Int) -> Bool { tider.isEmpty || tider.contains { $0[0] < $0[1] ? h >= $0[0] && h < $0[1] : h >= $0[0] || h < $0[1] } }
+    }
+    struct Newer: Decodable { let delar: [Part]; let text: String }
+    let id, namn, text: String
+    let delar: [Part]
+    /// Så många av månadens högsta timmar ger snittet.
+    let n: Int
+    let vardag, helg, sommarHelaDygnet: Bool
+    let nytt: Newer?
+
+    static let other = "annat"
+    static let all: [Network] = {
+        guard let url = Bundle.main.url(forResource: "natbolag", withExtension: "json"), let data = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([Network].self, from: data)) ?? []
+    }()
+    static func find(_ id: String?) -> Network? { all.first { $0.id == id } }
+}
+
+/// Effektavgiften som gäller den här månaden. Samma antaganden som på sajten: huset drar som mest 5 kW och 1 kW kl. 22–06.
+struct PowerFee {
+    let parts: [Network.Part]
+    let winter, allDay, weekdays, holidays: Bool
+    let peaks: Int
+    let name, text: String
+
+    init?(_ s: Settings, now: Date) {
+        guard s.powerFee else { return nil }
+        let month = Day.calendar.component(.month, from: now), year = Day.year(now)
+        winter = month >= 11 || month <= 3
+        if s.network == Network.other, let kr = s.ownFee {
+            parts = [.init(vinter: kr, sommar: kr, tider: [])]
+            (allDay, weekdays, holidays, peaks, name) = (false, false, false, 0, "")
+            text = Fmt.num(kr) + " kr/kW, hela dygnet"
+        } else if let n = Network.find(s.network), !n.delar.isEmpty {
+            let new = year >= 2027 ? n.nytt : nil
+            parts = new?.delar ?? n.delar
+            (allDay, weekdays, holidays, peaks, name) = (n.sommarHelaDygnet && !winter, n.vardag, n.helg, n.n, n.namn)
+            text = (new?.text ?? n.text) + " (\(new == nil ? 2026 : 2027), inkl. moms)"
+        } else { return nil }
+    }
+
+    /// Kostar effekten något så här års?
+    var applies: Bool { parts.contains { price($0) > 0 } }
+    private func price(_ p: Network.Part) -> Double { winter ? p.vinter : p.sommar }
+    private func covers(_ p: Network.Part, _ h: Int) -> Bool { allDay || p.covers(h) }
+    static func house(_ h: Int) -> Double { h >= 22 || h < 6 ? 1 : 5 }
+
+    private func sum(_ peak: (Network.Part) -> Double) -> Double {
+        parts.reduce(0) { total, p in
+            guard price(p) > 0 else { return total }
+            let base = (0..<24).filter { covers(p, $0) }.map(Self.house).max() ?? 0
+            return total + price(p) * max(0, peak(p) - base)
+        }
+    }
+
+    /// Så mycket ökar avgiften i månaden av ett laddpass. Toppen är medeleffekten under en hel timme.
+    func increase(from start: Date, to end: Date, power: Double) -> Double {
+        var hours: [(h: Int, off: Bool, load: Double)] = []
+        var t = start.floored(to: 3600)
+        while t < end.addingTimeInterval(-1) {
+            let next = t.addingTimeInterval(3600), h = Day.hour(t)
+            let part: Double = min(end, next).timeIntervalSince(max(start, t)) / 3600
+            let off = weekdays && Self.dayOff(t, holidays: holidays)
+            hours.append((h: h, off: off, load: Self.house(h) + part * power))
+            t = next
+        }
+        return sum { p in
+            let timed = !allDay && !p.tider.isEmpty
+            return hours.filter { covers(p, $0.h) && !($0.off && timed) }.map(\.load).max() ?? 0
+        }
+    }
+
+    /// Samma sak för en laddning som börjar en viss timme en vanlig vardag, till exempel kl. 17.
+    func increase(startingAt hour: Int, hours: Double, power: Double) -> Double {
+        let count = min(48, Int(hours.rounded(.up)))
+        return sum { p in
+            var peak = 0.0
+            for i in 0..<count where covers(p, (hour + i) % 24) {
+                let part: Double = min(1, hours - Double(i))
+                peak = max(peak, Self.house((hour + i) % 24) + part * power)
+            }
+            return peak
+        }
+    }
+
+    /// Lördag och söndag, och röda dagar, julafton och nyårsafton under november–mars där nätbolaget räknar dem som helg.
+    static func dayOff(_ d: Date, holidays: Bool) -> Bool {
+        let c = Day.calendar.dateComponents([.year, .month, .day, .weekday], from: d)
+        if c.weekday == 1 || c.weekday == 7 { return true }
+        guard holidays else { return false }
+        if [101, 106, 1224, 1225, 1226, 1231].contains(c.month! * 100 + c.day!) { return true }
+        // Påskdagen (Gauss, gäller 1900–2099): långfredagen är två dagar före och annandagen dagen efter.
+        let y = c.year!, a = y % 19, b = (19 * a + 24) % 30, e = (2 * (y % 4) + 4 * (y % 7) + 6 * b + 5) % 7
+        var p = 22 + b + e
+        if p == 57 || (p == 56 && b == 28 && a > 10) { p -= 7 }
+        let march1 = Day.calendar.date(from: DateComponents(year: y, month: 3, day: 1))!
+        let diff = Day.calendar.dateComponents([.day], from: march1, to: Day.start(d)).day! + 1 - p
+        return diff == -2 || diff == 1
+    }
+}
+
+/// Dygnens snittpriser från sajtens data/elpris.json, för den som har månadspris.
+struct MonthFile: Codable, Equatable {
+    let start: String
+    var SE1, SE2, SE3, SE4: [Double?]?
+
+    /// Månadens snitt hittills i kr/kWh utan moms, som på sajten.
+    func average(_ area: Area, prices: Prices?, now: Date) -> Double? {
+        let row = [Area.SE1: SE1, .SE2: SE2, .SE3: SE3, .SE4: SE4][area] ?? nil
+        return Self.average(row ?? [], start: start, prices: prices, now: now)
+    }
+    static func average(_ row: [Double?], start: String, prices: Prices?, now: Date) -> Double? {
+        let p = start.split(separator: "-").compactMap { Int($0) }
+        var values: [Double] = [], haveToday = false
+        if p.count == 3, let first = Day.calendar.date(from: DateComponents(year: p[0], month: p[1], day: p[2])),
+           let today = Day.calendar.dateComponents([.day], from: first, to: Day.start(now)).day {
+            let from = today - Day.calendar.component(.day, from: now) + 1
+            for i in max(0, from)..<max(0, from, today + 1) where i < row.count {
+                if let v = row[i] { values.append(v / 100); if i == today { haveToday = true } }
+            }
+        }
+        if !haveToday, let s = prices?.slots(on: now), !s.isEmpty { values.append(s.map(\.spot).reduce(0, +) / Double(s.count)) }
+        return values.isEmpty ? nil : values.reduce(0, +) / Double(values.count)
+    }
+
+    private static let key = "manadspriser"
+    static func cached() -> MonthFile? { Settings.store.data(forKey: key).flatMap { try? JSONDecoder().decode(MonthFile.self, from: $0) } }
+    /// Hämtas högst var sjätte timme. Vid fel används den som redan finns.
+    static func load(now: Date = Date()) async -> MonthFile? {
+        let old = cached()
+        if let old, now.timeIntervalSince1970 - Settings.store.double(forKey: key + "-tid") < 6 * 3600 { return old }
+        guard let (data, response) = try? await URLSession.shared.data(from: URL(string: "https://www.elladda.nu/data/elpris.json")!),
+              (response as? HTTPURLResponse)?.statusCode == 200, let new = try? JSONDecoder().decode(MonthFile.self, from: data) else { return old }
+        Settings.store.set(data, forKey: key)
+        Settings.store.set(now.timeIntervalSince1970, forKey: key + "-tid")
+        return new
+    }
+}
+
+extension Settings {
+    /// Priset per kWh i kr med avgifter, för den som har samma pris dygnet runt. nil när det inte går att räkna än.
+    func contractPrice(_ month: MonthFile?, prices: Prices?, now: Date) -> Double? {
+        switch contract {
+        case .hour: return nil
+        case .fixed: return fixedPrice.map { ($0 + fees) / 100 }
+        case .month: return area.flatMap { month?.average($0, prices: prices, now: now) }.map { $0 * 1.25 + fees / 100 }
+        }
+    }
+}
