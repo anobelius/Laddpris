@@ -9,7 +9,7 @@
 ## Presstest av kartan
 
 Varje bygge kör `MapModel.stress`, som byter flik, zoomar och väljer stationer 150 gånger. Raden `STRESS` i loggen visar
-minnet och hur många kartor som har skapats. Det ska alltid vara en.
+minnet, hur många kartor som har skapats (alltid en) och hur lång tid det längsta steget tog.
 
 ## Nätbolagens effektavgifter
 
