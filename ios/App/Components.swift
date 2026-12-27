@@ -76,6 +76,7 @@ struct PriceChart: View {
                     }
             }
         }
+        .chartYScale(domain: scale(rows.map(\.ore)))
         .chartXScale(domain: (rows.first?.id ?? now)...(rows.last?.end ?? now.addingTimeInterval(3600)))
         .chartXAxis {
             AxisMarks(values: ticks(rows.map(\.id))) { v in
@@ -93,6 +94,11 @@ struct PriceChart: View {
         .accessibilityLabel("Elpris i öre per kilowattimme")
     }
 
+    /// Skalan följer priserna tätt: utan det här får små minuspriser lika mycket plats som höga priser.
+    private func scale(_ v: [Double]) -> ClosedRange<Double> {
+        let low = min(0, v.min() ?? 0), high = max(low < 0 ? 0 : 10, v.max() ?? 10), air = (high - low) * 0.06
+        return (low < 0 ? low - air : 0)...(high + air)
+    }
     private func ticks(_ starts: [Date]) -> [Date] {
         let step = starts.count > 26 ? 12 : 6
         return starts.filter { Day.hour($0) % step == 0 }

@@ -72,7 +72,7 @@ struct ChargeView: View {
             Card {
                 if let best {
                     let when = span.map { Fmt.span($0, now: now) } ?? Fmt.run(best, now: now)
-                    Text(when == "nu" ? "Billigast att ladda nu" : "Billigast " + when)
+                    Text(when == "nu" ? "Billigast att ladda nu" : "Billigast " + when.replacingOccurrences(of: "kl. ", with: "kl.\u{a0}"))
                         .font(.title3.weight(.semibold)).foregroundStyle(Color.brand)
                         .fixedSize(horizontal: false, vertical: true)
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -81,7 +81,7 @@ struct ChargeView: View {
                         Text("ca \(Fmt.kr(best.cost / c.energy * c.gridPerMil)) per mil").font(.subheadline).foregroundStyle(.secondary)
                     }
                     .animation(.snappy, value: best.cost)
-                    Text(details(c, best, span, nowRun, prices, now)).font(.subheadline).foregroundStyle(.secondary)
+                    Text(details(c, best, span, nowRun, prices, now).replacingOccurrences(of: "kl. ", with: "kl.\u{a0}")).font(.subheadline).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("Elpriserna räcker inte hela laddningen").font(.title3.weight(.semibold))
