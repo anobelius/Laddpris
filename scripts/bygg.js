@@ -113,7 +113,9 @@ const BRAND_TAG = {
 };
 // Märkesloggor i marken/<slug>.webp (från användaren). MONO = svart/mörk logga som ljusas upp i mörkt läge.
 const brandSlug = (brand) => brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const MONO = new Set(["Cadillac", "Cupra", "Dacia", "Ferrari", "Genesis", "Jaecoo", "Jeep", "Kia", "Leapmotor", "Lotus", "Lynk & Co", "Maserati", "Mini", "NIO", "Nissan", "Omoda", "Opel", "Polestar", "Smart", "Volkswagen", "Volvo", "XPeng", "Zeekr"]);
+const MONO = new Set(["Cadillac", "Cupra", "Dacia", "Ferrari", "Genesis", "Jaecoo", "Jaguar", "Jeep", "Kia", "Leapmotor", "Lotus", "Lynk & Co", "Maserati", "Mini", "NIO", "Nissan", "Omoda", "Opel", "Polestar", "Smart", "Volkswagen", "Volvo", "XPeng", "Zeekr"]);
+// Breda ordmärken med tunna streck: på bilens sida visas de större och i stället för namnet, annars går de inte att läsa.
+const ORDMARKE = new Set(["Jaguar"]);
 const logoSize = (brand) => {
   const f = path.join(ROOT, "marken", brandSlug(brand) + ".webp");
   if (!fs.existsSync(f)) return null;
@@ -174,12 +176,12 @@ const carImg = (c, small, attrs) => {
 };
 const brandTag = (brand) => {
   const size = logoSize(brand);
-  if (size) return `<img class="brand-logo${MONO.has(brand) ? " mono" : ""}" src="${ver("marken/" + brandSlug(brand) + ".webp")}" alt="" width="${size[0]}" height="${size[1]}" aria-hidden="true">`;
+  if (size) return `<img class="brand-logo${MONO.has(brand) ? " mono" : ""}${ORDMARKE.has(brand) ? " ordmarke" : ""}" src="${ver("marken/" + brandSlug(brand) + ".webp")}" alt="" width="${size[0]}" height="${size[1]}" aria-hidden="true">`;
   const [t, h, sat] = BRAND_TAG[brand] || [brand.slice(0, 3).toUpperCase(), 170, "40%"];
   return `<span class="brand-tag" style="--h:${h};--s:${sat}" title="${brand}" aria-hidden="true">${t}</span>`;
 };
 // Logga/bricka plus märkesnamn, men namnet bara om brickan inte redan säger det (t.ex. "BMW").
-const tagSays = (brand) => !logoSize(brand) && (BRAND_TAG[brand] || [""])[0] === brand.toUpperCase();
+const tagSays = (brand) => ORDMARKE.has(brand) || !logoSize(brand) && (BRAND_TAG[brand] || [""])[0] === brand.toUpperCase();
 const brandLabel = (brand) => `${brandTag(brand)}<span${tagSays(brand) ? ' class="visually-hidden"' : ""}>${brand}</span>`;
 
 // Det lilla tillägget gör att 48,5 som blivit 48,4999… i flyttalen avrundas uppåt, som alla andra halvor.
