@@ -21,7 +21,10 @@ final class MapModel: NSObject {
         super.init()
         map.delegate = self
         map.isPitchEnabled = false
-        map.pointOfInterestFilter = .excludingAll // så att laddstationerna syns tydligt
+        // Dämpade färger och inga butiker, så att laddstationerna syns tydligt.
+        let look = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
+        look.pointOfInterestFilter = .excludingAll
+        map.preferredConfiguration = look
         map.showsCompass = false
         map.setRegion(Self.sweden, animated: false)
         map.register(PinView.self, forAnnotationViewWithReuseIdentifier: "station")
@@ -195,10 +198,11 @@ struct MapTab: View {
                 .accessibilityLabel("Visa min plats")
                 .padding(.trailing, 16).padding(.bottom, 34)
             }
-            .overlay(alignment: .bottom) {
+            .overlay(alignment: .bottomLeading) {
+                // Ovanför Apples egen text och länk i kartans nederkant, som måste synas.
                 Link("Laddstationer © OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
                     .font(.caption2).tint(.secondary).padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(.thinMaterial, in: .capsule).padding(.bottom, 6)
+                    .background(.thinMaterial, in: .capsule).padding(.leading, 12).padding(.bottom, 34)
             }
             .task { await model.start() }
             .sheet(item: $model.selected) { s in
