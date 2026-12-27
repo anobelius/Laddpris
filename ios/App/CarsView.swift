@@ -98,7 +98,7 @@ struct CarView: View {
                 LabeledContent("Batteri", value: "\(Fmt.num(car.kwh)) kWh")
                 LabeledContent("Förbrukning", value: "\(Fmt.num(use, 2)) kWh/mil")
             } footer: {
-                Text(s.winter == .none ? "Cirkavärden vid blandad körning. Räckvidden är kortare på vintern." : "Cirkavärden med vinterpåslaget \(s.winter.name.lowercased()).")
+                Text(s.winter == .off ? "Cirkavärden vid blandad körning. Räckvidden är kortare på vintern." : s.winter.temperature == nil ? "Cirkavärden med vinterpåslaget \(s.winter.name.lowercased())." : "Cirkavärden vid \(s.winter.name).")
             }
             Section {
                 LabeledContent("Hemma, 20–80 %", value: "ca " + Fmt.duration(home.hours))

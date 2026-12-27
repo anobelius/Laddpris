@@ -43,13 +43,15 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance $mode
-            for tab in ladda widgetar ladda-paminnelse ladda-effekt ladda-fast elpris karta karta-nara bilar installningar; do
+            for tab in ladda ladda-manad widgetar ladda-paminnelse ladda-effekt ladda-fast elpris karta karta-nara bilar installningar installningar-temp; do
               mer=""
               case $tab in
                 karta-nara) mer="-ort 59.3326/18.0649" ;;
+                ladda-manad) mer="-ner 1" ;;
                 ladda-effekt) mer="-natbolag goteborgtid" ;;
                 ladda-paminnelse) mer="-paminnelse 1" ;;
                 ladda-fast) mer="-avtal fixed" ;;
+                installningar-temp) mer="-temp 1 -ner 1 -ort 65.58/22.15" ;;
                 installningar) mer="-natbolag goteborg" ;;
               esac
               xcrun simctl launch --terminate-running-process "$UDID" nu.elladda.app -flik ${tab%%-*} -bil volvo-ex30-extended-range $mer
@@ -61,6 +63,11 @@ jobs:
               echo "$mode $tab: $(stat -f %z t.jpg) byte efter $i försök"
             done
           done
+          # Pressar kartan i ungefär en minut. Filen skrivs bara om appen lever hela vägen.
+          xcrun simctl launch --terminate-running-process "$UDID" nu.elladda.app -flik karta -bil volvo-ex30-extended-range -stress 1
+          DOK="$(xcrun simctl get_app_container "$UDID" nu.elladda.app data)/Documents/stress.txt"
+          for i in $(seq 1 30); do sleep 6; [ -f "$DOK" ] && break; done
+          if [ -f "$DOK" ]; then echo "STRESS $(cat "$DOK")"; else echo "::error::Kartan klarade inte presstestet"; KRASCH=1; fi
           if ls ~/Library/Logs/DiagnosticReports/Elladda* >/dev/null 2>&1; then echo "::error::Appen kraschade i simulatorn"; head -c 3000 "$(ls -t ~/Library/Logs/DiagnosticReports/Elladda* | head -1)"; KRASCH=1; fi
           # Små kopior i loggen, för den som inte kommer åt filerna.
           mkdir sma; for f in bilder-app/*.png; do n=$(basename "$f" .png); sips -Z 1100 -s format jpeg -s formatOptions 60 "$f" --out "sma/$n.jpg" >/dev/null; echo "BILD $n $(base64 -i "sma/$n.jpg" | tr -d '\n')"; done

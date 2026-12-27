@@ -53,12 +53,9 @@ struct Charge {
         self.init(car: car, box: s.kw, own: s.ownPower, fees: s.fees, winter: s.winter, from: s.from, to: s.to)
         if let f = PowerFee(s, now: now), f.applies, energy > 0 {
             fee = f
-            passes = max(1, Double(f.peaks), Self.milPerMonth * gridPerMil / energy)
+            passes = max(1, Double(f.peaks), s.mil * gridPerMil / energy)
         }
     }
-    /// Sajtens förvalda körsträcka.
-    static let milPerMonth = 125.0
-
     var hours: Double { energy / power }
 
     static func power(box: Double, car: Car, own: Bool = false) -> Double {

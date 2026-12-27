@@ -13,12 +13,13 @@ final class FacitTests: XCTestCase {
             let tid: String; let kostnad: String?; let perMil: Double; let rackvidd: String
         }
         struct Extra: Decodable {
-            let serie: Int; let now: Double; let bil: String; let batteri, box: Double; let egen: Bool; let fees: Double; let vinter: Winter
+            let mil: Double; let serie: Int; let now: Double; let bil: String; let batteri, box: Double; let egen: Bool; let fees: Double; let vinter: Winter
             let from, to: Double; let avtal: Contract; let fast: Double; let bolag: String; let egenAvgift, power, energy: Double
             let best: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
         }
+        struct Smart: Decodable { let kwh, power, pris: Double }
         struct Kort: Decodable { let start, end: Double }
-        let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]
+        let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]; let smart: [Smart]
     }
 
     /// Elavtal, effektavgift, egen laddeffekt och annan bil.
@@ -26,6 +27,8 @@ final class FacitTests: XCTestCase {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "facit", withExtension: "json"))
         let facit = try JSONDecoder().decode(Facit.self, from: Data(contentsOf: url))
         XCTAssertGreaterThan(facit.extra.count, 100)
+        let days = facit.serier.map { Array($0.spot.prefix(96)) }
+        for f in facit.smart { XCTAssertEqual(MonthCost.smart(days, kwhPerDay: f.kwh, power: f.power) ?? 0, f.pris, accuracy: 1e-9) }
         func date(_ ms: Double) -> Date { Date(timeIntervalSince1970: ms / 1000) }
         for (i, f) in facit.extra.enumerated() {
             let serie = facit.serier[f.serie], now = date(f.now), id = "\(i) \(f.bil) \(f.bolag) \(serie.today)"
@@ -33,7 +36,7 @@ final class FacitTests: XCTestCase {
             var s = Settings()
             s.area = .SE3; s.car = f.bil; s.battery = f.batteri; s.fees = f.fees; s.winter = f.vinter; s.from = f.from; s.to = f.to
             if f.egen { s.ownPower = true; s.ownKw = f.box } else { s.box = f.box }
-            s.contract = f.avtal; s.fixedPrice = f.fast; s.powerFee = true; s.network = f.bolag; s.ownFee = f.egenAvgift
+            s.contract = f.avtal; s.fixedPrice = f.fast; s.powerFee = true; s.network = f.bolag; s.ownFee = f.egenAvgift; s.mil = f.mil
             // Valen ska överleva att sparas och läsas igen.
             XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s)), s, id)
             let c = Charge(car: try XCTUnwrap(s.chosenCar), settings: s, now: now), left = slots.filter { $0.end > now }
@@ -139,12 +142,25 @@ final class FacitTests: XCTestCase {
         XCTAssertEqual(Station.text(meters: 2540), "2,5 km")
     }
 
+    /// Temperaturen från SMHI: timmen närmast nu, avrundad till hela grader.
+    func testTemperatur() throws {
+        let json = #"{"timeSeries":[{"time":"2026-12-27T20:00:00Z","data":{"air_temperature":-3.6}},{"time":"2026-12-27T21:00:00Z","data":{"air_temperature":-4.5}},{"time":"2026-12-27T22:00:00Z","data":{}}]}"#
+        let now = Date(timeIntervalSince1970: 1_798_405_800) // kl. 21:10 UTC
+        XCTAssertEqual(try SMHI.parse(Data(json.utf8), now: now), -4)
+        XCTAssertEqual(try SMHI.parse(Data(json.utf8), now: now.addingTimeInterval(86400)), nil)
+        XCTAssertEqual(Winter(temperature: -4).name, "\u{2212}4\u{a0}°C")
+        XCTAssertEqual(Winter(rawValue: "t-4"), Winter(temperature: -4))
+        XCTAssertTrue(Winter(rawValue: "txx") == nil)
+    }
+
     /// Val som sparades av version 1.0 (16), ska fortfarande gå att läsa.
     func testAldreInstallningar() throws {
         let old = #"{"area":"SE4","car":"volvo-ex30-extended-range","box":7.4,"fees":65,"winter":"cold","from":30,"to":90}"#
         let s = try JSONDecoder().decode(Settings.self, from: Data(old.utf8))
         XCTAssertEqual(s.area, .SE4)
         XCTAssertEqual(s.box, 7.4)
+        XCTAssertEqual(s.winter, .cold)
+        XCTAssertEqual(s.mil, 125)
         XCTAssertEqual(s.contract, .hour)
         XCTAssertEqual(s.ownPower, false)
     }

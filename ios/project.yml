@@ -30,7 +30,7 @@ targets:
         CFBundleLocalizations: [sv]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSLocationWhenInUseUsageDescription: Din plats används för att visa laddstationer nära dig. Den skickas inte till Elladda.
+        NSLocationWhenInUseUsageDescription: Din plats används för att visa laddstationer nära dig och för att hämta temperaturen från SMHI. Den skickas inte till Elladda.
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.utilities
     entitlements:

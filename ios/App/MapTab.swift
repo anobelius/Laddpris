@@ -4,21 +4,40 @@ import SwiftUI
 /// Kartan med laddstationer, ritad av Apple Kartor.
 @Observable @MainActor
 final class MapModel: NSObject {
-    @ObservationIgnored let map = MKMapView()
+    /// Skapas först när fliken öppnas, och bara en gång.
+    @ObservationIgnored private(set) lazy var map = makeMap()
     @ObservationIgnored private let location = CLLocationManager()
     @ObservationIgnored private var wantsLocation = false
     @ObservationIgnored private var started = false
+    @ObservationIgnored private var pins: [String: Pin] = [:]
+    /// Kartans mitt när den öppnades. Har man hunnit flytta kartan hoppar den inte till din plats av sig själv.
+    @ObservationIgnored private var startCenter: CLLocationCoordinate2D?
 
     private(set) var stations: [Station] = []
-    var selected: Station? { didSet { if selected == nil { map.selectedAnnotations.forEach { map.deselectAnnotation($0, animated: true) } } } }
+    var selected: Station?
+    var listing = false
     var onlyFast = false { didSet { if onlyFast != oldValue { show() } } }
     var message: String?
     private(set) var here: CLLocation?
 
     static let sweden = MKCoordinateRegion(center: .init(latitude: 62.3, longitude: 16.8), span: .init(latitudeDelta: 15, longitudeDelta: 14))
 
+    #if DEBUG
+    static var created = 0
+    #endif
+
     override init() {
         super.init()
+        location.delegate = self
+        location.desiredAccuracy = kCLLocationAccuracyHundredMeters
+    }
+
+    private func makeMap() -> MKMapView {
+        #if DEBUG
+        Self.created += 1
+        #endif
+        // En riktig storlek från början. Med noll i bredd räknar MapKit fel på utsnittet och kartan kan bli tom.
+        let map = MKMapView(frame: CGRect(x: 0, y: 0, width: 390, height: 800))
         map.delegate = self
         map.isPitchEnabled = false
         // Dämpade färger och inga butiker, så att laddstationerna syns tydligt.
@@ -29,15 +48,14 @@ final class MapModel: NSObject {
         map.setRegion(Self.sweden, animated: false)
         map.register(PinView.self, forAnnotationViewWithReuseIdentifier: "station")
         map.register(ClusterView.self, forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
-        location.delegate = self
-        location.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        return map
     }
 
     func start() async {
         guard !started else { return }
         started = true
         // Har man redan sagt ja till plats börjar kartan där man är. Annars frågar vi först när man trycker på knappen.
-        if [.authorizedWhenInUse, .authorizedAlways].contains(location.authorizationStatus) { locate() }
+        if [.authorizedWhenInUse, .authorizedAlways].contains(location.authorizationStatus) { startCenter = map.centerCoordinate; locate() }
         stations = await Task.detached { StationStore.local() }.value
         show()
         #if DEBUG
@@ -49,18 +67,31 @@ final class MapModel: NSObject {
         if let new = await StationStore.fetch() { stations = new; show() }
     }
 
+    /// Bara skillnaden ändras på kartan, så att nålarna inte blinkar.
     private func show() {
-        map.removeAnnotations(map.annotations.filter { $0 is Pin })
-        map.addAnnotations(stations.filter { !onlyFast || $0.fast }.map(Pin.init))
+        if onlyFast, selected?.fast == false { selected = nil }
+        let wanted = Dictionary(stations.lazy.filter { !self.onlyFast || $0.fast }.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let old = pins.filter { wanted[$0.key] != $0.value.station }
+        let new = wanted.filter { pins[$0.key] == nil || old[$0.key] != nil }.mapValues(Pin.init)
+        old.keys.forEach { pins[$0] = nil }
+        pins.merge(new) { $1 }
+        if !old.isEmpty { map.removeAnnotations(Array(old.values)) }
+        if !new.isEmpty { map.addAnnotations(Array(new.values)) }
     }
 
     func go(to c: CLLocationCoordinate2D, meters: Double, animated: Bool = true) {
+        guard CLLocationCoordinate2DIsValid(c) else { return }
         map.setRegion(MKCoordinateRegion(center: c, latitudinalMeters: meters, longitudinalMeters: meters), animated: animated)
     }
 
     func open(_ s: Station) {
+        close()
         go(to: s.coordinate, meters: 1500)
         selected = s
+    }
+    func close() {
+        selected = nil
+        map.selectedAnnotations.forEach { map.deselectAnnotation($0, animated: true) }
     }
 
     /// De närmaste stationerna, från din plats om kartan visar den och annars från kartans mitt.
@@ -74,7 +105,8 @@ final class MapModel: NSObject {
         return CLLocation(latitude: map.centerCoordinate.latitude, longitude: map.centerCoordinate.longitude)
     }
 
-    func locate() {
+    func showMe() { startCenter = nil; locate() }
+    private func locate() {
         wantsLocation = true
         switch location.authorizationStatus {
         case .notDetermined: location.requestWhenInUseAuthorization()
@@ -96,7 +128,7 @@ final class MapModel: NSObject {
             message = "Hittade inte \"\(q)\" i Sverige. Kontrollera stavningen och att du har nät."
             return
         }
-        selected = nil
+        close()
         go(to: hit.placemark.coordinate, meters: 12_000)
     }
 }
@@ -108,7 +140,12 @@ extension MapModel: @preconcurrency CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let p = locations.last else { return }
         here = p
-        if wantsLocation { wantsLocation = false; go(to: p.coordinate, meters: 6000) }
+        guard wantsLocation else { return }
+        wantsLocation = false
+        let c = map.centerCoordinate
+        if let s = startCenter, abs(s.latitude - c.latitude) > 0.01 || abs(s.longitude - c.longitude) > 0.01 { startCenter = nil; return }
+        startCenter = nil
+        go(to: p.coordinate, meters: 6000)
     }
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         if wantsLocation, (error as? CLError)?.code != .denied { message = "Din plats kunde inte hittas just nu. Försök igen om en stund." }
@@ -121,16 +158,23 @@ extension MapModel: @preconcurrency MKMapViewDelegate {
         annotation is Pin ? mapView.dequeueReusableAnnotationView(withIdentifier: "station", for: annotation) : nil
     }
     func mapView(_ mapView: MKMapView, didSelect annotation: MKAnnotation) {
-        if let pin = annotation as? Pin {
-            selected = pin.station
-        } else if let cluster = annotation as? MKClusterAnnotation {
-            mapView.deselectAnnotation(cluster, animated: false)
-            let points = cluster.memberAnnotations.map { MKMapRect(origin: MKMapPoint($0.coordinate), size: MKMapSize(width: 1, height: 1)) }
-            let rect = points.reduce(MKMapRect.null) { $0.union($1) }
-            // Stationer på nästan samma ställe: zooma ändå in så att de går isär.
-            if rect.size.width < 3000 && rect.size.height < 3000 { go(to: cluster.coordinate, meters: 400) }
-            else { mapView.setVisibleMapRect(rect, edgePadding: .init(top: 150, left: 50, bottom: 130, right: 50), animated: true) }
-        }
+        if let pin = annotation as? Pin { selected = pin.station; return }
+        guard let cluster = annotation as? MKClusterAnnotation else { return }
+        let members = cluster.memberAnnotations.map(\.coordinate), center = cluster.coordinate
+        // Kartan får inte flyttas mitt i MapKits egen hantering av trycket.
+        Task { mapView.selectedAnnotations.forEach { mapView.deselectAnnotation($0, animated: false) }; zoom(to: members, center: center) }
+    }
+    /// Tryck bredvid nålen stänger rutan.
+    func mapView(_ mapView: MKMapView, didDeselect annotation: MKAnnotation) {
+        if let pin = annotation as? Pin, pin.station == selected { selected = nil }
+    }
+    private func zoom(to members: [CLLocationCoordinate2D], center: CLLocationCoordinate2D) {
+        let rect = members.reduce(MKMapRect.null) { $0.union(MKMapRect(origin: MKMapPoint($1), size: MKMapSize(width: 1, height: 1))) }
+        if rect.size.width >= 3000 || rect.size.height >= 3000 {
+            map.setVisibleMapRect(rect, edgePadding: .init(top: 150, left: 50, bottom: 130, right: 50), animated: true)
+        } else if map.region.span.latitudeDelta > 0.008 {
+            go(to: center, meters: 400) // nästan samma ställe: zooma ändå in så att de går isär
+        } else { listing = true } // helt samma ställe: visa dem i listan
     }
 }
 
@@ -142,30 +186,38 @@ final class Pin: NSObject, MKAnnotation {
 }
 
 private final class PinView: MKMarkerAnnotationView {
-    override var annotation: MKAnnotation? { didSet { setUp() } }
-    private func setUp() {
-        guard let pin = annotation as? Pin else { return }
+    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
         clusteringIdentifier = "station"
+        displayPriority = .defaultHigh
+        titleVisibility = .adaptive
         glyphImage = UIImage(systemName: "bolt.fill")
+    }
+    required init?(coder: NSCoder) { nil }
+    override func prepareForReuse() { super.prepareForReuse(); clusteringIdentifier = "station" }
+    override func prepareForDisplay() {
+        super.prepareForDisplay()
+        guard let pin = annotation as? Pin else { return }
         markerTintColor = pin.station.fast ? .fastCharger : UIColor(.brand)
         glyphTintColor = traitCollection.userInterfaceStyle == .dark && !pin.station.fast ? .black : .white
-        titleVisibility = .adaptive
-        displayPriority = .defaultHigh
         accessibilityLabel = pin.station.name + ", " + pin.station.kind
     }
-    override func prepareForDisplay() { super.prepareForDisplay(); setUp() }
 }
 
 private final class ClusterView: MKMarkerAnnotationView {
+    override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
+        super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
+        displayPriority = .required
+        titleVisibility = .hidden
+        subtitleVisibility = .hidden
+    }
+    required init?(coder: NSCoder) { nil }
     override func prepareForDisplay() {
         super.prepareForDisplay()
         guard let c = annotation as? MKClusterAnnotation else { return }
         markerTintColor = UIColor(.brand)
         glyphText = "\(c.memberAnnotations.count)"
         glyphTintColor = traitCollection.userInterfaceStyle == .dark ? .black : .white
-        titleVisibility = .hidden
-        subtitleVisibility = .hidden
-        displayPriority = .required
         accessibilityLabel = "\(c.memberAnnotations.count) laddstationer"
     }
 }
@@ -182,35 +234,39 @@ private struct AppleMap: UIViewRepresentable {
 }
 
 struct MapTab: View {
-    @State private var model = MapModel()
+    /// Skapas en gång av AppModel. Ligger den här som @State skapas en ny Apple-karta varje gång vyn ritas om.
+    let model: MapModel
     @State private var query = ""
-    @State private var listing = false
     @FocusState private var searching: Bool
 
     var body: some View {
         @Bindable var model = model
         AppleMap(model: model).ignoresSafeArea()
             .overlay(alignment: .top) { controls }
-            .overlay(alignment: .bottomTrailing) {
-                Button { model.locate() } label: {
-                    Image(systemName: "location.fill").font(.title3).frame(width: 50, height: 50).glass(in: .circle)
+            .overlay(alignment: .bottom) {
+                VStack(spacing: 12) {
+                    HStack(alignment: .bottom) {
+                        Link("Laddstationer © OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+                            .font(.caption2).tint(.secondary).padding(.horizontal, 8).padding(.vertical, 3)
+                            .background(.thinMaterial, in: .capsule)
+                        Spacer()
+                        Button { model.showMe() } label: {
+                            Image(systemName: "location.fill").font(.title3).frame(width: 50, height: 50).glass(in: .circle)
+                        }
+                        .accessibilityLabel("Visa min plats")
+                    }
+                    // En ruta på kartan i stället för ett blad, så att man kan trycka på nästa station direkt.
+                    if let s = model.selected {
+                        StationCard(station: s, distance: model.here.map { s.distance(from: $0) }) { model.close() }
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                 }
-                .accessibilityLabel("Visa min plats")
-                .padding(.trailing, 16).padding(.bottom, 34)
-            }
-            .overlay(alignment: .bottomLeading) {
                 // Ovanför Apples egen text och länk i kartans nederkant, som måste synas.
-                Link("Laddstationer © OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
-                    .font(.caption2).tint(.secondary).padding(.horizontal, 8).padding(.vertical, 3)
-                    .background(.thinMaterial, in: .capsule).padding(.leading, 12).padding(.bottom, 34)
+                .padding(.horizontal, 12).padding(.bottom, 34)
+                .animation(.snappy, value: model.selected)
             }
             .task { await model.start() }
-            .sheet(item: $model.selected) { s in
-                StationView(station: s, distance: model.here.map { s.distance(from: $0) })
-                    .presentationDetents([.height(300), .medium]).presentationDragIndicator(.visible)
-                    .presentationBackgroundInteraction(.enabled(upThrough: .medium))
-            }
-            .sheet(isPresented: $listing) { NearestList(model: model) }
+            .sheet(isPresented: $model.listing) { NearestList(model: model) }
             .alert("Kartan", isPresented: Binding(get: { model.message != nil }, set: { if !$0 { model.message = nil } })) {
                 Button("OK") {}
             } message: { Text(model.message ?? "") }
@@ -232,7 +288,7 @@ struct MapTab: View {
             HStack(spacing: 8) {
                 chip("Bara snabbladdare", "bolt.fill", on: model.onlyFast) { model.onlyFast.toggle() }
                     .accessibilityAddTraits(model.onlyFast ? .isSelected : [])
-                chip("Närmaste", "list.bullet", on: false) { searching = false; model.selected = nil; listing = true }
+                chip("Närmaste", "list.bullet", on: false) { searching = false; model.listing = true }
             }
         }
         .padding(.horizontal, 16).padding(.top, 8)
@@ -249,30 +305,36 @@ struct MapTab: View {
     }
 }
 
-private struct StationView: View {
+private struct StationCard: View {
     let station: Station
     let distance: Double?
+    let close: () -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(station.kind).font(.subheadline.weight(.semibold)).foregroundStyle(station.fast ? Color(.fastCharger) : .brand)
-                Text(station.name).font(.title2.bold())
-                ForEach([distance.map { Station.text(meters: $0) + " från dig" } ?? "", station.network, station.sockets, station.extra].filter { !$0.isEmpty }, id: \.self) {
-                    Text($0).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(station.kind).font(.subheadline.weight(.semibold)).foregroundStyle(station.fast ? Color(.fastCharger) : .brand)
+                    Text(station.name).font(.title3.bold()).lineLimit(2)
                 }
-                Button {
-                    let item = MKMapItem(placemark: MKPlacemark(coordinate: station.coordinate))
-                    item.name = station.name
-                    item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
-                } label: {
-                    Label("Vägbeskrivning", systemImage: "arrow.triangle.turn.up.right.diamond.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 32)
-                }
-                .buttonStyle(.borderedProminent).foregroundStyle(Color(.systemBackground)).padding(.top, 6)
-                Text("Kartan visar inte om laddaren är ledig.").font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button(action: close) { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary) }.accessibilityLabel("Stäng")
             }
-            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 20)
+            Text([distance.map { Station.text(meters: $0) + " från dig" } ?? "", station.network, station.sockets, station.extra].filter { !$0.isEmpty }.joined(separator: " · "))
+                .font(.subheadline).foregroundStyle(.secondary).lineLimit(4)
+            Button {
+                let item = MKMapItem(placemark: MKPlacemark(coordinate: station.coordinate))
+                item.name = station.name
+                item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
+            } label: {
+                Label("Vägbeskrivning", systemImage: "arrow.triangle.turn.up.right.diamond.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 32)
+            }
+            .buttonStyle(.borderedProminent).foregroundStyle(Color(.systemBackground)).padding(.top, 6)
+            Text("Kartan visar inte om laddaren är ledig.").font(.caption).foregroundStyle(.secondary)
         }
+        .padding(16)
+        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24, style: .continuous))
+        .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
     }
 }
 
@@ -314,3 +376,36 @@ extension View {
         else { background(.regularMaterial, in: shape).shadow(color: .black.opacity(0.12), radius: 6, y: 2) }
     }
 }
+
+#if DEBUG
+extension MapModel {
+    /// Pressar kartan i GitHub Actions: byter flik, zoomar, väljer stationer och filtrerar om och om igen.
+    func stress(_ app: AppModel) async {
+        let out = URL.documentsDirectory.appending(path: "stress.txt")
+        func memory() -> Int {
+            var info = task_vm_info_data_t(), n = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+            _ = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(n)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &n) } }
+            return Int(info.phys_footprint / 1_048_576)
+        }
+        while stations.isEmpty { try? await Task.sleep(for: .milliseconds(200)) }
+        try? await Task.sleep(for: .seconds(4))
+        let before = memory()
+        var peak = before
+        for i in 0..<150 {
+            let s = stations[(i * 977) % stations.count]
+            switch i % 6 {
+            case 0: open(s)
+            case 1: onlyFast.toggle()
+            case 2: if let a = map.annotations(in: map.visibleMapRect).compactMap({ $0 as? MKAnnotation }).randomElement() { map.selectAnnotation(a, animated: true); mapView(map, didSelect: a) }
+            case 3: go(to: s.coordinate, meters: Double(2000 * (1 + i % 40)))
+            case 4: app.tab = i % 12 == 4 ? .settings : .charge; for v in 0..<10 { app.settings.from = Double(v * 5) }
+            default: app.tab = .map; listing = i % 4 == 1; map.setRegion(Self.sweden, animated: true)
+            }
+            try? await Task.sleep(for: .milliseconds(200))
+            listing = false
+            peak = max(peak, memory())
+        }
+        try? "klar, 150 steg, kartor \(Self.created), minne \(before) till \(memory()) MB, högst \(peak) MB".write(to: out, atomically: true, encoding: .utf8)
+    }
+}
+#endif
