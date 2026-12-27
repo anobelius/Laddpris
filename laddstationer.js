@@ -448,9 +448,13 @@
           busy = false;
           openPopup(s);
           $("ls-map").scrollIntoView({ behavior: "smooth", block: "center" });
-        }, function () {});
+        }, function () { $("ls-map").scrollIntoView({ behavior: "smooth", block: "center" }); }); // där står varför kartan saknas
       };
-      btn.addEventListener("click", showOnMap);
+      // Går kartan inte att visa öppnar namnet vägbeskrivningen i stället.
+      btn.addEventListener("click", function () {
+        if (document.body.classList.contains("ls-utan-karta")) window.open(directions(s), "_blank", "noopener");
+        else showOnMap();
+      });
       head.appendChild(btn);
       var dist = document.createElement("span");
       dist.className = "ls-dist";
@@ -511,6 +515,7 @@
     more.onclick = function () {
       Array.prototype.forEach.call(listEl.children, function (li) { li.hidden = false; });
       more.hidden = true;
+      setStatus(msg(shown.length));
       if (listEl.children[FIRST_LIST]) listEl.children[FIRST_LIST].querySelector(".ls-name").focus();
     };
 
@@ -519,17 +524,15 @@
       return;
     }
     var near = list.filter(function (s) { return s.dist <= 5; }).length;
-    var within = near < 2 ? "" : " " + near + " finns inom 5 km" +
-      (list.length > MAX_LIST ? ", listan visar de " + MAX_LIST + " närmaste." : ".");
-    var msg;
-    if (originKind === "me") {
-      msg = "Närmaste laddstation ligger " + fmtKm(shown[0].dist) + " från dig (fågelvägen)." + within;
-    } else {
-      msg = (originKind === "place" ? "Laddstationer nära " + originName + "." : "Laddstationer runt kartans mitt.") + within +
+    // n: hur många som syns i listan just nu (fler efter "Visa fler").
+    function msg(n) {
+      var within = (near < 2 ? "" : " " + near + " finns inom 5 km.") + (list.length > n ? " Listan visar de " + n + " närmaste." : "");
+      if (originKind === "me") return "Närmaste laddstation ligger " + fmtKm(shown[0].dist) + " från dig (fågelvägen)." + within;
+      return (originKind === "place" ? "Laddstationer nära " + originName + "." : "Laddstationer runt kartans mitt.") + within +
         (me ? " Avstånden räknas fågelvägen från din position."
             : " Tryck på Nära mig för att se avstånden från dig.");
     }
-    setStatus(msg);
+    setStatus(msg(Math.min(FIRST_LIST, shown.length)));
     if (fit) {
       var from = origin;
       ensureMap().then(function () {
