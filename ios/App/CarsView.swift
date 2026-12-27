@@ -8,6 +8,9 @@ struct CarsView: View {
             CarList { path.append($0) }
                 .navigationTitle("Bilar")
                 .navigationDestination(for: Car.self) { CarView(car: $0) }
+                #if DEBUG
+                .onAppear { if path.isEmpty, let c = Car.find(UserDefaults.standard.string(forKey: "visa")) { path = [c] } }
+                #endif
         }
     }
 }
@@ -91,7 +94,9 @@ struct CarView: View {
                     Text(car.name).font(.title.bold())
                     if !car.detail().isEmpty { Text(car.detail()).foregroundStyle(.secondary) }
                 }
-                .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Samma vänsterkant som raderna under. Utan marginal kapas texten av rutans rundade hörn.
+                .listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
             }
             Section {
                 LabeledContent("Räckvidd", value: "ca \(Fmt.num(car.kwh / use, 0)) mil")
