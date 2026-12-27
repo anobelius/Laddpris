@@ -637,7 +637,7 @@ function calculator(area) {
           <small class="hint" id="fees-hint">Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Lägg ihop dina egna belopp från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
         </div>
         <div class="toggles">
-          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, 13–18 % med vinterläget</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, upp till 18 % på vintern</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
           <label class="toggle"><span>Räkna med effektavgift</span><input type="checkbox" role="switch" id="effekt" name="effekt" aria-controls="effekt-field"></label>
           <div class="field effekt-field" id="effekt-field" hidden>
             <label class="label" for="effekt-bolag">Elnätsbolag</label>
@@ -654,6 +654,8 @@ function calculator(area) {
             <label><input type="radio" name="winter-level" value="cold"><span>Kall<small>runt −10 °C</small></span></label>
             <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>runt −20 °C</small></span></label>
           </div>
+          <button type="button" class="winter-here" id="winter-here" aria-pressed="false"><span>Använd temperaturen där jag är</span><small></small></button>
+          <small class="hint" id="winter-here-status" role="status"></small>
           <small class="hint" id="winter-note"></small>
         </div>
         </div>
@@ -2358,6 +2360,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
     <p>Kartan över elområdena bygger på fri kartdata från <a href="https://www.naturalearthdata.com" rel="noopener" target="_blank">Natural Earth</a>, med gränserna för elområdena från <a href="https://github.com/EnergieID/entsoe-py" rel="noopener" target="_blank">entsoe-py</a> (MIT-licens).</p>
     <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från OpenFreeMap (kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap och ligger sparade på ${NAME}, så om du väljer att visa din position räknas avstånden ut i din webbläsare – positionen skickas inte till ${NAME} eller någon annan. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim).</p>
+    <p>I kalkylatorn kan du räkna med temperaturen där du är. Trycker du på den knappen skickas din position, avrundad till ungefär en kilometer, till SMHI för att hämta temperaturen. Positionen sparas inte, bara temperaturen, i din webbläsare. Har du redan tillåtit platsåtkomst uppdateras en äldre temperatur när du öppnar kalkylatorn igen. Väderdata: SMHI (CC BY 4.0).</p>
 
     <h2 id="kontakt">Kontakt</h2>
     <p>Har du frågor, hittat ett fel eller saknar en bil? Mejla <a href="mailto:info@elladda.nu">info@elladda.nu</a>.</p>
@@ -2386,7 +2389,7 @@ const FAQ_KARTA = [
   ["Vad är skillnaden mellan snabbladdare och vanlig laddare?",
     "Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund."],
   ["Sparar Elladda.nu min position?",
-    "Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Elladda.nu eller någon annan."]
+    "Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare. Väljer du att räkna med temperaturen där du är skickas en avrundad position till SMHI, men den sparas inte."]
 ];
 
 written.push(page({

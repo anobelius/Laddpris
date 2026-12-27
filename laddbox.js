@@ -99,7 +99,7 @@
         : ", och en laddbox med högre effekt än så gör ingen skillnad.") +
       (car.acAlt ? " Bilen finns även med " + car.acAlt.toLocaleString("sv-SE") + " kW" +
         (car.acAlt > 7.4 ? "; då tar 20–80 % ca " + dur(energy / car.acAlt) + " på en 3-fasladdbox som ger minst den effekten" : "") + ". Kontrollera vilken din har." : "") +
-      (w ? " Räknat med " + w.name + " vinter, som du valt på startsidan." : "");
+      (w ? " Räknat med " + w.text + ", som du valt på startsidan." : "");
   }
   sel.addEventListener("change", render);
   render();

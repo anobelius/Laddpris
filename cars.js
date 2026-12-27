@@ -533,12 +533,25 @@ window.VOLTLADD_WINTER = {
   cold: { use: 1.25, useNoHp: 1.35, loss: 0.85, name: "kall" },
   harsh: { use: 1.45, useNoHp: 1.55, loss: 0.82, name: "sträng" }
 };
+/* Påslaget för ett val: "mild", "cold", "harsh" eller en temperatur, t.ex. "t-6" (hämtad där besökaren är).
+ * Mellan 0, −10 och −20 °C räknas rakt mellan nivåerna. Över 0 minskar påslaget till inget alls vid +10 °C,
+ * och under −20 °C används strängt läge. text är det som står i meningarna: "kall vinter" eller "−6 °C". */
+window.voltladdLevel = function (level) {
+  var W = window.VOLTLADD_WINTER, m = /^t(-?\d{1,2})$/.exec(level || "");
+  if (!m) { var w = W[level] || W.mild; return { use: w.use, useNoHp: w.useNoHp, loss: w.loss, name: w.name, text: w.name + " vinter" }; }
+  var t = +m[1], c = Math.max(-20, Math.min(10, t));
+  var steps = [W.harsh, W.cold, W.mild, { use: 1, useNoHp: 1, loss: 0.9 }]; // −20, −10, 0 och +10 °C
+  var i = Math.min(2, Math.floor((c + 20) / 10)), a = steps[i], b = steps[i + 1], k = (c + 20) / 10 - i;
+  var mix = function (n) { return a[n] + (b[n] - a[n]) * k; };
+  var name = String(t).replace("-", "\u2212") + "\u00a0°C";
+  return { use: mix("use"), useNoHp: mix("useNoHp"), loss: mix("loss"), name: name, text: name, temp: t };
+};
 /* Förbrukningen i vinterläget w jämfört med årssnittet för en bil. */
 window.voltladdUse = function (w, car) { return !w ? 1 : car && car.vp === 0 ? w.useNoHp : w.use; };
 /* Vinterläget som besökaren valt i kalkylatorn på startsidan, eller null. Används av guidernas räknare. */
 window.voltladdWinter = function () {
   try {
     var s = JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {};
-    return s.winter ? window.VOLTLADD_WINTER[s.winterLevel] || window.VOLTLADD_WINTER.mild : null;
+    return s.winter ? window.voltladdLevel(s.winterLevel) : null;
   } catch (e) { return null; }
 };
