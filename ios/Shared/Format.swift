@@ -60,8 +60,9 @@ enum Fmt {
     static func end(_ end: Date, from start: Date) -> Date {
         start.floored(to: 60).addingTimeInterval(Double(minutes(end.timeIntervalSince(start) / 3600)) * 60)
     }
-    static func until(_ last: Date, from start: Date, now: Date) -> String {
-        let e = end(last, from: start)
+    /// Ett bestämt klockslag. Starten räknas från hel minut, annars kan 07:30 visas som 07:29.
+    static func until(_ last: Date, from exact: Date, now: Date) -> String {
+        let start = exact.floored(to: 60), e = end(last, from: start)
         return (Day.same(e.addingTimeInterval(-0.001), start) ? "" : Day.word(e, now: now) + " ") + "kl. " + Day.clock(e)
     }
     /// "i kväll kl. 21:30 – imorgon kl. 08:15", eller "fram till kl. 08:15" när tiden redan pågår.

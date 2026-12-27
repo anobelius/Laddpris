@@ -94,6 +94,8 @@
     // Klart exakt vid midnatt hör till samma dygn: "klar kl. 00:00", utan dag eller datum.
     return (stockholmDate(new Date(end.getTime() - 1)) !== stockholmDate(start) ? dayWord(end, today) + " " : "") + "kl. " + hm(end);
   }
+  // Ett bestämt klockslag, som när en billig tid tar slut. Starten räknas från hel minut, annars kan 07:30 visas som 07:29.
+  function clockAt(d, start, today) { return endAt(d, new Date(Math.floor(start.getTime() / 6e4) * 6e4), today); }
 
   function kr(v) {
     if (Math.abs(v) < 0.005) v = 0; // annars skrivs små minusbelopp ut som "−0,00 kr"
@@ -750,7 +752,7 @@
         isNow ? "Billigast att ladda nu" : "Billigast " + dayWord(best.start, today) + " kl. " + hm(best.start) + "–" + hm(shownEnd(best.end, best.start)));
       say("cost-best-sub", "Laddningen tar ca " + duration(energy / s.power) + "." +
         // Beloppet gäller den allra billigaste tiden, inte hela den gröna raden.
-        (span ? " Allra billigast " + (isNow ? "nu" : "kl.\u00a0" + hm(best.start) + "–" + hm(shownEnd(best.end, best.start))) + ", annars högst " + extraKr(span) + " dyrare. Börja senast " + endAt(span.latest, isNow ? new Date(now) : span.start, today) + "." : "") +
+        (span ? " Allra billigast " + (isNow ? "nu" : "kl.\u00a0" + hm(best.start) + "–" + hm(shownEnd(best.end, best.start))) + ", annars högst " + extraKr(span) + " dyrare. Börja senast " + clockAt(span.latest, isNow ? new Date(now) : span.start, today) + "." : "") +
         (nowRun && nowRun.cost - best.cost > (span ? Math.max(5, span.extra) : 1) ? " Laddar du nu kostar det " + kr(nowRun.cost) + "." : "") +
         (data.hasTomorrow ? "" : " Nattens priser kommer " + (hourOf(new Date(now)) < 13 ? "runt kl.\u00a013" : "snart") + "."));
     }
@@ -1533,7 +1535,7 @@
   function extraKr(span) { return span.extra % 1 ? kr(span.extra) : krHel(span.extra); }
   // "i kväll kl. 21:30 – imorgon kl. 08:15", eller "fram till imorgon kl. 08:15" när den redan pågår.
   function spanText(span, now, today) {
-    var end = endAt(span.end, span.start, today);
+    var end = clockAt(span.end, span.start, today);
     return span.start.getTime() <= now + 1000 ? "fram till " + end :
       dayWord(span.start, today) + " kl. " + hm(span.start) + (end.indexOf("kl. ") === 0 ? "–" + end.slice(4) : "\u00a0– " + end);
   }
@@ -2049,11 +2051,11 @@
       // Finns det gott om billig tid visas hela den, och den allra billigaste tiden under.
       var spanNow = span && span.start.getTime() <= now + 1000;
       if (span && startTxt === "nu") {
-        $("cost-best-sub").textContent = "Du kan också börja senare, senast " + endAt(span.latest, new Date(now), data.today) + ". Det blir högst " + extraKr(span) + " dyrare.";
+        $("cost-best-sub").textContent = "Du kan också börja senare, senast " + clockAt(span.latest, new Date(now), data.today) + ". Det blir högst " + extraKr(span) + " dyrare.";
       } else if (span) {
         $("best-time").textContent = "Ladda " + (spanNow ? "när som helst " : "") + spanText(span, now, data.today);
         $("cost-best-sub").textContent = "Laddningen tar ca " + duration(chargeHours) + ". Allra billigast kl.\u00a0" + startTxt + "–" + hm(shownEnd(best.end, best.start)) +
-          ", annars högst " + extraKr(span) + " dyrare. Börja senast " + endAt(span.latest, spanNow ? new Date(now) : span.start, data.today) + ".";
+          ", annars högst " + extraKr(span) + " dyrare. Börja senast " + clockAt(span.latest, spanNow ? new Date(now) : span.start, data.today) + ".";
       }
 
       // Effektavgiften kan väga tyngre än elpriset: säg vad den gör när det påverkar rådet.
@@ -2328,7 +2330,7 @@
       setVal($("cost-best"), best.cost, kr);
       $("cost-best-sub").textContent = "Om du laddar " + (best.start.getTime() <= now + 1000 ? "nu" : dayWord(best.start, data.today) + " kl. " + hm(best.start)) +
         " · klar " + endAt(best.end, best.start, data.today) +
-        (span ? ". Nästan lika billigt om du börjar senast " + endAt(span.latest, new Date(now), data.today) + "." : "");
+        (span ? ". Nästan lika billigt om du börjar senast " + clockAt(span.latest, new Date(now), data.today) + "." : "");
     } else {
       $("cost-best").removeAttribute("data-v");
       $("cost-best").textContent = "–";

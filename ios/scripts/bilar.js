@@ -35,7 +35,7 @@ const natbolag = Object.keys(nat.har).map((id) => {
 fs.writeFileSync(I + "Shared/natbolag.json", "[\n" + natbolag.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n");
 
 const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "husLast", "effektOkning", "effektPris", "ledigDag", "passTimmar", "passOkning", "medEffekt",
-  "monthAvgSpot", "contractPrice", "addDays", "hm", "hourOf", "shownEnd", "endAt", "kr", "krHel", "wholeMinutes", "duration", "num",
+  "monthAvgSpot", "contractPrice", "addDays", "hm", "hourOf", "shownEnd", "endAt", "clockAt", "kr", "krHel", "wholeMinutes", "duration", "num",
   "carPower", "effectivePrice", "simulate", "cheapestRun", "cheapSpan", "extraKr", "spanText"];
 const NOW = { t: 0 };
 const FakeDate = class extends Date { constructor(...a) { a.length ? super(...a) : super(NOW.t); } static now() { return NOW.t; } };
@@ -65,7 +65,7 @@ const bilar = CARS.filter((c, i) => c.popular || c.fas || i % 40 === 0).slice(0,
 serier.forEach((d, di) => [0.4, 6.95, 13.27, 18.51, 23.6].forEach((h, hi) => bilar.filter((_, i) => i % 5 === (di + hi) % 5).forEach((c, i) => {
   const box = [2.3, 3.7, 7.4, 11, 22][(i + hi) % 5], fees = [80, 0, 62.5][(i + di) % 3], vinter = [null, "mild", "cold", "harsh"][(i + hi + di) % 4];
   const from = [20, 10, 50][i % 3], to = [80, 100, 90][(i + hi) % 3], w = vinter && win.voltladdLevel(vinter);
-  const s = { vat: true, fees, power: F.carPower(box, c, false) }, now = d.slots[0].start + Math.round(h * 3.6e6);
+  const s = { vat: true, fees, power: F.carPower(box, c, false) }, now = d.slots[0].start + Math.round(h * 3.6e6) + 47000 * (i % 2); // hälften mitt i en minut, som i verkligheten
   NOW.t = now;
   const slots = d.slots.map((x) => ({ start: new Date(x.start), end: new Date(x.start + 9e5), spot: x.spot }));
   const energy = c.kwh * (to - from) / 100 / (w ? w.loss : .9);
