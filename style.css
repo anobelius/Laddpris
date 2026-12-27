@@ -986,6 +986,7 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .brand-logo { display: inline-block; height: 1.35em; width: auto; max-width: 3.2em; object-fit: contain; vertical-align: -.35em; margin-right: 7px; }
 .card-brand .brand-logo { height: 1.5em; }
 .eyebrow .brand-logo { height: 2em; vertical-align: -.7em; }
+.eyebrow .ordmarke, .card-brand .ordmarke { width: 104px; height: auto; max-width: none; margin-right: 4px; vertical-align: baseline; }
 html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg); }
 /* Två städer under elområdesknapparna: mindre text i smala fönster */
 @media (max-width: 400px) { .segmented small { font-size: .66rem; letter-spacing: -.01em; } .segmented span { padding-left: 2px; padding-right: 2px; } }
