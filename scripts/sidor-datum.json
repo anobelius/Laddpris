@@ -180,15 +180,15 @@
   "date": "2026-12-27"
  },
  "ladda-bmw-i4-edrive35.html": {
-  "hash": "418f121c81c482ae01fbf38ce412df65",
+  "hash": "7430cfc6f13e1fc7a7b5f46cda7e5d0b",
   "date": "2026-12-27"
  },
  "ladda-bmw-i4-edrive40.html": {
-  "hash": "b2337688e1a25101b9ba0b36e48a230f",
+  "hash": "e9b004e2a4fffcd364bf2e3d498e2bda",
   "date": "2026-12-27"
  },
  "ladda-bmw-i4-m50.html": {
-  "hash": "a603e810c02f9b545a926c24342da73b",
+  "hash": "141b8ab269ab68fd66f7cfc53840aee7",
   "date": "2026-12-27"
  },
  "ladda-bmw-i4-m60-xdrive.html": {
@@ -348,7 +348,7 @@
   "date": "2026-12-27"
  },
  "ladda-citroen-e-c4-54-kwh.html": {
-  "hash": "5d86e0de58e0032e5f17d10665db8c20",
+  "hash": "43c84ab5283e563e54e56ade442fbb78",
   "date": "2026-12-27"
  },
  "ladda-citroen-e-c5-aircross-73-kwh.html": {
@@ -380,19 +380,23 @@
   "date": "2026-12-27"
  },
  "ladda-cupra-tavascan-77-kwh.html": {
-  "hash": "98239c7a83ec74549ffece23b8580fe8",
+  "hash": "08dbf41b7ef2165334a57f0301d34235",
   "date": "2026-12-27"
  },
  "ladda-dacia-spring.html": {
-  "hash": "fd37df3a5003ac64a8cfda4f85729e5f",
+  "hash": "3361d4576e087ae125c8768a2dca9485",
+  "date": "2026-12-27"
+ },
+ "ladda-dacia-spring-2024.html": {
+  "hash": "d14fde351fc3d717ef0ecc86f243c669",
   "date": "2026-12-27"
  },
  "ladda-dacia-spring-24-kwh.html": {
-  "hash": "17a42463db7eb7d9c7ead99a57bb8d52",
+  "hash": "19b7f6919c76982b9487d1901314e718",
   "date": "2026-12-27"
  },
  "ladda-dacia-spring-28-kwh.html": {
-  "hash": "3c0486bd848c0b73f6dbede6622d09a5",
+  "hash": "54ac4abe7648e8026e7fe1833d283bc1",
   "date": "2026-12-27"
  },
  "ladda-denza-z9-gt.html": {
@@ -604,7 +608,7 @@
   "date": "2026-12-27"
  },
  "ladda-hyundai-kona-electric-39-kwh.html": {
-  "hash": "c678dcd60347d7f86e40e835a5709193",
+  "hash": "5545003754da59f4f9a571c1a0c48529",
   "date": "2026-12-27"
  },
  "ladda-hyundai-kona-electric-48-kwh.html": {
@@ -612,7 +616,7 @@
   "date": "2026-12-27"
  },
  "ladda-hyundai-kona-electric-64-kwh.html": {
-  "hash": "582b1f7bf58d5458e37317d818365b18",
+  "hash": "68c616bd084744828346f6745a792d8c",
   "date": "2026-12-27"
  },
  "ladda-hyundai-kona-electric-65-kwh.html": {
@@ -884,11 +888,11 @@
   "date": "2026-12-27"
  },
  "ladda-mercedes-benz-eqa-250.html": {
-  "hash": "338271d2d32bfcaf9f719e8bc76be8f0",
+  "hash": "b17d8d7147d07b51378298faf6e1f103",
   "date": "2026-12-27"
  },
  "ladda-mercedes-benz-eqb-250.html": {
-  "hash": "bba29a98cf921ec5e66be1b89e71d56a",
+  "hash": "605a7b56cbc186119732643aaef6d305",
   "date": "2026-12-27"
  },
  "ladda-mercedes-benz-eqc-400.html": {
@@ -1204,7 +1208,7 @@
   "date": "2026-12-27"
  },
  "ladda-peugeot-e-208-50-kwh.html": {
-  "hash": "099192201c85d42484428b9413d7f4f5",
+  "hash": "6909e2c01b83af9ff23af9b9118867a9",
   "date": "2026-12-27"
  },
  "ladda-peugeot-e-208-51-kwh.html": {
@@ -1428,11 +1432,11 @@
   "date": "2026-12-27"
  },
  "ladda-skoda-enyaq-85.html": {
-  "hash": "b667f568e5a56d9b8aa0f9ca5e4c96a3",
+  "hash": "828cb59f62205deed6dccbf93c46c1a0",
   "date": "2026-12-27"
  },
  "ladda-skoda-enyaq-coupe-85.html": {
-  "hash": "0aef76805639da8c3ac3c4fddf052dc9",
+  "hash": "a142541d74c16a27fc70d5338c7bb78b",
   "date": "2026-12-27"
  },
  "ladda-skoda-epiq-40.html": {
@@ -1980,7 +1984,7 @@
   "date": "2026-12-27"
  },
  "bilar.html": {
-  "hash": "e1f0882a882a5e53a2ad1eb1608220f2",
+  "hash": "112b164c7a494ce059fa810608e830ba",
   "date": "2026-12-27"
  },
  "elpris-imorgon.html": {
@@ -2024,7 +2028,7 @@
   "date": "2026-12-27"
  },
  "om.html": {
-  "hash": "f594dffb51b036e626f28097e1845b19",
+  "hash": "dede92f872aa51352f959acdae443974",
   "date": "2026-12-27"
  },
  "laddstationer.html": {

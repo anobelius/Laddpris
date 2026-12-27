@@ -135,7 +135,9 @@ window.VOLTLADD_CARS = [
   { id: "cupra-raval-52-kwh", brand: "Cupra", model: "Raval 52 kWh", fran: 2026, kwh: 52, mil: 1.5, ac: 11, dc: 25, bild: "cupra-raval" },
   { id: "cupra-tavascan-58-kwh", brand: "Cupra", model: "Tavascan 58 kWh", fran: 2026, kwh: 58, mil: 1.7, ac: 11, dc: 25, bild: "cupra-tavascan" },
   { id: "cupra-tavascan-77-kwh", brand: "Cupra", model: "Tavascan 77 kWh", fran: 2024, kwh: 77, mil: 1.7, ac: 11, dc: 30, bild: "cupra-tavascan" },
-  { id: "dacia-spring", brand: "Dacia", model: "Spring", fran: 2021, till: 2025, kwh: 25, mil: 1.55, ac: 6.6, fas: 1, dc: 40, dcVal: true, vp: 0, bildAr: "modellen från 2024", bild: "dacia-spring", andra: [["Från 2021", "dacia-spring-skold"], ["Från 2022", "dacia-spring-link"]] },
+  // 26,8 kWh för 2024 års modell är Dacias egen uppgift (tekniskt blad, Electric 45 och 65). ev-database.org anger 25.
+  { id: "dacia-spring", brand: "Dacia", model: "Spring (2021–2023)", kwh: 25, mil: 1.55, ac: 6.6, fas: 1, dc: 40, dcVal: true, vp: 0, bildAr: "modellen från 2022", bild: "dacia-spring-link", andra: [["Före 2022", "dacia-spring-skold"]] },
+  { id: "dacia-spring-2024", brand: "Dacia", model: "Spring (2024–2025)", kwh: 26.8, mil: 1.55, ac: 6.6, fas: 1, dc: 40, dcVal: true, vp: 0, bild: "dacia-spring" },
   { id: "dacia-spring-24-kwh", brand: "Dacia", model: "Spring 24 kWh", fran: 2025, kwh: 24, mil: 1.45, ac: 6.6, fas: 1, dc: 30, dcVal: true, vp: 0, bild: "dacia-spring" },
   { id: "dacia-spring-28-kwh", brand: "Dacia", model: "Spring 28 kWh", fran: 2026, kwh: 27.5, mil: 1.55, ac: 6.6, fas: 1, dc: 30, dcVal: true, vp: 0, bild: "dacia-spring" },
   { id: "denza-z9-gt", brand: "Denza", model: "Z9 GT", fran: 2026, kwh: 120, mil: 2.2, ac: 11, dc: 12, vp: 0, bild: "denza-z9-gt-ev" },
