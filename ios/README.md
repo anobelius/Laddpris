@@ -6,6 +6,11 @@
 - Varje ändring byggs och testas av `.github/workflows/ios.yml`. Står det `[testflight]` i committexten skickas appen till TestFlight i stället.
 - Ändras en hemlighet på GitHub behövs en ny körning. En omstart av en gammal använder det gamla värdet.
 
+## Presstest av kartan
+
+Varje bygge kör `MapModel.stress`, som byter flik, zoomar och väljer stationer 150 gånger. Raden `STRESS` i loggen visar
+minnet och hur många kartor som har skapats. Det ska alltid vara en.
+
 ## Nätbolagens effektavgifter
 
 `Shared/natbolag.json` skrivs av `node ios/scripts/bilar.js` från listan i sajtens `app.js`. När priserna ändras där
