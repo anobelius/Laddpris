@@ -7,7 +7,7 @@ struct SettingsView: View {
     var body: some View {
         @Bindable var model = model
         NavigationStack {
-            Form {
+            ScrollViewReader { scroll in Form {
                 Section("Elområde") { AreaPicker().listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)) }
                 Section {
                     Picker("Elavtal", selection: $model.settings.contract) { ForEach(Contract.allCases) { Text($0.name).tag($0) } }.pickerStyle(.segmented)
@@ -55,15 +55,31 @@ struct SettingsView: View {
                     }
                 } footer: { Text("Nätbolaget står på fakturan för elnätet. Det är ofta ett annat bolag än det du köper el av.") }
                 Section {
-                    Picker("Vinter", selection: $model.settings.winter) { ForEach(Winter.allCases) { Text($0.name).tag($0) } }.pickerStyle(.segmented)
-                } header: { Text("Vinter") } footer: { Text("I kyla drar bilen mer och mer av elen går förlorad i laddningen.") }
+                    NumberRow(title: "Körsträcka", unit: "mil/månad", hint: "125", limit: 1...3000,
+                              value: Binding(get: { model.settings.mil }, set: { if let v = $0 { model.settings.mil = v } }), editing: $editing)
+                } header: { Text("Körning") } footer: { Text("Används för kostnaden per månad och för effektavgiften. 125 mil i månaden är 1 500 mil om året.") }
+                Section {
+                    Picker("Vinter", selection: Binding(get: { model.settings.winter }, set: { model.weather.cancel(); model.settings.winter = $0 })) {
+                        ForEach(Winter.allCases) { Text($0.name).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
+                    TemperatureRow()
+                } header: { Text("Vinter") } footer: {
+                    Text("I kyla drar bilen mer och mer av elen går förlorad i laddningen. Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.")
+                }
+                .id("vinter")
                 Section {
                     Link("Elladda.nu", destination: URL(string: "https://www.elladda.nu/")!)
                     Link("Kontakt", destination: URL(string: "https://www.elladda.nu/om#kontakt")!)
                     Link("Integritet", destination: URL(string: "https://www.elladda.nu/om#integritet")!)
                     Link("Elpriser från Elpriset just nu.se", destination: URL(string: "https://www.elprisetjustnu.se")!)
+                    Link("Väderdata från SMHI, CC BY 4.0", destination: URL(string: "https://www.smhi.se/")!)
                     Link("Laddstationer © OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
                 } header: { Text("Om appen") } footer: { Text("Räknat med cirka 10 procent laddförluster. Beloppen är uppskattningar.") }
+            }
+            #if DEBUG
+            .task { if UserDefaults.standard.bool(forKey: "ner") { try? await Task.sleep(for: .seconds(1)); scroll.scrollTo("vinter", anchor: .center) } }
+            #endif
             }
             .navigationTitle("Inställningar")
             .scrollDismissesKeyboard(.interactively)

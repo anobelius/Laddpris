@@ -5,7 +5,14 @@ import WidgetKit
 struct ElladdaApp: App {
     @State private var model = AppModel()
     var body: some Scene {
-        WindowGroup { RootView().environment(model).tint(.brand) }
+        WindowGroup {
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "flik") == "widgetar" { WidgetGallery().environment(model) }
+            else { RootView().environment(model).tint(.brand) }
+            #else
+            RootView().environment(model).tint(.brand)
+            #endif
+        }
     }
 }
 
@@ -15,7 +22,7 @@ final class AppModel {
         didSet {
             guard settings != oldValue else { return }
             settings.save()
-            if settings.area != oldValue.area { prices = settings.area.flatMap { PriceService.cached($0) }; failed = false }
+            if settings.area != oldValue.area { prices = settings.area.flatMap { PriceService.cached($0) }; failed = false; month30 = [] }
             widgets?.cancel()
             // Reglagen ändrar värdet många gånger i sekunden: widgeten uppdateras när man har slutat dra.
             widgets = Task { try? await Task.sleep(for: .seconds(1)); if !Task.isCancelled { WidgetCenter.shared.reloadAllTimelines() } }
@@ -24,6 +31,11 @@ final class AppModel {
     var prices: Prices?
     var failed = false
     var tab: Tab = .charge
+    let reminder = Reminder()
+    let weather = Weather()
+    let map = MapModel()
+    /// De senaste 30 dygnens priser, för kostnaden per månad med kvartspris.
+    var month30: [[Double]] = []
     @ObservationIgnored private var widgets: Task<Void, Never>?
 
     enum Tab: String { case charge = "ladda", price = "elpris", map = "karta", cars = "bilar", settings = "installningar" }
@@ -37,6 +49,7 @@ final class AppModel {
         if let c = args.string(forKey: "bil") { s.car = c; s.area = .SE3 }
         if let n = args.string(forKey: "natbolag") { s.powerFee = true; s.network = n }
         if let a = args.string(forKey: "avtal").flatMap(Contract.init) { s.contract = a; s.fixedPrice = 90 }
+        if args.bool(forKey: "temp") { s.winter = Winter(temperature: 0) }
         #endif
         settings = s
         prices = s.area.flatMap { PriceService.cached($0) }
@@ -47,7 +60,18 @@ final class AppModel {
     /// Dygnens snittpriser, som bara hämtas när elavtalet är månadspris.
     var month: MonthFile?
 
+    func fetchTemperature(quiet: Bool = false) {
+        weather.fetch(quiet: quiet) { t in
+            var s = self.settings
+            s.winter = Winter(temperature: t)
+            s.tempTime = .now
+            self.settings = s
+        }
+    }
+
     func refresh() async {
+        // En temperatur som är äldre än en timme hämtas om, om man redan har tillåtit platsen.
+        if settings.winter.temperature != nil, -(settings.tempTime ?? .distantPast).timeIntervalSinceNow > 3600 { fetchTemperature(quiet: true) }
         guard let area = settings.area else { return }
         if settings.contract == .month, let m = await MonthFile.load(), m != month { month = m }
         do {
@@ -55,6 +79,10 @@ final class AppModel {
             guard area == settings.area else { return }
             if p != prices { prices = p }
             failed = false
+            if settings.contract == .hour {
+                let days = await MonthCost.load(area)
+                if area == settings.area, days != month30 { month30 = days }
+            }
         } catch {
             if area == settings.area, !Task.isCancelled { failed = prices == nil }
         }
@@ -70,12 +98,15 @@ struct RootView: View {
         TabView(selection: $model.tab) {
             ChargeView().tabItem { Label("Ladda", systemImage: "bolt.fill") }.tag(AppModel.Tab.charge)
             PriceView().tabItem { Label("Elpris", systemImage: "chart.bar.fill") }.tag(AppModel.Tab.price)
-            MapTab().tabItem { Label("Karta", systemImage: "map.fill") }.tag(AppModel.Tab.map)
+            MapTab(model: model.map).tabItem { Label("Karta", systemImage: "map.fill") }.tag(AppModel.Tab.map)
             CarsView().tabItem { Label("Bilar", systemImage: "car.fill") }.tag(AppModel.Tab.cars)
             SettingsView().tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
         }
         .sensoryFeedback(.selection, trigger: model.tab)
-        .task(id: "\(phase) \(model.settings.area?.rawValue ?? "") \(model.settings.contract == .month)") {
+        #if DEBUG
+        .task { if UserDefaults.standard.bool(forKey: "stress") { await model.map.stress(model) } }
+        #endif
+        .task(id: "\(phase) \(model.settings.area?.rawValue ?? "") \(model.settings.contract.rawValue)") {
             // Priserna hålls färska så länge appen är framme.
             guard phase == .active else { return }
             while !Task.isCancelled {
@@ -85,3 +116,36 @@ struct RootView: View {
         }
     }
 }
+
+#if DEBUG
+/// Widgetarna i sina riktiga storlekar, för skärmbilderna i GitHub Actions.
+private struct WidgetGallery: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let now = Date()
+        ScrollView {
+            if let p = model.prices, let car = model.car {
+                let charge = ChargeEntry(date: now, car: car.name, advice: Advice(model.settings, car: car, prices: p, month: nil, now: now), note: "20–80 %")
+                let price = PriceEntry(date: now, area: .SE3, prices: PriceHours(p, now: now))
+                VStack(spacing: 16) {
+                    HStack(spacing: 16) { box(170, 170) { ChargeWidgetView(entry: charge, family: .systemSmall) }; box(170, 170) { PriceWidgetView(entry: price, family: .systemSmall) } }
+                    box(364, 170) { PriceWidgetView(entry: price, family: .systemMedium) }
+                    box(364, 170) { ChargeWidgetView(entry: charge, family: .systemMedium) }
+                    HStack(spacing: 12) {
+                        ChargeWidgetView(entry: charge, family: .accessoryRectangular).frame(width: 160, height: 72)
+                        PriceWidgetView(entry: price, family: .accessoryRectangular).frame(width: 130, height: 72)
+                        PriceWidgetView(entry: price, family: .accessoryCircular).frame(width: 58, height: 58)
+                    }
+                    Text(charge.advice!.spoken(car: car)).font(.footnote)
+                    Text(price.prices!.spoken(now: now, area: .SE3)).font(.footnote)
+                }
+                .padding(.horizontal, 12).padding(.top, 20)
+            }
+        }
+        .frame(maxWidth: .infinity).background(Color(.systemGray4)).task { await model.refresh() }
+    }
+    private func box(_ w: CGFloat, _ h: CGFloat, @ViewBuilder _ content: () -> some View) -> some View {
+        content().padding(16).frame(width: w, height: h).background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24, style: .continuous))
+    }
+}
+#endif

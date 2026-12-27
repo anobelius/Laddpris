@@ -5,3 +5,8 @@
 - Xcode-projektet skrivs av [XcodeGen](https://github.com/yonaskolb/XcodeGen): `cd ios && xcodegen`.
 - Varje ändring byggs och testas av `.github/workflows/ios.yml`. Står det `[testflight]` i committexten skickas appen till TestFlight i stället.
 - Ändras en hemlighet på GitHub behövs en ny körning. En omstart av en gammal använder det gamla värdet.
+
+## Nätbolagens effektavgifter
+
+`Shared/natbolag.json` skrivs av `node ios/scripts/bilar.js` från listan i sajtens `app.js`. När priserna ändras där
+(oftast vid årsskiftet) körs skriptet igen, och en ny version av appen skickas.

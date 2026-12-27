@@ -9,7 +9,7 @@ struct ChargeView: View {
     var body: some View {
         @Bindable var model = model
         NavigationStack {
-            ScrollView {
+            ScrollViewReader { scroll in ScrollView {
                 VStack(spacing: 14) {
                     if model.settings.area == nil {
                         Card {
@@ -30,6 +30,10 @@ struct ChargeView: View {
                     }
                 }
                 .padding(.horizontal, 16).padding(.bottom, 24)
+            }
+            #if DEBUG
+            .task(id: model.month30.count) { if UserDefaults.standard.bool(forKey: "ner") { try? await Task.sleep(for: .seconds(1)); scroll.scrollTo("manad", anchor: .bottom) } }
+            #endif
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Ladda billigast")
@@ -85,6 +89,7 @@ struct ChargeView: View {
                     .animation(.snappy, value: best.cost)
                     Text(details(c, best, span, nowRun, prices, now).replacingOccurrences(of: "kl. ", with: "kl.\u{a0}")).font(.subheadline).foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
+                    ReminderRow(best: best, car: car, now: now)
                 } else {
                     Text("Elpriserna räcker inte hela laddningen").font(.title3.weight(.semibold))
                     Text("Den tar ca \(Fmt.duration(c.hours))." + (prices.hasTomorrow ? "" : " Morgondagens priser kommer vanligtvis runt kl. 13."))
@@ -107,6 +112,7 @@ struct ChargeView: View {
                 Text("Öre/kWh med moms, utan nätavgift och skatt." + (model.settings.contract != .hour ? " Med \(model.settings.contract.name.lowercased()) påverkar det inte din kostnad." : best == nil ? "" : c.fee == nil ? " Den billigaste laddtiden är grön." : " Den gröna laddtiden tar hänsyn till effektavgiften."))
                     .font(.caption).foregroundStyle(.secondary)
             }
+            monthCard(c, prices, now).id("manad")
         }
     }
 
@@ -137,6 +143,29 @@ struct ChargeView: View {
     private func compare(_ diff: Double) -> String {
         abs(diff) < 0.5 ? " Med kvartspris hade det kostat ungefär lika mycket."
             : " Med kvartspris hade det kostat \(Fmt.kr(abs(diff))) \(diff > 0 ? "mindre" : "mer") på den billigaste tiden."
+    }
+
+    /// Ungefär vad laddningen kostar per månad med den egna körsträckan.
+    @ViewBuilder private func monthCard(_ c: Charge, _ prices: Prices, _ now: Date) -> some View {
+        let s = model.settings, kwh = s.mil * c.gridPerMil
+        let price = s.contract == .hour ? MonthCost.smart(model.month30, kwhPerDay: kwh / 30, power: c.power).map { c.price($0) } : s.contractPrice(model.month, prices: prices, now: now)
+        if let price {
+            Card {
+                Text("Per månad").font(.headline)
+                HStack(alignment: .firstTextBaseline, spacing: 10) {
+                    Text("ca \(Fmt.num(kwh * price, 0))\u{a0}kr").font(.system(.title, design: .rounded).bold()).monospacedDigit()
+                    Text("för \(Fmt.num(s.mil, 0)) mil").font(.subheadline).foregroundStyle(.secondary)
+                }
+                Text(monthText(s, kwh, c)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Button("Ändra körsträckan") { model.tab = .settings }.font(.subheadline.weight(.semibold)).buttonStyle(.borderless)
+            }
+        }
+    }
+    private func monthText(_ s: Settings, _ kwh: Double, _ c: Charge) -> String {
+        var t = "Räknat på \(Fmt.num(kwh, 0)) kWh" + (s.contract == .hour ? " och elpriserna de senaste \(model.month30.count) dygnen, om du laddar när det är billigast varje dygn." : " och ditt \(s.contract.name.lowercased()).")
+        if s.powerFee { t += " Effektavgiften ingår inte." }
+        if kwh > 720 * c.power { t += " Så mycket hinner bilen inte ladda på en månad med \(Fmt.num(c.power)) kW." }
+        return t
     }
 
     /// Så mycket ökar laddningen månadens effektavgift.

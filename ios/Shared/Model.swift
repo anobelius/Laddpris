@@ -94,28 +94,38 @@ enum Area: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum Winter: String, Codable, CaseIterable, Identifiable {
-    case none, mild, cold, harsh
+/// Vinterläget: av, mild, kall eller sträng, eller en temperatur som "t-6". Skrivs likadant som i sajtens cars.js.
+struct Winter: RawRepresentable, Codable, Hashable, CaseIterable, Identifiable {
+    static let off = Winter("none"), mild = Winter("mild"), cold = Winter("cold"), harsh = Winter("harsh")
+    static let allCases = [off, mild, cold, harsh]
+    let rawValue: String
     var id: String { rawValue }
+
+    private init(_ raw: String) { rawValue = raw }
+    init?(rawValue: String) {
+        self.rawValue = rawValue
+        if temperature == nil && !["none", "mild", "cold", "harsh"].contains(rawValue) { return nil }
+    }
+    init(temperature t: Int) { rawValue = "t\(min(50, max(-60, t)))" }
+    var temperature: Int? { rawValue.hasPrefix("t") ? Int(rawValue.dropFirst()) : nil }
+
     var name: String {
-        switch self {
-        case .none: return "Av"
-        case .mild: return "Mild"
-        case .cold: return "Kall"
-        case .harsh: return "Sträng"
-        }
+        if let t = temperature { return String(t).replacingOccurrences(of: "-", with: "\u{2212}") + "\u{a0}°C" }
+        return ["mild": "Mild", "cold": "Kall", "harsh": "Sträng"][rawValue] ?? "Av"
     }
-    /// Samma påslag som window.VOLTLADD_WINTER i cars.js. loss är andelen av elen som når batteriet.
-    var loss: Double { [.none: 0.9, .mild: 0.87, .cold: 0.85, .harsh: 0.82][self]! }
-    func use(_ car: Car) -> Double {
-        let noPump = car.vp == 0
-        switch self {
-        case .none: return 1
-        case .mild: return noPump ? 1.15 : 1.1
-        case .cold: return noPump ? 1.35 : 1.25
-        case .harsh: return noPump ? 1.55 : 1.45
-        }
+
+    /// Samma påslag som window.VOLTLADD_WINTER och voltladdLevel i cars.js. loss är andelen av elen som når batteriet.
+    private struct Level { let use, noPump, loss: Double }
+    /// −20, −10, 0 och +10 °C. Däremellan räknas rakt mellan nivåerna.
+    private static let steps = [Level(use: 1.45, noPump: 1.55, loss: 0.82), Level(use: 1.25, noPump: 1.35, loss: 0.85),
+                                Level(use: 1.1, noPump: 1.15, loss: 0.87), Level(use: 1, noPump: 1, loss: 0.9)]
+    private var level: Level {
+        guard let t = temperature else { return Self.steps[["harsh": 0, "cold": 1, "mild": 2][rawValue] ?? 3] }
+        let c = Double(min(10, max(-20, t)) + 20) / 10, i = min(2, Int(c)), k = c - Double(i), a = Self.steps[i], b = Self.steps[i + 1]
+        return Level(use: a.use + (b.use - a.use) * k, noPump: a.noPump + (b.noPump - a.noPump) * k, loss: a.loss + (b.loss - a.loss) * k)
     }
+    var loss: Double { level.loss }
+    func use(_ car: Car) -> Double { car.vp == 0 ? level.noPump : level.use }
 }
 
 enum Contract: String, Codable, CaseIterable, Identifiable {
@@ -140,7 +150,11 @@ struct Settings: Codable, Equatable {
     var box: Double = 11
     /// Nätavgift, energiskatt och påslag i öre/kWh.
     var fees: Double = 80
-    var winter: Winter = .none
+    var winter: Winter = .off
+    /// När temperaturen i winter hämtades.
+    var tempTime: Date?
+    /// Körsträckan per månad i mil. 125 är sajtens förval.
+    var mil: Double = 125
     var from: Double = 20
     var to: Double = 80
     var contract: Contract = .hour
@@ -175,9 +189,10 @@ extension Settings {
         func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) { if let v = try? c.decode(T.self, forKey: key) { value = v } }
         area = try? c.decode(Area.self, forKey: .area)
         car = try? c.decode(String.self, forKey: .car)
-        read(.box, &box); read(.fees, &fees); read(.winter, &winter); read(.from, &from); read(.to, &to)
+        read(.box, &box); read(.fees, &fees); read(.winter, &winter); read(.mil, &mil); read(.from, &from); read(.to, &to)
         read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.powerFee, &powerFee)
         fixedPrice = try? c.decode(Double.self, forKey: .fixedPrice)
+        tempTime = try? c.decode(Date.self, forKey: .tempTime)
         network = try? c.decode(String.self, forKey: .network)
         ownFee = try? c.decode(Double.self, forKey: .ownFee)
     }

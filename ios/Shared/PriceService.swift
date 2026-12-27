@@ -42,8 +42,14 @@ enum PriceService {
         return p
     }
 
+    /// De senaste priserna som går att få: hämtade nu, eller sparade om nätet saknas.
+    static func any(_ area: Area, now: Date) async -> Prices? {
+        let loaded = try? await load(area, now: now)
+        return loaded ?? cached(area, now: now)
+    }
+
     /// nil när dygnets priser inte har kommit än (404).
-    private static func day(_ area: Area, _ date: Date) async throws -> [Slot]? {
+    static func day(_ area: Area, _ date: Date) async throws -> [Slot]? {
         let iso = Day.iso(date)
         let url = URL(string: "https://www.elprisetjustnu.se/api/v1/prices/\(iso.prefix(4))/\(iso.dropFirst(5))_\(area.rawValue).json")!
         let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20))
