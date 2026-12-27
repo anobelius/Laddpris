@@ -22,7 +22,7 @@
     }
     var o = document.createElement("option");
     o.value = c.id;
-    o.textContent = c.brand + " " + c.model + " – " + c.kwh + " kWh";
+    o.textContent = c.brand + " " + c.model + " – " + c.kwh.toLocaleString("sv-SE") + " kWh";
     groups[c.brand].appendChild(o);
   });
   // Ingen förvald bil: besökaren väljer sin egen. Valet sparas och gäller på alla sidor.

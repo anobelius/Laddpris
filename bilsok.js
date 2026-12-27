@@ -33,7 +33,7 @@
   }
   // "från 2026" eller "2019–2024" för bilar utan årtal i namnet.
   function yearText(c) {
-    return !c.fran ? "" : !c.till ? "från " + c.fran : c.till === c.fran ? String(c.fran) : c.fran + "\u2013" + c.till;
+    return !c.fran ? "" : c.fran > NOW_YEAR ? "väntas " + c.fran : !c.till ? "från " + c.fran : c.till === c.fran ? String(c.fran) : c.fran + "\u2013" + c.till;
   }
   var SEARCH = CARS.map(function (c, i) {
     return {
@@ -177,7 +177,7 @@
         name.textContent = c.brand + " " + c.model;
         var kwh = document.createElement("span");
         kwh.className = "sug-kwh";
-        kwh.textContent = (yearText(c) ? yearText(c) + " · " : "") + c.kwh + " kWh";
+        kwh.textContent = (yearText(c) ? yearText(c) + " · " : "") + c.kwh.toLocaleString("sv-SE") + " kWh";
         li.append(name, kwh);
         ul.appendChild(li);
       });

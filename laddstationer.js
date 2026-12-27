@@ -519,7 +519,8 @@
       return;
     }
     var near = list.filter(function (s) { return s.dist <= 5; }).length;
-    var within = near > 1 ? " " + near + " finns inom 5 km." : "";
+    var within = near < 2 ? "" : " " + near + " finns inom 5 km" +
+      (list.length > MAX_LIST ? ", listan visar de " + MAX_LIST + " närmaste." : ".");
     var msg;
     if (originKind === "me") {
       msg = "Närmaste laddstation ligger " + fmtKm(shown[0].dist) + " från dig (fågelvägen)." + within;

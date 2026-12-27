@@ -128,11 +128,18 @@ const logoSize = (brand) => {
 // Bilbilderna är AI-genererade och ser äkta ut. De ska märkas där de visas (EU:s AI-förordning, artikel 50): AI_NOTE.
 const AI_NOTE = `<small class="ai-note">AI-genererad bild</small>`;
 // bildAr i cars.js: vad bilden visar, när bilen har sålts med flera utseenden.
-const aiNote = (c) => c.bildAr ? AI_NOTE.replace("bild</", `bild. Visar ${c.bildAr}.</`) : AI_NOTE;
+const aiNote = (c) => c.andra ? AI_NOTE.replace("genererad bild</", `genererade bilder. Den stora visar ${c.bildAr}.</`) : c.bildAr ? AI_NOTE.replace("bild</", `bild. Visar ${c.bildAr}.</`) : AI_NOTE;
 // Alt-texten säger vad bilden visar, inte bara vilken bil sidan handlar om.
 const carAlt = (c) => esc(`${c.brand} ${c.model}`) + (c.bildAr ? ` (bilden visar ${esc(c.bildAr)})` : "");
 // Åren bilen gick att beställa i Europa, för bilar utan årtal i modellnamnet: "från 2021" eller "2021–2025".
-const period = (c) => !c.fran ? "" : !c.till ? `från ${c.fran}` : c.till === c.fran ? `${c.fran}` : `${c.fran}–${c.till}`;
+const period = (c) => !c.fran ? "" : c.fran > new Date().getFullYear() ? `väntas ${c.fran}` : !c.till ? `från ${c.fran}` : c.till === c.fran ? `${c.fran}` : `${c.fran}–${c.till}`;
+// andra i cars.js: samma bil med ett annat utseende, som en liten bild med årtal under den stora.
+const otherLooks = (c) => !c.andra ? "" : `
+      <ul class="car-looks" aria-label="Andra utseenden">${c.andra.map(([when, bild]) => {
+  const f = `bilder/${bild}.webp`;
+  if (!fs.existsSync(path.join(ROOT, f))) throw new Error(`Bilden ${f} saknas (${c.id})`);
+  return `<li><img src="${f}" width="600" height="250" alt="${esc(`${c.brand} ${c.model}, ${when.toLowerCase()}`)}" loading="lazy"><small>${when}</small></li>`;
+}).join("")}</ul>`;
 const AI_NOTES = `<p class="ai-note">Bilderna är AI-genererade.</p>`;
 // Bilbilder i bilder/ (från användaren), angivna med "bild" i cars.js. Bygget stannar om en fil saknas.
 const carImg = (c, small, attrs) => {
@@ -607,10 +614,10 @@ function calculator(area) {
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
           <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="0.1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
-          <small class="hint" id="fees-hint">Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. Byt till ditt eget från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
+          <small class="hint" id="fees-hint">Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Byt till ditt eget från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
         </div>
         <div class="toggles">
-          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, 13–18 % med vinterläget</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
           <label class="toggle"><span>Räkna med effektavgift</span><input type="checkbox" role="switch" id="effekt" name="effekt" aria-controls="effekt-field"></label>
           <div class="field effekt-field" id="effekt-field" hidden>
             <label class="label" for="effekt-bolag">Elnätsbolag</label>
@@ -718,7 +725,7 @@ function calculator(area) {
         <button type="button" class="share-btn share-main" id="share-native" aria-expanded="false" aria-controls="share-more"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 14.5V2.8M8.2 6.4 12 2.6l3.8 3.8M8.5 9.8H7a2 2 0 0 0-2 2v7.4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.4a2 2 0 0 0-2-2h-1.5"/></svg>Dela resultatet</button>
         <div class="share-more" id="share-more" hidden>
           <a class="share-btn" id="share-wa" href="#" target="_blank" rel="noopener">WhatsApp</a>
-          <a class="share-btn" id="share-fb" href="#" target="_blank" rel="noopener">Facebook</a>
+          <a class="share-btn" id="share-fb" href="#" target="_blank" rel="noopener" aria-label="Dela bilens sida på Facebook">Facebook <small>bara bilen</small></a>
           <a class="share-btn" id="share-mail" href="#">E-post</a>
           <button type="button" class="share-btn" id="share-copy">Kopiera länk</button>
         </div>
@@ -785,7 +792,7 @@ function areaCards(except) {
 
 function carCards(list) {
   return `<div class="area-grid">
-        ${list.map((c) => `<a class="area-card car-card${c.bild ? " has-img" : ""}" href="${carFile(c)}">${carImg(c, false, `class="card-img" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`)}<span class="card-brand">${brandLabel(c.brand)}</span><strong class="car-model">${c.model}</strong><small>${c.kwh} kWh →</small></a>`).join("\n        ")}
+        ${list.map((c) => `<a class="area-card car-card${c.bild ? " has-img" : ""}" href="${carFile(c)}">${carImg(c, false, `class="card-img" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`)}<span class="card-brand">${brandLabel(c.brand)}</span><strong class="car-model">${c.model}</strong><small>${period(c) ? `${period(c)} · ` : ""}${c.kwh.toLocaleString("sv-SE")} kWh →</small></a>`).join("\n        ")}
       </div>`;
 }
 
@@ -981,14 +988,14 @@ for (const c of CARS) {
   const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, beroende på årsmodell och utrustning – kontrollera vilken din har. I kalkylatorn räknar du med den versionen genom att välja Egen laddeffekt och skriva ${fmt(c.acAlt, c.acAlt % 1 ? 1 : 0)}.` : "";
   const faq = [
     [`Vad kostar det att ladda en ${name}?`,
-      `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris. Vad det kostar med dagens elpris ser du i rutan överst på sidan.`],
+      `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris. Det är räknat utan vinterpåslag. Vad det kostar med dagens elpris och dina egna val ser du i rutan överst på sidan.`],
     [`Hur lång tid tar det att ladda en ${name} hemma?`,
       `Från 20 till 80 procent tar det ungefär ${hrs(e2080 / pBox)} med en laddbox på 11 kW${pBox < 11 ? (c.fas === 1 ? `, eftersom bilen bara laddar på en fas med ungefär ${fmt(pBox, 1)} kW` : `, eftersom bilen tar emot högst ungefär ${fmt(pBox, 1)} kW växelström`) : ""}, och ungefär ${hrs(e2080 / 2.3)} från ett vanligt uttag. En full laddning från tomt tar ungefär ${hrs(eFull / pBox)} med laddboxen.`],
     [`Hur snabbt kan man snabbladda en ${name}?`,
       !c.dc ? `${name} kan inte snabbladda med likström (CCS eller CHAdeMO). Den laddar i stället med växelström, upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW på en publik laddstolpe med Typ 2-uttag. Från 20 till 80 procent tar det då ungefär ${hrs(e2080 / c.ac)}.${c.snabbAc ? ` Versionen ${c.snabbAc} kan ta upp till 43 kW växelström på stolpar som klarar det.` : ""}` :
       `På en snabbladdare tar det ungefär ${c.dc} minuter att ladda ${name} från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid.${dcTxt}`],
     [`Vad kostar det att köra en mil med en ${name}?`,
-      `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Vad det kostar med dagens elpris ser du i rutan överst på sidan.`]
+      `Med en förbrukning på ungefär ${fmt(c.mil, 2)} kWh per mil kostar det cirka ${fmt(perMil(EXPRIS), 2)} kronor per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster men utan vinterpåslag. Vad det kostar med dagens elpris och dina egna val ser du i rutan överst på sidan.`]
   ];
   // Tre från samma märke och resten populära bilar från andra märken.
   const sameBrand = CARS.filter((o) => o !== c && o.brand === c.brand).slice(0, 3);
@@ -1014,7 +1021,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
         <div class="swipe-stage">${carImg(c, false, `class="car-img" style="view-transition-name:bil-${c.id}" alt="${carAlt(c)}" fetchpriority="high" draggable="false"`)}</div>
         ${swipeNav(c)}
       </div>
-      ${aiNote(c)}
+      ${aiNote(c)}${otherLooks(c)}
 ` : `      ${CAR_OUTLINE("car-outline")}
 `}      ${carSpecs(c)}${c.prel ? `
       <p class="car-specs-note">Bilen har inte börjat levereras. Uppgifterna är preliminära, och förbrukning och räckvidd är uppskattade.</p>` : ""}
@@ -1024,7 +1031,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
 
     <section class="more prose">
       <h2>Laddkostnad för ${name} vid olika elpriser</h2>
-      <p>Totalpris per kWh inklusive nätavgift, energiskatt och moms. Beräknat med cirka 10 procent laddförluster.</p>
+      <p>Totalpris per kWh inklusive nätavgift, energiskatt och moms. Beräknat med cirka 10 procent laddförluster och utan vinterpåslag. Rutan överst på sidan följer i stället dina egna val.</p>
       <div class="table-scroll">
         <table class="price-table">
           <thead><tr><th>Totalpris per kWh</th><th>20–80 %</th><th>0–100 %</th><th>Per mil</th></tr></thead>
@@ -1048,7 +1055,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
           </tbody>
         </table>
       </div>
-      <p class="hint">Ladda inte regelbundet i ett vanligt uttag. Det är inte byggt för hög belastning i många timmar, och <a href="https://www.elsakerhetsverket.se/" rel="noopener" target="_blank">Elsäkerhetsverket</a> avråder från det. Hemma räknat med cirka 10 procent laddförluster.${c.dc ? ` Snabbladdningstiden gäller under goda förhållanden med varmt batteri – i <a href="elbil-vinter.html">kyla</a> eller på en svagare laddare tar det längre tid.${dcTxt}` : ""} Över 80 procent laddar bilen långsamt. Läs om <a href="snabbladdning.html">vad snabbladdning kostar</a>.</p>
+      <p class="hint">Ladda inte regelbundet i ett vanligt uttag. Det är inte byggt för hög belastning i många timmar, och <a href="https://www.elsakerhetsverket.se/" rel="noopener" target="_blank">Elsäkerhetsverket</a> avråder från det. Hemma räknat med cirka 10 procent laddförluster. På vintern tar det längre tid.${c.dc ? ` Snabbladdningstiden gäller under goda förhållanden med varmt batteri – i <a href="elbil-vinter.html">kyla</a> eller på en svagare laddare tar det längre tid.${dcTxt}` : ""} Över 80 procent laddar bilen långsamt. Läs om <a href="snabbladdning.html">vad snabbladdning kostar</a>.</p>
     </section>
 
     <section class="more">
@@ -1439,7 +1446,7 @@ if (HIST) {
           <span class="label" id="area-label">Elområde</span>
           ${areaPicker("SE3", true)}
         </div>
-        <label class="toggle check"><span>Visa priserna inkl. moms</span><input type="checkbox" role="switch" id="vat" name="vat" checked></label>
+        <label class="toggle check"><span>Visa graferna och tabellerna inkl. moms</span><input type="checkbox" role="switch" id="vat" name="vat" checked></label>
       </form>
     </section>
 
@@ -1900,7 +1907,7 @@ written.push(page({
       </form>
       <ul class="cmp-rows" id="sn-rows" data-needs-car></ul>
       <p class="hint" id="sn-note" data-needs-car></p>
-      <p class="hint">Räknaren utgår från bilens ungefärliga blandade förbrukning och räknar med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning. Fyll i priserna från din egen operatör och ditt elavtal.</p>
+      <p class="hint">Räknaren utgår från bilens ungefärliga blandade förbrukning och räknar med cirka 10 procent laddförluster hemma, där elmätaren mäter allt som går åt, och 5 procent vid snabbladdning, där du betalar för elen som lämnar laddaren. Fyll i priserna från din egen operatör och ditt elavtal.</p>
     </div>
     <p>Vill du veta vad elen hemma kostar just idag? <a href="./">Se dagens laddkostnad och billigaste laddtid</a>.</p>
 
