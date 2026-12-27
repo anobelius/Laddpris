@@ -229,6 +229,7 @@ input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
 .car-suggest [role="option"]:hover, .car-suggest [aria-selected="true"] { background: var(--brand-soft); }
 .car-suggest .brand-logo { height: 1.2em; max-width: 2.6em; vertical-align: middle; }
 .car-suggest .sug-name { flex: 1; min-width: 0; }
+.car-suggest .sug-name small { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; }
 .car-suggest .sug-kwh { color: var(--muted); font-size: .85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .car-suggest-head { padding: 8px 10px 4px; color: var(--muted); font-size: .8rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
 .car-suggest-none { padding: 10px; color: var(--muted); font-size: .9rem; }
@@ -806,6 +807,10 @@ html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%
 html[data-theme="dark"] .ai-note { color: #7c7c80; }
 html[data-theme="dark"] :is(.calc-photo, .brand) .ai-note { color: #86868b; }
 .intro-car > .ai-note { margin: -8px 0 16px; }
+/* Bilsidan: samma bil med ett annat utseende, tidigare eller senare. */
+.car-looks { display: flex; justify-content: center; gap: 28px; margin: 0 0 18px; padding: 0; list-style: none; text-align: center; }
+.car-looks img { display: block; width: 150px; height: auto; }
+.car-looks small { color: var(--muted); font-size: .75rem; }
 .brand .ai-note { padding: 10px 16px 2px; text-align: left; }
 .more > .ai-note { margin: -6px 0 10px; text-align: left; }
 /* Startsidan: din bil under rubriken */
@@ -993,6 +998,7 @@ html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg);
   color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; text-decoration: none; cursor: pointer;
   transition: border-color .15s, color .15s;
 }
+.share-btn small { margin-left: 5px; color: var(--muted); font-weight: 400; }
 .share-btn:hover { border-color: var(--brand); color: var(--brand-dark); }
 .share-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 #share-native { background: var(--brand-soft); border-color: transparent; color: var(--brand-dark); }

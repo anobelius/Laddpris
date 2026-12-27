@@ -137,9 +137,11 @@
 
     var out = $("eb-summary");
     out.textContent = "";
-    var save = (rows[1][1] - elYear) * mil * 12;
+    var save = Math.round((rows[1][1] - elYear) * mil * 12);
     var b = document.createElement("strong");
-    if (save >= 0) {
+    if (!save) {
+      out.append(mil ? "Med de här priserna kostar elbilen och bensinbilen ungefär lika mycket i drivmedel." : "Fyll i hur långt du kör för att se skillnaden per år.");
+    } else if (save > 0) {
       b.textContent = kr(save) + " per år";
       out.append("Med elbilen sparar du ungefär ", b, " i drivmedel jämfört med bensinbilen, om du kör " + mil.toLocaleString("sv-SE") + " mil i månaden.");
     } else {

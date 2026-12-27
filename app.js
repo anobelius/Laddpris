@@ -188,7 +188,7 @@
       }
       var o = document.createElement("option");
       o.value = c.id;
-      o.textContent = c.brand + " " + c.model + " – " + c.kwh + " kWh";
+      o.textContent = c.brand + " " + c.model + " – " + num(c.kwh, 1) + " kWh";
       groups[c.brand].appendChild(o);
     });
     // Förstagångsbesök: ingen bil vald förrän besökaren väljer sin egen.
@@ -236,7 +236,7 @@
   }
   // "från 2026" eller "2019–2024" för bilar utan årtal i namnet.
   function yearText(c) {
-    return !c.fran ? "" : !c.till ? "från " + c.fran : c.till === c.fran ? String(c.fran) : c.fran + "\u2013" + c.till;
+    return !c.fran ? "" : c.fran > NOW_YEAR ? "väntas " + c.fran : !c.till ? "från " + c.fran : c.till === c.fran ? String(c.fran) : c.fran + "\u2013" + c.till;
   }
   var SEARCH = CARS.map(function (c, i) {
     return {
@@ -360,10 +360,11 @@
       var name = document.createElement("span");
       name.className = "sug-name";
       name.textContent = c.brand + " " + c.model;
+      if (c.drift) name.append(Object.assign(document.createElement("small"), { textContent: c.drift }));
       li.appendChild(name);
       var kwh = document.createElement("span");
       kwh.className = "sug-kwh";
-      kwh.textContent = (yearText(c) ? yearText(c) + " · " : "") + c.kwh + " kWh";
+      kwh.textContent = (yearText(c) ? yearText(c) + " · " : "") + num(c.kwh, 1) + " kWh";
       li.appendChild(kwh);
       ul.appendChild(li);
     });
@@ -2585,7 +2586,7 @@
       } else if (other.month != null && rows[0].month <= other.month) {
         var diff = other.month - rows[0].month;
         b1.textContent = "Ca " + krHel(diff) + " billigare";
-        out.append(bigLine(b1, " i månaden med kvartspris."), when + " hade kvartspris med smart laddning kostat så mycket mindre än " + otherName + ". Det blir " + krHel(diff * 12) + " per år.");
+        out.append(bigLine(b1, " i månaden med kvartspris."), when + " hade kvartspris med smart laddning kostat så mycket mindre än " + otherName + ". Om alla månader vore likadana blir det " + krHel(diff * 12) + " per år.");
       } else if (other.month != null) {
         b1.textContent = "Ca " + krHel(rows[0].month - other.month) + " dyrare";
         out.append(bigLine(b1, " i månaden med kvartspris."), when + " hade kvartspris med smart laddning kostat så mycket mer än " + otherName + ".");
@@ -2662,7 +2663,7 @@
       } else {
         r.perMil = r.spot == null ? null : (r.spot + grid) * kwhPerMil;
         r.desc = kwhPerMil.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
-          " kWh/mil" + extrasText(s) + " · " + (r.spot == null ? "–" : ore(r.spot + grid) + "/kWh totalt") + (r.once ? " · gäller bara det laddpasset" : "");
+          " kWh/mil" + extrasText(s) + (s.contract === "month" ? " · snittpriset hittills i månaden" : "") + " · " + (r.spot == null ? "–" : ore(r.spot + grid) + "/kWh totalt") + (r.once ? " · gäller bara det laddpasset" : "");
       }
     });
     var valid = rows.filter(function (r) { return r.perMil != null; });
@@ -2783,18 +2784,22 @@
   initTwo();
   initEffekt();
   restoreSettings();
+  // Bakåt eller framåt till en länk som redan är läst: den ligger i historiken (se nedan).
+  var nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
+  if (!location.hash && nav && nav.type === "back_forward" && history.state && history.state.link) history.replaceState(null, "", history.state.link);
   // "Räkna i kalkylatorn" på bilsidorna (./#bil=kia-ev9): börja med den bilen.
-  var askCar = /^#bil=([\w-]+)$/.exec(location.hash);
+  // Länken sparas i historiken, så att bakåt och framåt hittar tillbaka till den.
+  var askCar = /^#bil=([\w-]+)$/.exec(location.hash), opened = askCar || /^#dela&/.test(location.hash) ? location.hash : "";
   if (askCar) {
     if (findCar(askCar[1])) $("car").value = askCar[1];
-    history.replaceState(null, "", location.pathname + location.search);
+    history.replaceState({ link: opened }, "", location.pathname + location.search);
   }
   // En delad beräkning (./#dela&bil=...): visa avsändarens val.
   if (/^#dela&/.test(location.hash)) {
     applyShared(readShared(location.hash));
     sharedView = true;
     ["input", "change"].forEach(function (t) { form.addEventListener(t, function () { sharedView = false; }, true); });
-    history.replaceState(null, "", location.pathname + location.search);
+    history.replaceState({ link: opened }, "", location.pathname + location.search);
   }
   // Har besökaren redan valt bil fälls bil- och laddningsinställningarna ihop.
   var startCollapsed = !!$("car").value && !!form.querySelector('input[name="area"]:checked');
@@ -2805,6 +2810,19 @@
     if (r) r.checked = true;
     startCollapsed = !!$("car").value;
   }
+  // Klistras en sådan länk in i en flik där sidan redan är öppen byts bara det efter #. Då läses sidan in på nytt,
+  // så att allt räknas om precis som i en ny flik.
+  addEventListener("hashchange", function () {
+    if (!/^#(dela&|bil=|vinter$)/.test(location.hash)) return;
+    scrollTo(0, 0);
+    location.reload();
+  });
+  addEventListener("popstate", function (e) {
+    var link = e.state && e.state.link || "";
+    if (location.hash || link === opened) return;
+    if (link) history.replaceState(null, "", link);
+    location.reload();
+  });
   showChosen();
   // Länken "Räkna med vinter" (./#vinter) från vintersidan: slå på vinterläget och visa valet.
   var askWinter = location.hash === "#vinter";
