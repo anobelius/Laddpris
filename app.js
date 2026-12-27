@@ -225,6 +225,11 @@
   var LOGOS = {"abarth": 1, "alfa-romeo": 1, "alpine": 1, "audi": 1, "bentley": 1, "bmw": 1, "byd": 1, "cadillac": 1, "citroen": 1, "cupra": 1, "dacia": 1, "denza": 1, "ferrari": 1, "fiat": 1, "ford": 1, "genesis": 1, "hyundai": 1, "jaecoo": 1, "jaguar": 1, "jeep": 1, "kia": 1, "land-rover": 1, "leapmotor": 1, "lexus": 1, "lotus": 1, "lynk-co": 1, "maserati": 1, "maxus": 1, "mazda": 1, "mercedes-benz": 1, "mg": 1, "mini": 1, "mitsubishi": 1, "nio": 1, "nissan": 1, "omoda": 1, "opel": 1, "peugeot": 1, "polestar": 1, "porsche": 1, "renault": 1, "rolls-royce": 1, "skoda": 1, "smart": 1, "subaru": 1, "suzuki": 1, "tesla": 1, "toyota": 1, "volkswagen": 1, "volvo": 1, "xpeng": 1, "zeekr": 1}; // märken med logga i marken/ – skrivs av scripts/bygg.js
   // Smeknamn och förkortningar som folk skriver.
   var BRAND_ALIAS = { "Volkswagen": ["vw", "folkvagn"], "Mercedes-Benz": ["mb", "merca", "mercedes"], "Škoda": ["skoda"], "BMW": [] };
+  // Modellnamnet ord för ord: "e", "ec4", "ec454"… för att känna igen när hela namnet är skrivet.
+  function namn(c) {
+    var t = "";
+    return words(c.model).map(function (w) { return t += w; }).filter(function (w) { return w.length > 1; });
+  }
   function modelAlias(c) {
     var a = [];
     var m = /^Model ([3YSX])\b/.exec(c.model);
@@ -245,7 +250,7 @@
       brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
       modelWords: words(c.model).concat(modelAlias(c)),
       all: norm(c.brand + c.model),
-      model: norm(c.model), years: years(c)
+      model: norm(c.model), namn: namn(c), years: years(c)
     };
   });
 
@@ -280,6 +285,8 @@
       if (!score) return;
       if (s.brandWords.some(function (t) { return t.indexOf(qw[0]) === 0; })) score += 2;
       if (s.car.popular) score += 1;
+      // Hela modellnamnet före början av ett annat: "e-C4" ger ë-C4 före EC40.
+      if (s.namn.indexOf(qj) >= 0) score += 4;
       hits.push({ car: s.car, score: score, i: s.i, start: s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0, inuti: inuti });
     });
     // "NIO" ska inte ge Junior: träffar mitt i ett ord visas bara när inget annat passar.
@@ -925,17 +932,17 @@
   }
   // Båda bilarna efter varandra på samma laddbox, när det är billigast.
   function bothRun(slots, now, a, b) {
-    var best = null;
+    var bests = [null, null]; // billigast i vardera ordningen
     [now].concat(slots.map(function (sl) { return sl.start.getTime(); })).forEach(function (t) {
       if (t < now) return;
       [[a, b], [b, a]].forEach(function (o, i) {
         var one = simulate(slots, t, o[0].energy, o[0].s), two = one && simulate(slots, one.end.getTime(), o[1].energy, o[1].s);
-        // Den första bilen börjar, om det inte lönar sig att byta.
         var rank = two && one.cost + two.cost + Math.max(one.avgift, two.avgift) / (a.s.pass || 1);
-        if (two && (!best || rank < best.rank - (i ? .1 : 1e-9))) best = { rank: rank, cost: one.cost + two.cost, start: one.start, end: two.end, first: o[0], last: o[1] };
+        if (two && (!bests[i] || rank < bests[i].rank - 1e-9)) bests[i] = { rank: rank, cost: one.cost + two.cost, start: one.start, end: two.end, first: o[0], last: o[1] };
       });
     });
-    return best;
+    // Den första bilen börjar, om det inte sparar minst 10 öre att byta.
+    return bests[1] && (!bests[0] || bests[1].rank < bests[0].rank - .1) ? bests[1] : bests[0];
   }
   function renderTwo(s, data, slots, now) {
     var c2 = findCar(car2), on = !!c2 || twoPick;
@@ -2325,6 +2332,8 @@
     var k = function (v) { return kr(v).replace(/\u00a0/g, " "); };
     // Länken öppnar samma beräkning. Facebook tar inte med det som står efter #, så där länkas bilens sida.
     share.url = shareLink(s, car);
+    // Med två bilar delas bara den första: säg det på knappen.
+    $("share-native").lastChild.data = car && findCar(car2) ? "Dela bara " + window.voltladdName(car, true) : "Dela resultatet";
     share.page = car ? "https://www.elladda.nu/ladda-" + car.id : "https://www.elladda.nu/";
     var later = run && !run.contract && run.start.getTime() > now + 1000;
     var save = later && nowRun ? nowRun.cost - run.cost : 0;
@@ -2441,7 +2450,7 @@
 
     $("chart-note").textContent = "Öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") + ", utan nätavgift, skatt och påslag. " + (s.avgift ? "Den gröna tiden tar hänsyn till effektavgiften. " : "") + (span ? "Mörkare grönt är billigast, ljusare grönt nästan lika billigt. " : "") + "Dra i grafen för att se priset.";
     renderStamp(data);
-    renderCheapAlert(slots, now, data, s.contract);
+    renderCheapAlert(slots, now, data, s.contract, s.fees);
   }
 
   // När priserna hämtades, och om morgondagens priser finns ännu.
@@ -2454,7 +2463,7 @@
 
   // Extremt billig el (spotpris inkl. moms under 5 öre/kWh, eller minuspris) under resten av perioden.
   var CHEAP_ORE = 5;
-  function renderCheapAlert(slots, now, data, contract) {
+  function renderCheapAlert(slots, now, data, contract, fees) {
     var box = $("cheap-alert");
     if (!box) return;
     var ore = function (sl) { return sl.spot * 125; }; // öre/kWh inkl. moms
@@ -2469,7 +2478,7 @@
       } else if (run) break;
     }
     if (!run) { box.hidden = true; return; }
-    // Minuspris och nästan gratis hålls isär: först tiden under noll, sedan resten av perioden under 5 öre.
+    // Minuspris och nästan noll hålls isär: först tiden under noll, sedan resten av perioden under 5 öre.
     var neg = null, hela = run;
     slots.some(function (sl) {
       if (sl.end.getTime() <= now || sl.start < run.start) return false;
@@ -2478,24 +2487,25 @@
       return false;
     });
     if (neg) run = neg;
+    var minut = new Date(Math.floor(now / 6e4) * 6e4); // utan sekunder, annars blir kl. 16.00 till 15.59
     var nar = function (r) {
-      return r.start.getTime() <= now ? "just nu och fram till " + endAt(r.end, new Date(now), data.today) :
+      return r.start.getTime() <= now ? "just nu och fram till " + endAt(r.end, minut, data.today) :
         dayWord(r.start, data.today) + " kl. " + hm(r.start) + (/^kl/.test(endAt(r.end, r.start, data.today)) ? "\u2060–\u2060" + hm(r.end) :
           " till " + endAt(r.end, r.start, data.today)); // slutar perioden ett annat dygn sägs vilket
     };
     var when = nar(run);
     box.textContent = "";
     var h = document.createElement("strong");
-    h.textContent = neg ? "Minuspris på elen!" : "Nästan gratis el!";
+    h.textContent = neg ? "Minuspris på elen!" : "Nästan noll i spotpris.";
     // Under 1 öre visas en värdesiffra (−0,3), så att det inte står "lägst −0 öre".
     var lowest = Math.abs(run.min) < 0.95 ? run.min.toLocaleString("sv-SE", { maximumSignificantDigits: 1 })
       : run.min > CHEAP_ORE - 0.5 ? (Math.floor(run.min * 10 + 1e-6) / 10).toLocaleString("sv-SE") // 4,8 och inte "lägst 5" under gränsen 5
       : Math.round(run.min).toLocaleString("sv-SE");
     var txt = " " + when.charAt(0).toUpperCase() + when.slice(1) + " är elpriset " +
       (neg ? "under noll (lägst " + lowest + " öre/kWh)" : "under " + CHEAP_ORE + " öre/kWh (lägst " + lowest + " öre)") +
-      (neg && (hela.start < neg.start || hela.end > neg.end) ? (neg.start.getTime() <= now || neg.start.getTime() === hela.start.getTime() ? ". Sedan är det under " + CHEAP_ORE + " öre fram till " + endAt(hela.end, new Date(now), data.today) :
+      (neg && (hela.start < neg.start || hela.end > neg.end) ? (neg.start.getTime() <= now || neg.start.getTime() === hela.start.getTime() ? ". Sedan är det under " + CHEAP_ORE + " öre fram till " + endAt(hela.end, minut, data.today) :
         ". Under " + CHEAP_ORE + " öre är det " + nar(hela)) : "") +
-      (contract === "hour" ? ". Du betalar i princip bara nätavgift, skatt och påslag – ett bra tillfälle att ladda." :
+      (contract === "hour" ? (fees > 0 ? ". Med nätavgift, skatt och påslag betalar du ca " + num(Math.max(0, run.min) + fees, 0) + " öre/kWh." : ". Nätavgift, skatt och påslag tillkommer.") :
         ". Det gäller kvartspris. Med " + (contract === "fixed" ? "fast pris" : "månadspris") + " är ditt elpris detsamma hela dygnet.");
     box.append(h, txt);
     box.hidden = false;
@@ -2557,7 +2567,7 @@
     if (!win) return;
     var b = document.createElement("strong");
     b.textContent = (win.start.getTime() <= now + 1000 ? "nu" : dayWord(win.start, data.today) + " kl. " + hm(win.start)) + "–" + hm(win.end);
-    el.append("Billigast att ladda 4 timmar i följd: ", b, ", i snitt " + ore(win.sum / 4) + "/kWh. " + (wide ? "Nästan lika billigt om du börjar senast " + endAt(wide.latest, new Date(now), data.today) + ". " : "") + "Välj din bil ovan för att räkna på just din laddning.");
+    el.append("Billigast att ladda 4 timmar i följd: ", b, ", i snitt " + ore(win.sum / 4) + "/kWh. " + (wide ? "Nästan lika billigt om du börjar senast " + endAt(wide.latest, new Date(Math.floor(now / 6e4) * 6e4), data.today) + ". " : "") + "Välj din bil ovan för att räkna på just din laddning.");
   }
 
   // Jämför månadskostnaden för laddning med olika elavtal, inkl. moms och de rörliga
@@ -2682,6 +2692,10 @@
       } else {
         out.textContent = "Fyll i ditt fasta pris för att jämföra.";
       }
+    }
+    if (monthKwh && smart != null) {
+      var perDygn = monthKwh / 30 / s.power;
+      if (perDygn < 24) out.append(" Det förutsätter att bilen är inkopplad och laddar under dygnets billigaste kvartar, ca " + duration(perDygn) + " varje dygn. Jämför också avtalens fasta avgifter, de är inte med.");
     }
     // Orkar laddaren inte leverera månadens el ens dygnet runt? Då är beloppen bara teoretiska.
     var maxKwh = 30 * 24 * s.power;

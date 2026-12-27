@@ -68,13 +68,34 @@
   // Har besökaren valt fast pris används det. Annars snittpriset i elområdet de senaste 365 dagarna, inkl. moms, plus nätavgift m.m. Ett enskilt
   // dygns pris vore missvisande när resultatet visas per år.
   var elTouched = false;
-  $("eb-el").addEventListener("input", function () { elTouched = true; });
+  // Ifyllt elpris: värdet och texten under fältet. Skriver besökaren ett eget pris sägs det, med en väg tillbaka.
+  var fill = null;
+  function setFill(value, text) {
+    fill = { value: value, text: text };
+    if (elTouched) { ownNote(); return; }
+    $("eb-el").value = value;
+    $("eb-el-note").textContent = text;
+  }
+  function ownNote() {
+    var note = $("eb-el-note"), back = document.createElement("button");
+    note.textContent = "Räknat med ditt eget elpris, " + num("eb-el", 2).toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr/kWh. ";
+    if (!fill) return;
+    back.type = "button"; back.className = "link-btn";
+    back.textContent = "Återställ till " + fill.value.replace(".", ",") + " kr";
+    back.addEventListener("click", function () {
+      elTouched = false;
+      setFill(fill.value, fill.text);
+      render();
+      $("eb-el").focus();
+    });
+    note.append(back);
+  }
+  $("eb-el").addEventListener("input", function () { elTouched = true; ownNote(); });
   var today = new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   var dayNo = function (iso) { return Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10)) / 864e5; };
   if (fixed != null) {
-    $("eb-el").value = ((fixed + fees) / 100).toFixed(2);
-    $("eb-el-note").textContent = "Ifyllt med ditt fasta pris, " + fixed.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) +
-      " öre/kWh, plus " + feesTxt + " öre för nätavgift, energiskatt och påslag. Ändra om du vill.";
+    setFill(((fixed + fees) / 100).toFixed(2), "Ifyllt med ditt fasta pris, " + fixed.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) +
+      " öre/kWh, plus " + feesTxt + " öre för nätavgift, energiskatt och påslag. Ändra om du vill.");
   } else fetch("data/elpris.json", { cache: "no-cache" })
     .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
     .then(function (d) {
@@ -82,13 +103,12 @@
       var vals = d[area].slice(Math.max(0, end - 365), end).filter(function (v) { return typeof v === "number"; });
       if (!vals.length) throw new Error("inga priser");
       var spot = vals.reduce(function (a, b) { return a + b; }, 0) / vals.length / 100 * 1.25, total = spot + fees / 100;
-      if (!elTouched) $("eb-el").value = total.toFixed(2);
-      $("eb-el-note").textContent = "Ifyllt med snittpriset i " + area + " de senaste 365 dagarna, " +
-        Math.round(spot * 100) + " öre/kWh inkl. moms, plus " + feesTxt + " öre för nätavgift, energiskatt och påslag. Ändra till ditt eget pris om du vill.";
+      setFill(total.toFixed(2), "Ifyllt med snittpriset i " + area + " de senaste 365 dagarna, " +
+        Math.round(spot * 100) + " öre/kWh inkl. moms, plus " + feesTxt + " öre för nätavgift, energiskatt och påslag. Ändra till ditt eget pris om du vill.");
       render();
     })
     .catch(function () {
-      $("eb-el-note").textContent = "Kunde inte hämta elpriset – räknar med 2 kr/kWh. Ändra till ditt eget pris om du vill.";
+      setFill("2.00", "Kunde inte hämta elpriset – räknar med 2 kr/kWh. Ändra till ditt eget pris om du vill.");
     });
 
   function render() {
