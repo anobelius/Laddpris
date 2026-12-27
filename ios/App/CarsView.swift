@@ -15,8 +15,6 @@ struct CarsView: View {
 struct CarList: View {
     @Environment(AppModel.self) private var model
     @State private var query = ""
-    @State private var asking = false
-    @State private var battery = ""
     let pick: (Car) -> Void
 
     private static let brands: [(String, [Car])] = Dictionary(grouping: Car.all, by: \.brand)
@@ -27,43 +25,21 @@ struct CarList: View {
         List {
             if query.isEmpty {
                 if let car = model.car { Section("Din bil") { row(car, full: true) } }
-                Section { other } footer: { Text("Om din bil saknas, eller om du vill ange batteriets storlek själv.") }
                 Section("Populära") { ForEach(Car.all.filter { $0.popular == true }) { row($0, full: true) } }
                 ForEach(Self.brands, id: \.0) { brand, cars in
                     Section(brand) { ForEach(cars) { row($0, full: false) } }
                 }
             } else {
                 ForEach(hits) { row($0, full: true) }
-                Section { other }
             }
         }
-        .overlay { if !query.isEmpty && hits.isEmpty { ContentUnavailableView.search(text: query).allowsHitTesting(false) } }
-        .alert("Annan bil", isPresented: $asking) {
-            TextField("60", text: $battery).keyboardType(.decimalPad)
-            Button("Avbryt", role: .cancel) {}
-            Button("Klar") {
-                guard let kwh = Double(battery.replacingOccurrences(of: ",", with: ".")), kwh > 0 else { return }
-                model.settings.battery = min(250, max(5, kwh))
-                pick(.custom(kwh: model.settings.battery))
-            }
-        } message: { Text("Hur stort är batteriet, i kWh?") }
+        .overlay { if !query.isEmpty && hits.isEmpty { ContentUnavailableView.search(text: query) } }
         .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Sök bland \(Car.all.count) elbilar")
         .autocorrectionDisabled()
     }
 
-    private var other: some View {
-        Button { ask() } label: {
-            Text("Annan bil").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-    }
-    private func ask() {
-        battery = Fmt.num(model.settings.battery)
-        asking = true
-    }
-
     private func row(_ car: Car, full: Bool) -> some View {
-        Button { car.isCustom ? ask() : pick(car) } label: {
+        Button { pick(car) } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(full ? car.name : car.model)
@@ -84,7 +60,7 @@ struct CarView: View {
 
     var body: some View {
         let s = model.settings, mine = s.car == car.id, use = car.mil * s.winter.use(car)
-        let home = Charge(car: car, box: s.kw, own: s.ownPower, fees: s.fees, winter: s.winter, from: 20, to: 80)
+        let home = Charge(car: car, box: s.box, fees: s.fees, winter: s.winter, from: 20, to: 80)
         List {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
@@ -104,7 +80,7 @@ struct CarView: View {
                 LabeledContent("Hemma, 20–80 %", value: "ca " + Fmt.duration(home.hours))
                 if let dc = car.dc { LabeledContent("Snabbladdning, 10–80 %", value: "ca \(dc) min") }
             } header: { Text("Laddtid") } footer: {
-                Text((car.isCustom ? "Förbrukningen är en uppskattning. " : "") + "Hemma räknas med din laddbox. Bilen laddar med \(Fmt.num(home.power)) kW." + (car.prel == true ? " Bilens uppgifter är preliminära." : ""))
+                Text("Hemma räknas med din laddbox. Bilen laddar med \(Fmt.num(home.power)) kW." + (car.prel == true ? " Bilens uppgifter är preliminära." : ""))
             }
             Section {
                 Button {

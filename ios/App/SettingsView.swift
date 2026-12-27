@@ -2,7 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
-    @FocusState private var editing: String?
+    @FocusState private var editingFees: Bool
 
     var body: some View {
         @Bindable var model = model
@@ -10,50 +10,17 @@ struct SettingsView: View {
             Form {
                 Section("Elområde") { AreaPicker().listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)) }
                 Section {
-                    Picker("Elavtal", selection: $model.settings.contract) { ForEach(Contract.allCases) { Text($0.name).tag($0) } }.pickerStyle(.segmented)
-                    if model.settings.contract == .fixed { NumberRow(title: "Ditt elpris", unit: "öre/kWh", hint: "t.ex. 120", limit: 0...1000, value: $model.settings.fixedPrice, editing: $editing) }
-                } header: { Text("Elavtal") } footer: {
-                    switch model.settings.contract {
-                    case .hour: Text("Priset ändras varje kvart. Appen visar när det är billigast att ladda.")
-                    case .month: Text("Räknas på månadens snittpris hittills. Elbolagen viktar snittet, så ditt pris kan skilja några öre.")
-                    case .fixed: Text("Elpriset per kWh i ditt avtal, med moms. Ingår påslaget redan, dra av det från priset, annars räknas det två gånger.")
-                    }
-                }
-                Section {
-                    Picker("Laddbox", selection: Binding(get: { model.settings.ownPower ? -1 : model.settings.box }, set: { v in
-                        var s = model.settings
-                        s.ownPower = v < 0
-                        if v > 0 { s.box = v }
-                        model.settings = s
-                    })) {
+                    Picker("Laddbox", selection: $model.settings.box) {
                         ForEach(Settings.boxes, id: \.self) { Text($0 == 2.3 ? "Vanligt uttag, 2,3 kW" : "\(Fmt.num($0)) kW").tag($0) }
-                        Text("Egen effekt").tag(-1.0)
                     }
-                    if model.settings.ownPower {
-                        NumberRow(title: "Laddeffekt", unit: "kW", hint: "6,9", limit: 0.5...400,
-                                  value: Binding(get: { model.settings.ownKw }, set: { if let v = $0 { model.settings.ownKw = v } }), editing: $editing)
-                    }
-                    NumberRow(title: "Avgifter", unit: "öre/kWh", hint: "80", limit: 0...1000,
-                              value: Binding(get: { model.settings.fees }, set: { if let v = $0 { model.settings.fees = v } }), editing: $editing)
-                } header: { Text("Laddning hemma") } footer: {
-                    Text((model.settings.ownPower ? "Trefas: 6 A ger 4,1 kW, 8 A 5,5 kW, 10 A 6,9 kW, 13 A 9 kW och 16 A 11 kW. " : "")
-                         + "Avgifter är nätavgift, energiskatt och elbolagets påslag, med moms. 80 öre är ett ungefärligt snitt.")
-                }
-                Section {
-                    Toggle("Räkna med effektavgift", isOn: $model.settings.powerFee).tint(.brand)
-                    if model.settings.powerFee {
-                        Picker("Elnätsbolag", selection: $model.settings.network) {
-                            Text("Välj").tag(String?.none)
-                            Section("Har effektavgift") { ForEach(Network.all.filter { !$0.delar.isEmpty }) { Text($0.namn).tag(Optional($0.id)) } }
-                            Section("Ingen effektavgift för villor") { ForEach(Network.all.filter(\.delar.isEmpty)) { Text($0.namn).tag(Optional($0.id)) } }
-                            Text("Annat nätbolag").tag(Optional(Network.other))
-                        }
-                        .pickerStyle(.navigationLink)
-                        if model.settings.network == Network.other {
-                            NumberRow(title: "Avgift", unit: "kr/kW", hint: "t.ex. 50", limit: 0...500, value: $model.settings.ownFee, editing: $editing)
+                    LabeledContent("Avgifter") {
+                        HStack(spacing: 4) {
+                            TextField("80", value: $model.settings.fees, format: .number.locale(Locale(identifier: "sv_SE")))
+                                .keyboardType(.decimalPad).multilineTextAlignment(.trailing).focused($editingFees)
+                            Text("öre/kWh").foregroundStyle(.secondary)
                         }
                     }
-                } footer: { Text("Nätbolaget står på fakturan för elnätet. Det är ofta ett annat bolag än det du köper el av.") }
+                } header: { Text("Laddning hemma") } footer: { Text("Avgifter är nätavgift, energiskatt och elbolagets påslag, med moms. 80 öre är ett ungefärligt snitt.") }
                 Section {
                     Picker("Vinter", selection: $model.settings.winter) { ForEach(Winter.allCases) { Text($0.name).tag($0) } }.pickerStyle(.segmented)
                 } header: { Text("Vinter") } footer: { Text("I kyla drar bilen mer och mer av elen går förlorad i laddningen.") }
@@ -67,36 +34,8 @@ struct SettingsView: View {
             }
             .navigationTitle("Inställningar")
             .scrollDismissesKeyboard(.interactively)
-            .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Klar") { editing = nil } } }
+            .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Klar") { editingFees = false } } }
+            .onChange(of: model.settings.fees) { _, v in if v < 0 || v > 1000 { model.settings.fees = min(1000, max(0, v)) } }
         }
-    }
-}
-
-/// Ett tal med enhet. Sparas först när man är klar, så att man kan sudda och skriva utan att något ändras.
-private struct NumberRow: View {
-    let title, unit, hint: String
-    let limit: ClosedRange<Double>
-    @Binding var value: Double?
-    var editing: FocusState<String?>.Binding
-    @State private var text = ""
-
-    var body: some View {
-        LabeledContent(title) {
-            HStack(spacing: 4) {
-                TextField(hint, text: $text).keyboardType(.decimalPad).multilineTextAlignment(.trailing).focused(editing, equals: title)
-                    .accessibilityLabel("\(title), \(unit)")
-                Text(unit).foregroundStyle(.secondary)
-            }
-        }
-        .onAppear { show() }
-        .onDisappear { if editing.wrappedValue == title { store() } }
-        .onChange(of: editing.wrappedValue) { old, new in if old == title && new != title { store() } }
-        .onChange(of: value) { if editing.wrappedValue != title { show() } }
-    }
-    private func show() { text = value.map { Fmt.num($0, 2).replacingOccurrences(of: "\u{a0}", with: "") } ?? "" }
-    private func store() {
-        let v = Double(text.replacingOccurrences(of: ",", with: ".").replacingOccurrences(of: " ", with: ""))
-        value = v.map { min(limit.upperBound, max(limit.lowerBound, $0)) }
-        show()
     }
 }
