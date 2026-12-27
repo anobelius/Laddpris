@@ -15,8 +15,7 @@
   var LOSS_FACTOR = 0.9; // ca 10 % laddförluster
   var DEFAULT_KWH_PER_MIL = 1.8; // för "Annan bil"
   var FEES_GUESS = 80; // öre/kWh för nätavgift, skatt och påslag när fältet är tomt
-  var WINTER = window.VOLTLADD_WINTER; // från cars.js, samma påslag som guidernas räknare
-  function winterOf(s) { return s.winter ? WINTER[s.winterLevel] || WINTER.mild : null; }
+  function winterOf(s) { return s.winter ? window.voltladdLevel(s.winterLevel) : null; } // från cars.js, samma påslag som guidernas räknare
   // Andel av elen från nätet som hamnar i batteriet.
   function lossFactor(s) { var w = winterOf(s); return s.losses ? (w ? w.loss : LOSS_FACTOR) : 1; }
   // Förbrukningen i vinterläget i förhållande till årssnittet, beroende på om bilen har värmepump.
@@ -24,7 +23,7 @@
   function extrasText(s, and) {
     var parts = [];
     if (s.losses) parts.push("laddförluster");
-    if (s.winter) parts.push(winterOf(s).name + " vinter");
+    if (s.winter) parts.push(winterOf(s).text);
     return parts.length ? (and ? " och " : " inkl. ") + parts.join(" och ") : "";
   }
 
@@ -603,7 +602,7 @@
       var box = own ? Math.min(400, Math.max(.5, n(o.powerCustom) || 11)) : ["2.3", "3.7", "7.4", "22"].indexOf(pick) < 0 ? 11 : +pick;
       var s = {
         area: area, car: car.id, battery: car.kwh, from: 20, to: 80, vat: true, kwhPerMil: car.mil,
-        losses: o.losses !== false, winter: o.winter === true, winterLevel: WINTER[o.winterLevel] ? o.winterLevel : "mild",
+        losses: o.losses !== false, winter: o.winter === true, winterLevel: o.winterLevel || "mild",
         fees: isFinite(raw) ? Math.max(0, raw) : FEES_GUESS,
         contract: o.contract === "fixed" || o.contract === "month" ? o.contract : "hour",
         contractFixed: isFinite(n(o.contractFixedRaw)) ? Math.max(0, n(o.contractFixedRaw)) : null,
@@ -626,7 +625,7 @@
       });
       var parts = [s.contract === "fixed" ? "ditt fasta pris" : (s.contract === "month" ? "månadens snittpris i " : "elpriset i ") + s.area, num(s.power) + "\u00a0kW"];
       if (s.fees) parts.push(num(s.fees, 1) + "\u00a0öre/kWh i\u00a0avgifter");
-      if (s.winter) parts.push(winterOf(s).name + "\u00a0vinter");
+      if (s.winter) parts.push(winterOf(s).text.replace(" ", "\u00a0"));
       if (effektPris(s, stockholmDate(new Date()))) parts.push("effektavgiften vid valet av tid");
       box.textContent = "Räknat på " + parts.slice(0, -1).join(", ") + " och " + parts[parts.length - 1] + ". ";
       box.append(b);
@@ -1123,7 +1122,7 @@
     if (!c || !$("car-facts-mil")) return;
     var range = num(c.kwh / c.mil, 0);
     setUnit($("car-facts-mil"), mil12(c.mil * useFactor(s)), "kWh/mil");
-    $("car-facts-mil-note").textContent = "Cirkavärden " + (w ? "i " + w.name + " vinter." : "vid blandad körning.");
+    $("car-facts-mil-note").textContent = "Cirkavärden " + (w ? (w.temp == null ? "i " : "vid ") + w.text + "." : "vid blandad körning.");
     setUnit($("car-facts-range"), num(c.kwh / (c.mil * useFactor(s)), 0), "mil");
     // Räckvidden gäller fullt batteri. Texten under visar hur långt man kommer på den valda laddnivån.
     // Och hur långt man kör mellan två laddningar, från den övre nivån ner till den undre.
@@ -1186,7 +1185,7 @@
       : Number(powerSel);
     var dc = customPower && $("power-dc").checked && !(carObj && !carObj.dc); // bilar utan dc kan bara ladda med växelström
     var dcMax = dc ? dcAverage(carObj, lossFactor({ losses: $("losses").checked, winter: $("winter").checked,
-      winterLevel: (form.querySelector('input[name="winter-level"]:checked') || {}).value })) : null;
+      winterLevel: winterLevel() })) : null;
     return {
       area: (form.querySelector('input[name="area"]:checked') || {}).value || "",
       car: carVal,
@@ -1215,7 +1214,8 @@
       vat: true, // momsvalet är borttaget: privatpersoner betalar alltid moms
       losses: $("losses").checked,
       winter: $("winter").checked,
-      winterLevel: (form.querySelector('input[name="winter-level"]:checked') || {}).value || "mild",
+      winterLevel: winterLevel(),
+      winterTime: winterTemp == null ? 0 : winterTime, // när temperaturen hämtades
       effekt: $("effekt").checked,
       effektBolag: $("effekt-bolag").value,
       effektEgen: numOrNull("effekt-egen"),
@@ -1303,8 +1303,8 @@
     else if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
     if (typeof s.losses === "boolean") $("losses").checked = s.losses;
     if (typeof s.winter === "boolean") $("winter").checked = s.winter;
-    var wl = form.querySelector('input[name="winter-level"][value="' + s.winterLevel + '"]');
-    if (wl) wl.checked = true;
+    form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { if (i.value === s.winterLevel) i.checked = true; });
+    setWinterTemp(s.winterLevel, s.winterTime);
     if (typeof s.effekt === "boolean") $("effekt").checked = s.effekt;
     if (s.effektBolag === "annat" || EFFEKT[s.effektBolag] || EFFEKT_INGEN[s.effektBolag]) $("effekt-bolag").value = s.effektBolag;
     if (s.effektEgenRaw) $("effekt-egen").value = s.effektEgenRaw;
@@ -1572,12 +1572,88 @@
     el.classList.toggle("error", !!isError);
   }
 
+  // Temperaturen där besökaren är, i hela grader, i stället för mild, kall eller sträng vinter. null = inte vald.
+  var winterTemp = null, winterTime = 0, tempNo = 0;
+  function winterLevel() {
+    return winterTemp != null ? "t" + winterTemp : (form.querySelector('input[name="winter-level"]:checked') || {}).value || "mild";
+  }
+  function setWinterTemp(level, time) {
+    var m = /^t(-?\d{1,2})$/.exec(level || "");
+    winterTemp = m ? +m[1] : null;
+    winterTime = m && +time || 0;
+    tempNo++; // ett svar som är på väg gäller inte längre
+    $("winter-here").disabled = false;
+    $("winter-here-status").textContent = "";
+    if (m) form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { i.checked = false; });
+  }
+  function renderWinterTemp() {
+    var btn = $("winter-here"), on = winterTemp != null;
+    btn.setAttribute("aria-pressed", String(on));
+    if (btn.disabled) return;
+    btn.querySelector("span").textContent = on ? window.voltladdLevel(winterLevel()).name + (winterTime ? " där du är" : "") : "Använd temperaturen där jag är";
+    var d = new Date(winterTime), day = stockholmDate(d) === stockholmDate(new Date()) ? "" : d.toLocaleDateString("sv-SE", { timeZone: TZ, day: "numeric", month: "long" }) + " ";
+    btn.querySelector("small").textContent = !on ? "" : winterTime ? "Hämtad " + day + "kl. " + hm(d) + " från SMHI · Uppdatera" : "Tryck för att hämta temperaturen där du är.";
+  }
+  // Positionen avrundas till ungefär en kilometer och skickas bara till SMHI. Den sparas inte.
+  // quiet: uppdatering utan tryck, som inte visar något om den misslyckas.
+  function fetchTemp(quiet) {
+    var mine = ++tempNo, btn = $("winter-here"), status = $("winter-here-status");
+    var done = function (err) {
+      if (mine !== tempNo) return;
+      btn.disabled = false;
+      status.textContent = quiet ? "" : err || "";
+      status.classList.remove("visually-hidden");
+      renderWinterTemp();
+    };
+    if (!navigator.geolocation) return done("Din webbläsare kan inte visa var du är. Välj mild, kall eller sträng i stället.");
+    if (!quiet) {
+      btn.disabled = true;
+      btn.querySelector("span").textContent = "Hämtar temperaturen …";
+      btn.querySelector("small").textContent = "";
+      status.textContent = "";
+    }
+    navigator.geolocation.getCurrentPosition(function (p) {
+      if (mine !== tempNo) return;
+      var ctl = window.AbortController ? new AbortController() : null;
+      var stop = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+      fetch("https://opendata-download-metfcst.smhi.se/api/category/snow1g/version/1/geotype/point/lon/" +
+        p.coords.longitude.toFixed(2) + "/lat/" + p.coords.latitude.toFixed(2) + "/data.json", ctl ? { signal: ctl.signal } : {}).then(function (r) {
+        if (r.status === 404) throw new Error("utanför");
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      }).then(function (d) {
+        var now = Date.now(), best = null, gap = 3 * 3600e3; // prognosen för timmen närmast nu
+        d.timeSeries.forEach(function (t) {
+          var g = Math.abs(new Date(t.time || t.validTime) - now), v = t.data && t.data.air_temperature;
+          if (g < gap && typeof v === "number" && v > -60 && v < 50) { gap = g; best = v; }
+        });
+        if (best == null) throw new Error("ingen temperatur");
+        if (mine !== tempNo) return;
+        setWinterTemp("t" + (Math.round(best) || 0), now);
+        render();
+        status.classList.add("visually-hidden"); // knappen visar det redan, men skärmläsare ska få höra det
+        if (!quiet) status.textContent = "Räknar med " + window.voltladdLevel(winterLevel()).name + ".";
+      }).catch(function (e) {
+        done(e.message === "utanför" ? "SMHI har ingen prognos där du är. Välj mild, kall eller sträng i stället."
+          : "Kunde inte hämta temperaturen just nu. Försök igen, eller välj mild, kall eller sträng.");
+      }).then(function () { clearTimeout(stop); });
+    }, function (err) {
+      done(err.code === 1 ? "Du har inte gett sajten tillgång till din position. Tillåt det i webbläsaren, eller välj mild, kall eller sträng."
+        : "Kunde inte hitta var du är just nu. Välj mild, kall eller sträng i stället.");
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
+  }
+
   function renderWinterNote(s) {
     $("winter-field").hidden = !s.winter;
     var w = winterOf(s);
     if (!w) return;
     var car = findCar(s.car), use = useFactor(s);
     var more = Math.round((use - 1) * 100), range = Math.round((1 - 1 / use) * 100);
+    renderWinterTemp();
+    if (!more) {
+      $("winter-note").textContent = "Vid " + w.name + " drar bilen ungefär som vanligt, så inget läggs på för vintern.";
+      return;
+    }
     $("winter-note").textContent = "Bilen drar ca " + more + " % mer el" +
       (car ? " (ca " + mil12(car.mil * use) + " i stället för " + mil12(car.mil) + " kWh/mil)" : "") +
       " och räckvidden blir ca " + range + " % kortare." +
@@ -1598,7 +1674,7 @@
     if (s.contract === "month") parts.push("Månadspris");
     if (s.ready) parts.push("Klar " + s.ready);
     if (s.effekt) parts.push("Effektavgift");
-    if (s.winter) parts.push("Vinter\u00a0–\u00a0" + winterOf(s).name);
+    if (s.winter) parts.push("Vinter" + (winterOf(s).temp == null ? "\u00a0–\u00a0" : "\u00a0") + winterOf(s).name);
     var key = parts.join("|");
     if (out.getAttribute("data-key") === key) return;
     out.setAttribute("data-key", key);
@@ -1972,7 +2048,7 @@
   function basisText(s) {
     var parts = [num(s.from) + "–" + num(s.to) + "\u00a0%"];
     if (s.losses) parts.push("laddförluster");
-    if (s.winter) parts.push(winterOf(s).name + "\u00a0vinter");
+    if (s.winter) parts.push(winterOf(s).text.replace(" ", "\u00a0"));
     if (s.fees) parts.push(num(s.fees, 1) + "\u00a0öre/kWh i\u00a0avgifter");
     if (!s.vat) parts.push("elpris exkl.\u00a0moms");
     return "Räknat på " + (parts.length > 1 ? parts.slice(0, -1).join(", ") + " och " : "") + parts[parts.length - 1] + ".";
@@ -2231,6 +2307,7 @@
     $("losses").checked = s.losses !== "0";
     $("winter").checked = s.winter === "1";
     pick("winter-level", s.winterLevel);
+    setWinterTemp(s.winterLevel, 0);
     if ($("ready")) $("ready").value = /^([01]\d|2[0-3]):[0-5]\d$/.test(s.ready || "") ? s.ready : "";
     // Jämförelsen med en andra bil och effektavgiften hör till mottagarens egna val och ingår inte i länken.
     car2 = "";
@@ -2888,6 +2965,7 @@
   });
   form.addEventListener("input", function (e) {
     if (e.target.id === "car-search") { openSuggest(); return; }
+    if (e.target.name === "winter-level") setWinterTemp("");
     // På en elområdessida öppnar ett annat elområde det områdets sida.
     if (pageArea && e.target.name === "area" && e.target.value !== pageArea.getAttribute("data-area")) {
       location.href = "elpris-" + e.target.value.toLowerCase();
@@ -2902,6 +2980,11 @@
     if (e.target.name === "area") refresh(false);
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); });
+  $("winter-here").addEventListener("click", function () { sharedView = false; fetchTemp(false); });
+  // En temperatur från ett tidigare besök uppdateras av sig själv, men bara om platsåtkomst redan är tillåten.
+  if ($("winter").checked && winterTemp != null && winterTime && Date.now() - winterTime > 3600e3 && navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: "geolocation" }).then(function (p) { if (p.state === "granted") fetchTemp(true); }).catch(function () {});
+  }
   // Räkna med den lägre laddeffekt som ger lägst total kostnad.
   $("effekt-byt").addEventListener("click", function () {
     var kw = this.getAttribute("data-kw"), finns = form.querySelector('input[name="power-pick"][value="' + kw + '"]');
@@ -2926,6 +3009,7 @@
     $("car").value = ""; // listan har inget förval; reset() skulle annars välja den första bilen
     if (areaVat !== null) $("area-vat").checked = areaVat;
     car2 = "";
+    setWinterTemp("");
     if (fromStorage) restoreSettings();
     if (pageArea) {
       var pr = form.querySelector('input[name="area"][value="' + pageArea.getAttribute("data-area") + '"]');

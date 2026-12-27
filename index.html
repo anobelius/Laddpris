@@ -193,7 +193,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=ba364149">
+  <link rel="stylesheet" href="style.css?v=3a278c48">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -407,7 +407,7 @@
           <small class="hint" id="fees-hint">Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Lägg ihop dina egna belopp från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
         </div>
         <div class="toggles">
-          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, 13–18 % med vinterläget</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, upp till 18 % på vintern</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
           <label class="toggle"><span>Räkna med effektavgift</span><input type="checkbox" role="switch" id="effekt" name="effekt" aria-controls="effekt-field"></label>
           <div class="field effekt-field" id="effekt-field" hidden>
             <label class="label" for="effekt-bolag">Elnätsbolag</label>
@@ -424,6 +424,8 @@
             <label><input type="radio" name="winter-level" value="cold"><span>Kall<small>runt −10 °C</small></span></label>
             <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>runt −20 °C</small></span></label>
           </div>
+          <button type="button" class="winter-here" id="winter-here" aria-pressed="false"><span>Använd temperaturen där jag är</span><small></small></button>
+          <small class="hint" id="winter-here-status" role="status"></small>
           <small class="hint" id="winter-note"></small>
         </div>
         </div>
@@ -463,6 +465,21 @@
 
       <p class="summary car-only" id="summary"></p>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <article class="card" id="chart-card">
+        <div class="card-head">
+          <h2>Elpriset idag och imorgon</h2>
+        </div>
+        <div class="pgraf" id="chart"></div>
+        <p class="summary chart-best" id="chart-best" hidden></p>
+        <p class="hint" id="chart-note"></p>
+        <p class="hint price-stamp" id="price-stamp"></p>
+        <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
+        <div class="stats3">
+          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
+          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
+          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
+        </div>
+      </article>
       <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
         <h2 id="effekt-title" tabindex="-1">Effektavgift</h2>
         <div class="two-cols effekt-cols" id="effekt-cols">
@@ -495,21 +512,6 @@
           <p class="two-act"><button type="button" class="link-btn" id="two-change">Byt bil</button> <button type="button" class="link-btn" id="two-remove">Ta bort</button></p>
         </article>
       </div>
-      <article class="card" id="chart-card">
-        <div class="card-head">
-          <h2>Elpriset idag och imorgon</h2>
-        </div>
-        <div class="pgraf" id="chart"></div>
-        <p class="summary chart-best" id="chart-best" hidden></p>
-        <p class="hint" id="chart-note"></p>
-        <p class="hint price-stamp" id="price-stamp"></p>
-        <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
-        <div class="stats3">
-          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
-          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
-          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
-        </div>
-      </article>
 
       <div class="share car-only" id="share">
         <button type="button" class="share-btn share-main" id="share-native" aria-expanded="false" aria-controls="share-more"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 14.5V2.8M8.2 6.4 12 2.6l3.8 3.8M8.5 9.8H7a2 2 0 0 0-2 2v7.4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.4a2 2 0 0 0-2-2h-1.5"/></svg>Dela resultatet</button>
@@ -640,10 +642,10 @@
       <p class="footer-copy">© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
     </div>
   </footer>
-  <script src="cars.js?v=e58d477b"></script>
+  <script src="cars.js?v=93a2f4cf"></script>
   <script src="bilsok.js?v=b0d135cc"></script>
   <script src="prisgraf.js?v=096ed5e3"></script>
-  <script src="app.js?v=2bf22568"></script>
+  <script src="app.js?v=ca33d7da"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=68a1d12e"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladda.nu/#webbplats","name":"Elladda.nu","alternateName":["Elladda","elladda.nu","Elladd"],"url":"https://www.elladda.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladda.nu/#org"}},{"@type":"Organization","@id":"https://www.elladda.nu/#org","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vilken tid på dygnet är det billigast att ladda?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladda.nu även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning."}}]}]}</script>

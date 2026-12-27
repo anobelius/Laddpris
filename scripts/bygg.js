@@ -637,7 +637,7 @@ function calculator(area) {
           <small class="hint" id="fees-hint">Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Lägg ihop dina egna belopp från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
         </div>
         <div class="toggles">
-          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, 13–18 % med vinterläget</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, upp till 18 % på vintern</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
           <label class="toggle"><span>Räkna med effektavgift</span><input type="checkbox" role="switch" id="effekt" name="effekt" aria-controls="effekt-field"></label>
           <div class="field effekt-field" id="effekt-field" hidden>
             <label class="label" for="effekt-bolag">Elnätsbolag</label>
@@ -654,6 +654,8 @@ function calculator(area) {
             <label><input type="radio" name="winter-level" value="cold"><span>Kall<small>runt −10 °C</small></span></label>
             <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>runt −20 °C</small></span></label>
           </div>
+          <button type="button" class="winter-here" id="winter-here" aria-pressed="false"><span>Använd temperaturen där jag är</span><small></small></button>
+          <small class="hint" id="winter-here-status" role="status"></small>
           <small class="hint" id="winter-note"></small>
         </div>
         </div>
@@ -693,6 +695,21 @@ function calculator(area) {
 
       <p class="summary car-only" id="summary"></p>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <article class="card" id="chart-card">
+        <div class="card-head">
+          <h2>Elpriset idag och imorgon</h2>
+        </div>
+        <div class="pgraf" id="chart"></div>
+        <p class="summary chart-best" id="chart-best" hidden></p>
+        <p class="hint" id="chart-note"></p>
+        <p class="hint price-stamp" id="price-stamp"></p>
+        <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
+        <div class="stats3">
+          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
+          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
+          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
+        </div>
+      </article>
       <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
         <h2 id="effekt-title" tabindex="-1">Effektavgift</h2>
         <div class="two-cols effekt-cols" id="effekt-cols">
@@ -725,21 +742,6 @@ function calculator(area) {
           <p class="two-act"><button type="button" class="link-btn" id="two-change">Byt bil</button> <button type="button" class="link-btn" id="two-remove">Ta bort</button></p>
         </article>
       </div>
-      <article class="card" id="chart-card">
-        <div class="card-head">
-          <h2>Elpriset idag och imorgon</h2>
-        </div>
-        <div class="pgraf" id="chart"></div>
-        <p class="summary chart-best" id="chart-best" hidden></p>
-        <p class="hint" id="chart-note"></p>
-        <p class="hint price-stamp" id="price-stamp"></p>
-        <h3 class="stats-sub" id="stats-title">Dagens elpris</h3>
-        <div class="stats3">
-          <div><span>Lägst</span><strong id="today-min">–</strong><small id="today-min-t"></small></div>
-          <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
-          <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
-        </div>
-      </article>
 
       <div class="share car-only" id="share">
         <button type="button" class="share-btn share-main" id="share-native" aria-expanded="false" aria-controls="share-more"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M12 14.5V2.8M8.2 6.4 12 2.6l3.8 3.8M8.5 9.8H7a2 2 0 0 0-2 2v7.4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7.4a2 2 0 0 0-2-2h-1.5"/></svg>Dela resultatet</button>
@@ -2358,6 +2360,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server och tar inte emot några uppgifter om dig.</p>
     <p>Kartan över elområdena bygger på fri kartdata från <a href="https://www.naturalearthdata.com" rel="noopener" target="_blank">Natural Earth</a>, med gränserna för elområdena från <a href="https://github.com/EnergieID/entsoe-py" rel="noopener" target="_blank">entsoe-py</a> (MIT-licens).</p>
     <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från OpenFreeMap (kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap och ligger sparade på ${NAME}, så om du väljer att visa din position räknas avstånden ut i din webbläsare – positionen skickas inte till ${NAME} eller någon annan. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim).</p>
+    <p>I kalkylatorn kan du räkna med temperaturen där du är. Trycker du på den knappen skickas din position, avrundad till ungefär en kilometer, till SMHI för att hämta temperaturen. Positionen sparas inte, bara temperaturen, i din webbläsare. Har du redan tillåtit platsåtkomst uppdateras en äldre temperatur när du öppnar kalkylatorn igen. Väderdata: SMHI (CC BY 4.0).</p>
 
     <h2 id="kontakt">Kontakt</h2>
     <p>Har du frågor, hittat ett fel eller saknar en bil? Mejla <a href="mailto:info@elladda.nu">info@elladda.nu</a>.</p>
@@ -2386,7 +2389,7 @@ const FAQ_KARTA = [
   ["Vad är skillnaden mellan snabbladdare och vanlig laddare?",
     "Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund."],
   ["Sparar Elladda.nu min position?",
-    "Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare, så din position skickas inte till Elladda.nu eller någon annan."]
+    "Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare. Väljer du att räkna med temperaturen där du är skickas en avrundad position till SMHI, men den sparas inte."]
 ];
 
 written.push(page({

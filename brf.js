@@ -81,7 +81,7 @@
       list.appendChild(li);
     });
     $("brf-note").textContent = mil + " mil/månad med " + car.brand + " " + car.model + " ≈ " +
-      Math.round(kwh) + " kWh inklusive laddförluster" + (w ? " och " + w.name + " vinter, som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : ".") +
+      Math.round(kwh) + " kWh inklusive laddförluster" + (w ? " och " + w.text + ", som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : ".") +
       " Laddförlusterna räknas som vid vanlig laddning (AC, ca " + Math.round((1 - (w ? w.loss : LOSS)) * 100) + " %).";
   }
   sel.addEventListener("change", render);

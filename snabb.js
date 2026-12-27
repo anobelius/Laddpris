@@ -97,7 +97,7 @@
       list.appendChild(li);
     });
 
-    var winterTxt = w ? " Månadsbeloppen räknas med " + w.name + " vinter, som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : "";
+    var winterTxt = w ? " Månadsbeloppen räknas med " + w.text + ", som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : "";
     if (!car.dc) {
       $("sn-note").textContent = car.brand + " " + car.model + " kan inte snabbladda med likström (CCS eller CHAdeMO), så ett abonnemang för snabbladdning ger ingenting. På resan laddar den på vanliga publika stolpar med växelström." + winterTxt;
       return;

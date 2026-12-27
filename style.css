@@ -950,7 +950,8 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .results.no-car .car-only { display: none; }
 
 /* Kalkylatorn: två elbilar bredvid varandra. Raderna ligger i linje även när namnen är olika långa. */
-.two-add { width: 100%; margin: 16px 0 0; background: var(--brand-soft); border-color: transparent !important; }
+.two-add { width: 100%; margin: 0; background: var(--brand-soft); border-color: transparent !important; }
+#two + .share { margin-top: 16px; }
 #two-title:focus { outline: none; }
 .two-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; column-gap: 20px; }
 .two-cols:empty { display: none; }
@@ -1228,6 +1229,11 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .contract-seg { --n: 3; }
 .winter-seg { --n: 3; }
 .winter-field { margin-top: 12px; }
+.winter-here { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 10px 14px; border: 1.5px solid transparent; border-radius: 14px; background: var(--fill); color: var(--text); font: inherit; font-weight: 600; text-align: center; cursor: pointer; }
+.winter-here small { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; }
+.winter-here small:empty, #winter-here-status:empty { display: none; }
+.winter-here[aria-pressed="true"] { border-color: var(--brand); }
+.winter-here:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .effekt-field { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
 .effekt-field .input-unit { margin-top: 8px; }
 .effekt-cols h3 { margin: 0 0 4px; color: var(--muted); font-size: .95rem; font-weight: 600; }

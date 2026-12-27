@@ -149,7 +149,7 @@
       out.append("Med de här priserna kostar elbilen ungefär ", b, " mer i drivmedel än bensinbilen.");
     }
     if (!car.dc) out.append(" " + car.brand + " " + car.model + " kan inte snabbladda med likström, så allt räknas som hemmaladdning. Laddar du på publika stolpar kan du skriva deras pris som elpris.");
-    if (w) out.append(" Elbilen räknas med " + w.name + " vinter per mil och månad, som du valt på startsidan. Årsbeloppen är utan vinterpåslag.");
+    if (w) out.append(" Elbilen räknas med " + w.text + " per mil och månad, som du valt på startsidan. Årsbeloppen är utan vinterpåslag.");
     if (noLoss) out.append(" Laddförluster är inte medräknade, som du valt på startsidan.");
   }
   sel.addEventListener("change", render);
