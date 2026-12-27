@@ -331,6 +331,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         if (mq.addEventListener) mq.addEventListener("change", fold);
       });
       // Loggan "laddar": hover/fokus på dator, tryck på mobil. Pågår den redan får den spela klart.
+      // Trycker man på en annan sida än startsidan hinner den inte spelas innan sidan byts: då spelas den på startsidan.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
       function zap(a) {
         if (still || !a || a.classList.contains("zap")) return;
@@ -343,13 +344,21 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) zap(a);
       });
       document.addEventListener("focusin", function (e) { var a = logo(e); if (a && a.matches(":focus-visible")) zap(a); });
-      document.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") zap(logo(e)); });
+      function same(a) { return a.pathname.replace(/index([.]html)?$/, "") === location.pathname.replace(/index([.]html)?$/, ""); }
+      document.addEventListener("pointerdown", function (e) { var a = logo(e); if (a && e.pointerType !== "mouse" && same(a)) zap(a); });
       document.addEventListener("click", function (e) {
         var a = logo(e);
         if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
-        var here = a.pathname.replace(/index([.]html)?$/, "") === location.pathname.replace(/index([.]html)?$/, "");
-        if (here) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); }
+        if (same(a)) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); }
+        else try { sessionStorage.setItem("elladda-logga", Date.now()); } catch (err) { /* ok */ }
       });
+      try {
+        var tryck = +sessionStorage.getItem("elladda-logga");
+        sessionStorage.removeItem("elladda-logga");
+        if (tryck && Date.now() - tryck < 15000) {
+          addEventListener("pageshow", function () { setTimeout(function () { zap(document.querySelector(".logo")); }, 100); }, { once: true });
+        }
+      } catch (err) { /* ok */ }
     })();
   </script>
   <link rel="stylesheet" href="${p}${ver("style.css")}">${css}
