@@ -4,9 +4,14 @@ import Foundation
 enum Outlook {
     static func text(_ prices: Prices, now: Date, hourly: Bool) -> String? {
         guard let here = prices.slot(at: now) else { return nil }
-        let this = now.floored(to: 3600)
-        let ahead = Dictionary(grouping: prices.slots.filter { $0.start >= this.addingTimeInterval(3600) }) { $0.start.floored(to: 3600) }
-            .map { (start: $0.key, ore: $0.value.map(\.ore).reduce(0, +) / Double($0.value.count)) }.sorted { $0.start < $1.start }
+        let next = now.floored(to: 3600).addingTimeInterval(3600)
+        // Snittet för varje kommande timme.
+        let groups: [Date: [Slot]] = Dictionary(grouping: prices.slots.filter { $0.start >= next }, by: { $0.start.floored(to: 3600) })
+        var ahead: [(start: Date, ore: Double)] = []
+        for start in groups.keys.sorted() {
+            let ore: [Double] = groups[start]!.map(\.ore)
+            ahead.append((start: start, ore: ore.reduce(0, +) / Double(ore.count)))
+        }
         guard let low = ahead.min(by: { $0.ore < $1.ore }), let high = ahead.max(by: { $0.ore < $1.ore }) else { return nil }
         let drop = here.ore - low.ore, rise = high.ore - here.ore
         if here.ore < 5 { return "Elpriset är nära noll just nu." }
