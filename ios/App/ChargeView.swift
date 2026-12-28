@@ -131,11 +131,11 @@ struct ChargeView: View {
                 }
             } }
             }
+            SavedCard(now: now)
             let hourly = model.settings.contract == .hour
             ChartCard(slots: prices.slots, now: now, best: active != nil ? active.flatMap { during($0, prices) } : hourly ? best.map { $0.start...$0.end } : nil,
                       span: hourly && active == nil ? span.map { $0.start...$0.end } : nil,
                       note: active != nil ? "Med moms, utan nätavgift och skatt. Din laddning är grön." : chartNote(c, prices, now, best, span))
-            SavedCard(now: now)
             if model.settings.powerFee { feeCard(c, prices, now, best) }
             if model.settings.monthly { monthCard(c, prices, now).id("manad") }
         }

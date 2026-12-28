@@ -111,7 +111,7 @@ struct StartRow: View {
             if later == nil {
                 Button { go(nil) } label: { label("Jag laddar nu") }.buttonStyle(.borderedProminent).foregroundStyle(Color(.systemBackground))
             } else {
-                Button { ask = true } label: { label("Följ laddningen") }.buttonStyle(.bordered)
+                Button { ask = true } label: { label("Följ laddningen") }.buttonStyle(QuietButton())
             }
         }
         .buttonBorderShape(.capsule).font(.headline)
@@ -131,6 +131,14 @@ struct StartRow: View {
         if let new = ChargeSession(charge: charge, settings: s, area: area, start: start ?? now, slots: prices.slots, flat: flat) {
             withAnimation(.snappy) { model.charging.start(new, now: now) }
         }
+    }
+}
+
+/// Knappen som inte är viktigast: samma ljusa grå som plusknappen, med svart text.
+private struct QuietButton: ButtonStyle {
+    func makeBody(configuration c: Configuration) -> some View {
+        c.label.font(.headline).foregroundStyle(Color.brand).padding(.vertical, 7).padding(.horizontal, 12)
+            .background(Color(.tertiarySystemFill), in: .capsule).contentShape(.capsule).opacity(c.isPressed ? 0.6 : 1)
     }
 }
 
@@ -177,7 +185,7 @@ struct ChargingCard: View {
             Button { if done { withAnimation(.snappy) { model.charging.dismiss() } } else { ask = true } } label: {
                 Text(done ? "Okej" : "Avsluta").frame(maxWidth: .infinity, minHeight: 30)
             }
-            .buttonStyle(.bordered).buttonBorderShape(.capsule).font(.headline)
+            .buttonStyle(QuietButton())
         }
     }
 }
