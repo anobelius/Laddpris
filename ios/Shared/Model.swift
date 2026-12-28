@@ -147,6 +147,8 @@ struct Settings: Codable, Equatable {
 
     var area: Area?
     var car: String?
+    /// Sparade bilar i den ordning de lades till. car är den som är vald.
+    var garage: [String] = []
     var box: Double = 11
     /// Nätavgift, energiskatt och påslag i öre/kWh.
     var fees: Double = 80
@@ -178,7 +180,28 @@ struct Settings: Codable, Equatable {
     var fuse: Double?
 
     var kw: Double { ownPower ? min(400, max(0.5, ownKw)) : box }
-    var chosenCar: Car? { car == Car.customID ? .custom(kwh: min(250, max(5, battery))) : Car.find(car) }
+    static let maxCars = 3
+    /// En ensam bil behöver inte ligga i garage.
+    var myCars: [String] { car.map { garage.contains($0) ? garage : [$0] } ?? [] }
+    func find(_ id: String?) -> Car? { id == Car.customID ? .custom(kwh: min(250, max(5, battery))) : Car.find(id) }
+    /// Byter till en sparad bil, eller ersätter den valda med en ny.
+    mutating func choose(_ id: String) {
+        garage = myCars
+        if !garage.contains(id) {
+            if let i = garage.firstIndex(where: { $0 == car }) { garage[i] = id } else { garage = [id] }
+        }
+        car = id
+    }
+    mutating func add(_ id: String) {
+        garage = myCars
+        if !garage.contains(id), garage.count < Self.maxCars { garage.append(id) }
+        if garage.contains(id) { car = id }
+    }
+    mutating func removeCar() {
+        garage = myCars.filter { $0 != car }
+        car = garage.first
+    }
+    var chosenCar: Car? { find(car) }
 
     static var store: UserDefaults { UserDefaults(suiteName: group) ?? .standard }
     static func load() -> Settings {
@@ -196,7 +219,7 @@ extension Settings {
         func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) { if let v = try? c.decode(T.self, forKey: key) { value = v } }
         area = try? c.decode(Area.self, forKey: .area)
         car = try? c.decode(String.self, forKey: .car)
-        read(.box, &box); read(.fees, &fees); read(.losses, &losses); read(.winter, &winter); read(.mil, &mil); read(.monthly, &monthly); read(.from, &from); read(.to, &to)
+        read(.box, &box); read(.garage, &garage); read(.fees, &fees); read(.losses, &losses); read(.winter, &winter); read(.mil, &mil); read(.monthly, &monthly); read(.from, &from); read(.to, &to)
         read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.powerFee, &powerFee)
         fixedPrice = try? c.decode(Double.self, forKey: .fixedPrice)
         tempTime = try? c.decode(Date.self, forKey: .tempTime)

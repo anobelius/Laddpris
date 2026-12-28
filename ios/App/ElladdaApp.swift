@@ -52,7 +52,8 @@ final class AppModel {
         // Skärmbilderna i GitHub Actions startas med t.ex. -flik elpris -bil volvo-ex30-extended-range.
         let args = UserDefaults.standard
         if let t = args.string(forKey: "flik").flatMap(Tab.init) { tab = t }
-        if let c = args.string(forKey: "bil") { s.car = c; s.area = .SE3 }
+        if let c = args.string(forKey: "bil") { s.car = c; s.garage = []; s.area = .SE3 }
+        if let c = args.string(forKey: "bil2") { s.add(c) }
         if let n = args.string(forKey: "natbolag") { s.powerFee = true; s.network = n }
         if let a = args.string(forKey: "avtal").flatMap(Contract.init) { s.contract = a; s.fixedPrice = 90 }
         if args.bool(forKey: "temp") { s.winter = Winter(temperature: 0) }

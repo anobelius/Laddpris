@@ -89,14 +89,7 @@ struct SettingsView: View {
                          + "I kyla drar bilen mer, och mer av elen går förlorad i laddningen.")
                 }
                 .id("vinter")
-                Section {
-                    Link("Elladda.nu", destination: URL(string: "https://www.elladda.nu/")!)
-                    Link("Kontakt", destination: URL(string: "https://www.elladda.nu/om#kontakt")!)
-                    Link("Integritet", destination: URL(string: "https://www.elladda.nu/om#integritet")!)
-                    Link("Elpriser från Elpriset just nu.se", destination: URL(string: "https://www.elprisetjustnu.se")!)
-                    Link("Väderdata från SMHI, CC BY 4.0", destination: URL(string: "https://www.smhi.se/")!)
-                    Link("Laddstationer © OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
-                } header: { Text("Om appen") } footer: { Text("Beloppen är uppskattningar.") }
+                Section { NavigationLink("Om appen") { AboutView() } }
             }
             #if DEBUG
             .task { if UserDefaults.standard.bool(forKey: "ner") { try? await Task.sleep(for: .seconds(1)); scroll.scrollTo("vinter", anchor: .center) } }
@@ -111,6 +104,25 @@ struct SettingsView: View {
             }
             .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Klar") { editing = nil } } }
         }
+    }
+}
+
+/// Länkar och källor, på en egen sida så att inställningarna blir kortare.
+private struct AboutView: View {
+    var body: some View {
+        List {
+            Section {
+                Link("Elladda.nu", destination: URL(string: "https://www.elladda.nu/")!)
+                Link("Kontakt", destination: URL(string: "https://www.elladda.nu/om#kontakt")!)
+                Link("Integritet", destination: URL(string: "https://www.elladda.nu/om#integritet")!)
+            } footer: { Text("Beloppen i appen är uppskattningar.") }
+            Section("Källor") {
+                Link("Elpriser från Elpriset just nu.se", destination: URL(string: "https://www.elprisetjustnu.se")!)
+                Link("Väderdata från SMHI, CC BY 4.0", destination: URL(string: "https://www.smhi.se/")!)
+                Link("Laddstationer © OpenStreetMap contributors", destination: URL(string: "https://www.openstreetmap.org/copyright")!)
+            }
+        }
+        .navigationTitle("Om appen").navigationBarTitleDisplayMode(.inline)
     }
 }
 

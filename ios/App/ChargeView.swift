@@ -3,7 +3,8 @@ import SwiftUI
 /// Första fliken: när och till vilket pris det är billigast att ladda din bil.
 struct ChargeView: View {
     @Environment(AppModel.self) private var model
-    @State private var choosingCar = false
+    @State private var sheet: CarSheet?
+    private enum CarSheet: Identifiable { case change, add; var id: Self { self } }
 
     var body: some View {
         @Bindable var model = model
@@ -30,33 +31,71 @@ struct ChargeView: View {
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Ladda billigast")
             .refreshable { await model.refresh() }
-            .sheet(isPresented: $choosingCar) {
+            .sheet(item: $sheet) { kind in
                 NavigationStack {
-                    CarList { model.settings.car = $0.id; choosingCar = false }
-                        .navigationTitle("Välj bil").navigationBarTitleDisplayMode(.inline)
-                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Stäng") { choosingCar = false } } }
+                    CarList {
+                        if kind == .add { model.settings.add($0.id) } else { model.settings.choose($0.id) }
+                        sheet = nil
+                    }
+                    .navigationTitle(kind == .add ? "Lägg till en bil" : "Välj bil").navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) { Button("Stäng") { sheet = nil } }
+                        if kind == .change, model.settings.myCars.count > 1 {
+                            ToolbarItem(placement: .destructiveAction) { Button("Ta bort bilen", role: .destructive) { sheet = nil; model.settings.removeCar() } }
+                        }
+                    }
                 }
             }
         }
     }
 
     private var carCard: some View {
-        Button { choosingCar = true } label: {
-            Card(vertical: 14) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(model.car?.name ?? "Välj din elbil").font(.headline)
-                        Text(model.car.map { "\(Fmt.num($0.kwh)) kWh" + ($0.detail().isEmpty ? "" : " · " + $0.detail()) } ?? "Så räknar vi ut vad laddningen kostar.")
-                            .font(.subheadline).foregroundStyle(.secondary)
+        let cars = model.settings.myCars
+        return Card(vertical: 14) {
+            if cars.count > 1 { carPicker(cars) }
+            HStack(spacing: 12) {
+                Button { sheet = .change } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(model.car?.name ?? "Välj din elbil").font(.headline)
+                            Text(model.car.map { "\(Fmt.num($0.kwh)) kWh" + ($0.detail().isEmpty ? "" : " · " + $0.detail()) } ?? "Så räknar vi ut vad laddningen kostar.")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        .multilineTextAlignment(.leading)
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.up.chevron.down").foregroundStyle(.tertiary).accessibilityHidden(true)
                     }
-                    .multilineTextAlignment(.leading)
-                    Spacer()
-                    Image(systemName: "chevron.up.chevron.down").foregroundStyle(.tertiary).accessibilityHidden(true)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Välj en annan bil")
+                if !cars.isEmpty, cars.count < Settings.maxCars {
+                    Button { sheet = .add } label: {
+                        Image(systemName: "plus").font(.headline).frame(width: 44, height: 44).background(Color(.tertiarySystemFill), in: .circle)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Lägg till en bil")
                 }
             }
         }
-        .buttonStyle(.plain)
-        .accessibilityHint("Välj en annan bil")
+    }
+
+    /// Byt mellan sparade bilar med ett tryck.
+    private func carPicker(_ cars: [String]) -> some View {
+        HStack(spacing: 8) {
+            ForEach(cars, id: \.self) { id in
+                let on = id == model.settings.car, name = model.settings.find(id)?.name ?? "Okänd bil"
+                Button { model.settings.choose(id) } label: {
+                    Text(name).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.75).multilineTextAlignment(.center)
+                        .padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 48)
+                        .foregroundStyle(on ? Color.white : .primary)
+                        .background(on ? Color.choice : Color(.tertiarySystemFill), in: .rect(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .sensoryFeedback(.selection, trigger: model.settings.car)
     }
 
     @ViewBuilder private func result(_ car: Car, _ prices: Prices, now: Date) -> some View {

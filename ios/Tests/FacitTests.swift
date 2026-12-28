@@ -170,6 +170,20 @@ final class FacitTests: XCTestCase {
         XCTAssertTrue(Winter(rawValue: "txx") == nil)
     }
 
+    /// Flera sparade bilar: ordningen ska vara densamma när man byter.
+    func testFleraBilar() {
+        var s = Settings()
+        s.car = "a" // vald i en äldre version, utan garage
+        XCTAssertEqual(s.myCars, ["a"])
+        s.add("b"); XCTAssertEqual(s.myCars, ["a", "b"]); XCTAssertEqual(s.car, "b")
+        s.choose("a"); XCTAssertEqual(s.myCars, ["a", "b"]); XCTAssertEqual(s.car, "a")
+        s.choose("c"); XCTAssertEqual(s.myCars, ["c", "b"]); XCTAssertEqual(s.car, "c")
+        s.add("d"); s.add("e"); XCTAssertEqual(s.myCars, ["c", "b", "d"]); XCTAssertEqual(s.car, "d")
+        s.removeCar(); XCTAssertEqual(s.myCars, ["c", "b"]); XCTAssertEqual(s.car, "c")
+        s.removeCar(); s.removeCar(); XCTAssertEqual(s.myCars, []); XCTAssertNil(s.car)
+        s.choose("f"); XCTAssertEqual(s.myCars, ["f"])
+    }
+
     /// Val som sparades av version 1.0 (16), ska fortfarande gå att läsa.
     func testAldreInstallningar() throws {
         let old = #"{"area":"SE4","car":"volvo-ex30-extended-range","box":7.4,"fees":65,"winter":"cold","from":30,"to":90}"#

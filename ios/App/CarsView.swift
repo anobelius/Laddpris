@@ -32,7 +32,8 @@ struct CarList: View {
         let hits = query.isEmpty ? [] : Car.search(query, in: Car.all)
         List {
             if query.isEmpty {
-                if let car = model.car { Section("Din bil") { row(car, full: true) } }
+                let mine = model.settings.myCars.compactMap { model.settings.find($0) }
+                if !mine.isEmpty { Section(mine.count > 1 ? "Dina bilar" : "Din bil") { ForEach(mine) { row($0, full: true) } } }
                 Section { other } footer: { Text("Om din bil saknas, eller om du vill ange batteriets storlek själv.") }
                 Section("Populära") { ForEach(Car.all.filter { $0.popular == true }) { row($0, full: true) } }
                 ForEach(Self.brands, id: \.0) { brand, cars in
@@ -121,12 +122,15 @@ struct CarView: View {
             }
             Section {
                 Button {
-                    model.settings.car = car.id
+                    model.settings.choose(car.id)
                     model.tab = .charge
                 } label: {
-                    Text(mine ? "Det här är din bil" : "Välj den här bilen").font(.headline).frame(maxWidth: .infinity)
+                    Text(mine ? "Det här är din valda bil" : s.myCars.contains(car.id) ? "Byt till den här bilen" : "Välj den här bilen").font(.headline).frame(maxWidth: .infinity)
                 }
                 .disabled(mine)
+                if !s.myCars.isEmpty, s.myCars.count < Settings.maxCars, !s.myCars.contains(car.id) {
+                    Button { model.settings.add(car.id); model.tab = .charge } label: { Text("Lägg till som en bil till").frame(maxWidth: .infinity) }
+                }
             }
         }
         .navigationBarTitleDisplayMode(.inline)
