@@ -128,7 +128,7 @@ struct RootView: View {
 private struct BatteryGallery: View {
     private let cases: [(Double, Double)] = [(0, 100), (1, 6), (5, 20), (10, 80), (15, 45), (20, 25), (40, 60), (50, 90), (70, 100), (80, 85), (95, 100)]
     var body: some View {
-        VStack(spacing: 3) { ForEach(cases, id: \.0) { a, b in BatteryRange(from: .constant(a), to: .constant(b)) } }
+        VStack(spacing: 3) { ForEach(cases, id: \.0) { a, b in BatteryRange(from: .constant(a), to: .constant(b), live: .constant(nil)) } }
             .padding(.horizontal, 32).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(.secondarySystemGroupedBackground))
     }
 }

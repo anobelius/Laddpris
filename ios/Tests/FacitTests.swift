@@ -13,7 +13,7 @@ final class FacitTests: XCTestCase {
             let tid: String; let kostnad: String?; let perMil: Double; let rackvidd: String
         }
         struct Extra: Decodable {
-            let mil: Double; let serie: Int; let now: Double; let bil: String; let batteri, box: Double; let egen: Bool; let fees: Double; let vinter: Winter
+            let forluster: Bool; let mil: Double; let serie: Int; let now: Double; let bil: String; let batteri, box: Double; let egen: Bool; let fees: Double; let vinter: Winter
             let from, to: Double; let avtal: Contract; let fast: Double; let bolag: String; let sakring: Double?; let egenAvgift, power, energy: Double
             let best: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
         }
@@ -34,7 +34,7 @@ final class FacitTests: XCTestCase {
             let serie = facit.serier[f.serie], now = date(f.now), id = "\(i) \(f.bil) \(f.bolag) \(serie.today)"
             let slots = zip(serie.start, serie.spot).map { Slot(start: date($0), end: date($0 + 9e5), spot: $1) }
             var s = Settings()
-            s.area = .SE3; s.car = f.bil; s.battery = f.batteri; s.fees = f.fees; s.winter = f.vinter; s.from = f.from; s.to = f.to
+            s.area = .SE3; s.car = f.bil; s.battery = f.batteri; s.fees = f.fees; s.losses = f.forluster; s.winter = f.vinter; s.from = f.from; s.to = f.to
             if f.egen { s.ownPower = true; s.ownKw = f.box } else { s.box = f.box }
             s.contract = f.avtal; s.fixedPrice = f.fast; s.powerFee = true; s.network = f.bolag; s.ownFee = f.egenAvgift; s.fuse = f.sakring; s.mil = f.mil
             // Valen ska överleva att sparas och läsas igen.
@@ -178,6 +178,7 @@ final class FacitTests: XCTestCase {
         XCTAssertEqual(s.box, 7.4)
         XCTAssertEqual(s.winter, .cold)
         XCTAssertEqual(s.mil, 125)
+        XCTAssertTrue(s.losses)
         XCTAssertEqual(s.contract, .hour)
         XCTAssertEqual(s.ownPower, false)
     }

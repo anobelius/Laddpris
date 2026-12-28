@@ -4,7 +4,6 @@ import SwiftUI
 struct ChargeView: View {
     @Environment(AppModel.self) private var model
     @State private var choosingCar = false
-    @State private var selected: Date?
 
     var body: some View {
         @Bindable var model = model
@@ -72,7 +71,7 @@ struct ChargeView: View {
                 if let best {
                     let when = span.map { Fmt.span($0, now: now) } ?? Fmt.run(best, now: now)
                     Text(when == "nu" ? "Billigast att ladda nu" : "Billigast " + when.replacingOccurrences(of: "kl. ", with: "kl.\u{a0}"))
-                        .font(.title3.weight(.semibold)).foregroundStyle(Color.cheap)
+                        .font(.title3.weight(.semibold)).foregroundStyle(Color.cheapText)
                         .fixedSize(horizontal: false, vertical: true)
                     bigCost(best.cost, perMil: best.cost / c.energy * c.gridPerMil)
                     Rows(rows: rows(c, best, span, nowRun, now))
@@ -84,26 +83,10 @@ struct ChargeView: View {
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             } }
-            Card {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Elpris").font(.headline)
-                    Spacer()
-                    Text("öre/kWh").font(.subheadline).foregroundStyle(.secondary)
-                }
-                PriceChart(slots: prices.slots, now: now, marked: model.settings.contract != .hour ? nil : span.map { $0.start...$0.end } ?? best.map { $0.start...$0.end }, selected: $selected)
-                    .frame(height: 130)
-                Text(chartNote(c, prices, now, best, span)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            }
-            Card {
-                Text("Batteri").font(.headline)
-                BatteryRange(from: $model.settings.from, to: $model.settings.to)
-                HStack {
-                    Text("Laddar \(Fmt.num(car.kwh * (model.settings.to - model.settings.from) / 100, 0)) kWh")
-                    Spacer()
-                    Text("ca " + Fmt.duration(c.hours))
-                }
-                .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
-            }
+            let hourly = model.settings.contract == .hour
+            ChartCard(slots: prices.slots, now: now, best: hourly ? best.map { $0.start...$0.end } : nil, span: hourly ? span.map { $0.start...$0.end } : nil,
+                      note: chartNote(c, prices, now, best, span))
+            BatteryCard(kwh: car.kwh, hours: c.hours / max(1, model.settings.to - model.settings.from), from: $model.settings.from, to: $model.settings.to)
             if model.settings.powerFee { feeCard(c, prices, now, best) }
             monthCard(c, prices, now).id("manad")
         }
@@ -162,7 +145,7 @@ struct ChargeView: View {
             Card {
                 Text("Per månad").font(.headline)
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("ca \(Fmt.num(kwh * price, 0))\u{a0}kr").font(.system(.title, design: .rounded).bold()).monospacedDigit()
+                    Text("ca \(Fmt.num(kwh * price, 0))\u{a0}kr").font(.system(size: 42, weight: .bold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                     Text("för \(Fmt.num(s.mil, 0)) mil").font(.subheadline).foregroundStyle(.secondary)
                 }
                 Text(monthText(s, kwh, c)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -215,7 +198,7 @@ struct ChargeView: View {
     private func feeColumn(_ title: String, _ kr: Double) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.caption).foregroundStyle(.secondary)
-            Text((kr >= 0.5 ? "+" : "") + Fmt.num(kr, 0) + "\u{a0}kr").font(.title2.weight(.semibold)).monospacedDigit()
+            Text((kr >= 0.5 ? "+" : "") + Fmt.num(kr, 0) + "\u{a0}kr").font(.system(size: 32, weight: .bold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             Text("per månad").font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
@@ -238,7 +221,7 @@ struct ChargeView: View {
     private func chartNote(_ c: Charge, _ prices: Prices, _ now: Date, _ best: Run?, _ span: Span?) -> String {
         var t = "Med moms, utan nätavgift och skatt."
         if model.settings.contract != .hour { return t + " Med \(model.settings.contract.name.lowercased()) påverkar det inte din kostnad." }
-        if let span { t += " Laddar du när som helst under den gröna tiden blir det högst \(Fmt.extra(span.extra)) dyrare." }
+        if let span { t += " Laddar du när som helst under den gröna tiden blir det högst \(Fmt.extra(span.extra)) dyrare. Den allra billigaste är starkast grön." }
         else if best != nil { t += " Den billigaste laddtiden är grön." }
         if best != nil, c.fee != nil { t += " Den tar hänsyn till effektavgiften." }
         if best != nil, !prices.hasTomorrow { t += " Nästa dygns priser kommer \(Day.hour(now) < 13 ? "runt kl.\u{a0}13" : "snart")." }
@@ -256,7 +239,7 @@ private struct Rows: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(title).foregroundStyle(.secondary)
                     Spacer(minLength: 12)
-                    Text(value).fontWeight(.semibold).monospacedDigit().multilineTextAlignment(.trailing)
+                    Text(value).font(.system(.body, design: .rounded).weight(.bold)).monospacedDigit().multilineTextAlignment(.trailing)
                 }
                 .font(.subheadline).padding(.vertical, 8)
                 .accessibilityElement(children: .combine)

@@ -36,14 +36,25 @@ struct PriceView: View {
     @ViewBuilder private func content(_ prices: Prices, now: Date) -> some View {
         let next = tomorrow && prices.hasTomorrow
         let slots = prices.slots(on: next ? Day.adding(1, to: now) : now)
+        let pick = selected.flatMap { d in slots.first { $0.start <= d && d < $0.end } }
         VStack(spacing: 14) {
-            if let slot = prices.slot(at: now) {
+            // Siffran följer fingret när man drar i grafen.
+            if let slot = pick ?? prices.slot(at: now) {
+                let level = PriceLevel(slot.ore, in: HourPrice.all(prices.slots(on: slot.start)))
                 Card(vertical: 14) {
-                    Text("Just nu, \(Day.clock(slot.start))–\(Day.clock(slot.end))").font(.subheadline).foregroundStyle(.secondary)
+                    HStack {
+                        Text(pick == nil ? "Just nu, \(Day.clock(slot.start))–\(Day.clock(slot.end))" : slot.title(now: now)).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                        Spacer()
+                        HStack(spacing: 6) {
+                            Circle().fill(level.color).frame(width: 9, height: 9)
+                            Text(level.name).font(.subheadline.weight(.semibold))
+                        }
+                        .padding(.horizontal, 11).padding(.vertical, 6).background(level.color.opacity(0.18), in: .capsule)
+                    }
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(Fmt.num(slot.ore, 0)).font(.system(size: 46, weight: .bold, design: .rounded)).monospacedDigit()
-                            .contentTransition(.numericText(value: slot.ore))
-                        Text("öre/kWh").foregroundStyle(.secondary)
+                        Text(Fmt.num(slot.ore, 0)).font(.system(size: 66, weight: .bold, design: .rounded)).monospacedDigit()
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                        Text("öre/kWh").font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(.secondary)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -53,12 +64,12 @@ struct PriceView: View {
                 if tomorrow && !prices.hasTomorrow {
                     ContentUnavailableView("Inte klart än", systemImage: "clock", description: Text("Morgondagens priser kommer vanligtvis runt kl. 13."))
                 } else {
-                    PriceChart(slots: slots, now: now, marked: nil, selected: $selected).frame(height: 200)
+                    PriceChart(slots: slots, now: now, levels: true, selected: $selected).frame(height: 220)
                     if let low = slots.min(by: { $0.spot < $1.spot }), let high = slots.max(by: { $0.spot < $1.spot }) {
                         HStack(alignment: .top) {
-                            stat("Lägst", low.ore, "kl. " + Day.clock(low.start))
+                            stat("Lägst", low.ore, "kl. " + Day.clock(low.start), .cheapText)
                             stat("Snitt", slots.map(\.ore).reduce(0, +) / Double(slots.count), "hela dygnet")
-                            stat("Högst", high.ore, "kl. " + Day.clock(high.start))
+                            stat("Högst", high.ore, "kl. " + Day.clock(high.start), .dearText)
                         }
                     }
                 }
@@ -67,10 +78,10 @@ struct PriceView: View {
         .onChange(of: tomorrow) { selected = nil }
     }
 
-    private func stat(_ title: String, _ ore: Double, _ note: String) -> some View {
+    private func stat(_ title: String, _ ore: Double, _ note: String, _ color: Color = .primary) -> some View {
         VStack(spacing: 2) {
             Text(title).font(.caption).foregroundStyle(.secondary)
-            Text(Fmt.ore(ore)).font(.headline).monospacedDigit()
+            Text(Fmt.ore(ore)).font(.system(.title2, design: .rounded).bold()).monospacedDigit().foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.6)
             Text(note).font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity).accessibilityElement(children: .combine)

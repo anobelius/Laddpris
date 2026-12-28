@@ -1,8 +1,13 @@
 import SwiftUI
 
 extension Color {
-    /// Knappar, val och flikrad: svart i ljust läge och vitt i mörkt.
+    /// Knappar och flikrad: svart i ljust läge och vitt i mörkt.
     static let brand = Color(UIColor { $0.userInterfaceStyle == .dark ? .white : UIColor(white: 17 / 255, alpha: 1) })
-    /// Grönt betyder alltid den billiga tiden, i text och graf.
-    static let cheap = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 69 / 255, green: 189 / 255, blue: 130 / 255, alpha: 1) : UIColor(red: 26 / 255, green: 132 / 255, blue: 80 / 255, alpha: 1) })
+    /// Samma gröna som Apples reglage: billig tid, batteriet och det som är på.
+    static let cheap = Color(.systemGreen)
+    /// Grön och orange text, mörkare i ljust läge så att den går att läsa.
+    static let cheapText = Color(UIColor { $0.userInterfaceStyle == .dark ? .systemGreen : UIColor(red: 28 / 255, green: 125 / 255, blue: 52 / 255, alpha: 1) })
+    static let dearText = Color(UIColor { $0.userInterfaceStyle == .dark ? .systemOrange : UIColor(red: 176 / 255, green: 80 / 255, blue: 0, alpha: 1) })
+    /// Det man själv har ställt in: elområdet och reglagen i Inställningar.
+    static let choice = Color(red: 0, green: 0.42, blue: 0.95)
 }

@@ -150,6 +150,8 @@ struct Settings: Codable, Equatable {
     var box: Double = 11
     /// Nätavgift, energiskatt och påslag i öre/kWh.
     var fees: Double = 80
+    /// En del av elen blir värme i laddaren och når aldrig batteriet.
+    var losses = true
     var winter: Winter = .off
     /// När temperaturen i winter hämtades.
     var tempTime: Date?
@@ -191,7 +193,7 @@ extension Settings {
         func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) { if let v = try? c.decode(T.self, forKey: key) { value = v } }
         area = try? c.decode(Area.self, forKey: .area)
         car = try? c.decode(String.self, forKey: .car)
-        read(.box, &box); read(.fees, &fees); read(.winter, &winter); read(.mil, &mil); read(.from, &from); read(.to, &to)
+        read(.box, &box); read(.fees, &fees); read(.losses, &losses); read(.winter, &winter); read(.mil, &mil); read(.from, &from); read(.to, &to)
         read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.powerFee, &powerFee)
         fixedPrice = try? c.decode(Double.self, forKey: .fixedPrice)
         tempTime = try? c.decode(Date.self, forKey: .tempTime)
