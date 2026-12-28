@@ -38,7 +38,7 @@
   }
   // "från 2026" eller "2019–2024" för bilar utan årtal i namnet.
   function yearText(c) {
-    return !c.fran ? "" : c.fran > NOW_YEAR ? "väntas " + c.fran : !c.till ? "från " + c.fran : c.till === c.fran ? String(c.fran) : c.fran + "\u2013" + c.till;
+    return !c.fran ? "" : c.fran > NOW_YEAR ? "väntas " + c.fran : !c.till ? window.voltladdOppet("från " + c.fran) : c.till === c.fran ? String(c.fran) : c.fran + "\u2013" + c.till;
   }
   var SEARCH = CARS.map(function (c, i) {
     return {
@@ -46,7 +46,7 @@
       brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
       modelWords: words(c.model).concat(modelAlias(c), words(c.sok || "")),
       all: norm(c.brand + c.model),
-      model: norm(c.model), namn: namn(c), years: years(c)
+      model: norm(c.model), namn: namn(c), years: years(c), senast: window.voltladdSenast(c)
     };
   });
   function suggest(q) {
@@ -65,7 +65,7 @@
         var oj = qo.join("");
         if (!qo.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); }) &&
           s.model.indexOf(oj) !== 0 && s.all.indexOf(oj) !== 0) return;
-        hits.push({ car: s.car, score: 2, i: s.i });
+        hits.push({ car: s.car, score: 2, i: s.i, senast: s.senast });
         return;
       }
       if (qw.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); })) score = 2;
@@ -74,12 +74,11 @@
       if (!score && qj.length >= 3 && s.all.indexOf(qj) !== -1) score = 1;
       if (!score) return;
       if (s.brandWords.some(function (t) { return t.indexOf(qw[0]) === 0; })) score += 2;
-      if (s.car.popular) score += 1;
       // Hela modellnamnet före början av ett annat: "e-C4" ger ë-C4 före EC40.
       var hela = s.namn.indexOf(qj) >= 0;
       if (hela) score += 4;
       var ord = hela || qw.every(function (w) { return tokens.indexOf(w) >= 0; });
-      hits.push({ hela: hela, ord: ord, car: s.car, score: score, i: s.i, start: s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0, inuti: inuti });
+      hits.push({ senast: s.senast, hela: hela, ord: ord, car: s.car, score: score, i: s.i, start: s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0, inuti: inuti });
     });
     // "NIO" ska inte ge Junior: träffar mitt i ett ord visas bara när inget annat passar.
     if (hits.some(function (h) { return !h.inuti; })) hits = hits.filter(function (h) { return !h.inuti; });
@@ -90,7 +89,8 @@
     }
     // "EV 6" ska inte ge EV2 61 kWh: slutar sökningen på en siffra går modellnamnet före.
     if (qw.length > 1 && /^\d/.test(qw[qw.length - 1]) && hits.some(function (h) { return h.start; })) hits = hits.filter(function (h) { return h.start; });
-    hits.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+    // Lika bra träffar: bilar som säljs nu först, den senaste överst.
+    hits.sort(function (a, b) { return b.score - a.score || b.senast - a.senast || !!b.car.popular - !!a.car.popular || a.i - b.i; });
     return hits.map(function (h) { return h.car; });
   }
   // Alla bilar som matchar sökningen, eller null om den är tom. Används av listan på bilar.html.
@@ -197,11 +197,11 @@
         }
         var name = document.createElement("span");
         name.className = "sug-name";
-        name.textContent = window.voltladdName(c);
+        name.textContent = window.voltladdOppet(window.voltladdName(c));
         if (c.drift) name.append(Object.assign(document.createElement("small"), { textContent: c.drift }));
         var kwh = document.createElement("span");
         kwh.className = "sug-kwh";
-        kwh.textContent = (yearText(c) ? yearText(c) + " · " : "") + c.kwh.toLocaleString("sv-SE") + " kWh";
+        kwh.textContent = c.kwh.toLocaleString("sv-SE") + " kWh" + (yearText(c) ? " · " + yearText(c) : "");
         li.append(name, kwh);
         ul.appendChild(li);
       });

@@ -34,17 +34,17 @@ struct Car: Codable, Identifiable, Hashable {
     /// Modellen utan märket, för listor där märket står som rubrik.
     var model: String { name.hasPrefix(brand + " ") ? String(name.dropFirst(brand.count + 1)) : name }
 
-    /// "från 2025", "2021–2024" eller "väntas 2027".
+    /// "från 2025 –", "2021–2024" eller "väntas 2027".
     func years(now: Date = Date()) -> String {
         guard let fran else { return "" }
         if fran > Day.year(now) { return "väntas \(fran)" }
-        guard let till else { return "från \(fran)" }
+        guard let till else { return "från \(fran)\u{a0}–" }
         return till == fran ? "\(fran)" : "\(fran)–\(till)"
     }
 
     /// Det som skiljer versionen från andra med samma namn.
     func detail(now: Date = Date()) -> String {
-        [years(now: now), extra, drift ?? ""].filter { !$0.isEmpty }.joined(separator: " · ")
+        [drift ?? "", extra, years(now: now)].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
     static let all: [Car] = {

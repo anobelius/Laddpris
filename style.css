@@ -242,8 +242,8 @@ input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
 .batt-head p b { color: var(--text); font-weight: 600; }
 .batt { display: flex; align-items: center; gap: 3px; }
 .batt::after { content: ""; flex: none; width: 5px; height: 22px; border-radius: 0 4px 4px 0; background: var(--batt-has); }
-.batt-card { --batt-has: #c7c7cc; --batt-on: #fff; display: grid; gap: 12px; }
-html[data-theme="dark"] .batt-card { --batt-has: #5a5a5e; --batt-on: #0a3d37; }
+.batt-card { --batt-has: #c7c7cc; --batt-ny: #34c759; --batt-on: #000; display: grid; gap: 12px; }
+html[data-theme="dark"] .batt-card { --batt-has: #5a5a5e; --batt-ny: #30d158; }
 .batt-bar {
   position: relative; flex: 1; min-width: 0; height: 68px; border-radius: 18px; overflow: hidden; background: var(--line);
   cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
@@ -252,11 +252,11 @@ html[data-theme="dark"] .batt-card { --batt-has: #5a5a5e; --batt-on: #0a3d37; }
 .batt-bar input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .batt-bar > div { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; overflow: hidden; }
 .batt-has { left: 0; width: var(--a); padding-left: 12px; background: var(--batt-has); }
-.batt-new { left: var(--a); width: calc(var(--b) - var(--a)); gap: 8px; padding: 0 7px; border-radius: 0 14px 14px 0; background: var(--brand); color: var(--batt-on); }
+.batt-new { left: var(--a); width: calc(var(--b) - var(--a)); gap: 8px; padding: 0 7px; border-radius: 0 14px 14px 0; background: var(--batt-ny); color: var(--batt-on); }
 .batt-rest { left: var(--b); right: 0; padding-left: 10px; }
 .batt-bar b { font-size: 1.25rem; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .batt-bar b:empty { display: none; }
-.batt-bar i { flex: none; width: 4px; height: 26px; border-radius: 2px; background: currentColor; opacity: .55; }
+.batt-bar i { flex: none; width: 4px; height: 26px; border-radius: 2px; background: #000; opacity: .35; }
 .batt-new i:last-child { margin-left: auto; }
 .batt-new b + b { margin-left: auto; }
 .batt-new b:not(:empty) + b + i, .batt-new b:not(:empty) + i { margin-left: 0; }

@@ -70,8 +70,10 @@ const carName = carSandbox.window.voltladdName; // carName(c, true) är utan år
 const carFile = (c) => `ladda-${c.id}.html`;
 const TOP_BRANDS = ["Volvo", "Volkswagen", "Kia", "Polestar", "Tesla", "BMW"];
 const OTHER_BRANDS = [...new Set(CARS.map((c) => c.brand))].filter((b) => !TOP_BRANDS.includes(b)).sort((a, b) => a.localeCompare(b, "sv"));
+// Bilar som säljs nu först, den senaste överst.
+const iOrdning = carSandbox.window.voltladdOrdning;
 // Bilsidorna: grannarna man sveper till (bilSvep i app.js). Alla bilar är med, i samma ordning som på Alla elbilar.
-const SWIPE_ORDER = [...TOP_BRANDS, ...OTHER_BRANDS].flatMap((b) => CARS.filter((c) => c.brand === b && c.bild));
+const SWIPE_ORDER = [...TOP_BRANDS, ...OTHER_BRANDS].flatMap((b) => iOrdning(CARS.filter((c) => c.brand === b && c.bild)));
 const swipeNav = (c) => {
   const n = SWIPE_ORDER.length, at = SWIPE_ORDER.indexOf(c);
   const link = (step, cls, label, d) => {
@@ -134,7 +136,7 @@ const aiNote = (c) => c.andra ? AI_NOTE.replace("genererad bild</", `genererade 
 // Alt-texten säger vad bilden visar, inte bara vilken bil sidan handlar om.
 const carAlt = (c) => esc(`${carName(c)}`) + (c.bildAr ? ` (bilden visar ${esc(c.bildAr)})` : "");
 // Åren bilen gick att beställa i Europa, för bilar utan årtal i modellnamnet: "från 2021" eller "2021–2025".
-const period = (c) => !c.fran ? "" : c.fran > new Date().getFullYear() ? `väntas ${c.fran}` : !c.till ? `från ${c.fran}` : c.till === c.fran ? `${c.fran}` : `${c.fran}–${c.till}`;
+const period = (c) => !c.fran ? "" : c.fran > new Date().getFullYear() ? `väntas ${c.fran}` : !c.till ? carSandbox.window.voltladdOppet(`från ${c.fran}`) : c.till === c.fran ? `${c.fran}` : `${c.fran}–${c.till}`;
 // Åren varje annat utseende gäller: "Före 2023" → [0, 2022] och "Från 2021" → [2021, 9999].
 const lookYears = (when) => {
   const m = /^(Före|Från) (20\d\d)$/.exec(when);
@@ -1056,7 +1058,7 @@ const hrs = (h) => {
 
 for (const c of CARS) {
   const name = carName(c), kort = carName(c, true);
-  const extra = [period(c), carSandbox.window.voltladdExtra(c)].filter(Boolean).join(" · ");
+  const extra = [carSandbox.window.voltladdExtra(c), period(c)].filter(Boolean).join(" · ");
   const e2080 = (c.kwh * 0.6) / LOSS;
   const eFull = c.kwh / LOSS;
   const perMil = (p) => (c.mil / LOSS) * p;
@@ -1193,19 +1195,19 @@ written.push(page({
     <h2>${title}</h2>
     <div class="brand-list card">
       ${list.map((b) => {
-        const cars = CARS.filter((c) => c.brand === b);
+        const cars = iOrdning(CARS.filter((c) => c.brand === b));
         // name gör att bara ett märke är öppet i taget även utan JavaScript.
         return `<details class="brand" name="marke" id="marke-${brandSlug(b)}">
         <summary><span class="brand-mark">${brandTag(b)}</span><h3>${b}</h3><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
         ${AI_NOTES}` : ""}
         <ul>
-          ${cars.map((c) => `<li data-id="${c.id}"${c.andra ? ` data-looks="${esc(JSON.stringify(c.andra.map(([when, bild]) => [...lookYears(when), bild, "modellen " + when.toLowerCase()])))}"` : ""}><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.bildAr ? `Bilden visar <span class="bild-ar">${esc(c.bildAr)}</span><br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
+          ${cars.map((c) => `<li data-id="${c.id}"${c.andra ? ` data-looks="${esc(JSON.stringify(c.andra.map(([when, bild]) => [...lookYears(when), bild, "modellen " + when.toLowerCase()])))}"` : ""}><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${carSandbox.window.voltladdOppet(c.model).replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.bildAr ? `Bilden visar <span class="bild-ar">${esc(c.bildAr)}</span><br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
         </ul>
       </details>`;
       }).join("\n      ")}
     </div>
     </section>`).join("\n    ")}
-    <p class="hint">Populärast är de sex märken som det registrerades flest nya elbilar av i Sverige 2025. Batteristorleken är den del som går att använda. I modellnamnet står ofta hela batteriet, så siffrorna kan skilja sig. Åren är när bilen gick att beställa i Europa. Allt är ungefärligt och varierar mellan versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
+    <p class="hint">Populärast är de sex märken som det registrerades flest nya elbilar av i Sverige 2025. Batteristorleken är den del som går att använda. I modellnamnet står ofta hela batteriet, så siffrorna kan skilja sig. Åren är när bilen gick att beställa i Europa, och ett streck efter året betyder att den fortfarande säljs. De senaste bilarna står överst. Allt är ungefärligt och varierar mellan versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
 
   </main>`,
   scripts: `
