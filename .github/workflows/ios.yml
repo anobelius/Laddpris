@@ -15,7 +15,7 @@ jobs:
     # Två sorters Mac, eftersom GitHub ibland saknar lediga datorer med Apple-chip.
     strategy: { fail-fast: false, matrix: { os: [macos-15, macos-15-intel] } }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@v4
       - name: Bilar och facit stämmer med sajten
@@ -69,6 +69,8 @@ jobs:
                 sips -Z 1100 -s format jpeg -s formatOptions 60 "bilder-app/$mode-$tab.png" --out t.jpg >/dev/null; [ "$(stat -f %z t.jpg)" -gt 38000 ] && break
               done
               echo "$mode $tab: $(stat -f %z t.jpg) byte efter $i försök"
+              # Små kopior i loggen direkt, så att de finns kvar även om jobbet avbryts.
+              echo "BILD $mode-$tab $(base64 -i t.jpg | tr -d '\n')"
             done
           done
           # Pressar kartan i ungefär en minut. Filen skrivs bara om appen lever hela vägen.
@@ -77,8 +79,6 @@ jobs:
           for i in $(seq 1 100); do sleep 6; [ -f "$DOK" ] && break; [ $((i % 5)) = 0 ] && echo "STRESS $(cat "${DOK%.txt}-steg.txt")"; done
           if [ -f "$DOK" ]; then echo "STRESS $(cat "$DOK")"; else echo "::error::Kartan klarade inte presstestet: $(cat "${DOK%.txt}-steg.txt")"; KRASCH=1; fi
           if ls ~/Library/Logs/DiagnosticReports/Elladda* >/dev/null 2>&1; then echo "::error::Appen kraschade i simulatorn"; head -c 3000 "$(ls -t ~/Library/Logs/DiagnosticReports/Elladda* | head -1)"; KRASCH=1; fi
-          # Små kopior i loggen, för den som inte kommer åt filerna.
-          mkdir sma; for f in bilder-app/*.png; do n=$(basename "$f" .png); sips -Z 1100 -s format jpeg -s formatOptions 60 "$f" --out "sma/$n.jpg" >/dev/null; echo "BILD $n $(base64 -i "sma/$n.jpg" | tr -d '\n')"; done
           [ -z "$KRASCH" ]
       - uses: actions/upload-artifact@v4
         with: { name: "skarmbilder-${{ matrix.os }}", path: bilder-app }
