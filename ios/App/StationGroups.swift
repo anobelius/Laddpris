@@ -8,7 +8,7 @@ struct StationGroup {
 }
 
 struct StationGroups {
-    /// Minsta avstånd på skärmen mellan två grupper är ungefär hälften av det här.
+    /// Så långt når en grupp på skärmen, som mest. När man zoomar inom samma nivå är det ner till hälften.
     private static let spacing = 88.0
     private let points: [(station: Station, point: MKMapPoint)]
     private var levels: [Int: [StationGroup]] = [:]
@@ -25,7 +25,7 @@ struct StationGroups {
         struct Cell: Hashable { let x, y: Int }
         func cell(_ p: MKMapPoint) -> Cell { Cell(x: Int(p.x / radius), y: Int(p.y / radius)) }
         let cells = Dictionary(grouping: points.indices) { cell(points[$0].point) }
-        var taken = [Bool](repeating: false, count: points.count), out: [StationGroup] = []
+        var taken = [Bool](repeating: false, count: points.count), found: [(members: [Int], center: MKMapPoint)] = [], near: [Cell: [Int]] = [:]
         for i in points.indices where !taken[i] {
             let p = points[i].point, c = cell(p)
             var members: [Int] = []
@@ -39,8 +39,20 @@ struct StationGroups {
             }
             let n = Double(members.count)
             let center = MKMapPoint(x: members.reduce(0) { $0 + points[$1].point.x } / n, y: members.reduce(0) { $0 + points[$1].point.y } / n)
-            let id = points[i].station.id
-            out.append(StationGroup(members: members.map { points[$0].station }, center: center, key: members.count == 1 ? id : "\(level) \(members.count) \(id)"))
+            // Hamnar mitten för nära en annan grupp slås de ihop, annars täcker nålarna varandra.
+            let at = cell(center)
+            var close: Int?
+            for x in at.x - 1...at.x + 1 {
+                for y in at.y - 1...at.y + 1 {
+                    for g in near[Cell(x: x, y: y)] ?? [] where hypot(found[g].center.x - center.x, found[g].center.y - center.y) < radius * 0.6 { close = g }
+                }
+            }
+            if let g = close { found[g].members += members }
+            else { near[at, default: []].append(found.count); found.append((members, center)) }
+        }
+        let out = found.map { g -> StationGroup in
+            let id = points[g.members[0]].station.id
+            return StationGroup(members: g.members.map { points[$0].station }, center: g.center, key: g.members.count == 1 ? id : "\(level) \(g.members.count) \(id)")
         }
         levels[level] = out
         return out

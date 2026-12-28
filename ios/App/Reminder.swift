@@ -76,7 +76,7 @@ struct ReminderRow: View {
                 }
                 .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).foregroundStyle(Color(.systemBackground))
             } else if useful, let set, abs(set.timeIntervalSince(best.start)) >= 60 {
-                Button { remind() } label: { Label("Flytta till \(at(best.start))", systemImage: "bell") }
+                Button { remind() } label: { Label("Flytta till kl.\u{a0}\(Day.clock(best.start))", systemImage: "bell") }
             }
         }
         .font(.subheadline.weight(.semibold)).buttonStyle(.borderless)

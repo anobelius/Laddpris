@@ -185,6 +185,7 @@ extension MapModel: @preconcurrency MKMapViewDelegate {
         waiting = true
         Task { waiting = false; draw() }
     }
+    func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) { mapViewDidChangeVisibleRegion(mapView) }
     func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
         if annotation is Pin { return mapView.dequeueReusableAnnotationView(withIdentifier: "station", for: annotation) }
         return annotation is Group ? mapView.dequeueReusableAnnotationView(withIdentifier: "group", for: annotation) : nil
@@ -446,6 +447,11 @@ extension MapModel {
             listing = false
             peak = max(peak, memory())
         }
+        // Till sist ska hela Sverige synas, med nålar.
+        app.tab = .map
+        map.setRegion(Self.sweden, animated: true)
+        try? await Task.sleep(for: .seconds(4))
+        guard map.annotations.count > 15 else { return }
         try? "klar, 150 steg, kartor \(Self.created), minne \(before) till \(memory()) MB, högst \(peak) MB, \(started.duration(to: clock.now).components.seconds) s, längsta steget nr \(slowStep) tog \(slowest), längst per sort \(kinds), nålar \(map.annotations.count)".write(to: out, atomically: true, encoding: .utf8)
     }
 }
