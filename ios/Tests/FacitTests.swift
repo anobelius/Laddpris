@@ -142,6 +142,23 @@ final class FacitTests: XCTestCase {
         XCTAssertEqual(Station.text(meters: 2540), "2,5 km")
     }
 
+    /// Alla stationer ska finnas i exakt en grupp på varje zoomnivå, och ingen får försvinna när man zoomar in.
+    func testGrupper() {
+        let all = StationStore.local()
+        var groups = StationGroups(all)
+        for level in 0...20 {
+            let ids = groups.at(level).flatMap { $0.members.map(\.id) }
+            XCTAssertEqual(ids.count, all.count, "nivå \(level)")
+            XCTAssertEqual(Set(ids).count, all.count, "nivå \(level)")
+            let c = groups.at(level).map(\.center), smallest = pow(2, Double(level)) * 88 * 0.6
+            let tight = c.count > 400 ? false : c.indices.contains { i in c[..<i].contains { hypot($0.x - c[i].x, $0.y - c[i].y) < smallest - 1 } }
+            XCTAssertFalse(tight, "nivå \(level)")
+            XCTAssertEqual(Set(groups.at(level).map(\.key)).count, groups.at(level).count, "nivå \(level)")
+        }
+        XCTAssertLessThan(groups.at(14).count, 200)
+        XCTAssertGreaterThan(groups.at(3).count, 2000)
+    }
+
     /// Temperaturen från SMHI: timmen närmast nu, avrundad till hela grader.
     func testTemperatur() throws {
         let json = #"{"timeSeries":[{"time":"2026-12-27T20:00:00Z","data":{"air_temperature":-3.6}},{"time":"2026-12-27T21:00:00Z","data":{"air_temperature":-4.5}},{"time":"2026-12-27T22:00:00Z","data":{}}]}"#

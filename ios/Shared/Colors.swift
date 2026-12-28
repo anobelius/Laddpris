@@ -1,8 +1,8 @@
 import SwiftUI
 
 extension Color {
-    /// Elladdas gröna färg, ljusare i mörkt läge.
-    static let brand = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 45 / 255, green: 212 / 255, blue: 191 / 255, alpha: 1) : UIColor(red: 15 / 255, green: 118 / 255, blue: 110 / 255, alpha: 1) })
-    /// Den billiga tiden i grafen.
-    static let cheap = Color(red: 34 / 255, green: 160 / 255, blue: 107 / 255)
+    /// Knappar, val och flikrad: svart i ljust läge och vitt i mörkt.
+    static let brand = Color(UIColor { $0.userInterfaceStyle == .dark ? .white : UIColor(white: 17 / 255, alpha: 1) })
+    /// Grönt betyder alltid den billiga tiden, i text och graf.
+    static let cheap = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(red: 69 / 255, green: 189 / 255, blue: 130 / 255, alpha: 1) : UIColor(red: 26 / 255, green: 132 / 255, blue: 80 / 255, alpha: 1) })
 }

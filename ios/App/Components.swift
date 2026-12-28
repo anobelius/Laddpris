@@ -3,11 +3,12 @@ import SwiftUI
 
 /// Lugn vit (eller mörkgrå) ruta, som på sajten.
 struct Card<Content: View>: View {
+    var vertical: CGFloat = 20
     @ViewBuilder var content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 12) { content }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
+            .padding(.horizontal, 20).padding(.vertical, vertical)
             .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 22, style: .continuous))
     }
 }
@@ -110,43 +111,68 @@ struct PriceChart: View {
     }
 }
 
-/// Batteriet: dra i handtagen för att välja från och till, i steg om 5 %.
+/// Batteriet: grått finns redan i bilen, svart är det som laddas. Dra i kanterna, i steg om 5 %.
 struct BatteryRange: View {
     @Binding var from: Double
     @Binding var to: Double
-    @State private var active: Bool? // true = det nedre handtaget
-    private let knob: CGFloat = 30
+    @State private var active: Bool? // true = den nedre kanten
 
     var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width - knob, x = { (v: Double) in w * v / 100 + knob / 2 }
-            ZStack(alignment: .leading) {
-                Capsule().fill(Color(.tertiarySystemFill)).frame(height: 10)
-                Capsule().fill(Color.brand).frame(width: max(0, x(to) - x(from)), height: 10).offset(x: x(from))
-                handle("Laddnivå nu", from, x(from)) { from = min(to - 5, max(0, from + $0)) }
-                handle("Ladda till", to, x(to)) { to = max(from + 5, min(100, to + $0)) }
-            }
-            .frame(maxHeight: .infinity)
-            .contentShape(.rect)
-            .gesture(DragGesture(minimumDistance: 4).onChanged { g in
-                let at = { (px: CGFloat) in Double((px - knob / 2) / w) * 100 }
-                if active == nil { active = abs(at(g.startLocation.x) - from) < abs(at(g.startLocation.x) - to) }
-                let v = (at(g.location.x) / 5).rounded() * 5
-                if active == true { from = min(to - 5, max(0, v)) } else { to = max(from + 5, min(100, v)) }
-            }.onEnded { _ in active = nil })
+        HStack(spacing: 3) {
+            GeometryReader { geo in bar(geo.size) }
+            UnevenRoundedRectangle(bottomTrailingRadius: 4, topTrailingRadius: 4).fill(Color(.systemGray4)).frame(width: 5, height: 22)
         }
-        .frame(height: 44)
+        .frame(height: 64)
         .sensoryFeedback(.selection, trigger: from)
         .sensoryFeedback(.selection, trigger: to)
     }
 
-    private func handle(_ label: String, _ value: Double, _ x: CGFloat, step: @escaping (Double) -> Void) -> some View {
-        Circle().fill(.white).shadow(color: .black.opacity(0.25), radius: 4, y: 1)
-            .frame(width: knob, height: knob).offset(x: x - knob / 2)
-            .accessibilityElement()
-            .accessibilityLabel(label).accessibilityValue("\(Int(value)) procent")
-            .accessibilityAdjustableAction { step($0 == .increment ? 5 : -5) }
+    private func bar(_ size: CGSize) -> some View {
+        let w = size.width, has = w * from / 100, new = w * (to - from) / 100, rest = w - has - new
+        let low = "\(Int(from)) %", high = "\(Int(to)) %", both = "\(Int(from)) till \(Int(to)) %"
+        // Siffrorna står där de får plats, så att de aldrig krockar.
+        let inGrey = has >= 56, inBlack = new >= (inGrey ? 72 : 130), after = rest >= 62
+        return ZStack(alignment: .leading) {
+            Color(.tertiarySystemFill)
+            Color(.systemGray3).frame(width: has)
+            UnevenRoundedRectangle(bottomTrailingRadius: min(14, new / 2), topTrailingRadius: min(14, new / 2), style: .continuous)
+                .fill(Color.brand).frame(width: new).offset(x: has)
+            HStack(spacing: 0) {
+                number(inGrey ? (inBlack || after ? low : both) : "", .primary).padding(.leading, 12).frame(width: has, alignment: .leading)
+                HStack(spacing: 8) {
+                    grip
+                    if new >= 28 {
+                        if !inGrey && inBlack { number(low, Color(.systemBackground)) }
+                        Spacer(minLength: 0)
+                        if inBlack { number(high, Color(.systemBackground)) }
+                        grip
+                    }
+                }
+                .padding(.horizontal, new >= 28 ? 7 : 0).frame(width: new)
+                number(inBlack ? "" : inGrey ? (after ? high : "") : both, .primary).padding(.leading, 10).frame(width: rest, alignment: .leading)
+            }
+        }
+        .frame(width: w, height: size.height)
+        .clipShape(.rect(cornerRadius: 18, style: .continuous))
+        .contentShape(.rect)
+        .gesture(DragGesture(minimumDistance: 4).onChanged { g in
+            let at = { (px: CGFloat) in Double(px / w) * 100 }
+            if active == nil { active = abs(at(g.startLocation.x) - from) < abs(at(g.startLocation.x) - to) }
+            let v = (at(g.location.x) / 5).rounded() * 5
+            if active == true { from = min(to - 5, max(0, v)) } else { to = max(from + 5, min(100, v)) }
+        }.onEnded { _ in active = nil })
+        .accessibilityRepresentation {
+            VStack {
+                Slider(value: Binding { from } set: { from = min(to - 5, max(0, $0)) }, in: 0...100, step: 5) { Text("Laddnivå nu") }
+                Slider(value: Binding { to } set: { to = max(from + 5, min(100, $0)) }, in: 0...100, step: 5) { Text("Ladda till") }
+            }
+        }
     }
+
+    private func number(_ text: String, _ color: Color) -> some View {
+        Text(text).font(.system(size: 17, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(color).fixedSize()
+    }
+    private var grip: some View { Capsule().fill(Color(.systemBackground).opacity(0.75)).frame(width: 4, height: 24) }
 }
 
 struct LoadFailed: View {

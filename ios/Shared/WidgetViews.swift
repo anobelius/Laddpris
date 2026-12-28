@@ -50,7 +50,7 @@ struct ChargeWidgetView: View {
                 Spacer(minLength: 0)
                 if let when {
                     Text(flat ? "Laddningen kostar" : "Billigast").font(.caption).foregroundStyle(.secondary)
-                    Text(when).font(family == .systemSmall ? .subheadline.weight(.semibold) : .title3.weight(.semibold)).minimumScaleFactor(0.75).lineLimit(3)
+                    Text(when).font(family == .systemSmall ? .subheadline.weight(.semibold) : .title3.weight(.semibold)).foregroundStyle(flat ? Color.primary : .cheap).minimumScaleFactor(0.75).lineLimit(3)
                     Spacer(minLength: 0)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(cost ?? "").font(.system(.title3, design: .rounded).bold()).monospacedDigit()
@@ -125,7 +125,7 @@ struct PriceWidgetView: View {
         }
     }
 
-    /// Lugna grå staplar med timmen just nu i grönt. Minuspriser ritas under nollinjen.
+    /// Lugna grå staplar med timmen just nu i svart eller vitt. Minuspriser ritas under nollinjen.
     private func bars(_ p: PriceHours) -> some View {
         let high = max(1, p.hours.map(\.ore).max() ?? 1), low = min(0, p.hours.map(\.ore).min() ?? 0)
         return GeometryReader { geo in

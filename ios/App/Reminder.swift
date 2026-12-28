@@ -70,10 +70,13 @@ struct ReminderRow: View {
                     Button("Ta bort") { reminder.remove() }.foregroundStyle(.secondary)
                 }
             }
-            if useful && (set == nil || abs(set!.timeIntervalSince(best.start)) >= 60) {
-                Button { Task { await reminder.set(best, car: car) } } label: {
-                    Label(set == nil ? "Påminn mig \(at(best.start))" : "Flytta till \(at(best.start))", systemImage: "bell")
+            if useful && set == nil {
+                Button { remind() } label: {
+                    Label("Påminn mig \(at(best.start))", systemImage: "bell.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 30)
                 }
+                .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).foregroundStyle(Color(.systemBackground))
+            } else if useful, let set, abs(set.timeIntervalSince(best.start)) >= 60 {
+                Button { remind() } label: { Label("Flytta till kl.\u{a0}\(Day.clock(best.start))", systemImage: "bell") }
             }
         }
         .font(.subheadline.weight(.semibold)).buttonStyle(.borderless)
@@ -83,5 +86,6 @@ struct ReminderRow: View {
             Button("Avbryt", role: .cancel) {}
         } message: { Text("Slå på notiser för Elladda i telefonens inställningar, så kan appen påminna dig.") }
     }
+    private func remind() { Task { await model.reminder.set(best, car: car) } }
     private func at(_ d: Date) -> String { Day.word(d, now: now) + " kl.\u{a0}" + Day.clock(d) }
 }

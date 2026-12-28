@@ -812,23 +812,23 @@
   // Nätbolagens effektavgifter för villor med vanlig säkring, inkl. moms, enligt deras prislistor december 2026.
   // Se över i januari. delar: [kr/kW nov–mars, kr/kW apr–okt, timmar som räknas (från, till), saknas = hela dygnet].
   // vardag: tiderna gäller bara måndag–fredag. helg: röda dagar räknas som helg (bara där nätbolaget skriver det).
-  // n: hur många av månadens högsta timmar som ger snittet (från olika dagar). nytt: gäller från 2027.
+  // omr: elområdet där nätet ligger. n: hur många av månadens högsta timmar som ger snittet (från olika dagar). nytt: gäller från 2027.
   var EFFEKT = {
-    btea: { namn: "Btea", delar: [[110, 0, [6, 12], [16, 21]], [30, 15, [12, 16], [21, 6]]], n: 3, sommarHelaDygnet: true,
+    btea: { omr: "SE2", namn: "Btea", delar: [[110, 0, [6, 12], [16, 21]], [30, 15, [12, 16], [21, 6]]], n: 3, sommarHelaDygnet: true,
       text: "110 kr/kW kl. 6–12 och 16–21 och 30 kr/kW övrig tid, 15 kr/kW april–oktober" },
-    falbygden: { namn: "Falbygdens Energi", delar: [[45, 45], [65, 0, [7, 19]]], n: 1, vardag: true, text: "45 kr/kW, och november–mars 65 kr/kW till för vardagar kl. 7–19",
+    falbygden: { omr: "SE3", namn: "Falbygdens Energi", delar: [[45, 45], [65, 0, [7, 19]]], n: 1, vardag: true, text: "45 kr/kW, och november–mars 65 kr/kW till för vardagar kl. 7–19",
       nytt: { delar: [[50, 50], [70, 0, [7, 19]]], text: "50 kr/kW, och november–mars 70 kr/kW till för vardagar kl. 7–19" } },
-    falu: { namn: "Falu Energi & Vatten", delar: [[75, 0, [7, 19]]], n: 3, vardag: true, text: "75 kr/kW vardagar kl. 7–19, november–mars" },
-    goteborg: { namn: "Göteborg Energi", delar: [[49, 49]], n: 3, text: "49 kr/kW, hela dygnet", nytt: { delar: [[53, 53]], text: "53 kr/kW, hela dygnet" } },
-    goteborgtid: { namn: "Göteborg Energi, tidsindelad", delar: [[135, 0, [7, 20]]], n: 3, vardag: true, helg: true, text: "135 kr/kW helgfria vardagar kl. 7–20, november–mars",
+    falu: { omr: "SE3", namn: "Falu Energi & Vatten", delar: [[75, 0, [7, 19]]], n: 3, vardag: true, text: "75 kr/kW vardagar kl. 7–19, november–mars" },
+    goteborg: { omr: "SE3", namn: "Göteborg Energi", delar: [[49, 49]], n: 3, text: "49 kr/kW, hela dygnet", nytt: { delar: [[53, 53]], text: "53 kr/kW, hela dygnet" } },
+    goteborgtid: { omr: "SE3", namn: "Göteborg Energi, tidsindelad", delar: [[135, 0, [7, 20]]], n: 3, vardag: true, helg: true, text: "135 kr/kW helgfria vardagar kl. 7–20, november–mars",
       nytt: { delar: [[147, 0, [7, 20]]], text: "147 kr/kW helgfria vardagar kl. 7–20, november–mars" } },
-    nacka: { namn: "Nacka Energi", delar: [[56.52, 56.52]], n: 3, text: "56,52 kr/kW, hela dygnet" },
-    partille: { namn: "Partille Energi", delar: [[33.5, 33.5, [7, 21]]], n: 3, text: "33,50 kr/kW kl. 7–21" },
-    sollentuna: { namn: "Sollentuna Energi & Miljö", delar: [[145, 72.5, [7, 19]]], n: 3, vardag: true, text: "145 kr/kW november–mars och 72,50 kr/kW april–oktober, vardagar kl. 7–19" },
-    katrineholm: { namn: "Tekniska verken Katrineholm", delar: [[66, 34]], n: 5, text: "66 kr/kW november–mars och 34 kr/kW april–oktober, hela dygnet" },
-    linkoping: { namn: "Tekniska verken Linköping", delar: [[45, 23]], n: 5, text: "45 kr/kW november–mars och 23 kr/kW april–oktober, hela dygnet" },
-    telge: { namn: "Telge Nät", delar: [[125.1, 0, [7, 20]]], vardag: true, text: "125,10 kr/kW vardagar kl. 7–20, november–mars" },
-    vaxjo: { namn: "Växjö Energi", delar: [[90, 0, [7, 20]]], n: 3, vardag: true, text: "90 kr/kW vardagar kl. 7–20, november–mars" }
+    nacka: { omr: "SE3", namn: "Nacka Energi", delar: [[56.52, 56.52]], n: 3, text: "56,52 kr/kW, hela dygnet" },
+    partille: { omr: "SE3", namn: "Partille Energi", delar: [[33.5, 33.5, [7, 21]]], n: 3, text: "33,50 kr/kW kl. 7–21" },
+    sollentuna: { omr: "SE3", namn: "Sollentuna Energi & Miljö", delar: [[145, 72.5, [7, 19]]], n: 3, vardag: true, text: "145 kr/kW november–mars och 72,50 kr/kW april–oktober, vardagar kl. 7–19" },
+    katrineholm: { omr: "SE3", namn: "Tekniska verken Katrineholm", delar: [[66, 34]], n: 5, text: "66 kr/kW november–mars och 34 kr/kW april–oktober, hela dygnet" },
+    linkoping: { omr: "SE3", namn: "Tekniska verken Linköping", delar: [[45, 23]], n: 5, text: "45 kr/kW november–mars och 23 kr/kW april–oktober, hela dygnet" },
+    telge: { omr: "SE3", namn: "Telge Nät", delar: [[125.1, 0, [7, 20]]], vardag: true, text: "125,10 kr/kW vardagar kl. 7–20, november–mars" },
+    vaxjo: { omr: "SE4", namn: "Växjö Energi", delar: [[90, 0, [7, 20]]], n: 3, vardag: true, text: "90 kr/kW vardagar kl. 7–20, november–mars" }
   };
   var EFFEKT_INGEN = { ellevio: "Ellevio", eon: "E.ON", jonkoping: "Jönköping Energi", kraftringen: "Kraftringen",
     malarenergi: "Mälarenergi", molndal: "Mölndal Energi", vattenfall: "Vattenfall", oresundskraft: "Öresundskraft" };
@@ -836,11 +836,39 @@
 
   function initEffekt() {
     var sel = $("effekt-bolag"), har = document.createElement("optgroup"), ingen = document.createElement("optgroup");
+    har.id = "effekt-har";
     har.label = "Har effektavgift";
     ingen.label = "Ingen effektavgift för villor";
     Object.keys(EFFEKT).forEach(function (k) { har.append(new Option(EFFEKT[k].namn, k)); });
     Object.keys(EFFEKT_INGEN).forEach(function (k) { ingen.append(new Option(EFFEKT_INGEN[k], k)); });
     sel.append(har, ingen, new Option("Annat nätbolag", "annat"));
+  }
+  // Nätbolagen i det valda elområdet står först, de andra sist i listan.
+  function sortEffekt(area) {
+    var sel = $("effekt-bolag"), har = $("effekt-har"), andra = $("effekt-andra"), vald = sel.value;
+    if (sel.getAttribute("data-omr") === area) return;
+    sel.setAttribute("data-omr", area);
+    if (!andra) {
+      andra = document.createElement("optgroup");
+      andra.id = "effekt-andra";
+      andra.label = "Har effektavgift i andra elområden";
+    }
+    Object.keys(EFFEKT).forEach(function (k) {
+      (!area || EFFEKT[k].omr === area ? har : andra).append(sel.querySelector('option[value="' + k + '"]') || andra.querySelector('option[value="' + k + '"]'));
+    });
+    har.label = "Har effektavgift" + (area ? " i " + area : "");
+    har.hidden = !har.children.length;
+    if (andra.children.length) sel.append(andra); else andra.remove();
+    sel.value = vald;
+  }
+  // Nätbolaget och elområdet hör inte ihop: troligen har fel nätbolag blivit valt.
+  function felOmrade(s) {
+    var b = s.effekt && EFFEKT[s.effektBolag];
+    return b && s.area && b.omr !== s.area ? b.namn + " har sitt elnät i " + b.omr + ", men du har valt " + s.area + ". Kontrollera att nätbolaget stämmer." : "";
+  }
+  // Avgiften gäller en hel månad. Säg vad som krävs, så att beloppet inte läses som per laddning.
+  function villkor(p) {
+    return "Effektavgiften betalas per månad, inte per laddning." + (p && p.n > 1 ? " Beloppet gäller om du laddar så minst " + (p.n === 5 ? "fem" : "tre") + " dagar i månaden." : "");
   }
   function husLast(h) { return h >= 22 || h < 6 ? HUS_NATT : HUS_TOPP; }
   // Hur mycket effektavgiften ökar per månad när bilen (eller bilarna i följd) börjar ladda en viss timme.
@@ -922,6 +950,10 @@
   function renderEffektNote(s) {
     $("effekt-field").hidden = !s.effekt;
     $("effekt-egen-field").hidden = s.effektBolag !== "annat";
+    sortEffekt(s.area);
+    var hint = $("effekt-hint"), fel = felOmrade(s);
+    if (!hint.hasAttribute("data-text")) hint.setAttribute("data-text", hint.textContent);
+    hint.textContent = fel || hint.getAttribute("data-text");
   }
   var EFFEKTER = [11, 7.4, 5.5, 3.7]; // kW som jämförs när en lägre laddeffekt kan sänka avgiften
   function renderEffekt(s, data, slots, now, energy, best, ready, unsure) {
@@ -1759,7 +1791,7 @@
     if (s.contract === "fixed") parts.push("Fast pris" + (s.contractFixed != null ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : ""));
     if (s.contract === "month") parts.push("Månadspris");
     if (s.ready) parts.push("Klar " + s.ready);
-    if (s.effekt) parts.push("Effektavgift");
+    if (s.effekt) parts.push("Effektavgift" + (EFFEKT[s.effektBolag] ? " hos " + EFFEKT[s.effektBolag].namn : ""));
     if (s.winter) parts.push("Vinter" + (winterOf(s).temp == null ? "\u00a0–\u00a0" : "\u00a0") + winterOf(s).name);
     var key = parts.join("|");
     if (out.getAttribute("data-key") === key) return;
@@ -2061,7 +2093,8 @@
       // Effektavgiften kan väga tyngre än elpriset: säg vad den gör när det påverkar rådet.
       var vantaAvgift = nowRun && best.start.getTime() > now + 1000 ? Math.round(nowRun.avgift - best.avgift) : 0;
       if (vantaAvgift >= 1 && nowRun.cost - best.cost < Math.max(.005, nowRun.cost * .05)) {
-        big = leadLine("Vänta så blir effektavgiften ca " + krHel(vantaAvgift) + " lägre i månaden.");
+        big = leadLine("Vänta så kan effektavgiften bli ca " + krHel(vantaAvgift) + " lägre per månad.");
+        rows.push((nowRun.cost - best.cost > .005 ? "Själva laddningen blir " + kr(nowRun.cost - best.cost) + " billigare. " : "") + villkor(effektPris(s, data.today)));
       } else if (nowRun && nowRun.cost - best.cost > 0.005 && best.start.getTime() > now + 1000) {
         var save = nowRun.cost - best.cost;
         var pct = nowRun.cost > 0 ? Math.round(save / nowRun.cost * 100) : null;
@@ -2089,7 +2122,7 @@
           rows.push("Elen är " + kr(best.cost - utan.cost) + " billigare " + (utan.start.getTime() <= now + 1000 ? "nu" : dayWord(utan.start, data.today) + " kl. " + hm(utan.start)) +
             ", men då ökar effektavgiften med ca " + krHel(merAvgift) + " i månaden.");
         } else if (vantaAvgift >= 1 && big && big.className === "summary-big") {
-          rows.push("Effektavgiften blir också ca " + krHel(vantaAvgift) + " lägre i månaden än om du laddar nu.");
+          rows.push("Effektavgiften blir också ca " + krHel(vantaAvgift) + " lägre i månaden än om du laddar nu. " + villkor(effektPris(s, data.today)));
         }
       }
       // Klartid: när laddningen senast måste starta, eller att den inte hinner.
@@ -2121,6 +2154,7 @@
       if (!data.hasTomorrow) rows.push("Morgondagens priser kommer vanligtvis runt kl.\u00a013.");
     }
 
+    if (felOmrade(s)) rows.unshift(felOmrade(s));
     renderFacts(big, rows.concat(info + ". " + basisText(s)));
     updateShare(s, best || nowRun, data, now, nowRun, unsure || !!(ready && ready.tooLate));
 

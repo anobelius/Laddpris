@@ -9,7 +9,11 @@ final class MapModel: NSObject {
     @ObservationIgnored private let location = CLLocationManager()
     @ObservationIgnored private var wantsLocation = false
     @ObservationIgnored private var started = false
-    @ObservationIgnored private var pins: [String: Pin] = [:]
+    @ObservationIgnored private var groups = StationGroups([])
+    /// Det som ligger på kartan just nu, och för vilken nivå och yta det räknades ut.
+    @ObservationIgnored private var shown: [String: MKAnnotation] = [:]
+    @ObservationIgnored private var drawn: (level: Int, area: MKMapRect)?
+    @ObservationIgnored private var waiting = false
     /// Kartans mitt när den öppnades. Har man hunnit flytta kartan hoppar den inte till din plats av sig själv.
     @ObservationIgnored private var startCenter: CLLocationCoordinate2D?
 
@@ -47,7 +51,7 @@ final class MapModel: NSObject {
         map.showsCompass = false
         map.setRegion(Self.sweden, animated: false)
         map.register(PinView.self, forAnnotationViewWithReuseIdentifier: "station")
-        map.register(ClusterView.self, forAnnotationViewWithReuseIdentifier: MKMapViewDefaultClusterAnnotationViewReuseIdentifier)
+        map.register(GroupView.self, forAnnotationViewWithReuseIdentifier: "group")
         return map
     }
 
@@ -67,16 +71,37 @@ final class MapModel: NSObject {
         if let new = await StationStore.fetch() { stations = new; show() }
     }
 
-    /// Bara skillnaden ändras på kartan, så att nålarna inte blinkar.
+    /// Nya stationer eller nytt filter.
     private func show() {
         if onlyFast, selected?.fast == false { selected = nil }
-        let wanted = Dictionary(stations.lazy.filter { !self.onlyFast || $0.fast }.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
-        let old = pins.filter { wanted[$0.key] != $0.value.station }
-        let new = wanted.filter { pins[$0.key] == nil || old[$0.key] != nil }.mapValues(Pin.init)
-        old.keys.forEach { pins[$0] = nil }
-        pins.merge(new) { $1 }
+        groups = StationGroups(onlyFast ? stations.filter(\.fast) : stations)
+        drawn = nil
+        draw()
+    }
+
+    /// Lägger ut det som syns och lite runt om. Bara skillnaden ändras, så att nålarna inte blinkar.
+    private func draw() {
+        let seen = map.visibleMapRect, width = map.bounds.width
+        guard width > 0, seen.size.width > 0 else { return }
+        let level = StationGroups.level(scale: seen.size.width / width)
+        if let drawn, drawn.level == level, drawn.area.contains(seen) { return }
+        let area = seen.insetBy(dx: -seen.size.width / 2, dy: -seen.size.height / 2)
+        drawn = (level, area)
+        let wanted = Dictionary(groups.at(level).lazy.filter { area.contains($0.center) }.map { ($0.key, $0) }, uniquingKeysWith: { a, _ in a })
+        // En nål vars station har fått nya uppgifter byts också ut.
+        let old = shown.filter { key, a in
+            guard let g = wanted[key] else { return true }
+            return (a as? Pin).map { $0.station != g.members[0] } ?? false
+        }
+        old.keys.forEach { shown[$0] = nil }
+        var new: [MKAnnotation] = []
+        for (key, g) in wanted where shown[key] == nil {
+            let a: MKAnnotation = g.members.count == 1 ? Pin(g.members[0]) : Group(g)
+            shown[key] = a
+            new.append(a)
+        }
         if !old.isEmpty { map.removeAnnotations(Array(old.values)) }
-        if !new.isEmpty { map.addAnnotations(Array(new.values)) }
+        if !new.isEmpty { map.addAnnotations(new) }
     }
 
     func go(to c: CLLocationCoordinate2D, meters: Double, animated: Bool = true) {
@@ -154,19 +179,26 @@ extension MapModel: @preconcurrency CLLocationManagerDelegate {
 }
 
 extension MapModel: @preconcurrency MKMapViewDelegate {
+    /// Anropas ofta medan man drar och zoomar. Kartan ändras efteråt, inte mitt i MapKits eget arbete.
+    func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
+        guard !waiting else { return }
+        waiting = true
+        Task { waiting = false; draw() }
+    }
+    func mapView(_ mapView: MKMapView, regionDidChangeAnimated animated: Bool) { mapViewDidChangeVisibleRegion(mapView) }
     func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
-        annotation is Pin ? mapView.dequeueReusableAnnotationView(withIdentifier: "station", for: annotation) : nil
+        if annotation is Pin { return mapView.dequeueReusableAnnotationView(withIdentifier: "station", for: annotation) }
+        return annotation is Group ? mapView.dequeueReusableAnnotationView(withIdentifier: "group", for: annotation) : nil
     }
     func mapView(_ mapView: MKMapView, didSelect annotation: MKAnnotation) {
         if let pin = annotation as? Pin { selected = pin.station; return }
-        guard let cluster = annotation as? MKClusterAnnotation else { return }
-        let members = cluster.memberAnnotations.map(\.coordinate), center = cluster.coordinate
+        guard let group = annotation as? Group else { return }
         // Kartan får inte flyttas mitt i MapKits egen hantering av trycket.
-        Task { mapView.selectedAnnotations.forEach { mapView.deselectAnnotation($0, animated: false) }; zoom(to: members, center: center) }
+        Task { mapView.deselectAnnotation(group, animated: false); zoom(to: group.members.map(\.coordinate), center: group.coordinate) }
     }
-    /// Tryck bredvid nålen stänger rutan.
+    /// Tryck bredvid nålen stänger rutan. Försvinner nålen för att man zoomar ut är rutan kvar.
     func mapView(_ mapView: MKMapView, didDeselect annotation: MKAnnotation) {
-        if let pin = annotation as? Pin, pin.station == selected { selected = nil }
+        if let pin = annotation as? Pin, pin.station == selected, shown[pin.station.id] === pin { selected = nil }
     }
     private func zoom(to members: [CLLocationCoordinate2D], center: CLLocationCoordinate2D) {
         let rect = members.reduce(MKMapRect.null) { $0.union(MKMapRect(origin: MKMapPoint($1), size: MKMapSize(width: 1, height: 1))) }
@@ -185,16 +217,20 @@ final class Pin: NSObject, MKAnnotation {
     init(_ s: Station) { station = s; coordinate = s.coordinate }
 }
 
+private final class Group: NSObject, MKAnnotation {
+    let members: [Station]
+    let coordinate: CLLocationCoordinate2D
+    init(_ g: StationGroup) { members = g.members; coordinate = g.center.coordinate }
+}
+
 private final class PinView: MKMarkerAnnotationView {
     override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
-        clusteringIdentifier = "station"
-        displayPriority = .defaultHigh
+        displayPriority = .required
         titleVisibility = .adaptive
         glyphImage = UIImage(systemName: "bolt.fill")
     }
     required init?(coder: NSCoder) { nil }
-    override func prepareForReuse() { super.prepareForReuse(); clusteringIdentifier = "station" }
     override func prepareForDisplay() {
         super.prepareForDisplay()
         guard let pin = annotation as? Pin else { return }
@@ -204,7 +240,7 @@ private final class PinView: MKMarkerAnnotationView {
     }
 }
 
-private final class ClusterView: MKMarkerAnnotationView {
+private final class GroupView: MKMarkerAnnotationView {
     override init(annotation: MKAnnotation?, reuseIdentifier: String?) {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
         displayPriority = .required
@@ -214,11 +250,11 @@ private final class ClusterView: MKMarkerAnnotationView {
     required init?(coder: NSCoder) { nil }
     override func prepareForDisplay() {
         super.prepareForDisplay()
-        guard let c = annotation as? MKClusterAnnotation else { return }
+        guard let g = annotation as? Group else { return }
         markerTintColor = UIColor(.brand)
-        glyphText = "\(c.memberAnnotations.count)"
+        glyphText = "\(g.members.count)"
         glyphTintColor = traitCollection.userInterfaceStyle == .dark ? .black : .white
-        accessibilityLabel = "\(c.memberAnnotations.count) laddstationer"
+        accessibilityLabel = "\(g.members.count) laddstationer"
     }
 }
 
@@ -389,10 +425,12 @@ extension MapModel {
         }
         while stations.isEmpty { try? await Task.sleep(for: .milliseconds(200)) }
         try? await Task.sleep(for: .seconds(4))
-        let before = memory()
-        var peak = before
+        let before = memory(), clock = ContinuousClock(), started = clock.now
+        var peak = before, slowest = Duration.zero, slowStep = 0, kinds = [Double](repeating: 0, count: 6)
         for i in 0..<150 {
-            let s = stations[(i * 977) % stations.count]
+            // Läget skrivs varje steg, så att loggen visar var det tog stopp om appen hänger sig eller kraschar.
+            try? "steg \(i), \(started.duration(to: clock.now).components.seconds) s, minne \(memory()) MB".write(to: URL.documentsDirectory.appending(path: "stress-steg.txt"), atomically: true, encoding: .utf8)
+            let s = stations[(i * 977) % stations.count], step = clock.now
             switch i % 6 {
             case 0: open(s)
             case 1: onlyFast.toggle()
@@ -402,10 +440,19 @@ extension MapModel {
             default: app.tab = .map; listing = i % 4 == 1; map.setRegion(Self.sweden, animated: true)
             }
             try? await Task.sleep(for: .milliseconds(200))
+            let took = step.duration(to: clock.now)
+            let sec = Double(took.components.seconds) + Double(took.components.attoseconds) / 1e18
+            kinds[i % 6] = max(kinds[i % 6], (sec * 10).rounded() / 10)
+            if took > slowest { slowest = took; slowStep = i }
             listing = false
             peak = max(peak, memory())
         }
-        try? "klar, 150 steg, kartor \(Self.created), minne \(before) till \(memory()) MB, högst \(peak) MB".write(to: out, atomically: true, encoding: .utf8)
+        // Till sist ska hela Sverige synas, med nålar.
+        app.tab = .map
+        map.setRegion(Self.sweden, animated: true)
+        try? await Task.sleep(for: .seconds(4))
+        guard map.annotations.count > 15 else { return }
+        try? "klar, 150 steg, kartor \(Self.created), minne \(before) till \(memory()) MB, högst \(peak) MB, \(started.duration(to: clock.now).components.seconds) s, längsta steget nr \(slowStep) tog \(slowest), längst per sort \(kinds), nålar \(map.annotations.count)".write(to: out, atomically: true, encoding: .utf8)
     }
 }
 #endif

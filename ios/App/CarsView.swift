@@ -8,6 +8,9 @@ struct CarsView: View {
             CarList { path.append($0) }
                 .navigationTitle("Bilar")
                 .navigationDestination(for: Car.self) { CarView(car: $0) }
+                #if DEBUG
+                .onAppear { if path.isEmpty, let c = Car.find(UserDefaults.standard.string(forKey: "visa")) { path = [c] } }
+                #endif
         }
     }
 }
@@ -17,7 +20,10 @@ struct CarList: View {
     @State private var query = ""
     @State private var asking = false
     @State private var battery = ""
+    /// Bilen som är markerad i välkomstskärmen, innan valet är sparat.
+    var chosen: Car?
     let pick: (Car) -> Void
+    private var marked: String? { chosen?.id ?? model.settings.car }
 
     private static let brands: [(String, [Car])] = Dictionary(grouping: Car.all, by: \.brand)
         .sorted { $0.key.compare($1.key, locale: Locale(identifier: "sv_SE")) == .orderedAscending }.map { ($0.key, $0.value) }
@@ -53,7 +59,12 @@ struct CarList: View {
 
     private var other: some View {
         Button { ask() } label: {
-            Text("Annan bil").frame(maxWidth: .infinity, alignment: .leading).contentShape(.rect)
+            HStack {
+                Text(chosen?.isCustom == true ? "Annan bil, \(Fmt.num(chosen!.kwh)) kWh" : "Annan bil")
+                Spacer()
+                if chosen?.isCustom == true { Image(systemName: "checkmark").foregroundStyle(Color.brand).accessibilityLabel("Vald") }
+            }
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
     }
@@ -70,7 +81,7 @@ struct CarList: View {
                     Text(["\(Fmt.num(car.kwh)) kWh", car.detail()].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
                 }
                 Spacer()
-                if car.id == model.settings.car { Image(systemName: "checkmark").foregroundStyle(Color.brand).accessibilityLabel("Vald") }
+                if car.id == marked { Image(systemName: "checkmark").foregroundStyle(Color.brand).accessibilityLabel("Vald") }
             }
             .contentShape(.rect)
         }
@@ -91,7 +102,9 @@ struct CarView: View {
                     Text(car.name).font(.title.bold())
                     if !car.detail().isEmpty { Text(car.detail()).foregroundStyle(.secondary) }
                 }
-                .listRowBackground(Color.clear).listRowInsets(EdgeInsets())
+                .frame(maxWidth: .infinity, alignment: .leading)
+                // Samma vänsterkant som raderna under. Utan marginal kapas texten av rutans rundade hörn.
+                .listRowBackground(Color.clear).listRowInsets(EdgeInsets(top: 8, leading: 20, bottom: 8, trailing: 20))
             }
             Section {
                 LabeledContent("Räckvidd", value: "ca \(Fmt.num(car.kwh / use, 0)) mil")

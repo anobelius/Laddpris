@@ -8,6 +8,7 @@ struct ElladdaApp: App {
         WindowGroup {
             #if DEBUG
             if UserDefaults.standard.string(forKey: "flik") == "widgetar" { WidgetGallery().environment(model) }
+            else if UserDefaults.standard.string(forKey: "flik") == "batterier" { BatteryGallery() }
             else { RootView().environment(model).tint(.brand) }
             #else
             RootView().environment(model).tint(.brand)
@@ -31,6 +32,8 @@ final class AppModel {
     var prices: Prices?
     var failed = false
     var tab: Tab = .charge
+    /// Den som redan har valt elområde ser aldrig välkomstskärmen.
+    var welcome: Bool
     let reminder = Reminder()
     let weather = Weather()
     let map = MapModel()
@@ -50,7 +53,9 @@ final class AppModel {
         if let n = args.string(forKey: "natbolag") { s.powerFee = true; s.network = n }
         if let a = args.string(forKey: "avtal").flatMap(Contract.init) { s.contract = a; s.fixedPrice = 90 }
         if args.bool(forKey: "temp") { s.winter = Winter(temperature: 0) }
+        if args.integer(forKey: "valkomst") > 0 { s.area = nil }
         #endif
+        welcome = s.area == nil
         settings = s
         prices = s.area.flatMap { PriceService.cached($0) }
         month = MonthFile.cached()
@@ -103,6 +108,7 @@ struct RootView: View {
             SettingsView().tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
         }
         .sensoryFeedback(.selection, trigger: model.tab)
+        .fullScreenCover(isPresented: $model.welcome) { WelcomeView().environment(model).tint(.brand) }
         #if DEBUG
         .task { if UserDefaults.standard.bool(forKey: "stress") { await model.map.stress(model) } }
         #endif
@@ -118,6 +124,15 @@ struct RootView: View {
 }
 
 #if DEBUG
+/// Batteriet i alla lägen där siffrorna kan få ont om plats.
+private struct BatteryGallery: View {
+    private let cases: [(Double, Double)] = [(0, 100), (1, 6), (5, 20), (10, 80), (15, 45), (20, 25), (40, 60), (50, 90), (70, 100), (80, 85), (95, 100)]
+    var body: some View {
+        VStack(spacing: 3) { ForEach(cases, id: \.0) { a, b in BatteryRange(from: .constant(a), to: .constant(b)) } }
+            .padding(.horizontal, 32).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(.secondarySystemGroupedBackground))
+    }
+}
+
 /// Widgetarna i sina riktiga storlekar, för skärmbilderna i GitHub Actions.
 private struct WidgetGallery: View {
     @Environment(AppModel.self) private var model
