@@ -40,7 +40,7 @@ struct SettingsView: View {
                          + "Avgifter är nätavgift, energiskatt och elbolagets påslag, med moms. 80 öre är ett ungefärligt snitt.")
                 }
                 Section {
-                    Toggle("Räkna med effektavgift", isOn: $model.settings.powerFee).tint(.brand)
+                    Toggle("Räkna med effektavgift", isOn: $model.settings.powerFee).tint(.cheap)
                     if model.settings.powerFee {
                         Picker("Elnätsbolag", selection: $model.settings.network) {
                             Text("Välj").tag(String?.none)

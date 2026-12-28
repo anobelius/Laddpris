@@ -72,15 +72,9 @@ struct ChargeView: View {
                 if let best {
                     let when = span.map { Fmt.span($0, now: now) } ?? Fmt.run(best, now: now)
                     Text(when == "nu" ? "Billigast att ladda nu" : "Billigast " + when.replacingOccurrences(of: "kl. ", with: "kl.\u{a0}"))
-                        .font(.title3.weight(.semibold)).foregroundStyle(Color.brand)
+                        .font(.title3.weight(.semibold)).foregroundStyle(Color.cheap)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(Fmt.kr(best.cost)).font(.system(size: 46, weight: .bold, design: .rounded)).monospacedDigit()
-                            .contentTransition(.numericText(value: best.cost)).minimumScaleFactor(0.6).lineLimit(1)
-                        Text("ca \(Fmt.kr(best.cost / c.energy * c.gridPerMil)) per mil").font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    .animation(.snappy, value: best.cost)
-                    costNote
+                    bigCost(best.cost, perMil: best.cost / c.energy * c.gridPerMil)
                     Rows(rows: rows(c, best, span, nowRun, now))
                     ReminderRow(best: best, car: car, now: now)
                 } else {
@@ -114,7 +108,23 @@ struct ChargeView: View {
 
     /// Vad som ingår i beloppet. Avgifterna är nätavgift, energiskatt och påslag, och går att ändra i Inställningar.
     private var vatText: String { model.settings.fees > 0 ? "Med moms och avgifter" : "Med moms, utan avgifter" }
-    private var costNote: some View { Text(vatText).font(.caption).foregroundStyle(.secondary).padding(.top, -6) }
+
+    /// Priset är störst på skärmen. Siffran läses först, så "kr" är mindre och grått.
+    private func bigCost(_ cost: Double, perMil: Double) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(Fmt.kr(cost).replacingOccurrences(of: "\u{a0}kr", with: "")).font(.system(size: 66, weight: .bold, design: .rounded)).monospacedDigit()
+                    .contentTransition(.numericText(value: cost))
+                Text("kr").font(.system(size: 30, weight: .semibold, design: .rounded)).foregroundStyle(.secondary)
+            }
+            .minimumScaleFactor(0.5).lineLimit(1)
+            .accessibilityElement(children: .combine)
+            Text("ca \(Fmt.kr(perMil)) per mil · \(vatText.prefix(1).lowercased() + vatText.dropFirst())").font(.footnote).foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, -6)
+        .animation(.snappy, value: cost)
+    }
 
     /// Månadspris och fast pris: samma pris dygnet runt.
     @ViewBuilder private func contractCard(_ c: Charge, _ prices: Prices, _ now: Date, _ best: Run?) -> some View {
@@ -123,13 +133,7 @@ struct ChargeView: View {
             Text(name).font(.title3.weight(.semibold)).foregroundStyle(Color.brand)
             if let price = s.contractPrice(model.month, prices: prices, now: now) {
                 let cost = c.energy * price
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(Fmt.kr(cost)).font(.system(size: 46, weight: .bold, design: .rounded)).monospacedDigit()
-                        .contentTransition(.numericText(value: cost)).minimumScaleFactor(0.6).lineLimit(1)
-                    Text("ca \(Fmt.kr(price * c.gridPerMil)) per mil").font(.subheadline).foregroundStyle(.secondary)
-                }
-                .animation(.snappy, value: cost)
-                costNote
+                bigCost(cost, perMil: price * c.gridPerMil)
                 Rows(rows: [("Laddtid", "ca " + Fmt.duration(c.hours))])
                 Text("Elen kostar lika mycket när du än laddar."
                      + (s.contract == .month ? " Räknat på månadens snittpris hittills." : "") + (best.map { compare(cost - $0.cost) } ?? ""))
