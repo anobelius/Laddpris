@@ -221,7 +221,7 @@ struct ChargeView: View {
     private func chartNote(_ c: Charge, _ prices: Prices, _ now: Date, _ best: Run?, _ span: Span?) -> String {
         var t = "Med moms, utan nätavgift och skatt."
         if model.settings.contract != .hour { return t + " Med \(model.settings.contract.name.lowercased()) påverkar det inte din kostnad." }
-        if let span { t += " Laddar du när som helst under den gröna tiden blir det högst \(Fmt.extra(span.extra)) dyrare. Den allra billigaste är starkast grön." }
+        if let span { t += " Laddar du när som helst under den gröna tiden blir det högst \(Fmt.extra(span.extra)) dyrare. Den allra billigaste har starkast grön bakgrund." }
         else if best != nil { t += " Den billigaste laddtiden är grön." }
         if best != nil, c.fee != nil { t += " Den tar hänsyn till effektavgiften." }
         if best != nil, !prices.hasTomorrow { t += " Nästa dygns priser kommer \(Day.hour(now) < 13 ? "runt kl.\u{a0}13" : "snart")." }

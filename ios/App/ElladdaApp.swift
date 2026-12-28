@@ -39,6 +39,9 @@ final class AppModel {
     let map = MapModel()
     /// De senaste 30 dygnens priser, för kostnaden per månad med kvartspris.
     var month30: [[Double]] = []
+    /// Priserna i alla elområden och gårdagens snittpris, för fliken Elpris.
+    var others: [Area: Prices] = [:]
+    private var yesterday: [String: Double] = [:]
     @ObservationIgnored private var widgets: Task<Void, Never>?
 
     enum Tab: String { case charge = "ladda", price = "elpris", map = "karta", cars = "bilar", settings = "installningar" }
@@ -71,6 +74,22 @@ final class AppModel {
             s.winter = Winter(temperature: t)
             s.tempTime = .now
             self.settings = s
+        }
+    }
+
+    func price(_ a: Area, at now: Date) -> Double? { (a == settings.area ? prices : others[a])?.slot(at: now)?.ore }
+    func yesterdayMean(_ now: Date) -> Double? { settings.area.flatMap { yesterday[$0.rawValue + Day.iso(Day.adding(-1, to: now))] } }
+
+    /// Hämtas bara när fliken Elpris visas.
+    func loadPriceTab(now: Date = .now) async {
+        if let area = settings.area {
+            let day = Day.adding(-1, to: now), key = area.rawValue + Day.iso(day)
+            if yesterday[key] == nil, let slots = try? await PriceService.day(area, day), !slots.isEmpty {
+                yesterday[key] = slots.map(\.ore).reduce(0, +) / Double(slots.count)
+            }
+        }
+        for a in Area.allCases where a != settings.area {
+            if let p = await PriceService.any(a, now: now), p != others[a] { others[a] = p }
         }
     }
 

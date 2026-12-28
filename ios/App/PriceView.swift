@@ -19,8 +19,12 @@ struct PriceView: View {
                     }
                     // Längst ner: de flesta väljer elområde en enda gång.
                     Card(vertical: 16) {
-                        Text("Elområde").font(.headline)
-                        AreaPicker()
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("Elområde").font(.headline)
+                            Spacer()
+                            Text("just nu").font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        TimelineView(.everyMinute) { t in AreaPicker(now: t.date) }
                     }
                     Text("Med moms, utan nätavgift och skatt. Elpriser från Elpriset just nu.se.").font(.caption).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20)
@@ -29,7 +33,10 @@ struct PriceView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Elpris")
-            .refreshable { await model.refresh() }
+            .refreshable { await model.refresh(); await model.loadPriceTab() }
+            .task(id: "\(model.tab) \(model.settings.area?.rawValue ?? "") \(model.prices?.fetched.timeIntervalSince1970 ?? 0)") {
+                if model.tab == .price { await model.loadPriceTab() }
+            }
         }
     }
 
@@ -71,11 +78,30 @@ struct PriceView: View {
                             stat("Snitt", slots.map(\.ore).reduce(0, +) / Double(slots.count), "hela dygnet")
                             stat("Högst", high.ore, "kl. " + Day.clock(high.start), .dearText)
                         }
+                        // I dag jämförs med i går, i morgon med i dag.
+                        if let before = next ? mean(prices.slots(on: now)) : model.yesterdayMean(now), let average = mean(slots) {
+                            comparison(average, before, next ? "idag" : "igår")
+                        }
                     }
                 }
             }
         }
         .onChange(of: tomorrow) { selected = nil }
+    }
+
+    private func mean(_ slots: [Slot]) -> Double? { slots.isEmpty ? nil : slots.map(\.ore).reduce(0, +) / Double(slots.count) }
+    /// Räknas på hela ören, så att skillnaden stämmer med siffrorna som visas.
+    private func comparison(_ mean: Double, _ before: Double, _ day: String) -> some View {
+        let diff = Int(mean.rounded() - before.rounded())
+        return HStack(spacing: 8) {
+            Image(systemName: diff == 0 ? "equal" : diff < 0 ? "arrow.down" : "arrow.up").fontWeight(.bold)
+                .foregroundStyle(diff == 0 ? Color.secondary : diff < 0 ? Color.cheapText : Color.dearText).accessibilityHidden(true)
+            (diff == 0 ? Text(verbatim: "Samma snittpris som \(day)") : Text(verbatim: Fmt.ore(Double(abs(diff)))).fontWeight(.bold) + Text(verbatim: diff < 0 ? " lägre snitt än \(day)" : " högre snitt än \(day)"))
+                .font(.subheadline).monospacedDigit()
+        }
+        .frame(maxWidth: .infinity).padding(.vertical, 10)
+        .background(Color(.tertiarySystemFill), in: .rect(cornerRadius: 12, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     private func stat(_ title: String, _ ore: Double, _ note: String, _ color: Color = .primary) -> some View {
