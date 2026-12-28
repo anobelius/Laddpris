@@ -1129,7 +1129,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
           </tbody>
           <thead class="lb-dc"><tr><th>Snabbladdning</th><th colspan="2">10–80 %</th></tr></thead>
           <tbody class="time-rows">
-            <tr><td>Snabbladdare<small class="lb-limit">Likström</small></td><td colspan="2">${c.dc ? `${c.dc} min${c.dcVal ? '<small class="lb-limit">med CCS-uttag (tillval)</small>' : ""}${c.dcNot ? `<small class="lb-limit">${c.dcNot}</small>` : ""}` : "går inte"}</td></tr>
+            <tr><td>Snabbladdare<small class="lb-limit">Likström</small></td><td colspan="2">${c.dc ? `${c.dc} min${c.dcVal ? '<small class="lb-limit">med CCS-uttag (tillval)</small>' : ""}${c.dcNot ? `<small class="lb-limit">vid ${/\d+ (kW|V)/.exec(c.dcNot)[0].replace(" ", "\u00a0")}</small>` : ""}` : "går inte"}</td></tr>
           </tbody>
         </table>
       </div>
