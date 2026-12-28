@@ -115,7 +115,8 @@ struct ChargeView: View {
                         .font(.title3.weight(.semibold)).foregroundStyle(Color.cheapText)
                         .fixedSize(horizontal: false, vertical: true)
                     bigCost(best.cost, perMil: best.cost / c.energy * c.gridPerMil)
-                    Rows(rows: rows(c, best, span, nowRun, now))
+                    let details = rows(c, best, span, nowRun, now)
+                    if !details.isEmpty { Rows(rows: details) }
                     // Utan knapp och påminnelse ska raden inte lämna ett tomrum.
                     if best.start.timeIntervalSince(now) > 60 || (model.reminder.date ?? .distantPast) > now { ReminderRow(best: best, car: car, now: now) }
                 } else {
