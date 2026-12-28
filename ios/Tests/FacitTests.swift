@@ -249,6 +249,25 @@ final class FacitTests: XCTestCase {
         XCTAssertEqual(s.ownPower, false)
     }
 
+    /// Laddeffekten kan inte vara högre än huvudsäkringen klarar.
+    func testHuvudsakring() {
+        var s = Settings()
+        s.box = 22; s.powerFee = true; s.network = Network.other; s.fuse = 35
+        s.holdPower()
+        XCTAssertEqual(s.box, 22)
+        s.fuse = 16; s.ownPower = true; s.ownKw = 22
+        s.holdPower()
+        XCTAssertEqual(s.box, 11)
+        XCTAssertEqual(s.ownKw, 11, accuracy: 1e-9)
+        XCTAssertEqual(s.allowedBoxes, [2.3, 3.7, 11])
+        s.box = 7.4
+        s.holdPower()
+        XCTAssertEqual(s.box, 3.7)
+        s.powerFee = false
+        XCTAssertEqual(s.allowedBoxes, Settings.boxes)
+        XCTAssertEqual(s.maxOwnKw, 400)
+    }
+
     func testBilar() {
         XCTAssertGreaterThan(Car.all.count, 480)
         XCTAssertEqual(Set(Car.all.map(\.id)).count, Car.all.count)

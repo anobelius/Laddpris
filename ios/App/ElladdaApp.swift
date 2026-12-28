@@ -22,6 +22,7 @@ final class AppModel {
     var settings: Settings {
         didSet {
             guard settings != oldValue else { return }
+            settings.holdPower()
             settings.save()
             if settings.area != oldValue.area { prices = settings.area.flatMap { PriceService.cached($0) }; failed = false; month30 = [] }
             widgets?.cancel()
@@ -60,6 +61,7 @@ final class AppModel {
         if args.bool(forKey: "temp") { s.winter = Winter(temperature: 0) }
         if args.integer(forKey: "valkomst") > 0 { s.area = nil }
         #endif
+        s.holdPower()
         welcome = s.area == nil
         settings = s
         prices = s.area.flatMap { PriceService.cached($0) }

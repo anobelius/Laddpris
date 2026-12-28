@@ -598,8 +598,21 @@ window.voltladdLook = function (c, year) {
   })[0];
   return l ? Object.assign({}, c, { bild: l[1], bildAr: "modellen " + l[0].toLowerCase() }) : c;
 };
-/* Det som rubriken utelämnar: "2021–2024", "75 kWh" eller "". */
-window.voltladdExtra = function (c) { return (/ \(([^)]*)\)$/.exec(c.model) || ["", ""])[1]; };
+/* "från 2025" → "från 2025 –": strecket visar att bilen fortfarande säljs. */
+window.voltladdOppet = function (t) { return t.replace(/(från \d{4})(?=\)?$)/, "$1\u00a0\u2013"); };
+/* Det som rubriken utelämnar: "2021–2024", "från 2025 –", "75 kWh" eller "". */
+window.voltladdExtra = function (c) { return window.voltladdOppet((/ \(([^)]*)\)$/.exec(c.model) || ["", ""])[1]); };
+/* Ordningen i listorna: bilar som säljs nu först med den senaste överst, sedan väntade och sist de som har
+ * slutat säljas. Lika gamla står i samma ordning som i cars.js. */
+window.voltladdSenast = function (c) {
+  var nu = new Date().getFullYear(), m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(c.model);
+  var fran = c.fran || (m ? +m[2] : 0), slut = c.fran ? c.till || 0 : m && !m[1] ? +(m[3] || m[2]) : 0;
+  return fran > nu ? 10000 + fran : slut || !fran ? slut : 20000 + fran;
+};
+window.voltladdOrdning = function (lista) {
+  return lista.map(function (c, i) { return { c: c, i: i, s: window.voltladdSenast(c) }; })
+    .sort(function (a, b) { return b.s - a.s || a.i - b.i; }).map(function (x) { return x.c; });
+};
 /* Vinterläget som besökaren valt i kalkylatorn på startsidan, eller null. Används av guidernas räknare. */
 window.voltladdWinter = function () {
   try {

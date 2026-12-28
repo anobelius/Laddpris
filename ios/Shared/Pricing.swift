@@ -79,7 +79,7 @@ struct Charge {
 
     static func phases(box: Double, car: Car, own: Bool) -> Int {
         if own, let alt = car.acAlt, abs(box - alt) < 0.05 { return alt > 7.4 ? 3 : 1 }
-        if [2.3, 3.7, 7.4].contains(box) || car.fas == 1 { return 1 }
+        if box == 2.3 || box == 3.7 || (box == 7.4 && !own) || car.fas == 1 { return 1 }
         return car.fas == 2 ? (box <= 7.4 ? 1 : 2) : 3
     }
 

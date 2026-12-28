@@ -70,8 +70,10 @@ const carName = carSandbox.window.voltladdName; // carName(c, true) är utan år
 const carFile = (c) => `ladda-${c.id}.html`;
 const TOP_BRANDS = ["Volvo", "Volkswagen", "Kia", "Polestar", "Tesla", "BMW"];
 const OTHER_BRANDS = [...new Set(CARS.map((c) => c.brand))].filter((b) => !TOP_BRANDS.includes(b)).sort((a, b) => a.localeCompare(b, "sv"));
+// Bilar som säljs nu först, den senaste överst.
+const iOrdning = carSandbox.window.voltladdOrdning;
 // Bilsidorna: grannarna man sveper till (bilSvep i app.js). Alla bilar är med, i samma ordning som på Alla elbilar.
-const SWIPE_ORDER = [...TOP_BRANDS, ...OTHER_BRANDS].flatMap((b) => CARS.filter((c) => c.brand === b && c.bild));
+const SWIPE_ORDER = [...TOP_BRANDS, ...OTHER_BRANDS].flatMap((b) => iOrdning(CARS.filter((c) => c.brand === b && c.bild)));
 const swipeNav = (c) => {
   const n = SWIPE_ORDER.length, at = SWIPE_ORDER.indexOf(c);
   const link = (step, cls, label, d) => {
@@ -134,7 +136,7 @@ const aiNote = (c) => c.andra ? AI_NOTE.replace("genererad bild</", `genererade 
 // Alt-texten säger vad bilden visar, inte bara vilken bil sidan handlar om.
 const carAlt = (c) => esc(`${carName(c)}`) + (c.bildAr ? ` (bilden visar ${esc(c.bildAr)})` : "");
 // Åren bilen gick att beställa i Europa, för bilar utan årtal i modellnamnet: "från 2021" eller "2021–2025".
-const period = (c) => !c.fran ? "" : c.fran > new Date().getFullYear() ? `väntas ${c.fran}` : !c.till ? `från ${c.fran}` : c.till === c.fran ? `${c.fran}` : `${c.fran}–${c.till}`;
+const period = (c) => !c.fran ? "" : c.fran > new Date().getFullYear() ? `väntas ${c.fran}` : !c.till ? carSandbox.window.voltladdOppet(`från ${c.fran}`) : c.till === c.fran ? `${c.fran}` : `${c.fran}–${c.till}`;
 // Åren varje annat utseende gäller: "Före 2023" → [0, 2022] och "Från 2021" → [2021, 9999].
 const lookYears = (when) => {
   const m = /^(Före|Från) (20\d\d)$/.exec(when);
@@ -555,6 +557,8 @@ function areaPicker(selected, ownVat, day) {
             </div>
             <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}</svg>
           </div>
+          ${ownVat ? "" : `<button type="button" class="here-btn" id="area-here"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 3.5 3.8 10.4l7 2.8 2.8 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Hitta mitt elområde</b><small>Använder din plats, som stannar i din webbläsare.</small></span></button>
+          <p class="hint here-msg" id="area-here-status" role="status"></p>`}
           ${ownVat ? "" : `<label class="toggle check area-vat" hidden><span>Visa elområdenas priser inkl. moms</span><input type="checkbox" role="switch" id="area-vat" checked></label>`}
           <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
 }
@@ -580,7 +584,7 @@ function calculator(area) {
             <h3 class="ss-title">Inställningar</h3>
             <p class="ss-line" id="settings-summary-text"></p>
           </div>
-          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="area-card car-card" aria-describedby="settings-summary-text">Ändra</button>
+          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="area-card car-card vinter more-card" aria-describedby="settings-summary-text">Ändra</button>
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">
@@ -607,19 +611,45 @@ function calculator(area) {
           <input id="battery" name="battery" type="number" min="5" max="250" step="0.1" value="60" inputmode="decimal">
         </div>
 
-        <div class="field-row soc-row">
-          <div class="field">
-            <label class="label" for="from">Batteri nu <output id="from-out" for="from">20 %</output></label>
-            <input id="from" name="from" type="range" min="0" max="100" step="5" value="20" style="--p:.2">
+        </div>
+
+        <div class="card settings-panel batt-card" id="batt-card">
+          <div class="batt-head"><h3 class="panel-title">Batteri</h3><p id="batt-sum"></p></div>
+          <div class="batt" id="batt">
+            <div class="batt-bar" id="batt-bar">
+              <input id="from" name="from" type="range" min="0" max="100" step="5" value="20" aria-label="Batteri nu, procent">
+              <input id="to" name="to" type="range" min="0" max="100" step="5" value="80" aria-label="Ladda till, procent">
+              <div class="batt-has" aria-hidden="true"><b></b></div>
+              <div class="batt-new" aria-hidden="true"><i></i><b></b><b></b><i></i></div>
+              <div class="batt-rest" aria-hidden="true"><b></b></div>
+            </div>
           </div>
+          <p class="hint batt-hint">Dra i kanterna: vänster är batteriet nu, höger är hur mycket du vill ladda till.</p>
+        </div>
+
+        <div class="card settings-card settings-panel collapsible temp-card" id="vinter">
+          <h3 class="panel-title">Temperatur</h3>
           <div class="field">
-            <label class="label" for="to">Ladda till <output id="to-out" for="to">80 %</output></label>
-            <input id="to" name="to" type="range" min="0" max="100" step="5" value="80" style="--p:.8;--q:.2">
+            <button type="button" class="here-btn" id="winter-here" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 13.8V5a2.5 2.5 0 0 1 5 0v8.8a4.5 4.5 0 1 1-5 0zM12 8v9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Använd temperaturen där jag är</b><small></small></span><svg class="here-ok" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <small class="hint here-msg" id="winter-here-status" role="status"></small>
+            <small class="hint">Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.</small>
+          </div>
+          <div class="field winter-field">
+            <span class="label" id="winter-label">Vinter</span>
+            <div class="segmented winter-seg" role="radiogroup" aria-labelledby="winter-label">
+              <label><input type="radio" name="winter-level" value="off" checked><span>Av<small>Årssnitt</small></span></label>
+              <label><input type="radio" name="winter-level" value="mild"><span>Mild<small>runt 0 °C</small></span></label>
+              <label><input type="radio" name="winter-level" value="cold"><span>Kall<small>−10 °C</small></span></label>
+              <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>−20 °C</small></span></label>
+            </div>
+            <input type="checkbox" id="winter" name="winter" hidden aria-hidden="true" tabindex="-1">
+            <small class="hint" id="winter-note"></small>
           </div>
         </div>
-        <p class="hint" id="soc-hint">Batteriets laddnivå i procent, som bilen visar.</p>
+
+        <div class="card settings-card settings-panel collapsible" id="more-card">
         <details class="more-set" id="more-set">
-        <summary><span>Fler inställningar<small>Elavtal, laddeffekt, avgifter, vinter</small></span></summary>
+        <summary><span>Fler inställningar<small>Elavtal, laddeffekt, körsträcka, avgifter</small></span></summary>
         <div class="more-set-body">
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
@@ -649,6 +679,7 @@ function calculator(area) {
             <label><input type="radio" name="power-pick" value="22"><span>22 kW<small>3-fas 32 A</small></span></label>
             <label><input type="radio" name="power-pick" value="custom"><span>Egen<small>Valfri kW</small></span></label>
           </div>
+          <small class="hint" id="power-sakring" hidden></small>
           <p class="power-cap" id="power-cap" role="status" hidden></p>
           <select id="power" name="power" hidden aria-hidden="true" tabindex="-1">
             <option value="2.3">2,3 kW</option>
@@ -661,7 +692,7 @@ function calculator(area) {
           <div class="custom-power" id="custom-power-field" hidden>
             <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
             <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
-            <small class="hint">Trefas: 6 A ger 4,1 kW, 8 A 5,5 kW, 10 A 6,9 kW, 13 A 9 kW och 16 A 11 kW.</small>
+            <small class="hint" id="power-steg">Trefas: 6&nbsp;A ger 4,1&nbsp;kW, 8&nbsp;A 5,5&nbsp;kW, 10&nbsp;A 6,9&nbsp;kW, 13&nbsp;A 9&nbsp;kW och 16&nbsp;A 11&nbsp;kW.</small>
             <label class="toggle check"><span>Laddboxen ger likström (DC)</span><input type="checkbox" role="switch" id="power-dc" name="power-dc"></label>
             <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger, upp till vad bilen klarar i snitt.</small>
           </div>
@@ -686,18 +717,6 @@ function calculator(area) {
               <small class="hint" id="effekt-sakring-hint">Står på fakturan för elnätet. Huset och bilen kan inte dra mer än säkringen klarar.</small>
             </div>
           </div>
-          <label class="toggle" id="vinter"><span>Räkna med vinter</span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="winter-field"></label>
-        </div>
-        <div class="field winter-field" id="winter-field" hidden>
-          <span class="label" id="winter-label">Hur kallt?</span>
-          <div class="segmented winter-seg" role="radiogroup" aria-labelledby="winter-label">
-            <label><input type="radio" name="winter-level" value="mild" checked><span>Mild<small>runt 0 °C</small></span></label>
-            <label><input type="radio" name="winter-level" value="cold"><span>Kall<small>runt −10 °C</small></span></label>
-            <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>runt −20 °C</small></span></label>
-          </div>
-          <button type="button" class="winter-here" id="winter-here" aria-pressed="false"><span>Använd temperaturen där jag är</span><small></small></button>
-          <small class="hint" id="winter-here-status" role="status"></small>
-          <small class="hint" id="winter-note"></small>
         </div>
         </div>
         </details>
@@ -1039,7 +1058,7 @@ const hrs = (h) => {
 
 for (const c of CARS) {
   const name = carName(c), kort = carName(c, true);
-  const extra = [period(c), carSandbox.window.voltladdExtra(c)].filter(Boolean).join(" · ");
+  const extra = [carSandbox.window.voltladdExtra(c), period(c)].filter(Boolean).join(" · ");
   const e2080 = (c.kwh * 0.6) / LOSS;
   const eFull = c.kwh / LOSS;
   const perMil = (p) => (c.mil / LOSS) * p;
@@ -1176,19 +1195,19 @@ written.push(page({
     <h2>${title}</h2>
     <div class="brand-list card">
       ${list.map((b) => {
-        const cars = CARS.filter((c) => c.brand === b);
+        const cars = iOrdning(CARS.filter((c) => c.brand === b));
         // name gör att bara ett märke är öppet i taget även utan JavaScript.
         return `<details class="brand" name="marke" id="marke-${brandSlug(b)}">
         <summary><span class="brand-mark">${brandTag(b)}</span><h3>${b}</h3><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
         ${AI_NOTES}` : ""}
         <ul>
-          ${cars.map((c) => `<li data-id="${c.id}"${c.andra ? ` data-looks="${esc(JSON.stringify(c.andra.map(([when, bild]) => [...lookYears(when), bild, "modellen " + when.toLowerCase()])))}"` : ""}><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${c.model.replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.bildAr ? `Bilden visar <span class="bild-ar">${esc(c.bildAr)}</span><br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
+          ${cars.map((c) => `<li data-id="${c.id}"${c.andra ? ` data-looks="${esc(JSON.stringify(c.andra.map(([when, bild]) => [...lookYears(when), bild, "modellen " + when.toLowerCase()])))}"` : ""}><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${carSandbox.window.voltladdOppet(c.model).replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.bildAr ? `Bilden visar <span class="bild-ar">${esc(c.bildAr)}</span><br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
         </ul>
       </details>`;
       }).join("\n      ")}
     </div>
     </section>`).join("\n    ")}
-    <p class="hint">Populärast är de sex märken som det registrerades flest nya elbilar av i Sverige 2025. Batteristorleken är den del som går att använda. I modellnamnet står ofta hela batteriet, så siffrorna kan skilja sig. Åren är när bilen gick att beställa i Europa. Allt är ungefärligt och varierar mellan versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
+    <p class="hint">Populärast är de sex märken som det registrerades flest nya elbilar av i Sverige 2025. Batteristorleken är den del som går att använda. I modellnamnet står ofta hela batteriet, så siffrorna kan skilja sig. Åren är när bilen gick att beställa i Europa, och ett streck efter året betyder att den fortfarande säljs. De senaste bilarna står överst. Allt är ungefärligt och varierar mellan versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
 
   </main>`,
   scripts: `
@@ -1867,7 +1886,7 @@ const FAQ_VINTER = [
     </ul>
 
     <h2 id="raknare">Räkna på din bil</h2>
-    <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Slå på <strong>Räkna med vinter</strong> under Fler inställningar och välj hur kallt det är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
+    <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Välj hur kallt det är under <strong>Temperatur</strong>, eller hämta temperaturen där du är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
     <div class="table-scroll">
       <table class="price-table sn-table">
         <thead><tr><th scope="col">Kortare räckvidd</th><th scope="col">Med värmepump</th><th scope="col">Utan värmepump</th></tr></thead>
@@ -2451,6 +2470,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Kartan över elområdena bygger på fri kartdata från <a href="https://www.naturalearthdata.com" rel="noopener" target="_blank">Natural Earth</a>, med gränserna för elområdena från <a href="https://github.com/EnergieID/entsoe-py" rel="noopener" target="_blank">entsoe-py</a> (<a href="scripts/elomraden-LICENSE.txt">MIT-licens</a>). Gränserna är förenklade.</p>
     <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från <a href="https://openfreemap.org" rel="noopener" target="_blank">OpenFreeMap</a> (© <a href="https://openmaptiles.org" rel="noopener" target="_blank">OpenMapTiles</a>, kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap: <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a>, licens <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL</a>. Uttaget som sidan använder, där bara stationer i Sverige och de viktigaste uppgifterna är med, finns <a href="data/laddstationer.json">här som fil</a> under samma licens.</p>
     <p>Väljer du att visa din position räknas avstånden ut i din webbläsare, och den exakta positionen skickas inte vidare. Kartbilderna för området du tittar på hämtas däremot från OpenFreeMap, som därför kan se ungefär var på kartan du är. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim) när du trycker på Sök. Skriv en ort eller en allmän plats, inte din hemadress.</p>
+    <p>Trycker du på <strong>Hitta mitt elområde</strong> i kalkylatorn jämförs din position med gränserna för elområdena i din webbläsare. Positionen skickas inte vidare och sparas inte, bara elområdet.</p>
     <p>I kalkylatorn kan du räkna med temperaturen där du är. Trycker du på den knappen skickas din position, avrundad till ungefär en kilometer, till SMHI för att hämta temperaturen. Positionen sparas inte, bara temperaturen, i din webbläsare. Har du redan tillåtit platsåtkomst uppdateras en äldre temperatur när du öppnar kalkylatorn igen. Väderdata: <a href="https://www.smhi.se/data" rel="noopener" target="_blank">SMHI</a>, licens <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" rel="noopener" target="_blank">CC BY 4.0</a>. Temperaturen är avrundad till hela grader.</p>
 
     <h2 id="kontakt">Kontakt</h2>
