@@ -67,17 +67,26 @@ struct SettingsView: View {
                     else { Text("Nätbolaget och huvudsäkringen står på fakturan för elnätet. Nätbolaget är ofta ett annat bolag än det du köper el av.") }
                 }
                 Section {
-                    NumberRow(title: "Körsträcka", unit: "mil/månad", hint: "125", limit: 1...3000, slider: 25...400, step: 25,
-                              value: Binding(get: { model.settings.mil }, set: { if let v = $0 { model.settings.mil = v } }), editing: $editing)
-                } header: { Text("Körning") } footer: { Text("Används för kostnaden per månad och för effektavgiften. \(Fmt.num(model.settings.mil, 0)) mil i månaden är \(Fmt.num(model.settings.mil * 12, 0)) mil om året.") }
+                    Toggle("Räkna med körsträcka", isOn: $model.settings.monthly).tint(.green)
+                    if model.settings.monthly {
+                        NumberRow(title: "Körsträcka", unit: "mil/månad", hint: "125", limit: 1...3000, slider: 25...400, step: 25,
+                                  value: Binding(get: { model.settings.mil }, set: { if let v = $0 { model.settings.mil = v } }), editing: $editing)
+                    }
+                } header: { Text("Körning") } footer: {
+                    Text(model.settings.monthly ? "Används för kostnaden per månad och för effektavgiften. \(Fmt.num(model.settings.mil, 0)) mil i månaden är \(Fmt.num(model.settings.mil * 12, 0)) mil om året."
+                         : "Kostnaden per månad visas inte. Effektavgiften räknas på 125 mil i månaden.")
+                }
+                Section { TemperatureRow() } header: { Text("Temperatur") } footer: {
+                    Text("Räknar med hur kallt det är där du är. Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.")
+                }
                 Section {
                     Picker("Vinter", selection: Binding(get: { model.settings.winter }, set: { model.weather.cancel(); model.settings.winter = $0 })) {
                         ForEach(Winter.allCases) { Text($0.name).tag($0) }
                     }
                     .pickerStyle(.segmented)
-                    TemperatureRow()
                 } header: { Text("Vinter") } footer: {
-                    Text("I kyla drar bilen mer och mer av elen går förlorad i laddningen. Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.")
+                    Text((model.settings.winter.temperature == nil ? "" : "Temperaturen ovanför används just nu. Välj här om du hellre vill räkna på en viss kyla. ")
+                         + "I kyla drar bilen mer, och mer av elen går förlorad i laddningen.")
                 }
                 .id("vinter")
                 Section {

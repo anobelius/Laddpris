@@ -54,7 +54,7 @@ struct HourPrice: Identifiable {
 }
 
 /// Billigt, medel eller dyrt jämfört med resten av dygnet, i tredjedelar som på sajten.
-enum PriceLevel {
+enum PriceLevel: CaseIterable {
     case low, mid, high
     init(_ ore: Double, in day: [HourPrice]) {
         let low = day.map(\.ore).min() ?? 0, high = day.map(\.ore).max() ?? 0
@@ -91,6 +91,25 @@ struct PriceCurve {
     }
 }
 
+/// "Billigt", "Medelpris" eller "Dyrt". Rutan är alltid lika bred och texterna tonas över i varandra.
+struct LevelBadge: View {
+    let level: PriceLevel
+    var body: some View {
+        ZStack {
+            ForEach(PriceLevel.allCases, id: \.self) { l in
+                HStack(spacing: 6) {
+                    Circle().fill(l.color).frame(width: 9, height: 9)
+                    Text(l.name).font(.subheadline.weight(.semibold))
+                }
+                .fixedSize().opacity(l == level ? 1 : 0)
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 6).background(level.color.opacity(0.18), in: .capsule)
+        .animation(.easeInOut(duration: 0.25), value: level)
+        .accessibilityElement(children: .ignore).accessibilityLabel(level.name)
+    }
+}
+
 /// Dra med fingret för att läsa av varje kvart: priset visas i rubriken ovanför.
 struct PriceChart: View {
     let slots: [Slot]
@@ -98,7 +117,7 @@ struct PriceChart: View {
     /// Den allra billigaste laddningen, och hela tiden som är nästan lika billig i en ljusare ton.
     var best: ClosedRange<Date>?
     var span: ClosedRange<Date>?
-    /// Färgar linjen efter om timmen är billig eller dyr.
+    /// Visar dygnets billiga timmar i stället för en laddning.
     var levels = false
     @Binding var selected: Date?
 
@@ -107,29 +126,26 @@ struct PriceChart: View {
         let current = slots.first { $0.start <= now && now < $0.end }
         let curve = PriceCurve(rows, current: current), points = curve.points
         let scale = self.scale(points.map(\.ore)), start = rows.first?.id ?? now, end = rows.last?.end ?? now.addingTimeInterval(3600)
-        // Billigt och dyrt färgas efter höjden, den billiga laddtiden efter klockan.
-        let stops = levels ? heights(rows, scale) : self.stops(start, end)
-        let from = levels ? UnitPoint.bottom : .leading, to = levels ? UnitPoint.top : .trailing
+        let cheap = levels ? Self.cheapTimes(rows) : []
+        let longest = cheap.max { $0.upperBound.timeIntervalSince($0.lowerBound) < $1.upperBound.timeIntervalSince($1.lowerBound) }
+        let stops = self.stops(levels ? cheap : (span ?? best).map { [$0] } ?? [], start, end)
         Chart {
+            ForEach(cheap, id: \.lowerBound) { r in
+                band(r, scale, 0.18).annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                    if r == longest { label("Billigt", r.lowerBound, r.upperBound) }
+                }
+            }
             if let span { band(span, scale, 0.12) }
             if let best {
                 band(best, scale, 0.18)
                     .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
-                        Text((span == nil ? "Ladda " : "Billigast ") + Day.clock(best.lowerBound) + "–" + Day.clock(Fmt.end(best.upperBound, from: best.lowerBound)))
-                            .font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Color.cheapText).fixedSize()
+                        label(span == nil ? "Ladda" : "Billigast", best.lowerBound, Fmt.end(best.upperBound, from: best.lowerBound))
                     }
-            }
-            if levels {
-                ForEach(points) { p in
-                    AreaMark(x: .value("Tid", p.id), yStart: .value("Noll", 0), yEnd: .value("Pris", p.ore))
-                        .foregroundStyle(LinearGradient(stops: stops.map { .init(color: $0.color.opacity(0.25), location: $0.location) }, startPoint: from, endPoint: to))
-                        .alignsMarkStylesWithPlotArea()
-                }
             }
             ForEach(points) { p in
                 LineMark(x: .value("Tid", p.id), y: .value("Pris", p.ore))
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                    .foregroundStyle(LinearGradient(stops: stops, startPoint: from, endPoint: to))
+                    .foregroundStyle(LinearGradient(stops: stops, startPoint: .leading, endPoint: .trailing))
                     .alignsMarkStylesWithPlotArea()
             }
             if let midnight = rows.dropFirst().first(where: { Day.hour($0.id) == 0 }) {
@@ -163,7 +179,7 @@ struct PriceChart: View {
             }
         }
         .chartXSelection(value: $selected)
-        .padding(.top, best == nil ? 0 : 18)
+        .padding(.top, best == nil && !levels ? 0 : 18)
         .sensoryFeedback(.selection, trigger: pick?.start)
         .accessibilityLabel("Elpris i öre per kilowattimme")
         .accessibilityChildren {
@@ -171,6 +187,15 @@ struct PriceChart: View {
         }
     }
 
+    /// Dygnets billiga timmar i en följd, så som märket Billigt räknar dem.
+    static func cheapTimes(_ rows: [HourPrice]) -> [ClosedRange<Date>] {
+        rows.filter { PriceLevel($0.ore, in: rows) == .low }.reduce(into: []) { out, h in
+            if let last = out.last, last.upperBound == h.id { out[out.count - 1] = last.lowerBound...h.end } else { out.append(h.id...h.end) }
+        }
+    }
+    private func label(_ word: String, _ from: Date, _ to: Date) -> some View {
+        Text("\(word) \(Day.clock(from))–\(Day.clock(to))").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Color.cheapText).fixedSize()
+    }
     private func band(_ r: ClosedRange<Date>, _ y: ClosedRange<Double>, _ strength: Double) -> some ChartContent {
         RectangleMark(xStart: .value("Från", r.lowerBound), xEnd: .value("Till", r.upperBound), yStart: .value("Lägst", y.lowerBound), yEnd: .value("Högst", y.upperBound))
             .foregroundStyle(Color.cheap.opacity(strength))
@@ -180,21 +205,16 @@ struct PriceChart: View {
             Circle().fill(Color.brand).frame(width: 11, height: 11).overlay { Circle().stroke(Color(.secondarySystemGroupedBackground), lineWidth: 2) }
         }
     }
-    /// Grönt längst ner, gult i mitten och orange högst upp.
-    private func heights(_ rows: [HourPrice], _ scale: ClosedRange<Double>) -> [Gradient.Stop] {
-        let low = rows.map(\.ore).min() ?? 0, range = (rows.map(\.ore).max() ?? 0) - low
-        guard range >= 0.5 else { return [.init(color: .cheap, location: 0), .init(color: .cheap, location: 1)] }
-        func at(_ part: Double) -> Double { min(1, max(0, (low + range * part - scale.lowerBound) / (scale.upperBound - scale.lowerBound))) }
-        return [.init(color: .cheap, location: at(0.25)), .init(color: Color(.systemYellow), location: at(0.5)), .init(color: Color(.systemOrange), location: at(0.75))]
-    }
     /// Linjen är grön under den billiga tiden och grå annars.
-    private func stops(_ start: Date, _ end: Date) -> [Gradient.Stop] {
+    private func stops(_ green: [ClosedRange<Date>], _ start: Date, _ end: Date) -> [Gradient.Stop] {
         func at(_ t: Date) -> Double { min(1, max(0, t.timeIntervalSince(start) / max(1, end.timeIntervalSince(start)))) }
         let grey = Color(.systemGray)
-        guard let green = span ?? best else { return [.init(color: grey, location: 0), .init(color: grey, location: 1)] }
-        let a = at(green.lowerBound), b = at(green.upperBound)
-        return [.init(color: grey, location: 0), .init(color: grey, location: a), .init(color: .cheap, location: a), .init(color: .cheap, location: b),
-                .init(color: grey, location: b), .init(color: grey, location: 1)]
+        var out: [Gradient.Stop] = [.init(color: grey, location: 0)]
+        for r in green {
+            let a = at(r.lowerBound), b = at(r.upperBound)
+            out += [.init(color: grey, location: a), .init(color: .cheap, location: a), .init(color: .cheap, location: b), .init(color: grey, location: b)]
+        }
+        return out + [.init(color: grey, location: 1)]
     }
 
     /// Skalan följer priserna tätt: utan det här får små minuspriser lika mycket plats som höga priser.
@@ -254,14 +274,13 @@ struct BatteryCard: View {
     var body: some View {
         let part = live.map { $0.upperBound - $0.lowerBound } ?? to - from
         Card {
-            Text("Batteri").font(.headline)
-            BatteryRange(from: $from, to: $to, live: $live)
             HStack(alignment: .firstTextBaseline) {
-                Text("Laddar ").foregroundStyle(.secondary) + Text("\(Fmt.num(kwh * part / 100, 0)) kWh").fontWeight(.semibold)
-                Spacer()
-                Text("ca ").foregroundStyle(.secondary) + Text(Fmt.duration(hours * part)).fontWeight(.semibold)
+                Text("Batteri").font(.headline)
+                Spacer(minLength: 8)
+                (Text("\(Fmt.num(kwh * part / 100, 0)) kWh").fontWeight(.semibold) + Text(" · ca ").foregroundStyle(.secondary) + Text(Fmt.duration(hours * part)).fontWeight(.semibold))
+                    .font(.system(.body, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
             }
-            .monospacedDigit()
+            BatteryRange(from: $from, to: $to, live: $live)
         }
     }
 }

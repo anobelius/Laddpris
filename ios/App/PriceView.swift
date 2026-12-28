@@ -26,7 +26,7 @@ struct PriceView: View {
                         }
                         TimelineView(.everyMinute) { t in AreaPicker(now: t.date) }
                     }
-                    Text("Med moms, utan nätavgift och skatt. Elpriser från Elpriset just nu.se.").font(.caption).foregroundStyle(.secondary)
+                    Text("Grönt i grafen är dygnets billiga timmar. Med moms, utan nätavgift och skatt. Elpriser från Elpriset just nu.se.").font(.caption).foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20)
                 }
                 .padding(.horizontal, 16).padding(.bottom, 24)
@@ -50,16 +50,13 @@ struct PriceView: View {
         VStack(spacing: 14) {
             // Siffran följer fingret när man drar i grafen.
             if let slot = pick ?? prices.slot(at: now) {
-                let level = PriceLevel(slot.ore, in: HourPrice.all(prices.slots(on: slot.start)))
+                let day = HourPrice.all(prices.slots(on: slot.start))
                 Card(vertical: 14) {
                     HStack {
                         Text(pick == nil ? "Just nu, \(Day.clock(slot.start))–\(Day.clock(slot.end))" : slot.title(now: now)).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
                         Spacer()
-                        HStack(spacing: 6) {
-                            Circle().fill(level.color).frame(width: 9, height: 9)
-                            Text(level.name).font(.subheadline.weight(.semibold))
-                        }
-                        .padding(.horizontal, 11).padding(.vertical, 6).background(level.color.opacity(0.18), in: .capsule)
+                        // Hela timmens pris, så att märket stämmer med det gröna i grafen.
+                        LevelBadge(level: PriceLevel(day.last { $0.id <= slot.start }?.ore ?? slot.ore, in: day))
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(Fmt.num(slot.ore, 0)).font(.system(size: 66, weight: .bold, design: .rounded)).monospacedDigit()

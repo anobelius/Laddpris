@@ -179,6 +179,7 @@ final class FacitTests: XCTestCase {
         XCTAssertEqual(s.winter, .cold)
         XCTAssertEqual(s.mil, 125)
         XCTAssertTrue(s.losses)
+        XCTAssertTrue(s.monthly)
         XCTAssertEqual(s.contract, .hour)
         XCTAssertEqual(s.ownPower, false)
     }

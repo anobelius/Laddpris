@@ -228,14 +228,14 @@ private final class PinView: MKMarkerAnnotationView {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
         displayPriority = .required
         titleVisibility = .adaptive
-        glyphImage = UIImage(systemName: "bolt.fill")
     }
     required init?(coder: NSCoder) { nil }
     override func prepareForDisplay() {
         super.prepareForDisplay()
         guard let pin = annotation as? Pin else { return }
-        markerTintColor = pin.station.fast ? .fastCharger : UIColor(.brand)
-        glyphTintColor = traitCollection.userInterfaceStyle == .dark && !pin.station.fast ? .black : .white
+        // Sätts varje gång: MapKit tömmer bilden när en nål återanvänds och visar då en vanlig kartnål.
+        glyphImage = UIImage(systemName: "bolt.fill")
+        color(fast: pin.station.fast)
         accessibilityLabel = pin.station.name + ", " + pin.station.kind
     }
 }
@@ -251,14 +251,22 @@ private final class GroupView: MKMarkerAnnotationView {
     override func prepareForDisplay() {
         super.prepareForDisplay()
         guard let g = annotation as? Group else { return }
-        markerTintColor = UIColor(.brand)
         glyphText = "\(g.members.count)"
-        glyphTintColor = traitCollection.userInterfaceStyle == .dark ? .black : .white
+        color(fast: g.members.allSatisfy(\.fast))
         accessibilityLabel = "\(g.members.count) laddstationer"
     }
 }
 
+private extension MKMarkerAnnotationView {
+    /// Grönt är vanlig laddning. En grupp är orange bara när alla i den är snabbladdare.
+    func color(fast: Bool) {
+        markerTintColor = fast ? .fastCharger : .slowCharger
+        glyphTintColor = !fast && traitCollection.userInterfaceStyle == .dark ? .black : .white
+    }
+}
+
 extension UIColor {
+    static let slowCharger = UIColor { $0.userInterfaceStyle == .dark ? .systemGreen : UIColor(red: 36 / 255, green: 145 / 255, blue: 68 / 255, alpha: 1) }
     /// Snabbladdare är orange, som på sajten, så att de inte förväxlas med din blå plats.
     static let fastCharger = UIColor(red: 194 / 255, green: 65 / 255, blue: 12 / 255, alpha: 1)
 }
@@ -350,7 +358,7 @@ private struct StationCard: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(station.kind).font(.subheadline.weight(.semibold)).foregroundStyle(station.fast ? Color(.fastCharger) : .brand)
+                    Text(station.kind).font(.subheadline.weight(.semibold)).foregroundStyle(station.fast ? Color(.fastCharger) : .cheapText)
                     Text(station.name).font(.title3.bold()).lineLimit(2)
                 }
                 Spacer()
@@ -385,7 +393,7 @@ private struct NearestList: View {
                     ForEach(model.nearest(25), id: \.0.id) { s, d in
                         Button { dismiss(); model.open(s) } label: {
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                Image(systemName: "bolt.fill").foregroundStyle(s.fast ? Color(.fastCharger) : .brand).accessibilityHidden(true)
+                                Image(systemName: "bolt.fill").foregroundStyle(s.fast ? Color(.fastCharger) : .cheapText).accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(s.name)
                                     Text([s.kind, s.network].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)

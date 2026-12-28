@@ -65,6 +65,8 @@ struct ChargeView: View {
         let slots = prices.slots.filter { $0.end > now }
         let nowRun = c.run(slots, at: now), best = c.cheapest(slots, now: now), span = c.span(slots, now: now, best: best)
         VStack(spacing: 14) {
+            // Först det man ställer in, sedan svaret.
+            BatteryCard(kwh: car.kwh, hours: c.hours / max(1, model.settings.to - model.settings.from), from: $model.settings.from, to: $model.settings.to)
             if model.settings.contract != .hour {
                 contractCard(c, prices, now, best)
             } else { Card {
@@ -86,9 +88,8 @@ struct ChargeView: View {
             let hourly = model.settings.contract == .hour
             ChartCard(slots: prices.slots, now: now, best: hourly ? best.map { $0.start...$0.end } : nil, span: hourly ? span.map { $0.start...$0.end } : nil,
                       note: chartNote(c, prices, now, best, span))
-            BatteryCard(kwh: car.kwh, hours: c.hours / max(1, model.settings.to - model.settings.from), from: $model.settings.from, to: $model.settings.to)
             if model.settings.powerFee { feeCard(c, prices, now, best) }
-            monthCard(c, prices, now).id("manad")
+            if model.settings.monthly { monthCard(c, prices, now).id("manad") }
         }
     }
 
@@ -120,7 +121,6 @@ struct ChargeView: View {
             if let price = s.contractPrice(model.month, prices: prices, now: now) {
                 let cost = c.energy * price
                 bigCost(cost, perMil: price * c.gridPerMil)
-                Rows(rows: [("Laddtid", "ca " + Fmt.duration(c.hours))])
                 Text("Elen kostar lika mycket när du än laddar."
                      + (s.contract == .month ? " Räknat på månadens snittpris hittills." : "") + (best.map { compare(cost - $0.cost) } ?? ""))
                     .font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -206,7 +206,7 @@ struct ChargeView: View {
 
     /// Det viktigaste på korta rader. Kostnaden för att ladda nu visas bara när det blir märkbart dyrare.
     private func rows(_ c: Charge, _ best: Run, _ span: Span?, _ nowRun: Run?, _ now: Date) -> [(String, String)] {
-        var out = [("Laddtid", "ca " + Fmt.duration(c.hours))]
+        var out: [(String, String)] = []
         if let span {
             let from = best.start <= now.addingTimeInterval(1) ? "nu" : Day.clock(best.start)
             // "imorgon 13:00–16:56": dagen sägs när klockslaget annars kan misstas för idag.
