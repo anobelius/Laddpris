@@ -1,7 +1,7 @@
 import SwiftUI
 
 extension Color {
-    /// Knappar och flikrad: svart i ljust läge och vitt i mörkt.
+    /// Knappar, bockar och flikrad: svart i ljust läge och vitt i mörkt.
     static let brand = Color(UIColor { $0.userInterfaceStyle == .dark ? .white : UIColor(white: 17 / 255, alpha: 1) })
     /// Samma gröna som Apples reglage: billig tid, batteriet och det som är på.
     static let cheap = Color(.systemGreen)
