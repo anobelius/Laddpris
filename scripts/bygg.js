@@ -570,7 +570,7 @@ function calculator(area) {
         <div class="card settings-card settings-panel" id="area-card">
         <h3 class="step-n">Elområde. <span>Var laddar du?</span></h3>
         <div class="panel-head">
-          <h3 class="panel-title">Inställningar</h3>
+          <p class="panel-title">Inställningar</p>
           <button type="button" class="ss-collapse" data-collapse hidden>Fäll ihop <span aria-hidden="true">▴</span></button>
         </div>
         <div class="field">
@@ -581,10 +581,10 @@ function calculator(area) {
 
         <div class="card settings-summary" id="settings-summary" hidden>
           <div class="ss-text">
-            <h3 class="ss-title">Inställningar</h3>
+            <p class="ss-title">Inställningar</p>
             <p class="ss-line" id="settings-summary-text"></p>
           </div>
-          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-expanded="false" aria-controls="area-card car-card vinter more-card" aria-describedby="settings-summary-text">Ändra</button>
+          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-label="Ändra inställningar" aria-expanded="false" aria-controls="area-card car-card vinter more-card" aria-describedby="settings-summary-text">Ändra</button>
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">
@@ -1068,7 +1068,7 @@ for (const c of CARS) {
     ["Laddbox 1\u2011fas 16\u00a0A", 3.7, carPower(3.7, c)],
     ...(c.fas ? [["Laddbox 1\u2011fas 32\u00a0A", 7.4, carPower(7.4, c)]] : []),
     ["Laddbox 3\u2011fas 16\u00a0A", 11, pBox],
-    ...(c.ac > 11 ? [["Laddbox 3\u2011fas 32\u00a0A", 22, carPower(22, c)]] : [])
+    ...(c.ac > 11 || (c.fas === 1 && c.ac > 3.7) ? [["Laddbox 3\u2011fas 32\u00a0A", 22, carPower(22, c)]] : [])
   ];
   // Andra versioner av bilen har en annan inbyggd laddare (acAlt i cars.js).
   if (c.acAlt) {
@@ -1081,7 +1081,7 @@ for (const c of CARS) {
   const dcKw = c.dc ? c.kwh * 0.7 / (c.dc / 60) : 0;
   const dcTxt = (c.dcNot ? ` ${c.dcNot}` : "") + (c.dcVal ? " Det gäller bara bilar med CCS-uttag, som var tillval." : "") +
     (dcKw >= 250 ? ` Så kort tid kräver en laddare som klarar minst ${fmt(Math.ceil(dcKw / 10) * 10)} kW i snitt.` : "");
-  const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, beroende på årsmodell och utrustning – kontrollera vilken din har. I kalkylatorn räknar du med den versionen genom att välja Egen laddeffekt och skriva ${fmt(c.acAlt, c.acAlt % 1 ? 1 : 0)}.` : "";
+  const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, ${c.acNar || "beroende på årsmodell och utrustning"} – kontrollera vilken din har. I kalkylatorn räknar du med den versionen genom att välja Egen laddeffekt och skriva ${fmt(c.acAlt, c.acAlt % 1 ? 1 : 0)}.` : "";
   const faq = [
     [`Vad kostar det att ladda en ${kort}?`,
       `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris. Det är räknat utan vinterpåslag. Vad det kostar med dagens elpris och dina egna val ser du i rutan överst på sidan.`],
@@ -1139,7 +1139,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
       </div>
 
       <h2>Hur lång tid tar det att ladda en ${kort}?</h2>
-      <p>Ungefärlig laddtid hemma${c.dc ? " och på snabbladdare" : ""}. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "För att ladda snabbare hemma behövs en 1-fasladdbox på 32 A, om elcentralen klarar det." : c.acAlt > c.ac ? "En kraftigare laddbox hjälper bara om din bil har den starkare inbyggda laddaren." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.enfas ? ` En 1-fasladdbox på 32 A och en vanlig laddbox på 3 × 16 A (11 kW) laddar ungefär lika snabbt, ${fmt(c.enfas, 1)} kW.` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt}${c.snabbAc ? ` Versionen ${c.snabbAc} kan ta upp till 43 kW växelström på publika stolpar som klarar det. Hemma gör det ingen skillnad.` : ""} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
+      <p>Ungefärlig laddtid hemma${c.dc ? " och på snabbladdare" : ""}. ${name} kan ladda med upp till ${fmt(c.ac, c.ac % 1 ? 1 : 0)} kW växelström${c.fas === 1 ? " på en fas" : c.fas === 2 ? " på två faser" : ""}.${c.fas === 1 ? ` Eftersom bilen bara laddar på en fas får den ungefär ${fmt(pBox, 1)} kW från en vanlig laddbox på 3 × 16 A (11 kW). ${c.ac > 3.7 ? "Snabbare går det med en laddbox som ger 32 A på en fas. Det kan både en 1-fasladdbox och en 3-fasladdbox på 32 A göra, om elcentralen och huvudsäkringen klarar det." : c.acAlt > c.ac ? "En kraftigare laddbox hjälper bara om din bil har den starkare inbyggda laddaren." : "En kraftigare laddbox gör ingen skillnad, eftersom bilen inte tar emot mer."}` : c.enfas ? ` En 1-fasladdbox på 32 A och en vanlig laddbox på 3 × 16 A (11 kW) laddar ungefär lika snabbt, ${fmt(c.enfas, 1)} kW.` : c.fas === 2 ? ` En 1-fasladdbox ger högst ungefär ${fmt(c.ac / 2, 1)} kW, även på 32 A, så en vanlig laddbox på 3 × 16 A laddar snabbast.` : ""}${altTxt}${c.snabbAc ? ` Versionen ${c.snabbAc} kan ta upp till 43 kW växelström på publika stolpar som klarar det. Hemma gör det ingen skillnad.` : ""} <a href="laddbox.html">Så väljer du rätt laddbox →</a></p>
       <div class="table-scroll">
         <table class="price-table lb-table lb-times">
           <thead><tr><th>Laddning hemma</th><th>20–80 %</th><th>0–100 %</th></tr></thead>
@@ -1441,7 +1441,7 @@ written.push(page({
     </ol>
 
     <h2 id="bidrag">Bidrag och skattereduktion</h2>
-    <p><strong>Ladda bilen (för föreningen):</strong> Bostadsrättsföreningar kan söka bidraget <a href="https://www.naturvardsverket.se/bidrag/ladda-bilen/" rel="noopener" target="_blank">Ladda bilen</a> från Naturvårdsverket för laddstationer som föreningen äger och som används av boende, medlemmar och besökare. Bidraget kan täcka en del av kostnaden för laddbox, elarbete och ökad kapacitet. Ansökan görs löpande.</p>
+    <p><strong>Ladda bilen (för föreningen):</strong> Bostadsrättsföreningar kan söka bidraget <a href="https://www.naturvardsverket.se/bidrag/ladda-bilen/" rel="noopener" target="_blank">Ladda bilen</a> från Naturvårdsverket för laddstationer som föreningen äger och som används av boende, medlemmar och besökare. Bidraget kan täcka en del av kostnaden för laddbox, elarbete och ökad kapacitet. Ansökan görs löpande. Har föreningen redan byggt går det också att söka, senast sex månader efter att laddstationerna blev klara. Har föreningen näringsverksamhet kan andra regler gälla, så läs <a href="https://www.naturvardsverket.se/amnesomraden/klimatomstallningen/ladda-bilen/ladda-bilen-for-foreningar-och-boendeorganisationer/" rel="noopener" target="_blank">villkoren för föreningar</a> först.</p>
     <p><strong>Grön teknik (för dig):</strong> Beställer och betalar du själv en laddbox som hör till din bostadsrätt kan du ha rätt till skattereduktion för grön teknik. Föreningen kan inte få skattereduktionen. Om en laddbox på en parkeringsplats räknas kan bero på omständigheterna – kontrollera med <a href="https://www.skatteverket.se/gronteknik" rel="noopener" target="_blank">Skatteverket</a> innan du beställer.</p>
 
     <h2 id="kostnad">Vad kostar laddningen?</h2>
@@ -2132,7 +2132,7 @@ written.push(page({
       </form>
       <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista.</p>
       <ul class="cmp-rows" id="ef-rows"></ul>
-      <p class="hint">Förenklad uppskattning: utgår från att toppen sätts av den högsta timmen och att huset drar ungefär 1 kW på natten. Verklig avgift beror på ditt nätbolags modell. I <a href="./">kalkylatorn</a> kan du välja nätbolag under Fler inställningar.</p>
+      <p class="hint">Förenklad uppskattning: utgår från att toppen sätts av den högsta timmen och att huset drar ungefär 1 kW på natten, eller mindre om husets högsta effekt är lägre än så. Räknas snittet av flera dygn kan en laddning över midnatt höja två av dem. Verklig avgift beror på ditt nätbolags modell. I <a href="./">kalkylatorn</a> kan du välja nätbolag under Fler inställningar.</p>
     </div>
 
     <h2 id="tips">Så håller du nere effekttopparna</h2>
@@ -2195,7 +2195,7 @@ written.push(page({
       <li><strong>Rörligt månadspris</strong>: du betalar ett snittpris för hela månaden. Elpriset är detsamma oavsett när på dygnet du laddar, men det följer marknaden från månad till månad.</li>
       <li><strong>Fast pris</strong>: samma pris under hela avtalstiden, ofta ett till tre år. Du vet vad elen kostar, men får inte del av billiga perioder.</li>
     </ul>
-    <p>Till alla avtal kommer elhandlarens påslag och månadsavgift, energiskatt, moms och nätavgiften till ditt nätbolag.</p>
+    <p>Till elpriset kommer energiskatt, moms och nätavgiften till ditt nätbolag. De flesta elhandlare tar också ut ett påslag och en månadsavgift, men det skiljer sig mellan avtalen. Vissa är utan avgift den första tiden, så jämför också vad avtalet kostar när kampanjen är slut.</p>
 
     <h2 id="kvartspris">När lönar sig kvartspris?</h2>
     <p>Med kvartspris kan du sänka kostnaden genom att ladda under dygnets billigaste timmar. Jämför priset för just de timmarna, och de fasta avgifterna, med ditt nuvarande avtal innan du byter. Ett bra fast pris kan vara billigare. En bil som står parkerad över natten behöver sällan mer än några timmar för att fylla på en dags körning, och det är ofta då priset är som lägst.</p>
@@ -2283,7 +2283,7 @@ written.push(page({
           <tr><td>1-fas 16 A</td><td>3,7 kW</td><td>Kortare pendling, mindre batteri</td></tr>
           <tr><td>1-fas 32 A</td><td>7,4 kW</td><td>För bilar som bara laddar på en fas</td></tr>
           <tr><td>3-fas 16 A</td><td>11 kW</td><td>Det vanligaste valet i villa</td></tr>
-          <tr><td>3-fas 32 A</td><td>22 kW</td><td>Sällan nödvändigt – få bilar klarar det</td></tr>
+          <tr><td>3-fas 32 A</td><td>22 kW</td><td>Sällan nödvändigt – få bilar klarar det. Ger en bil som laddar på en fas upp till 7,4 kW</td></tr>
         </tbody>
       </table>
     </div>

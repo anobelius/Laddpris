@@ -100,6 +100,9 @@
     var before = root._numTexts || [];
     root._numTexts = now;
     if (performance.now() - direkt < 400) return;
+    // Har en text bytts betyder siffrorna något annat än nyss: då visas de nya direkt.
+    var mall = function (l) { return l.map(function (t) { return t.replace(NUM, "#"); }).join("|"); };
+    if (mall(before) !== mall(now)) return;
     nodes.forEach(function (node, i) {
       var oldT = before[i], newT = now[i];
       if (oldT == null || oldT === newT || /\d:\d/.test(newT)) return;

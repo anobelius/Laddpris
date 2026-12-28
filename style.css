@@ -554,6 +554,7 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .hour-table .bar-cell i { display: block; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--muted) 60%, var(--card)); margin-left: auto; }
 .hour-table .row-best .bar-cell i { background: var(--brand); }
 .hour-table .row-best td { background: var(--brand-soft); }
+.hour-table td small { display: block; margin-top: 1px; font-size: .78rem; font-weight: 500; color: var(--muted); }
 .hour-table .row-best td:first-child { font-weight: 700; box-shadow: inset 3px 0 0 var(--brand); }
 .hour-table td { padding: 6px 8px; }
 .area-card.current { border-color: var(--brand); background: var(--brand-soft); }

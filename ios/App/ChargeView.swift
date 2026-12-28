@@ -240,8 +240,8 @@ struct ChargeView: View {
                     if let run {
                         Text("Rekommenderad tid är \(Fmt.run(run, now: now).replacingOccurrences(of: "kl. ", with: "kl.\u{a0}")).").font(.subheadline).foregroundStyle(.secondary)
                     }
-                    if fee.share < 1 {
-                        Text("Med din körsträcka blir det \(c.passes < 0.95 ? "mindre än en laddning" : "ca \(Fmt.num(c.passes, c.passes < 9.5 ? 1 : 0)) laddningar") i månaden, så bara en del av höjningen räknas. Laddar du oftare men kortare kan avgiften bli högre.")
+                    if fee.few {
+                        Text("Med din körsträcka blir det \(c.passes < 0.95 ? "mindre än en laddning" : "ca \(Fmt.num(c.passes, c.passes < 9.5 ? 1 : 0)) laddningar") i månaden, så bara en del av höjningen räknas. Laddar du oftare men kortare kan avgiften bli högre.\(fee.peaks > 1 ? " Ett laddpass över midnatt kan höja toppen två dygn, och då räknas båda." : "")")
                             .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     Text("Avgiften tillkommer utöver laddkostnaden. Huset antas dra som mest 5 kW och på natten 1 kW.\(s.fuse.map { " Huvudsäkringen på \(Int($0)) A klarar ca \(Fmt.num(fee.cap)) kW till hus och bil." + (c.fuseLimits ? " Bilen får då högst \(Fmt.num(c.power)) kW, och laddboxen behöver lastbalansering." : "") } ?? "") Pris: \(fee.text).")

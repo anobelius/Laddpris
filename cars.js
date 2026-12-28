@@ -10,6 +10,7 @@
  * enfas: högsta effekt (kW) från en 1-fasbox för en 2-fasbil som klarar mer än så (32 A på en fas).
  * acAlt: effekt (kW) i en annan version av samma bil, beroende på årsmodell och utrustning
  * (ev-database.org och tillverkarnas uppgifter, dec 2026). Över 7,4 kW är trefas.
+ * acNar: när eller hur versionen med acAlt säljs, när det är känt.
  * fran, till: åren bilen gick att beställa i Europa (ev-database.org, dec 2026), för bilar utan årtal i
  * modellnamnet. Utan till säljs den fortfarande. Används av sökningen.
  * dcVal: true betyder att snabbladdning (CCS-uttag) var tillval, så att alla exemplar inte kan snabbladda.
@@ -216,8 +217,8 @@ window.VOLTLADD_CARS = [
   { id: "kia-e-soul-64-kwh", brand: "Kia", model: "e-Soul 64 kWh (2019–2022)", kwh: 64, mil: 1.75, ac: 7.2, acAlt: 11, fas: 1, dc: 45, bild: "kia-e-soul" },
   { id: "kia-ev2-42-kwh", brand: "Kia", model: "EV2 42 kWh", fran: 2026, kwh: 41, mil: 1.6, ac: 11, acAlt: 22, dc: 30, bild: "kia-ev2" },
   { id: "kia-ev2-61-kwh", brand: "Kia", model: "EV2 61 kWh", fran: 2026, kwh: 58, mil: 1.6, ac: 11, acAlt: 22, dc: 30, bild: "kia-ev2" },
-  { id: "kia-ev3-long-range", brand: "Kia", model: "EV3 Long Range", fran: 2024, kwh: 78, mil: 1.7, ac: 11, acAlt: 22, dc: 30, popular: true, bild: "kia-ev3" },
-  { id: "kia-ev3-standard-range", brand: "Kia", model: "EV3 Standard Range", fran: 2024, kwh: 55, mil: 1.7, ac: 11, acAlt: 22, dc: 30, bild: "kia-ev3" },
+  { id: "kia-ev3-long-range", brand: "Kia", model: "EV3 Long Range", fran: 2024, kwh: 78, mil: 1.7, ac: 11, acAlt: 22, acNar: "som tillval från årsmodell 2027", dc: 30, popular: true, bild: "kia-ev3" },
+  { id: "kia-ev3-standard-range", brand: "Kia", model: "EV3 Standard Range", fran: 2024, kwh: 55, mil: 1.7, ac: 11, acAlt: 22, acNar: "som tillval från årsmodell 2027", dc: 30, bild: "kia-ev3" },
   { id: "kia-ev4-58-kwh", brand: "Kia", model: "EV4 58 kWh", fran: 2025, kwh: 55, mil: 1.55, ac: 11, acAlt: 22, dc: 30, bild: "kia-ev4-halvkombi" },
   { id: "kia-ev4-81-kwh", brand: "Kia", model: "EV4 81 kWh", fran: 2025, kwh: 78, mil: 1.55, ac: 11, acAlt: 22, dc: 35, bild: "kia-ev4-halvkombi" },
   { id: "kia-ev5-60-kwh", brand: "Kia", model: "EV5 60 kWh", fran: 2026, kwh: 58, mil: 1.85, ac: 11, dc: 30, vp: 0, bild: "kia-ev5" },
@@ -329,7 +330,7 @@ window.VOLTLADD_CARS = [
   { id: "nissan-leaf-24-kwh", brand: "Nissan", model: "Leaf 24 kWh (2011–2017)", kwh: 22, mil: 1.65, ac: 3.6, acAlt: 6.6, fas: 1, dc: 30, bild: "nissan-leaf-ze0" },
   { id: "nissan-leaf-30-kwh", brand: "Nissan", model: "Leaf 30 kWh (2015–2018)", kwh: 28, mil: 1.65, ac: 3.6, acAlt: 6.6, fas: 1, dc: 30, bild: "nissan-leaf-ze0" },
   { id: "nissan-leaf-40-kwh", brand: "Nissan", model: "Leaf 40 kWh (2017–2024)", kwh: 39, mil: 1.65, ac: 6.6, fas: 1, dc: 45, bild: "nissan-leaf-ze1" },
-  { id: "nissan-leaf-52-kwh", brand: "Nissan", model: "Leaf 52 kWh", fran: 2026, kwh: 52.9, mil: 1.65, ac: 11, dc: 35, bild: "nissan-leaf-tredje-generationen" },
+  { id: "nissan-leaf-52-kwh", brand: "Nissan", model: "Leaf 52 kWh", fran: 2025, kwh: 52.9, mil: 1.65, ac: 11, dc: 35, bild: "nissan-leaf-tredje-generationen" },
   { id: "nissan-leaf-75-kwh", brand: "Nissan", model: "Leaf 75 kWh", fran: 2025, kwh: 75, mil: 1.65, ac: 11, dc: 30, bild: "nissan-leaf-tredje-generationen" },
   { id: "nissan-leaf-e-plus-62-kwh", brand: "Nissan", model: "Leaf e+ 62 kWh (2019–2024)", kwh: 59, mil: 1.7, ac: 6.6, fas: 1, dc: 60, bild: "nissan-leaf-ze1" },
   { id: "nissan-micra-40-kwh", brand: "Nissan", model: "Micra 40 kWh", fran: 2025, kwh: 40, mil: 1.5, ac: 11, dc: 30, bild: "nissan-micra" },
@@ -395,7 +396,7 @@ window.VOLTLADD_CARS = [
   { id: "renault-scenic-e-tech-89-kwh", brand: "Renault", model: "Scenic E-Tech 89 kWh", fran: 2026, kwh: 89, mil: 1.8, ac: 11, acAlt: 22, dc: 30, bild: "renault-scenic-e-tech" },
   { id: "renault-twingo-e-tech", brand: "Renault", model: "Twingo E-Tech", fran: 2025, kwh: 28, mil: 1.5, ac: 6.6, fas: 1, dc: 30, vp: 0, bild: "renault-twingo-e-tech" },
   { id: "renault-twingo-electric", brand: "Renault", model: "Twingo Electric (2020–2024)", kwh: 21.3, mil: 1.6, ac: 22, vp: 0, bild: "renault-twingo-electric" },
-  { id: "renault-zoe-22-kwh", brand: "Renault", model: "Zoe 22 kWh (2013–2017)", kwh: 23.3, mil: 1.6, ac: 22, snabbAc: "Q210", bild: "renault-zoe-utf-1" },
+  { id: "renault-zoe-22-kwh", brand: "Renault", model: "Zoe 22 kWh (2012–2017)", kwh: 23.3, mil: 1.6, ac: 22, snabbAc: "Q210", bild: "renault-zoe-utf-1" },
   { id: "renault-zoe-41-kwh", brand: "Renault", model: "Zoe 41 kWh (2016–2019)", kwh: 41, mil: 1.65, ac: 22, snabbAc: "Q90", bild: "renault-zoe-utf-1" },
   { id: "renault-zoe-ze50", brand: "Renault", model: "Zoe ZE50 52 kWh (2019–2024)", kwh: 52, mil: 1.65, ac: 22, dc: 55, dcVal: true, bild: "renault-zoe-utf-2" },
   { id: "rolls-royce-spectre", brand: "Rolls-Royce", model: "Spectre", fran: 2026, kwh: 112, mil: 2.2, ac: 22, dc: 30, bild: "rolls-royce-spectre" },
@@ -458,8 +459,8 @@ window.VOLTLADD_CARS = [
   { id: "tesla-model-y-long-range-rwd", brand: "Tesla", model: "Model Y Long Range RWD (2024–2025)", drift: "Bakhjulsdrift, före uppdateringen 2025 (Juniper)", kwh: 75, mil: 1.65, ac: 11, dc: 25, bild: "tesla-model-y-utf-1" },
   { id: "tesla-model-y-long-range-2025", brand: "Tesla", model: "Model Y Long Range (2025)", drift: "Fyrhjulsdrift, uppdaterad 2025 (Juniper)", kwh: 75, mil: 1.65, ac: 11, dc: 25, bild: "tesla-model-y-utf-2" },
   { id: "tesla-model-y-long-range-rwd-2025", brand: "Tesla", model: "Model Y Long Range RWD / Premium RWD (från 2025)", drift: "Bakhjulsdrift, uppdaterad 2025 (Juniper)", kwh: 75, mil: 1.6, ac: 11, dc: 25, bild: "tesla-model-y-utf-2" },
-  { id: "tesla-model-y-performance", brand: "Tesla", model: "Model Y Performance (2022–2025)", kwh: 75, mil: 1.75, ac: 11, dc: 25, bild: "tesla-model-y-performance-utf-1" },
-  { id: "tesla-model-y-performance-79-kwh", brand: "Tesla", model: "Model Y Performance", fran: 2025, kwh: 79, mil: 1.7, ac: 11, dc: 28, bild: "tesla-model-y-performance-utf-2" },
+  { id: "tesla-model-y-performance", brand: "Tesla", model: "Model Y Performance (2022–2025)", drift: "Före ansiktslyftet 2025", kwh: 75, mil: 1.75, ac: 11, dc: 25, bild: "tesla-model-y-performance-utf-1" },
+  { id: "tesla-model-y-performance-79-kwh", brand: "Tesla", model: "Model Y Performance", drift: "Efter ansiktslyftet 2025", fran: 2025, kwh: 79, mil: 1.7, ac: 11, dc: 28, bild: "tesla-model-y-performance-utf-2" },
   { id: "tesla-model-y-premium-awd", brand: "Tesla", model: "Model Y Premium AWD", fran: 2025, kwh: 79, mil: 1.65, ac: 11, dc: 28, bild: "tesla-model-y-utf-2" },
   { id: "tesla-model-y-rwd", brand: "Tesla", model: "Model Y RWD (från 2025)", drift: "Säljs som Standard med annan front sedan oktober 2025", kwh: 60, mil: 1.6, ac: 11, dc: 25, sok: "standard", bildAr: "modellen före oktober 2025", bild: "tesla-model-y-utf-2" },
   { id: "tesla-model-y-rwd-2022", brand: "Tesla", model: "Model Y RWD (2022–2025)", kwh: 57, mil: 1.65, ac: 11, dc: 25, bild: "tesla-model-y-utf-1" },
@@ -531,6 +532,7 @@ window.VOLTLADD_CARS = [
   { id: "volvo-ex60-p6", brand: "Volvo", model: "EX60 P6", fran: 2026, kwh: 80, mil: 1.75, ac: 22, acAlt: 11, dc: 16, bild: "volvo-ex60" },
   { id: "volvo-ex90", brand: "Volvo", model: "EX90 (2022–2025)", kwh: 107, mil: 2.1, ac: 11, dc: 30, bild: "volvo-ex90" },
   { id: "volvo-ex90-102-kwh", brand: "Volvo", model: "EX90", fran: 2025, kwh: 102, mil: 2.15, ac: 11, dc: 22, bild: "volvo-ex90" },
+  { id: "volvo-ex90-single-motor-100-kwh", brand: "Volvo", model: "EX90 Single Motor (2024–2025)", kwh: 100, mil: 2.1, ac: 11, dc: 30, bild: "volvo-ex90" },
   { id: "volvo-ex90-single-motor", brand: "Volvo", model: "EX90 Single Motor", fran: 2025, kwh: 88, mil: 2.05, ac: 11, dc: 25, bild: "volvo-ex90" },
   { id: "volvo-xc40-recharge-single-motor", brand: "Volvo", model: "XC40 Recharge Single Motor (2021–2022)", drift: "Framhjulsdrift, 231 hk", kwh: 67, mil: 2.15, ac: 11, dc: 25, bild: "volvo-xc40-recharge" },
   { id: "volvo-xc40-recharge-single-motor-2022", brand: "Volvo", model: "XC40 Recharge Single Motor (2022–2024)", drift: "Bakhjulsdrift, 238 hk, från december 2022", kwh: 66, mil: 1.95, ac: 11, dc: 25, bild: "volvo-ex40" },
@@ -584,6 +586,11 @@ window.voltladdLevel = function (level) {
   return { use: mix("use"), useNoHp: mix("useNoHp"), loss: mix("loss"), name: name, text: name, temp: t };
 };
 /* Förbrukningen i vinterläget w jämfört med årssnittet för en bil. */
+// Fältet för andel snabbladdning visar 0 och är låst för bilar utan snabbladdning. Den egna andelen kommer tillbaka med nästa bil.
+window.voltladdLas = function (el, las) {
+  if (las && !el.hasAttribute("data-egen")) { el.setAttribute("data-egen", el.value); el.value = "0"; }
+  else if (!las && el.hasAttribute("data-egen")) { el.value = el.getAttribute("data-egen"); el.removeAttribute("data-egen"); }
+};
 window.voltladdUse = function (w, car) { return !w ? 1 : car && car.vp === 0 ? w.useNoHp : w.use; };
 /* Bilens namn. "MG MG5" blir "MG5". Med kort: utan parentesen sist, för rubriker där årtalen står bredvid. */
 window.voltladdName = function (c, kort) {

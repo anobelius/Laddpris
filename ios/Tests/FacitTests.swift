@@ -263,6 +263,19 @@ final class FacitTests: XCTestCase {
         }
     }
 
+    /// Ett laddpass över midnatt kan ge två av månadens tre dygnstoppar.
+    func testEffektavgiftOverMidnatt() throws {
+        func date(_ s: String) -> Date { ISO8601DateFormatter().date(from: "2026-12-\(s):00+01:00")! }
+        var s = Settings(); s.area = .SE3; s.powerFee = true; s.network = "goteborg"
+        var fee = try XCTUnwrap(PowerFee(s, now: date("28T17:00")))
+        fee.passes = 1
+        XCTAssertEqual(fee.increase(from: date("28T23:30"), to: date("29T06:10"), power: 11), 138.83, accuracy: 0.01)
+        XCTAssertEqual(fee.increase(from: date("28T22:15"), to: date("29T06:24"), power: 9), 163.33, accuracy: 0.01)
+        XCTAssertEqual(fee.increase(from: date("28T23:45"), to: date("29T06:25"), power: 11), 114.33, accuracy: 0.01)
+        fee.passes = 3
+        XCTAssertEqual(fee.increase(from: date("28T23:30"), to: date("29T06:10"), power: 11), 343, accuracy: 0.01)
+    }
+
     /// Laddeffekten kan inte vara högre än huvudsäkringen klarar.
     func testHuvudsakring() {
         var s = Settings()
