@@ -15,7 +15,7 @@ struct Network: Decodable, Identifiable {
     let delar: [Part]
     /// Så många av månadens högsta timmar ger snittet.
     let n: Int
-    let vardag, helg, sommarHelaDygnet: Bool
+    let vardag, skar, sommarHelaDygnet: Bool
     let nytt: Newer?
 
     static let other = "annat"
@@ -29,7 +29,7 @@ struct Network: Decodable, Identifiable {
 /// Effektavgiften som gäller den här månaden. Samma antaganden som på sajten: huset drar som mest 5 kW och 1 kW kl. 22–06.
 struct PowerFee {
     let parts: [Network.Part]
-    let winter, allDay, weekdays, holidays: Bool
+    let winter, allDay, weekdays, thursday: Bool
     let peaks: Int
     let name, text: String
     /// Så många kW klarar huvudsäkringen, trefas med jämn belastning.
@@ -46,12 +46,12 @@ struct PowerFee {
         winter = month >= 11 || month <= 3
         if s.network == Network.other, let kr = s.ownFee {
             parts = [.init(vinter: kr, sommar: kr, tider: [])]
-            (allDay, weekdays, holidays, peaks, name) = (false, false, false, 0, "")
+            (allDay, weekdays, thursday, peaks, name) = (false, false, false, 0, "")
             text = Fmt.num(kr) + " kr/kW, hela dygnet"
         } else if let n = Network.find(s.network), !n.delar.isEmpty {
             let new = year >= 2027 ? n.nytt : nil
             parts = new?.delar ?? n.delar
-            (allDay, weekdays, holidays, peaks, name) = (n.sommarHelaDygnet && !winter, n.vardag, n.helg, n.n, n.namn)
+            (allDay, weekdays, thursday, peaks, name) = (n.sommarHelaDygnet && !winter, n.vardag, n.skar, n.n, n.namn)
             text = (new?.text ?? n.text) + " (\(new == nil ? 2026 : 2027), inkl. moms)"
         } else { return nil }
     }
@@ -98,7 +98,7 @@ struct PowerFee {
         while t < end.addingTimeInterval(-1) {
             let next = t.addingTimeInterval(3600), h = Day.hour(t)
             let part: Double = min(end, next).timeIntervalSince(max(start, t)) / 3600
-            let day = Int(Day.start(t).timeIntervalSince1970), off = weekdays && Self.dayOff(t, holidays: holidays)
+            let day = Int(Day.start(t).timeIntervalSince1970), off = weekdays && Self.dayOff(t, thursday: thursday)
             hours.append(Hour(day: day, h: h, off: off, load: Self.house(h) + part * power))
             t = next
         }
@@ -114,19 +114,18 @@ struct PowerFee {
         })
     }
 
-    /// Lördag och söndag, och röda dagar, julafton och nyårsafton under november–mars där nätbolaget räknar dem som helg.
-    static func dayOff(_ d: Date, holidays: Bool) -> Bool {
+    /// Lördag, söndag, röda dagar, julafton och nyårsafton. thursday: skärtorsdagen också.
+    static func dayOff(_ d: Date, thursday: Bool) -> Bool {
         let c = Day.calendar.dateComponents([.year, .month, .day, .weekday], from: d)
         if c.weekday == 1 || c.weekday == 7 { return true }
-        guard holidays else { return false }
-        if [101, 106, 1224, 1225, 1226, 1231].contains(c.month! * 100 + c.day!) { return true }
+        if [101, 106, 501, 606, 1224, 1225, 1226, 1231].contains(c.month! * 100 + c.day!) { return true }
         // Påskdagen (Gauss, gäller 1900–2099): långfredagen är två dagar före och annandagen dagen efter.
         let y = c.year!, a = y % 19, b = (19 * a + 24) % 30, e = (2 * (y % 4) + 4 * (y % 7) + 6 * b + 5) % 7
         var p = 22 + b + e
         if p == 57 || (p == 56 && b == 28 && a > 10) { p -= 7 }
         let march1 = Day.calendar.date(from: DateComponents(year: y, month: 3, day: 1))!
         let diff = Day.calendar.dateComponents([.day], from: march1, to: Day.start(d)).day! + 1 - p
-        return diff == -2 || diff == 1
+        return diff == -2 || diff == 1 || diff == 39 || (thursday && diff == -3) // 39: Kristi himmelsfärd
     }
 }
 

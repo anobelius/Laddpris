@@ -17,7 +17,7 @@ const UPDATED = new Date().toISOString().slice(0, 10);
 const GUIDE_DATES = {
   "guide.html": "2026-12-23",
   "laddbox.html": "2026-12-20",
-  "effektavgift.html": "2026-12-26",
+  "effektavgift.html": "2026-12-28",
   "elavtal-elbil.html": "2026-12-20",
   "ladda-bostadsratt.html": "2026-12-26",
   "snabbladdning.html": "2026-12-23",
@@ -755,6 +755,19 @@ function calculator(area) {
 
       <p class="summary car-only" id="summary"></p>
       <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
+        <h2 id="effekt-title" tabindex="-1">Effektavgift</h2>
+        <div class="two-cols effekt-cols" id="effekt-cols">
+          <div><h3 id="effekt-h1"></h3><p class="two-cost" id="effekt-v1"></p></div>
+          <div><h3 id="effekt-h2"></h3><p class="two-cost" id="effekt-v2"></p></div>
+        </div>
+        <p class="two-low" id="effekt-rad"></p>
+        <button type="button" class="btn btn-secondary effekt-byt" id="effekt-byt" hidden></button>
+        <p class="hint" id="effekt-info"></p>
+        <details class="calc-info" id="effekt-mer"><summary>Så räknar vi</summary><p class="hint" id="effekt-hur"></p></details>
+        <p class="hint" id="effekt-lank" hidden>Priserna kontrollerades i december 2026. <a href="" rel="noopener" target="_blank">Se nätbolagets prislista</a></p>
+        <p class="hint"><a href="effektavgift.html">Så fungerar effektavgiften</a></p>
+      </article>
       <article class="card" id="chart-card">
         <div class="card-head">
           <h2>Elpriset idag och imorgon</h2>
@@ -769,18 +782,6 @@ function calculator(area) {
           <div><span>Snitt</span><strong id="today-avg">–</strong><small>per kWh</small></div>
           <div><span>Högst</span><strong id="today-max">–</strong><small id="today-max-t"></small></div>
         </div>
-      </article>
-      <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
-        <h2 id="effekt-title" tabindex="-1">Effektavgift</h2>
-        <div class="two-cols effekt-cols" id="effekt-cols">
-          <div><h3 id="effekt-h1"></h3><p class="two-cost" id="effekt-v1"></p></div>
-          <div><h3 id="effekt-h2"></h3><p class="two-cost" id="effekt-v2"></p></div>
-        </div>
-        <p class="two-low" id="effekt-rad"></p>
-        <button type="button" class="btn btn-secondary effekt-byt" id="effekt-byt" hidden></button>
-        <p class="hint" id="effekt-info"></p>
-        <details class="calc-info" id="effekt-mer"><summary>Så räknar vi</summary><p class="hint" id="effekt-hur"></p></details>
-        <p class="hint"><a href="effektavgift.html">Så fungerar effektavgiften</a></p>
       </article>
       <div class="car-only" id="two">
         <button type="button" class="btn btn-secondary two-add" id="two-add">Jämför med en bil till</button>
@@ -2128,11 +2129,11 @@ written.push(page({
             <option value="22">22 kW</option>
           </select>
         </div>
-        <label class="toggle check" style="grid-column: 1 / -1"><span>Nattimmar räknas till halva effekten</span><input type="checkbox" role="switch" id="ef-night" checked></label>
+        <label class="toggle check" style="grid-column: 1 / -1"><span>Nattimmar räknas till halva effekten</span><input type="checkbox" role="switch" id="ef-night"></label>
       </form>
       <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista.</p>
       <ul class="cmp-rows" id="ef-rows"></ul>
-      <p class="hint">Förenklad uppskattning: utgår från att toppen sätts av den högsta timmen och att huset drar ungefär 1 kW på natten, eller mindre om husets högsta effekt är lägre än så. Räknas snittet av flera dygn kan en laddning över midnatt höja två av dem. Verklig avgift beror på ditt nätbolags modell. I <a href="./">kalkylatorn</a> kan du välja nätbolag under Fler inställningar.</p>
+      <p class="hint">Förenklat exempel: utgår från att toppen sätts av den högsta timmen och att huset drar ungefär 1 kW på natten, eller mindre om husets högsta effekt är lägre än så. Räknas snittet av flera dygn kan en laddning över midnatt höja två av dem. Årsbeloppet räknar med samma pris varje månad, men många nätbolag har lägre pris eller ingen avgift på sommaren. Slå bara på halverade nattimmar om det står i ditt nätbolags prislista. I <a href="./">kalkylatorn</a> kan du välja nätbolag under Fler inställningar.</p>
     </div>
 
     <h2 id="tips">Så håller du nere effekttopparna</h2>

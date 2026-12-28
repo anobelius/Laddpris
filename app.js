@@ -834,24 +834,25 @@
   // ---------- Effektavgift ----------
   // Nätbolagens effektavgifter för villor med vanlig säkring, inkl. moms, enligt deras prislistor december 2026.
   // Se över i januari. delar: [kr/kW nov–mars, kr/kW apr–okt, timmar som räknas (från, till), saknas = hela dygnet].
-  // vardag: tiderna gäller bara måndag–fredag. helg: röda dagar räknas som helg (bara där nätbolaget skriver det).
+  // vardag: tiderna gäller bara måndag–fredag, och inte röda dagar, julafton eller nyårsafton. skar: inte heller skärtorsdagen.
+  // lank: nätbolagets sida med priser.
   // omr: elområdet där nätet ligger. n: hur många av månadens högsta timmar som ger snittet (från olika dagar). nytt: gäller från 2027.
   var EFFEKT = {
     btea: { omr: "SE2", namn: "Btea", delar: [[110, 0, [6, 12], [16, 21]], [30, 15, [12, 16], [21, 6]]], n: 3, sommarHelaDygnet: true,
       text: "110 kr/kW kl. 6–12 och 16–21 och 30 kr/kW övrig tid, 15 kr/kW april–oktober" },
-    falbygden: { omr: "SE3", namn: "Falbygdens Energi", delar: [[45, 45], [65, 0, [7, 19]]], n: 1, vardag: true, text: "45 kr/kW, och november–mars 65 kr/kW till för vardagar kl. 7–19",
+    falbygden: { lank: "https://falbygdensenergi.se/privat/vart-elnat/elnatsavgifter-samt-villkor", omr: "SE3", namn: "Falbygdens Energi", delar: [[45, 45], [65, 0, [7, 19]]], n: 1, vardag: true, skar: true, text: "45 kr/kW, och november–mars 65 kr/kW till för vardagar kl. 7–19",
       nytt: { delar: [[50, 50], [70, 0, [7, 19]]], text: "50 kr/kW, och november–mars 70 kr/kW till för vardagar kl. 7–19" } },
-    falu: { omr: "SE3", namn: "Falu Energi & Vatten", delar: [[75, 0, [7, 19]]], n: 3, vardag: true, text: "75 kr/kW vardagar kl. 7–19, november–mars" },
-    goteborg: { omr: "SE3", namn: "Göteborg Energi", delar: [[49, 49]], n: 3, text: "49 kr/kW, hela dygnet", nytt: { delar: [[53, 53]], text: "53 kr/kW, hela dygnet" } },
-    goteborgtid: { omr: "SE3", namn: "Göteborg Energi, tidsindelad", delar: [[135, 0, [7, 20]]], n: 3, vardag: true, helg: true, text: "135 kr/kW helgfria vardagar kl. 7–20, november–mars",
+    falu: { lank: "https://fev.se/el/elnat/elnatspriser-privat.html", omr: "SE3", namn: "Falu Energi & Vatten", delar: [[75, 0, [7, 19]]], n: 3, vardag: true, text: "75 kr/kW vardagar kl. 7–19, november–mars" },
+    goteborg: { lank: "https://www.goteborgenergi.se/privat/elnat/elnatspriser", omr: "SE3", namn: "Göteborg Energi", delar: [[49, 49]], n: 3, text: "49 kr/kW, hela dygnet", nytt: { delar: [[53, 53]], text: "53 kr/kW, hela dygnet" } },
+    goteborgtid: { lank: "https://www.goteborgenergi.se/privat/elnat/valj-tidsindelad-elnatsavgift", omr: "SE3", namn: "Göteborg Energi, tidsindelad", delar: [[135, 0, [7, 20]]], n: 3, vardag: true, text: "135 kr/kW helgfria vardagar kl. 7–20, november–mars",
       nytt: { delar: [[147, 0, [7, 20]]], text: "147 kr/kW helgfria vardagar kl. 7–20, november–mars" } },
-    nacka: { omr: "SE3", namn: "Nacka Energi", delar: [[56.52, 56.52]], n: 3, text: "56,52 kr/kW, hela dygnet" },
-    partille: { omr: "SE3", namn: "Partille Energi", delar: [[33.5, 33.5, [7, 21]]], n: 3, text: "33,50 kr/kW kl. 7–21" },
-    sollentuna: { omr: "SE3", namn: "Sollentuna Energi & Miljö", delar: [[145, 72.5, [7, 19]]], n: 3, vardag: true, text: "145 kr/kW november–mars och 72,50 kr/kW april–oktober, vardagar kl. 7–19" },
-    katrineholm: { omr: "SE3", namn: "Tekniska verken Katrineholm", delar: [[66, 34]], n: 5, text: "66 kr/kW november–mars och 34 kr/kW april–oktober, hela dygnet" },
-    linkoping: { omr: "SE3", namn: "Tekniska verken Linköping", delar: [[45, 23]], n: 5, text: "45 kr/kW november–mars och 23 kr/kW april–oktober, hela dygnet" },
-    telge: { omr: "SE3", namn: "Telge Nät", delar: [[125.1, 0, [7, 20]]], vardag: true, text: "125,10 kr/kW vardagar kl. 7–20, november–mars" },
-    vaxjo: { omr: "SE4", namn: "Växjö Energi", delar: [[90, 0, [7, 20]]], n: 3, vardag: true, text: "90 kr/kW vardagar kl. 7–20, november–mars" }
+    nacka: { lank: "https://www.nackaenergi.se/kundservice-och-faq/elnatspris/2026-priser-privatperson", omr: "SE3", namn: "Nacka Energi", delar: [[56.52, 56.52]], n: 3, text: "56,52 kr/kW, hela dygnet" },
+    partille: { lank: "https://partilleenergi.se/elnat/", omr: "SE3", namn: "Partille Energi", delar: [[33.5, 33.5, [7, 21]]], n: 3, text: "33,50 kr/kW kl. 7–21" },
+    sollentuna: { lank: "https://www.seom.se/elnat/priser-och-villkor/", omr: "SE3", namn: "Sollentuna Energi & Miljö", delar: [[145, 72.5, [7, 19]]], n: 3, vardag: true, text: "145 kr/kW november–mars och 72,50 kr/kW april–oktober, vardagar kl. 7–19" },
+    katrineholm: { lank: "https://www.tekniskaverken.se/privat/elnat/priser-ersattningar", omr: "SE3", namn: "Tekniska verken Katrineholm", delar: [[66, 34]], n: 5, text: "66 kr/kW november–mars och 34 kr/kW april–oktober, hela dygnet" },
+    linkoping: { lank: "https://www.tekniskaverken.se/privat/elnat/priser-ersattningar", omr: "SE3", namn: "Tekniska verken Linköping", delar: [[45, 23]], n: 5, text: "45 kr/kW november–mars och 23 kr/kW april–oktober, hela dygnet" },
+    telge: { lank: "https://www.telge.se/elnat/priser-abonnemang/elnatspriser/", omr: "SE3", namn: "Telge Nät", delar: [[125.1, 0, [7, 20]]], n: 5, vardag: true, text: "125,10 kr/kW vardagar kl. 7–20, november–mars" },
+    vaxjo: { lank: "https://www.veab.se/privat/elnat/elnatsavgift/", omr: "SE4", namn: "Växjö Energi", delar: [[90, 0, [7, 20]]], n: 3, vardag: true, text: "90 kr/kW vardagar kl. 7–20, november–mars" }
   };
   var EFFEKT_INGEN = { ellevio: "Ellevio", eon: "E.ON", jonkoping: "Jönköping Energi", kraftringen: "Kraftringen",
     malarenergi: "Mälarenergi", molndal: "Mölndal Energi", vattenfall: "Vattenfall", oresundskraft: "Öresundskraft" };
@@ -948,28 +949,27 @@
     var manad = Number(today.slice(5, 7)), vinter = manad >= 11 || manad <= 3;
     var nytt = bolag && today >= "2027" && bolag.nytt;
     return { delar: egen ? [[s.effektEgen, s.effektEgen]] : (nytt || bolag).delar, vinter: vinter, tak: sakringKw(s.effektSakring), n: bolag ? bolag.n || 0 : 0,
-      helaDygnet: !!(bolag && bolag.sommarHelaDygnet && !vinter), vardag: !!(bolag && bolag.vardag), helg: !!(bolag && bolag.helg),
+      helaDygnet: !!(bolag && bolag.sommarHelaDygnet && !vinter), vardag: !!(bolag && bolag.vardag), skar: !!(bolag && bolag.skar), lank: bolag ? bolag.lank : "",
       namn: bolag ? bolag.namn : "", text: egen ? num(s.effektEgen) + " kr/kW, hela dygnet" : (nytt || bolag).text + " (" + (nytt ? "2027" : "2026") + ", inkl. moms)" };
   }
-  // Lördag, söndag och, när nätbolaget räknar dem som helg, röda dagar, julafton och nyårsafton under november–mars.
-  function ledigDag(iso, helg) {
+  // Lördag, söndag, röda dagar, julafton och nyårsafton. skar: skärtorsdagen också.
+  function ledigDag(iso, skar) {
     var d = new Date(iso + "T12:00:00Z"), dag = d.getUTCDay(), y = d.getUTCFullYear();
     if (dag === 0 || dag === 6) return true;
-    if (!helg) return false;
-    if (["01-01", "01-06", "12-24", "12-25", "12-26", "12-31"].indexOf(iso.slice(5)) >= 0) return true;
+    if (["01-01", "01-06", "05-01", "06-06", "12-24", "12-25", "12-26", "12-31"].indexOf(iso.slice(5)) >= 0) return true;
     // Påskdagen (Gauss, gäller 1900–2099): långfredagen är två dagar före och annandagen dagen efter.
     var a = y % 19, b = (19 * a + 24) % 30, c = (2 * (y % 4) + 4 * (y % 7) + 6 * b + 5) % 7, p = 22 + b + c;
     if (p === 57 || (p === 56 && b === 28 && a > 10)) p -= 7;
     var skillnad = Math.round((d - Date.UTC(y, 2, p, 12)) / 864e5);
-    return skillnad === -2 || skillnad === 1;
+    return skillnad === -2 || skillnad === 1 || skillnad === 39 || !!skar && skillnad === -3; // 39: Kristi himmelsfärd
   }
   var timInfo = {}; // klockslag och ledig dag per timme, så att de bara räknas ut en gång
   // Varje timme i ett laddpass: dygnet, husets och bilens last och om det är en ledig dag.
-  function passTimmar(start, end, power, helg) {
+  function passTimmar(start, end, power, skar) {
     var ut = [], t, key, i;
     for (t = Math.floor(start / 3.6e6) * 3.6e6; t < end - 1000; t += 3.6e6) {
-      key = t + (helg ? "h" : "");
-      i = timInfo[key] || (timInfo[key] = { h: stockholmHour(new Date(t)), dag: stockholmDate(new Date(t)), ledig: ledigDag(stockholmDate(new Date(t)), helg) });
+      key = t + (skar ? "s" : "");
+      i = timInfo[key] || (timInfo[key] = { h: stockholmHour(new Date(t)), dag: stockholmDate(new Date(t)), ledig: ledigDag(stockholmDate(new Date(t)), skar) });
       ut.push({ t: t, h: i.h, dag: i.dag, ledig: i.ledig, last: husLast(i.h) + (Math.min(end, t + 3.6e6) - Math.max(start, t)) / 3.6e6 * power });
     }
     return ut;
@@ -978,7 +978,7 @@
   function passOkning(p, delar, pass) {
     var timmar = [];
     delar.forEach(function (d) {
-      passTimmar(d[0], d[1], d[2], p.helg).forEach(function (x) {
+      passTimmar(d[0], d[1], d[2], p.skar).forEach(function (x) {
         var sist = timmar[timmar.length - 1];
         if (sist && sist.t === x.t) sist.last += x.last - husLast(x.h); else timmar.push(x); // två bilar samma timme
       });
@@ -1018,7 +1018,7 @@
     if (!s.effekt) return;
     $("effekt-title").textContent = "Effektavgift" + (p && p.namn ? " hos " + p.namn : "");
     $("effekt-cols").hidden = $("effekt-info").hidden = $("effekt-mer").hidden = !p;
-    $("effekt-byt").hidden = true;
+    $("effekt-byt").hidden = $("effekt-lank").hidden = true;
     if (p && !s.pass) {
       $("effekt-cols").hidden = $("effekt-info").hidden = $("effekt-mer").hidden = true;
       $("effekt-rad").textContent = "Med 0 mil i månaden blir det ingen laddning, och ingen effektavgift för den. Fyll i hur långt du kör i inställningarna, så räknar vi ut avgiften.";
@@ -1085,18 +1085,24 @@
     var topp = 0, over;
     if (lagst.run) passTimmar(lagst.run.start.getTime(), lagst.run.end.getTime(), lagst.power).forEach(function (x) { topp = Math.max(topp, x.last); });
     over = topp > p.tak + .05;
-    $("effekt-info").textContent = (byt ? "Sänk till " + lagst.ampere + "\u00a0A i laddboxens eller bilens app, om det går. " : "") +
+    // En enda laddning kan ge ett annat svar än en vana: då räknas färre av månadens toppar.
+    var gang = byt && s.pass > 1.05 && lagst.run ? [vald, lagst].map(function (f) { return f.kostnad + passOkning(p, [[f.run.start.getTime(), f.run.end.getTime(), f.power]], 1); }) : null;
+    var en = gang && gang[0] < gang[1] - 1 ? "Laddar du så bara en gång i månaden är " + num(s.power) + "\u00a0kW ca " + krHel(gang[1] - gang[0]) + " billigare. " : "";
+    $("effekt-info").textContent = en + (byt ? "Sänk till " + lagst.ampere + "\u00a0A i laddboxens eller bilens app, om det går. " : "") +
       (topp && !c2 ? (over ? "Huset och bilen drar då högst ca " : "Snittet under en timme, som nätbolaget mäter, blir då högst ca ") + num(Math.min(topp, p.tak)) + "\u00a0kW" + (over ? " tillsammans" : " för huset och bilen") +
         (over ? ", så mycket som säkringen klarar. Laddboxen behöver då lastbalansering, och laddningen kan ta längre tid. " : ". ") : "") +
       "Avgiften tillkommer utöver laddkostnaden" + (c2 ? ", när båda bilarna laddas efter varandra" : "") + ". Pris: " + p.text + ".";
+    $("effekt-lank").hidden = !p.lank;
+    if (p.lank) $("effekt-lank").querySelector("a").href = p.lank;
     $("effekt-hur").textContent = (p.n === 1 ? "Månadens högsta timme räknas, så det räcker att ladda så en gång. " :
         p.n ? "Snittet av månadens " + (p.n === 5 ? "fem" : "tre") + " högsta timmar räknas, " + (s.andel < 1 ? "och med din körsträcka blir det " + antalPass(s) + ". Därför räknas bara en del av höjningen. Laddar du oftare men kortare kan avgiften bli högre. " :
           "så beloppet gäller om du laddar så minst " + (p.n === 5 ? "fem" : "tre") + " dagar i månaden. ") + (s.andel < 1 ? "Ett laddpass över midnatt kan höja toppen två dygn, och då räknas båda. " : "") : "") +
       "Vi räknar bara det som laddningen lägger till, jämfört med samma hus utan laddning. " +
       "Huset antas dra som mest " + HUS_TOPP + "\u00a0kW och på natten kl.\u00a022–06 " + HUS_NATT + "\u00a0kW. " +
       (p.tak < Infinity ? "Huvudsäkringen på " + s.effektSakring + "\u00a0A klarar ca " + num(p.tak) + "\u00a0kW med jämn belastning, så toppen räknas aldrig högre än så. " : "") +
-      (byt && lagst.run ? "Elkostnaden räknas på " + antalPass(s) + ". " : "") +
-      (p.vardag && !p.helg ? "Röda dagar räknas som vanliga vardagar. " : "") + "Bor du i lägenhet betalar du oftast ingen effektavgift.";
+      (byt && lagst.run ? "Med " + num(lagst.power) + "\u00a0kW blir effektavgiften ca " + krHel(Math.round(vald.avgift) - Math.round(lagst.avgift)) + " lägre och elen ca " +
+        krHel(Math.abs(s.pass * (vald.kostnad - lagst.kostnad))) + (vald.kostnad < lagst.kostnad ? " dyrare" : " billigare") + " i månaden, räknat på " + antalPass(s) + ". " : "") +
+      (p.vardag ? "Helger, röda dagar, " + (p.skar ? "skärtorsdagen, " : "") + "julafton och nyårsafton " + (p.delar.some(function (d) { return d.length < 3; }) ? "gäller bara priset för hela dygnet. " : "räknas inte. ") : "") + "Bor du i lägenhet betalar du oftast ingen effektavgift.";
   }
 
   function twoSettings(s, c) {
