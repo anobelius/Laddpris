@@ -1764,7 +1764,9 @@
   // Temperaturen där besökaren är, i hela grader, i stället för mild, kall eller sträng vinter. null = inte vald.
   var winterTemp = null, winterTime = 0, tempNo = 0;
   function winterLevel() {
-    return winterTemp != null ? "t" + winterTemp : (form.querySelector('input[name="winter-level"]:checked') || {}).value || "mild";
+    if (winterTemp != null) return "t" + winterTemp;
+    var v = (form.querySelector('input[name="winter-level"]:checked') || {}).value;
+    return !v || v === "off" ? "mild" : v;
   }
   function setWinterTemp(level, time) {
     var m = /^t(-?\d{1,2})$/.exec(level || "");
@@ -1775,13 +1777,19 @@
     $("winter-here-status").textContent = "";
     if (m) form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { i.checked = false; });
   }
+  // Av, Mild, Kall och Sträng visar läget: Av när vintern inte räknas, inget av dem när temperaturen där man är används.
+  function syncWinterPick() {
+    var on = $("winter").checked, now = form.querySelector('input[name="winter-level"]:checked');
+    var v = !on ? "off" : winterTemp != null ? "" : now && now.value !== "off" ? now.value : "mild";
+    form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { i.checked = i.value === v; });
+  }
   function renderWinterTemp() {
-    var btn = $("winter-here"), on = winterTemp != null;
+    var btn = $("winter-here"), on = $("winter").checked && winterTemp != null;
     btn.setAttribute("aria-pressed", String(on));
     if (btn.disabled) return;
-    btn.querySelector("span").textContent = on ? window.voltladdLevel(winterLevel()).name + (winterTime ? " där du är" : "") : "Använd temperaturen där jag är";
+    btn.querySelector("b").textContent = on ? window.voltladdLevel(winterLevel()).name + (winterTime ? " där du är" : "") : "Använd temperaturen där jag är";
     var d = new Date(winterTime), day = stockholmDate(d) === stockholmDate(new Date()) ? "" : d.toLocaleDateString("sv-SE", { timeZone: TZ, day: "numeric", month: "long" }) + " ";
-    btn.querySelector("small").textContent = !on ? "" : winterTime ? "Hämtad " + day + "kl. " + hm(d) + " från SMHI · Uppdatera" : "Tryck för att hämta temperaturen där du är.";
+    btn.querySelector("small").textContent = !on ? "" : winterTime ? "Hämtad " + day + "kl. " + hm(d) + " från SMHI. Tryck för att uppdatera." : "Tryck för att hämta temperaturen där du är.";
   }
   // Positionen avrundas till ungefär en kilometer och skickas bara till SMHI. Den sparas inte.
   // quiet: uppdatering utan tryck, som inte visar något om den misslyckas.
@@ -1794,10 +1802,10 @@
       status.classList.remove("visually-hidden");
       renderWinterTemp();
     };
-    if (!navigator.geolocation) return done("Din webbläsare kan inte visa var du är. Välj mild, kall eller sträng i stället.");
+    if (!navigator.geolocation) return done("Din webbläsare kan inte visa var du är. Välj under Vinter i stället.");
     if (!quiet) {
       btn.disabled = true;
-      btn.querySelector("span").textContent = "Hämtar temperaturen …";
+      btn.querySelector("b").textContent = "Hämtar temperaturen …";
       btn.querySelector("small").textContent = "";
       status.textContent = "";
     }
@@ -1819,26 +1827,27 @@
         if (best == null) throw new Error("ingen temperatur");
         if (mine !== tempNo) return;
         setWinterTemp("t" + (Math.round(best) || 0), now);
+        $("winter").checked = true;
         render();
         status.classList.add("visually-hidden"); // knappen visar det redan, men skärmläsare ska få höra det
         if (!quiet) status.textContent = "Räknar med " + window.voltladdLevel(winterLevel()).name + ".";
       }).catch(function (e) {
-        done(e.message === "utanför" ? "SMHI har ingen prognos där du är. Välj mild, kall eller sträng i stället."
-          : "Kunde inte hämta temperaturen just nu. Försök igen, eller välj mild, kall eller sträng.");
+        done(e.message === "utanför" ? "SMHI har ingen prognos där du är. Välj under Vinter i stället."
+          : "Kunde inte hämta temperaturen just nu. Försök igen, eller välj under Vinter.");
       }).then(function () { clearTimeout(stop); });
     }, function (err) {
-      done(err.code === 1 ? "Du har inte gett sajten tillgång till din position. Tillåt det i webbläsaren, eller välj mild, kall eller sträng."
-        : "Kunde inte hitta var du är just nu. Välj mild, kall eller sträng i stället.");
+      done(err.code === 1 ? "Du har inte gett sajten tillgång till din position. Tillåt det i webbläsaren, eller välj under Vinter."
+        : "Kunde inte hitta var du är just nu. Välj under Vinter i stället.");
     }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
   }
 
   function renderWinterNote(s) {
-    $("winter-field").hidden = !s.winter;
+    syncWinterPick();
+    renderWinterTemp();
     var w = winterOf(s);
-    if (!w) return;
+    if (!w) { $("winter-note").textContent = "I kyla drar bilen mer, och mer av elen går förlorad i laddningen."; return; }
     var car = findCar(s.car), use = useFactor(s);
     var more = Math.round((use - 1) * 100), range = Math.round((1 - 1 / use) * 100);
-    renderWinterTemp();
     if (!more) {
       $("winter-note").textContent = "Vid " + w.name + " drar bilen ungefär som vanligt, så inget läggs på för vintern.";
       return;
@@ -1858,7 +1867,7 @@
     var parts = [], shown = findCar(s.car) && $("car-facts");
     if (!document.querySelector("[data-area]")) parts.push(s.area || "Välj elområde");
     if (!shown) parts.push(s.car === "custom" ? "Annan bil, " + num(s.battery) + "\u00a0kWh" : carLabel(s.car).replace(/ \(\d{4}[^)]*\)$/, ""));
-    parts.push(s.from + "\u00a0→\u00a0" + s.to + "\u00a0%", num(s.powerRaw) + "\u00a0kW" + (s.power < s.utanSakring - .05 ? " (säkringen klarar " + num(s.power) + ")" : s.powerDc && s.powerSel === "custom" && findCar(s.car) && !findCar(s.car).dc ? " likström" : findCar(s.car) && !s.dcActive && s.power < s.powerRaw ? " (bilen tar " + num(s.power) + ")" : ""));
+    parts.push(num(s.powerRaw) + "\u00a0kW" + (s.power < s.utanSakring - .05 ? " (säkringen klarar " + num(s.power) + ")" : s.powerDc && s.powerSel === "custom" && findCar(s.car) && !findCar(s.car).dc ? " likström" : findCar(s.car) && !s.dcActive && s.power < s.powerRaw ? " (bilen tar " + num(s.power) + ")" : ""));
     if (s.contract === "fixed") parts.push("Fast pris" + (s.contractFixed != null ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : ""));
     if (s.contract === "month") parts.push("Månadspris");
     if (s.ready) parts.push("Klar " + s.ready);
@@ -1928,18 +1937,137 @@
     if (currentSlots) render();
   }
 
+  // Batteriet: grått finns redan i bilen, grönt är det som laddas. Samma reglage som i appen.
+  // De två fälten (Batteri nu och Ladda till) ligger osynliga i det, för tangentbord och skärmläsare.
+  var battDrag = null; // { low, raw }: kanten som dras följer fingret, värdet stannar på hela 5 %
+  function drawBatt() {
+    var bar = $("batt-bar"), w = bar.clientWidth, v0 = +$("from").value, v1 = +$("to").value;
+    var a = battDrag && battDrag.low ? battDrag.raw : v0, b = battDrag && !battDrag.low ? battDrag.raw : v1;
+    var has = w * a / 100, neu = Math.max(0, w * (b - a) / 100), rest = Math.max(0, w - has - neu);
+    var first = v0 + "\u00a0%", last = v1 + "\u00a0%", both = v0 + " till " + v1 + "\u00a0%";
+    // Siffrorna står där de får plats, så att de aldrig krockar.
+    var iGratt = has >= 66, iGront = neu >= (iGratt ? 92 : 160), efter = rest >= 74;
+    bar.style.setProperty("--a", a + "%");
+    bar.style.setProperty("--b", b + "%");
+    bar.classList.toggle("smal", neu < 28);
+    var t = bar.querySelectorAll("b");
+    t[0].textContent = !iGratt ? "" : iGront || efter ? first : has >= 130 ? both : "";
+    t[1].textContent = !iGratt && iGront ? first : "";
+    t[2].textContent = iGront ? last : "";
+    t[3].textContent = iGront ? "" : iGratt ? (efter ? last : "") : both;
+  }
+  function renderBatt(s) {
+    drawBatt();
+    var c = findCar(s.car), kwh = s.battery * (s.to - s.from) / 100, out = $("batt-sum");
+    out.textContent = "";
+    if (!s.car || !(kwh > 0)) return;
+    var k = document.createElement("b"); k.textContent = num(kwh, 0) + "\u00a0kWh";
+    out.append(k);
+    if (!(s.power > 0) || c && !c.dc && s.powerSel === "custom" && s.powerDc) return; // kan inte ladda där
+    var h = document.createElement("b"); h.textContent = duration(kwh / lossFactor(s) / s.power);
+    out.append(" · ca ", h);
+  }
+  function startBatt() {
+    var bar = $("batt-bar"), g = null;
+    var satt = function (low, raw) {
+      var f = $("from"), to = $("to"), el = low ? f : to;
+      raw = low ? Math.min(+to.value - SOC_STEP, Math.max(0, raw)) : Math.max(+f.value + SOC_STEP, Math.min(100, raw));
+      if (battDrag) battDrag.raw = raw;
+      var v = String(Math.round(raw / SOC_STEP) * SOC_STEP);
+      if (v !== el.value) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
+      drawBatt();
+    };
+    bar.addEventListener("pointerdown", function (e) {
+      if (e.button || g) return;
+      var p = (e.clientX - bar.getBoundingClientRect().left) / bar.clientWidth * 100, f = +$("from").value, t = +$("to").value;
+      g = { id: e.pointerId, x: e.clientX, p: p, low: Math.abs(p - f) < Math.abs(p - t) || p < f, f: f, t: t, on: false };
+    });
+    bar.addEventListener("pointermove", function (e) {
+      if (!g || e.pointerId !== g.id) return;
+      var d = e.clientX - g.x;
+      if (!g.on) {
+        if (Math.abs(d) < 4) return;
+        g.on = true;
+        try { bar.setPointerCapture(e.pointerId); } catch (err) { /* äldre webbläsare */ }
+        battDrag = { low: g.low, raw: 0 };
+        bar.classList.add("drar");
+      }
+      // Kanten flyttas lika långt som fingret, utan att hoppa till det.
+      satt(g.low, (g.low ? g.f : g.t) + d / bar.clientWidth * 100);
+    });
+    var slut = function (e) {
+      if (!g || e.pointerId !== g.id) return;
+      var on = g.on, low = g.low, klick = !on && e.type === "pointerup" && e.pointerType === "mouse" ? g.p : null;
+      g = null; battDrag = null;
+      bar.classList.remove("drar");
+      if (klick != null) satt(low, klick); // med mus går det också att klicka
+      if (on || klick != null) $(low ? "from" : "to").dispatchEvent(new Event("change", { bubbles: true }));
+      drawBatt();
+    };
+    ["pointerup", "pointercancel"].forEach(function (n) { addEventListener(n, slut); });
+    if (window.ResizeObserver) new ResizeObserver(drawBatt).observe(bar);
+    else addEventListener("resize", drawBatt);
+  }
+
+  // Elområdet där besökaren är. Positionen jämförs med gränserna i webbläsaren och skickas inte vidare.
+  // Gränserna är förenklade, så nära en gräns står det att elräkningen avgör.
+  var areaNo = 0;
+  function areaAt(lon, lat, rings) {
+    var kx = Math.cos(lat * Math.PI / 180) * 111.2, ky = 111.2;
+    return ["SE1", "SE2", "SE3", "SE4"].map(function (a) {
+      var inne = false, km = Infinity;
+      rings[a].forEach(function (r) {
+        for (var i = 0, n = r.length; i < n; i += 2) {
+          var k = (i + 2) % n, ax = (r[i] / 1000 - lon) * kx, ay = (r[i + 1] / 1000 - lat) * ky, bx = (r[k] / 1000 - lon) * kx, by = (r[k + 1] / 1000 - lat) * ky;
+          if (ay > 0 !== by > 0 && 0 < (bx - ax) * -ay / (by - ay) + ax) inne = !inne;
+          var dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / l)) : 0;
+          km = Math.min(km, Math.hypot(ax + u * dx, ay + u * dy));
+        }
+      });
+      return { area: a, km: inne ? 0 : km };
+    }).sort(function (x, y) { return x.km - y.km; });
+  }
+  function findArea() {
+    var mine = ++areaNo, btn = $("area-here"), status = $("area-here-status"), namn = btn.querySelector("b");
+    var done = function (text) {
+      if (mine !== areaNo) return;
+      btn.disabled = false;
+      namn.textContent = "Hitta mitt elområde";
+      status.textContent = text;
+    };
+    if (!navigator.geolocation) return done("Din webbläsare kan inte visa var du är. Välj elområde i listan i stället.");
+    btn.disabled = true;
+    namn.textContent = "Letar …";
+    status.textContent = "";
+    var granser = fetch("data/elomraden.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
+    granser.catch(function () { /* visas nedan */ });
+    navigator.geolocation.getCurrentPosition(function (p) {
+      granser.then(function (d) {
+        if (mine !== areaNo) return;
+        var n = areaAt(p.coords.longitude, p.coords.latitude, d);
+        if (n[0].km > 10) return done("Du verkar vara utanför Sverige. Välj elområde i listan i stället.");
+        var a = n[0].area, radio = form.querySelector('input[name="area"][value="' + a + '"]');
+        done("Du är i " + a + "." + (n[1].km < 30 ? " Det är nära gränsen till " + n[1].area + ", så kontrollera på elräkningen." : ""));
+        if (radio.checked) return;
+        sharedView = false;
+        radio.checked = true;
+        areaFound = true;
+        radio.dispatchEvent(new Event("input", { bubbles: true }));
+        areaFound = false;
+      }).catch(function () { done("Kunde inte hämta gränserna just nu. Försök igen, eller välj elområde i listan."); });
+    }, function (err) {
+      done(err.code === 1 ? "Du har inte gett sajten tillgång till din position. Tillåt det i webbläsaren, eller välj elområde i listan."
+        : "Kunde inte hitta var du är just nu. Försök igen, eller välj elområde i listan.");
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
+  }
+  var areaFound = false;
+
   function render() {
     renderPhoto();
     renderHero();
     var s = readSettings();
     renderCarUse(s);
-    $("from").style.setProperty("--p", s.from / 100); // den gröna delen av reglaget
-    $("to").style.setProperty("--p", s.to / 100);
-    $("to").style.setProperty("--q", Math.min(s.from, s.to) / 100); // dämpad del: det som redan finns i batteriet
-    $("from-out").textContent = s.from + " %";
-    $("to-out").textContent = s.to + " %";
-    $("soc-hint").textContent = "Batteriets laddnivå i procent, som bilen visar." +
-      (s.car && s.battery && s.to > s.from ? " Från " + s.from + " till " + s.to + " % är " + num(s.battery * (s.to - s.from) / 100) + " kWh av " + num(s.battery) + " kWh." : "");
+    renderBatt(s);
     $("custom-battery-field").hidden = s.car !== "custom";
     $("custom-power-field").hidden = s.powerSel !== "custom";
     var pick = form.querySelector('input[name="power-pick"][value="' + s.powerSel + '"]');
@@ -3151,7 +3279,7 @@
     location.reload();
   });
   showChosen();
-  // Länken "Räkna med vinter" (./#vinter) från vintersidan: slå på vinterläget och visa valet.
+  // Länken "Räkna med vinter" (./#vinter) från vintersidan: slå på vinterläget och visa temperaturrutan.
   var askWinter = location.hash === "#vinter";
   if (askWinter) { $("winter").checked = true; startCollapsed = false; }
   // Fler inställningar är hopfällda, utom när något där är ändrat: då ska det synas.
@@ -3207,7 +3335,8 @@
   });
   form.addEventListener("input", function (e) {
     if (e.target.id === "car-search") { openSuggest(); return; }
-    if (e.target.name === "winter-level") setWinterTemp("");
+    if (e.target.name === "winter-level") { setWinterTemp(""); $("winter").checked = e.target.value !== "off"; }
+    if (e.target.name === "area" && !areaFound) { areaNo++; $("area-here").disabled = false; $("area-here").querySelector("b").textContent = "Hitta mitt elområde"; $("area-here-status").textContent = ""; }
     // På en elområdessida öppnar ett annat elområde det områdets sida.
     if (pageArea && e.target.name === "area" && e.target.value !== pageArea.getAttribute("data-area")) {
       location.href = "elpris-" + e.target.value.toLowerCase();
@@ -3222,6 +3351,8 @@
     if (e.target.name === "area") refresh(false);
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); });
+  startBatt();
+  $("area-here").addEventListener("click", findArea);
   $("winter-here").addEventListener("click", function () { sharedView = false; fetchTemp(false); });
   // En temperatur från ett tidigare besök uppdateras av sig själv, men bara om platsåtkomst redan är tillåten.
   if ($("winter").checked && winterTemp != null && winterTime && Date.now() - winterTime > 3600e3 && navigator.permissions && navigator.permissions.query) {
