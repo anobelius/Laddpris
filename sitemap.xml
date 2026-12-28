@@ -1791,6 +1791,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://www.elladda.nu/ladda-skoda-elroq-85x</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://www.elladda.nu/ladda-skoda-enyaq-60</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
@@ -1821,7 +1826,17 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://www.elladda.nu/ladda-skoda-enyaq-85x</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://www.elladda.nu/ladda-skoda-enyaq-coupe-85</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.elladda.nu/ladda-skoda-enyaq-coupe-85x</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
   </url>
@@ -2031,7 +2046,17 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://www.elladda.nu/ladda-tesla-model-y-long-range-rwd</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://www.elladda.nu/ladda-tesla-model-y-long-range-2025</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.elladda.nu/ladda-tesla-model-y-long-range-rwd-2025</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
   </url>
@@ -2321,6 +2346,11 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://www.elladda.nu/ladda-volvo-ec40-twin-motor</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://www.elladda.nu/ladda-volvo-ec40-single-motor</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
@@ -2362,6 +2392,11 @@
   </url>
   <url>
     <loc>https://www.elladda.nu/ladda-volvo-ex40-xc40-recharge</loc>
+    <lastmod>2026-12-28</lastmod>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://www.elladda.nu/ladda-volvo-ex40-twin-motor</loc>
     <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
   </url>
@@ -2542,12 +2577,12 @@
   </url>
   <url>
     <loc>https://www.elladda.nu/elpris-historik</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>daily</changefreq>
   </url>
   <url>
     <loc>https://www.elladda.nu/elbil-eller-bensinbil</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -2557,7 +2592,7 @@
   </url>
   <url>
     <loc>https://www.elladda.nu/snabbladdning</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>
@@ -2582,7 +2617,7 @@
   </url>
   <url>
     <loc>https://www.elladda.nu/om</loc>
-    <lastmod>2026-12-27</lastmod>
+    <lastmod>2026-12-28</lastmod>
     <changefreq>monthly</changefreq>
   </url>
   <url>

@@ -52,6 +52,9 @@ struct PriceView: View {
             if let slot = pick ?? prices.slot(at: now) {
                 let day = HourPrice.all(prices.slots(on: slot.start))
                 Card(vertical: 14) {
+                    if let text = Outlook.text(prices, now: now, hourly: model.settings.contract == .hour) {
+                        Text(text).font(.title3.weight(.semibold)).fixedSize(horizontal: false, vertical: true)
+                    }
                     HStack {
                         Text(pick == nil ? "Just nu, \(Day.clock(slot.start))–\(Day.clock(slot.end))" : slot.title(now: now)).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
                         Spacer()

@@ -808,7 +808,7 @@ function calculator(area) {
 
       <article class="card car-only" id="compare-card">
         <h2>Lönar sig kvartspris för dig?</h2>
-        <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna och <button type="button" class="link-btn" data-goto="cmp-mil">körsträckan du angett</button>.</p>
+        <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna och <button type="button" class="link-btn" data-goto="cmp-mil">körsträckan du angett</button>. Månadspriset är uppskattat och kan skilja sig från det på din faktura.</p>
         <ul class="cmp-rows" id="compare-rows"></ul>
         <p class="summary" id="compare-summary"></p>
         <details class="calc-info"><summary>Så räknar vi</summary><p class="hint" id="compare-note"></p></details>
@@ -1234,7 +1234,11 @@ written.push(page({
     window.addEventListener("hashchange", fromHash);
     fromHash();
     input.addEventListener("input", function () {
-      var hits = window.voltladdFindCars(input.value), n = hits ? hits.length : 0, show = {};
+      var hits = window.voltladdFindCars(input.value), show = {}, nara = hits && !hits.length ? window.voltladdNearCars(input.value) : null;
+      if (nara && nara.hits.length) hits = nara.hits; else nara = null;
+      var n = hits ? hits.length : 0, sok = input.value.trim();
+      // Sökningen följer med i adressen, så att den går att dela och finns kvar när man går tillbaka från en bil.
+      history.replaceState(null, "", location.pathname + (sok ? "?sok=" + encodeURIComponent(sok) : ""));
       (hits || []).forEach(function (c) { show[c.id] = true; });
       if (hits && !before) before = brands.filter(function (d) { return d.open; });
       brands.forEach(function (d) {
@@ -1254,12 +1258,14 @@ written.push(page({
         x.ar.textContent = l ? l[3] : x.text;
         x.a.setAttribute("href", x.href + (l ? "#" + y : ""));
       });
-      status.textContent = hits ? (n ? (y > new Date().getFullYear() ? (n === 1 ? "1 bil" : n + " bilar") + " som väntas " + y : bilar(n) + (y ? " som gick att köpa då" : "")) : "Ingen bil matchar – prova bara märket eller modellen, utan årtal.") : "";
+      status.textContent = nara ? "Ingen exakt träff. Visar " + nara.q + ", " + bilar(n) + "." : hits ? (n ? (y > new Date().getFullYear() ? (n === 1 ? "1 bil" : n + " bilar") + " som väntas " + y : bilar(n) + (y ? " som gick att köpa då" : "")) : "Ingen bil matchar – prova bara märket eller modellen, utan årtal.") : "";
       document.querySelectorAll(".brand-group").forEach(function (g) {
         g.hidden = !g.querySelector(".brand:not([hidden])");
         g.querySelector("h2").hidden = !!hits; // träffarna visas utan rubriker
       });
     });
+    var delad = new URLSearchParams(location.search).get("sok");
+    if (delad) { input.value = delad; input.dispatchEvent(new Event("input")); }
   })();
   </script>`
 }));
@@ -1551,13 +1557,23 @@ if (HIST) {
         <div><span>Högst</span><strong id="d-max">–</strong><small id="d-max-t"></small></div>
       </div>
       <p class="summary" id="month-summary"></p>
-      <div class="pgraf" id="days-chart" role="img" aria-label="Linjediagram med dygnets snittpris de senaste 30 dagarna"></div>
+      <div class="pgraf" id="days-chart"></div>
       <p class="hint" id="days-note">Dygnets snittpris i öre/kWh, utan nätavgift, energiskatt och elhandlarens påslag.</p>
+      <details class="calc-info">
+        <summary>Visa priset dag för dag</summary>
+        <p class="hint" id="days-unit"></p>
+        <div class="table-scroll">
+          <table class="price-table hist-table" id="days-table">
+            ${head.replace("Period", "Dag")}
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
     </article>
 
     <article class="card">
       <h2 id="months-title">Snittpris per månad – SE3</h2>
-      <div class="pgraf" id="months-chart" role="img" aria-label="Linjediagram med snittpris per månad de senaste två åren"></div>
+      <div class="pgraf" id="months-chart"></div>
       <p class="hint">De senaste 24 månaderna. Innevarande månad räknas hittills.</p>
     </article>
 
@@ -1757,7 +1773,7 @@ written.push(page({
       <p class="hint" id="eb-el-note">Hämtar elpriset…</p>
       <ul class="cmp-rows" id="eb-rows" data-needs-car></ul>
       <p class="summary" id="eb-summary" data-needs-car></p>
-      <p class="hint">Bara drivmedel – inte skatt, försäkring, service eller värdeminskning. Elbilen räknas med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning. Bensin- och dieselpriset är ungefärliga listpriser i december 2026 – ändra till priset vid din mack.</p>
+      <p class="hint">Bara drivmedel – inte skatt, försäkring, service eller värdeminskning. <span id="eb-loss">Elbilen räknas med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning.</span> Bensin- och dieselpriset är ungefärliga listpriser i december 2026 – ändra till priset vid din mack.</p>
     </div>
 
     <h2 id="exempel">Exempel: 1 500 mil om året</h2>
@@ -2000,7 +2016,7 @@ written.push(page({
       </form>
       <ul class="cmp-rows" id="sn-rows" data-needs-car></ul>
       <p class="hint" id="sn-note" data-needs-car></p>
-      <p class="hint">Räknaren utgår från bilens ungefärliga blandade förbrukning och räknar med cirka 10 procent laddförluster hemma, där elmätaren mäter allt som går åt, och 5 procent vid snabbladdning, där du betalar för elen som lämnar laddaren. Fyll i priserna från din egen operatör och ditt elavtal.</p>
+      <p class="hint">Räknaren utgår från bilens ungefärliga blandade förbrukning.<span id="sn-loss"> Laddförlusterna är cirka 10 procent hemma, där elmätaren mäter allt som går åt, och 5 procent vid snabbladdning, där du betalar för elen som lämnar laddaren.</span> Fyll i priserna från din egen operatör och ditt elavtal.</p>
     </div>
     <p>Vill du veta vad elen hemma kostar just idag? <a href="./">Se dagens laddkostnad och billigaste laddtid</a>.</p>
 
@@ -2413,7 +2429,7 @@ written.push(page({
 
     <h2>Så fungerar det</h2>
     <p>Varje dag hämtar sajten dagens spotpriser för ditt elområde (SE1–SE4) och, när de har publicerats runt kl. 13, även morgondagens priser. Utifrån bilens batteristorlek, laddnivåerna du väljer och laddeffekten räknar ${NAME} ut hur mycket energi som behövs, vad det kostar att börja ladda direkt och vilket sammanhängande laddfönster som blir billigast idag och i natt. Har du månadspris eller fast pris i stället för kvartspris kan du välja det, så räknar kalkylatorn med ditt pris och visar vad samma laddning hade kostat med kvartspris.</p>
-    <p>Elpriserna sätts numera per kvart. ${NAME} räknar med kvartspriserna.</p>
+    <p>Elpriserna sätts numera per kvart. ${NAME} räknar med kvartspriserna. Laddningen får börja när en kvart börjar, eller så att den slutar när en kvart slutar om det sparar minst 10 öre.</p>
 
     <h2>Var kommer elpriserna ifrån?</h2>
     <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och ett förvalt belopp på 80 öre/kWh för nätavgift, energiskatt och påslag. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.</p>

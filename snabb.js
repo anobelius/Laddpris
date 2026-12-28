@@ -2,8 +2,10 @@
 (function () {
   "use strict";
   var CARS = window.VOLTLADD_CARS;
-  var LOSS_HOME = 0.9;  // laddförluster vid laddning hemma (AC)
-  var LOSS_FAST = 0.95; // snabbladdare mäter el efter de flesta förlusterna
+  var utanForlust = false; // valet "Räkna med laddförluster" på startsidan
+  try { utanForlust = (JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {}).losses === false; } catch (e) { /* privat läge */ }
+  var LOSS_HOME = utanForlust ? 1 : 0.9;  // laddförluster vid laddning hemma (AC)
+  var LOSS_FAST = utanForlust ? 1 : 0.95; // snabbladdare mäter el efter de flesta förlusterna
   var $ = function (id) { return document.getElementById(id); };
   var sel = $("sn-car");
 
@@ -69,7 +71,7 @@
       return [batt / loss * home, homeKwh * home + fastKwh * drop, homeKwh * home + fastKwh * sub + fee]; // avgiften betalas även utan snabbladdning
     };
     var w = window.voltladdWinter();
-    var year = costs(1, LOSS_HOME), month = w ? costs(window.voltladdUse(w, car), w.loss) : year;
+    var year = costs(1, LOSS_HOME), month = w ? costs(window.voltladdUse(w, car), utanForlust ? 1 : w.loss) : year;
     var rows = [
       ["Allt hemma", month[0], "Bara hemmaladdning"],
       ["Med snabbladdning utan abonnemang", month[1], Math.round(share * 100) + " % snabbladdat, " + drop.toLocaleString("sv-SE") + " kr/kWh"],
@@ -98,6 +100,9 @@
     });
 
     var winterTxt = w ? " Månadsbeloppen räknas med " + w.text + ", som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : "";
+    $("sn-loss").hidden = utanForlust;
+    if (w && !utanForlust) $("sn-loss").textContent = " Laddförlusterna hemma är cirka " + Math.round((1 - w.loss) * 100) + " procent i månadsbeloppen och 10 procent i årsbeloppen, och 5 procent vid snabbladdning.";
+    if (utanForlust) winterTxt += " Laddförluster är inte medräknade, som du valt på startsidan.";
     if (!car.dc) {
       $("sn-note").textContent = window.voltladdName(car) + " kan inte snabbladda med likström (CCS eller CHAdeMO), så ett abonnemang för snabbladdning ger ingenting. På resan laddar den på vanliga publika stolpar med växelström." + winterTxt;
       return;
@@ -107,7 +112,7 @@
     var even = drop > sub ? fee / (drop - sub) : Infinity;
     $("sn-note").textContent = "En snabbladdning 10–80 % i en " + window.voltladdName(car) + " (ca " +
       Math.round(e1080) + " kWh) kostar ungefär " + kr(e1080 * drop) + " utan abonnemang och " +
-      kr(e1080 * sub) + " med abonnemang. Samma mängd hemma kostar ca " + kr(car.kwh * 0.7 / (w ? w.loss : LOSS_HOME) * home) + "." +
+      kr(e1080 * sub) + " med abonnemang. Samma mängd hemma kostar ca " + kr(car.kwh * 0.7 / (w && !utanForlust ? w.loss : LOSS_HOME) * home) + "." +
       (isFinite(even) ? " Abonnemanget lönar sig om du snabbladdar mer än ca " + Math.round(even) + " kWh i månaden." :
         fee > 0 ? " Med de här priserna lönar sig abonnemanget aldrig, eftersom priset per kWh inte blir lägre." : "") +
       (car.dcVal ? " Räkna bara med snabbladdning om din bil har CCS-uttag, som var tillval. Utan det ger ett abonnemang ingenting." : "") +

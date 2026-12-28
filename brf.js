@@ -2,7 +2,9 @@
 (function () {
   "use strict";
   var CARS = window.VOLTLADD_CARS;
-  var LOSS = 0.9;
+  var utanForlust = false; // valet "Räkna med laddförluster" på startsidan
+  try { utanForlust = (JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {}).losses === false; } catch (e) { /* privat läge */ }
+  var LOSS = utanForlust ? 1 : 0.9;
   var $ = function (id) { return document.getElementById(id); };
   var sel = $("brf-car");
 
@@ -56,7 +58,7 @@
     var mil = num("brf-mil", 125);
     // Vinterläget från startsidan gäller per månad; årsbeloppet räknas utan.
     var w = window.voltladdWinter();
-    var yearKwh = mil * car.mil / LOSS, kwh = w ? mil * car.mil * window.voltladdUse(w, car) / w.loss : yearKwh;
+    var yearKwh = mil * car.mil / LOSS, kwh = w ? mil * car.mil * window.voltladdUse(w, car) / (utanForlust ? 1 : w.loss) : yearKwh;
     var price = num("brf-price", 2.5), fee = num("brf-fee", 0), pub = num("brf-public", 5);
     var rows = [
       ["Föreningens laddplats", kwh * price + fee, "Pris per kWh + månadsavgift", yearKwh * price + fee],
@@ -81,8 +83,8 @@
       list.appendChild(li);
     });
     $("brf-note").textContent = mil + " mil/månad med " + window.voltladdName(car) + " ≈ " +
-      Math.round(kwh) + " kWh inklusive laddförluster" + (w ? " och " + w.text + ", som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : ".") +
-      " Laddförlusterna räknas som vid vanlig laddning (AC, ca " + Math.round((1 - (w ? w.loss : LOSS)) * 100) + " %).";
+      Math.round(kwh) + " kWh" + (utanForlust ? "" : " inklusive laddförluster") + (w ? " och " + w.text + ", som du valt på startsidan. Årsbeloppen är utan vinterpåslag." : ".") +
+      (utanForlust ? " Laddförluster är inte medräknade, som du valt på startsidan." : " Laddförlusterna räknas som vid vanlig laddning (AC, ca " + Math.round((1 - (w ? w.loss : LOSS)) * 100) + " %).");
   }
   sel.addEventListener("change", render);
   $("brf-form").addEventListener("input", render);

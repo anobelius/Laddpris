@@ -111,7 +111,7 @@
     var lo = Math.min(0, Math.floor(min / step) * step), hi = Math.max(step, Math.ceil(max / step) * step);
     var y = function (v) { return T + ph * (hi - v) / (hi - lo); };
     var x = function (i) { return L + (W - L - R) * (n === 1 ? .5 : i / (n - 1)); };
-    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, "aria-hidden": "true" });
+    var svg = svgEl("svg", { viewBox: "0 0 " + W + " " + H, width: W, height: H, role: "img", tabindex: "0", "aria-label": (opt.label || "Elpris") + ". Bläddra med piltangenterna." });
 
     var grid = svgEl("g", { "class": "pg-grid" });
     for (var g = lo; g <= hi + 1e-9; g += step) {
@@ -162,14 +162,19 @@
     el.append(head, svg);
     function setHead(name, v) { hk.textContent = name; hv.textContent = ore(v); }
     function hide() {
+      valt = -1;
       setHead(opt.now(items[nowI]), items[nowI].v);
       cursor.setAttribute("visibility", "hidden"); cdot.setAttribute("visibility", "hidden");
     }
     hide();
+    var valt = -1; // punkten som visas, -1 när ingen är vald
     function show(clientX) {
       var r = svg.getBoundingClientRect();
       var px = (clientX - r.left) * W / r.width;
-      var i = Math.max(0, Math.min(n - 1, Math.round((px - L) / (W - L - R) * (n - 1))));
+      visa(Math.round((px - L) / (W - L - R) * (n - 1)));
+    }
+    function visa(i) {
+      i = valt = Math.max(0, Math.min(n - 1, i));
       cursor.setAttribute("x1", pts[i][0]); cursor.setAttribute("x2", pts[i][0]);
       cdot.setAttribute("cx", pts[i][0]); cdot.setAttribute("cy", pts[i][1]);
       cursor.setAttribute("visibility", "visible"); cdot.setAttribute("visibility", "visible");
@@ -180,6 +185,14 @@
     svg.addEventListener("pointerdown", function (e) { show(e.clientX); });
     svg.addEventListener("pointerleave", hide); // även när fingret släpper
     svg.addEventListener("pointercancel", hide);
+    svg.addEventListener("blur", hide);
+    svg.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        head.setAttribute("aria-live", "polite"); // läs upp priset, men bara när man bläddrar med tangenterna
+        visa(valt < 0 ? nowI : valt + (e.key === "ArrowRight" ? 1 : -1));
+      } else if (e.key === "Escape") hide();
+    });
     el._w = el.clientWidth;
   }
   var resizeT;
@@ -228,7 +241,7 @@
       if (i === days.length - 1) return future ? "imorgon" : day + " " + MON[Number(p[1]) - 1];
       if (future && i === days.length - 2) return "";
       return (days.length - 1 - i) % 6 === 0 ? (day <= 6 ? day + " " + MON[Number(p[1]) - 1] : String(day)) : "";
-    }, { future: future, key: area, now: function (d) { return d.k === today() ? "Idag" : d.title; } });
+    }, { future: future, key: area, label: "Dygnets snittpris i " + area + " de senaste 30 dagarna", now: function (d) { return d.k === today() ? "Idag" : d.title; } });
     $("days-note").textContent = "Dygnets snittpris i öre/kWh " + (vat ? "inkl. moms" : "exkl. moms") +
       ", utan nätavgift, energiskatt och elhandlarens påslag. Snittet gäller " + past[0].title + "–" + past[past.length - 1].title + "." +
       (future ? " Streckad sista bit: imorgon, som inte är inräknad." : "");
@@ -253,7 +266,7 @@
       var mo = Number(x.k.slice(5));
       if (i === last24.length - 1) return MON[mo - 1] + " " + x.k.slice(2, 4);
       return mo === 1 ? "jan " + x.k.slice(2, 4) : (mo % 3 === 1 ? MON[mo - 1] : "");
-    }, { key: area, now: function (m) { var t = MONTHS[Number(m.k.slice(5)) - 1]; return t.charAt(0).toUpperCase() + t.slice(1) + (m.k === tm ? " hittills" : ""); } });
+    }, { key: area, label: "Snittpris per månad i " + area + " de senaste två åren", now: function (m) { var t = MONTHS[Number(m.k.slice(5)) - 1]; return t.charAt(0).toUpperCase() + t.slice(1) + (m.k === tm ? " hittills" : ""); } });
 
     // Tabeller: alla områden, markera valt område
     var t = today();
@@ -281,6 +294,22 @@
         tb.appendChild(tr);
       });
     }
+    // Dag för dag, samma dagar som i grafen.
+    var dt = document.querySelector("#days-table tbody");
+    dt.innerHTML = "";
+    days.slice().reverse().forEach(function (d) {
+      var tr = document.createElement("tr"), td = document.createElement("td"), nr = Math.round((Date.parse(d.k) - Date.parse(data.start)) / 864e5);
+      td.textContent = d.title + (d.k > t ? " (imorgon)" : "");
+      tr.appendChild(td);
+      AREAS.forEach(function (a) {
+        var c = document.createElement("td"), v = data[a][nr];
+        c.setAttribute("data-a", a);
+        c.textContent = v == null ? "–" : Math.round(v * f) + 0;
+        tr.appendChild(c);
+      });
+      dt.appendChild(tr);
+    });
+    $("days-unit").textContent = "Öre/kWh " + (vat ? "inkl. moms" : "exkl. moms") + ", utan nätavgift, energiskatt och påslag.";
     rows("m", 0, 24, "months-table");
     rows("m", 24, 9999, "months-all");
     rows("y", 0, 99, "years-table");

@@ -104,6 +104,9 @@ struct ChargeView: View {
         let slots = prices.slots.filter { $0.end > now }
         let nowRun = c.run(slots, at: now), best = c.cheapest(slots, now: now), span = c.span(slots, now: now, best: best)
         VStack(spacing: 14) {
+            // Pågår en laddning visas den i stället för rådet.
+            let active = model.charging.session
+            if let active { ChargingCard(session: active) } else {
             // Först det man ställer in, sedan svaret.
             BatteryCard(kwh: car.kwh, hours: c.hours / max(1, model.settings.to - model.settings.from), from: $model.settings.from, to: $model.settings.to)
             if model.settings.contract != .hour {
@@ -119,18 +122,29 @@ struct ChargeView: View {
                     if !details.isEmpty { Rows(rows: details) }
                     // Utan knapp och påminnelse ska raden inte lämna ett tomrum.
                     if best.start.timeIntervalSince(now) > 60 || (model.reminder.date ?? .distantPast) > now { ReminderRow(best: best, car: car, now: now) }
+                    StartRow(charge: c, prices: prices, best: best, now: now)
                 } else {
                     Text("Elpriserna räcker inte hela laddningen").font(.title3.weight(.semibold))
                     Text("Den tar ca \(Fmt.duration(c.hours))." + (c.fuseLimits ? " Huvudsäkringen räcker bara till \(Fmt.num(c.power)) kW." : "") + (prices.hasTomorrow ? "" : " Morgondagens priser kommer vanligtvis runt kl. 13."))
                         .font(.subheadline).foregroundStyle(.secondary)
+                    StartRow(charge: c, prices: prices, best: nil, now: now)
                 }
             } }
+            }
+            SavedCard(now: now)
             let hourly = model.settings.contract == .hour
-            ChartCard(slots: prices.slots, now: now, best: hourly ? best.map { $0.start...$0.end } : nil, span: hourly ? span.map { $0.start...$0.end } : nil,
-                      note: chartNote(c, prices, now, best, span))
+            ChartCard(slots: prices.slots, now: now, best: active != nil ? active.flatMap { during($0, prices) } : hourly ? best.map { $0.start...$0.end } : nil,
+                      span: hourly && active == nil ? span.map { $0.start...$0.end } : nil,
+                      note: active != nil ? "Med moms, utan nätavgift och skatt. Din laddning är grön." : chartNote(c, prices, now, best, span))
             if model.settings.powerFee { feeCard(c, prices, now, best) }
             if model.settings.monthly { monthCard(c, prices, now).id("manad") }
         }
+    }
+
+    /// Den del av laddningen som ryms i grafen.
+    private func during(_ s: ChargeSession, _ prices: Prices) -> ClosedRange<Date>? {
+        guard let a = prices.slots.first?.start, let b = prices.slots.last?.end, max(a, s.start) < min(b, s.end) else { return nil }
+        return max(a, s.start)...min(b, s.end)
     }
 
     /// Vad som ingår i beloppet. Avgifterna är nätavgift, energiskatt och påslag, och går att ändra i Inställningar.
@@ -164,6 +178,7 @@ struct ChargeView: View {
                 Text("Elen kostar lika mycket när du än laddar."
                      + (s.contract == .month ? " Räknat på månadens snittpris hittills." : "") + (best.map { compare(cost - $0.cost) } ?? ""))
                     .font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                StartRow(charge: c, prices: prices, best: nil, now: now)
             } else if s.contract == .fixed {
                 Text("Fyll i ditt elpris, så räknar vi ut vad laddningen kostar.").foregroundStyle(.secondary)
                 Button("Öppna inställningar") { model.tab = .settings }.font(.headline)
@@ -204,10 +219,15 @@ struct ChargeView: View {
     @ViewBuilder private func feeCard(_ c: Charge, _ prices: Prices, _ now: Date, _ best: Run?) -> some View {
         let s = model.settings
         Card {
-            if let fee = PowerFee(s, now: now) {
+            if let wrong = s.wrongNetwork {
+                Text("Effektavgift").font(.headline)
+                Text(wrong + " Så länge räknar vi utan effektavgift.").font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                Button("Öppna inställningar") { model.tab = .settings }.font(.headline)
+            } else if let fee = c.fee ?? PowerFee(s, now: now) {
                 Text("Effektavgift" + (fee.name.isEmpty ? "" : " hos " + fee.name)).font(.headline)
-                if let wrong = s.wrongNetwork { Text(wrong).font(.subheadline).fixedSize(horizontal: false, vertical: true) }
-                if fee.applies {
+                if fee.applies && c.fee == nil {
+                    Text("Med 0 mil i månaden blir det ingen effektavgift för laddningen.").font(.subheadline).foregroundStyle(.secondary)
+                } else if fee.applies {
                     let evening = fee.increase(startingAt: 17, hours: c.hours, power: c.power)
                     // Innan nattens priser har kommit jämförs med kl. 22, som på sajten.
                     let run = prices.hasTomorrow ? best : nil
@@ -218,6 +238,10 @@ struct ChargeView: View {
                     }
                     if let run {
                         Text("Rekommenderad tid är \(Fmt.run(run, now: now).replacingOccurrences(of: "kl. ", with: "kl.\u{a0}")).").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    if fee.share < 1 {
+                        Text("Med din körsträcka blir det \(c.passes < 0.95 ? "mindre än en laddning" : "ca \(Fmt.num(c.passes, c.passes < 9.5 ? 1 : 0)) laddningar") i månaden, så bara en del av höjningen räknas. Laddar du oftare men kortare kan avgiften bli högre.")
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     Text("Avgiften tillkommer utöver laddkostnaden. Huset antas dra som mest 5 kW och på natten 1 kW.\(s.fuse.map { " Huvudsäkringen på \(Int($0)) A klarar ca \(Fmt.num(fee.cap)) kW till hus och bil." + (c.fuseLimits ? " Bilen får då högst \(Fmt.num(c.power)) kW, och laddboxen behöver lastbalansering." : "") } ?? "") Pris: \(fee.text).")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -273,7 +297,7 @@ struct ChargeView: View {
 }
 
 /// Korta rader med en rubrik till vänster och svaret till höger.
-private struct Rows: View {
+struct Rows: View {
     let rows: [(String, String)]
     var body: some View {
         VStack(spacing: 0) {

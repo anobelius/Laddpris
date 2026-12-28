@@ -35,6 +35,7 @@ final class AppModel {
     /// Den som redan har valt elområde ser aldrig välkomstskärmen.
     var welcome: Bool
     let reminder = Reminder()
+    let charging = Charging()
     let weather = Weather()
     let map = MapModel()
     /// De senaste 30 dygnens priser, för kostnaden per månad med kvartspris.
@@ -63,6 +64,9 @@ final class AppModel {
         settings = s
         prices = s.area.flatMap { PriceService.cached($0) }
         month = MonthFile.cached()
+        #if DEBUG
+        if let c = s.chosenCar, args.integer(forKey: "laddar") > 0 { charging.sample(args.integer(forKey: "laddar"), car: c, settings: s) }
+        #endif
     }
 
     var car: Car? { settings.chosenCar }
@@ -98,6 +102,7 @@ final class AppModel {
         // En temperatur som är äldre än en timme hämtas om, om man redan har tillåtit platsen.
         if settings.winter.temperature != nil, -(settings.tempTime ?? .distantPast).timeIntervalSinceNow > 3600 { fetchTemperature(quiet: true) }
         guard let area = settings.area else { return }
+        defer { Task { await charging.tick(prices) } }
         if settings.contract == .month, let m = await MonthFile.load(), m != month { month = m }
         do {
             let p = try await PriceService.load(area)
@@ -128,6 +133,8 @@ struct RootView: View {
             SettingsView().tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
         }
         .sensoryFeedback(.selection, trigger: model.tab)
+        // Ett tryck på laddningen på låsskärmen öppnar fliken Ladda.
+        .onOpenURL { if $0.scheme == "elladda" { model.tab = .charge } }
         .fullScreenCover(isPresented: $model.welcome) { WelcomeView().environment(model).tint(.brand) }
         #if DEBUG
         .task { if UserDefaults.standard.bool(forKey: "stress") { await model.map.stress(model) } }
@@ -165,6 +172,7 @@ private struct WidgetGallery: View {
                 VStack(spacing: 16) {
                     HStack(spacing: 16) { box(170, 170) { ChargeWidgetView(entry: charge, family: .systemSmall) }; box(170, 170) { PriceWidgetView(entry: price, family: .systemSmall) } }
                     box(364, 170) { PriceWidgetView(entry: price, family: .systemMedium) }
+                    box(364, 150) { LiveCard(charge: ChargeAttributes(car: car.name, start: now.addingTimeInterval(-7200), end: now.addingTimeInterval(5400), from: 20, to: 80, later: false), cost: 62.4, done: false) }
                     box(364, 170) { ChargeWidgetView(entry: charge, family: .systemMedium) }
                     HStack(spacing: 12) {
                         ChargeWidgetView(entry: charge, family: .accessoryRectangular).frame(width: 160, height: 72)

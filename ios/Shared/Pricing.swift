@@ -60,9 +60,11 @@ struct Charge {
             fuseLimits = limit < power - 0.05
             power = min(power, limit)
         }
-        if let f = PowerFee(s, now: now), f.applies, energy > 0 {
+        // Räknas snittet av tre timmar höjer en enda laddning det med en tredjedel, och utan körsträcka blir det ingen avgift alls.
+        if var f = PowerFee(s, now: now), f.applies, energy > 0, s.monthMil > 0 {
+            passes = s.monthMil * gridPerMil / energy
+            f.share = min(1, passes / Double(max(1, f.peaks)))
             fee = f
-            passes = max(1, Double(f.peaks), s.monthMil * gridPerMil / energy)
         }
     }
     var hours: Double { energy / power }

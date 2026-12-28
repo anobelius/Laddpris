@@ -9,7 +9,9 @@
     [11, "Laddbox 3\u2011fas 16\u00a0A", "11 kW"],
     [22, "Laddbox 3\u2011fas 32\u00a0A", "22 kW"]
   ];
-  var LOSS = 0.9;
+  var utanForlust = false; // valet "Räkna med laddförluster" på startsidan
+  try { utanForlust = (JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {}).losses === false; } catch (e) { /* privat läge */ }
+  var LOSS = utanForlust ? 1 : 0.9;
   var $ = function (id) { return document.getElementById(id); };
   var sel = $("lb-car");
 
@@ -68,19 +70,26 @@
     if (!hasCar("lb-pick")) return;
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
     var w = window.voltladdWinter();   // vinterläget från startsidan
-    var loss = w ? w.loss : LOSS;
+    var loss = w && !utanForlust ? w.loss : LOSS;
     var energy = car.kwh * 0.6 / loss; // 20–80 %
     var daily = 4 * car.mil * window.voltladdUse(w, car) / loss; // 4 mil per dag
     var body = $("lb-rows");
     body.innerHTML = "";
+    // Finns bilen med en annan inbyggd laddare får den versionen en egen rad, med laddboxen som passar den.
+    var alt = car.acAlt, altBox = !alt ? 0 : alt > 11 ? 22 : alt > 7.4 ? 11 : 7.4;
+    var rader = [];
     POWERS.forEach(function (p) {
+      rader.push([p[1], p[2], p[0], carPower(p[0], car)]);
+      if (p[0] === altBox) rader.push([p[1] + ", bil med " + alt.toLocaleString("sv-SE") + "\u00a0kW", p[2], p[0], alt]);
+    });
+    rader.forEach(function (p) {
       var tr = document.createElement("tr");
       var a = document.createElement("td");
-      a.textContent = p[1];
+      a.textContent = p[0];
       var small = document.createElement("small");
-      small.textContent = p[2].replace(" ", "\u00a0");
-      var kw = carPower(p[0], car);
-      if (kw < p[0]) small.textContent += " – bilen tar " + kw.toLocaleString("sv-SE") + "\u00a0kW";
+      small.textContent = p[1].replace(" ", "\u00a0");
+      var kw = p[3];
+      if (kw < p[2]) small.textContent += " – bilen tar " + kw.toLocaleString("sv-SE") + "\u00a0kW";
       a.appendChild(small);
       var b = document.createElement("td");
       b.textContent = dur(energy / kw);
@@ -90,15 +99,15 @@
       body.appendChild(tr);
     });
     $("lb-note").textContent = "20–80 % motsvarar ungefär " + Math.round(energy) + " kWh från elnätet för " +
-      window.voltladdName(car) + ", inklusive laddförluster. 4 mil per dag ≈ " +
+      window.voltladdName(car) + (utanForlust ? ". Laddförluster är inte medräknade, som du valt på startsidan. 4 mil" : ", inklusive laddförluster. 4 mil") + " per dag ≈ " +
       daily.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) +
-      " kWh. " + window.voltladdName(car) + " laddar med högst " + car.ac.toLocaleString("sv-SE") + " kW växelström" +
+      " kWh. " + window.voltladdName(car) + " laddar med högst " + car.ac.toLocaleString("sv-SE") + " kW växelström" + (alt ? " i vanligt utförande" : "") +
       (car.fas === 1 ? " på en fas, så en 3-fasladdbox ger bara en fas av effekten."
         : car.enfas ? ", på två faser eller på en fas med 32 A."
         : car.fas === 2 ? " på två faser, så en 1-fasladdbox ger högst " + (car.ac / 2).toLocaleString("sv-SE") + " kW."
+        : alt > car.ac ? "."
         : ", och en laddbox med högre effekt än så gör ingen skillnad.") +
-      (car.acAlt ? " Bilen finns även med " + car.acAlt.toLocaleString("sv-SE") + " kW" +
-        (car.acAlt > 7.4 ? "; då tar 20–80 % ca " + dur(energy / car.acAlt) + " på en 3-fasladdbox som ger minst den effekten" : "") + ". Kontrollera vilken din har." : "") +
+      (car.acAlt ? " Bilen finns även med " + car.acAlt.toLocaleString("sv-SE") + " kW, som står på en egen rad ovan. Kontrollera vilken din har." : "") +
       (w ? " Räknat med " + w.text + ", som du valt på startsidan." : "");
   }
   sel.addEventListener("change", render);
