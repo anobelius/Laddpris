@@ -1,3 +1,4 @@
+import ActivityKit
 import SwiftUI
 import WidgetKit
 
@@ -6,6 +7,30 @@ struct ElladdaWidgets: WidgetBundle {
     var body: some Widget {
         ElladdaWidget()
         PriceWidget()
+        ChargeLive()
+    }
+}
+
+/// Laddningen som pågår, på låsskärmen och i Dynamic Island.
+struct ChargeLive: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: ChargeAttributes.self) { c in
+            LiveCard(charge: c.attributes, cost: c.state.cost, done: c.isStale).padding(16)
+                .widgetURL(URL(string: "elladda://ladda"))
+        } dynamicIsland: { c in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.leading) { Label(c.isStale ? "Klar" : c.attributes.when, systemImage: "bolt.fill").font(.headline).monospacedDigit().padding(.leading, 4) }
+                DynamicIslandExpandedRegion(.trailing) { Text(Fmt.kr(c.state.cost)).font(.system(.title3, design: .rounded).bold()).monospacedDigit().padding(.trailing, 4) }
+                DynamicIslandExpandedRegion(.bottom) { LiveBar(charge: c.attributes, done: c.isStale).padding(.horizontal, 4) }
+            } compactLeading: {
+                Image(systemName: c.isStale ? "checkmark.circle.fill" : "bolt.fill").foregroundStyle(Color.cheap)
+            } compactTrailing: {
+                Text(c.isStale ? "Klar" : Day.clock(Fmt.end(c.attributes.end, from: c.attributes.start))).monospacedDigit()
+            } minimal: {
+                Image(systemName: c.isStale ? "checkmark.circle.fill" : "bolt.fill").foregroundStyle(Color.cheap)
+            }
+            .widgetURL(URL(string: "elladda://ladda"))
+        }
     }
 }
 

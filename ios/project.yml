@@ -29,6 +29,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [sv]
         UILaunchScreen: {}
+        NSSupportsLiveActivities: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocationWhenInUseUsageDescription: Din plats används för att visa laddstationer nära dig och för att hämta temperaturen från SMHI. Den skickas inte till Elladda.
         ITSAppUsesNonExemptEncryption: false

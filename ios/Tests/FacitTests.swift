@@ -184,6 +184,57 @@ final class FacitTests: XCTestCase {
         s.choose("f"); XCTAssertEqual(s.myCars, ["f"])
     }
 
+    /// Laddningen som följs: samma kostnad som rådet, och besparingen räknas mot kl. 17.
+    func testLaddningen() throws {
+        let day = Day.start(ISO8601DateFormatter().date(from: "2026-12-27T12:00:00Z")!)
+        // 200 öre på dagen och 100 öre kl. 00–06 och 22–24, i två dygn, utan moms.
+        let slots = (0..<192).map { i -> Slot in
+            let t = day.addingTimeInterval(Double(i) * 900), h = Day.hour(t)
+            return Slot(start: t, end: t.addingTimeInterval(900), spot: h < 6 || h >= 22 ? 1 : 2)
+        }
+        var s = Settings(); s.box = 11; s.fees = 0
+        let car = try XCTUnwrap(Car.find("volvo-ex30-extended-range")), c = Charge(car: car, settings: s, now: day)
+        let start = Day.adding(1, to: day).addingTimeInterval(1800)
+        let x = try XCTUnwrap(ChargeSession(charge: c, settings: s, area: .SE3, start: start, slots: slots, flat: nil))
+        XCTAssertTrue(x.complete)
+        XCTAssertEqual(x.cost, try XCTUnwrap(c.run(slots, at: start)).cost, accuracy: 1e-9)
+        XCTAssertEqual(x.cost(start), 0); XCTAssertEqual(x.level(x.end), 80, accuracy: 1e-9)
+        let half = start.addingTimeInterval(c.hours * 1800)
+        XCTAssertEqual(x.cost(half), x.cost / 2, accuracy: 1e-6)
+        // Efter midnatt jämförs med kvällen före.
+        XCTAssertEqual(Day.clock(x.evening), "17:00"); XCTAssertTrue(Day.same(x.evening, day)); XCTAssertEqual(x.days.count, 2)
+        let r = try XCTUnwrap(x.record(slots))
+        XCTAssertEqual(try XCTUnwrap(r.saved), try XCTUnwrap(c.run(slots, at: x.evening)).cost - x.cost, accuracy: 1e-6)
+        XCTAssertGreaterThan(try XCTUnwrap(r.saved), 1)
+        XCTAssertNil(x.record(Array(slots.suffix(96))))
+        let stop = x.stopped(at: half)
+        XCTAssertEqual(stop.energy, x.energy / 2, accuracy: 1e-6); XCTAssertEqual(stop.to, 50, accuracy: 1e-6)
+        XCTAssertEqual(try XCTUnwrap(stop.record(slots)).cost, x.cost / 2, accuracy: 1e-6)
+        // Räcker inte priserna uppskattas slutet, och räknas om när de kommer.
+        var short = try XCTUnwrap(ChargeSession(charge: c, settings: s, area: .SE3, start: day.addingTimeInterval(23 * 3600), slots: Array(slots.prefix(96)), flat: nil))
+        XCTAssertFalse(short.complete); XCTAssertEqual(short.marks.last!.time.timeIntervalSince(short.end), 0, accuracy: 0.01)
+        short.update(slots); XCTAssertTrue(short.complete)
+        // Fast pris: ingen besparing.
+        let flat = try XCTUnwrap(ChargeSession(charge: c, settings: s, area: .SE3, start: start, slots: [], flat: 1.5))
+        XCTAssertEqual(flat.cost, c.energy * 1.5, accuracy: 1e-9); XCTAssertNil(try XCTUnwrap(flat.record([])).saved)
+        let log = ChargeLog(session: x, records: [r], pending: [stop])
+        XCTAssertEqual(try JSONDecoder().decode(ChargeLog.self, from: JSONEncoder().encode(log)), log)
+    }
+
+    func testDagensLage() {
+        let day = Day.start(ISO8601DateFormatter().date(from: "2026-12-27T12:00:00Z")!)
+        func text(_ spot: (Int) -> Double, at hour: Int, hourly: Bool = true) -> String {
+            let slots = (0..<24).map { i in Slot(start: day.addingTimeInterval(Double(i) * 3600), end: day.addingTimeInterval(Double(i + 1) * 3600), spot: spot(i)) }
+            return Outlook.text(Prices(area: .SE3, slots: slots, day: day, hasTomorrow: false, fetched: day), now: day.addingTimeInterval(Double(hour) * 3600 + 60), hourly: hourly)!
+        }
+        XCTAssertEqual(text({ $0 == 22 ? 0.5 : 1 }, at: 10), "Vänta till i kväll kl.\u{a0}22:00, då är elpriset ungefär hälften så högt.")
+        XCTAssertEqual(text({ $0 == 14 ? 0.7 : 1 }, at: 10), "Vänta till kl.\u{a0}14:00, då är elpriset ca 30 % lägre.")
+        XCTAssertEqual(text({ $0 == 14 ? 0 : 1 }, at: 10, hourly: false), "Lägst blir elpriset kl.\u{a0}14:00, nära noll.")
+        XCTAssertEqual(text({ _ in 1 }, at: 10), "Elpriset ändras inte mycket de närmaste timmarna.")
+        XCTAssertEqual(text({ $0 < 12 ? 0.4 : 1 }, at: 10), "Elen är billig nu. Senare blir den dyrare.")
+        XCTAssertEqual(text({ $0 < 12 ? 0.01 : 1 }, at: 10), "Elpriset är nära noll just nu.")
+    }
+
     /// Val som sparades av version 1.0 (16), ska fortfarande gå att läsa.
     func testAldreInstallningar() throws {
         let old = #"{"area":"SE4","car":"volvo-ex30-extended-range","box":7.4,"fees":65,"winter":"cold","from":30,"to":90}"#

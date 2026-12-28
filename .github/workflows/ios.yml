@@ -43,7 +43,7 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance $mode
-            for tab in ladda valkomst valkomst-vald ladda-manad batterier widgetar ladda-paminnelse ladda-effekt ladda-fast ladda-bilar elpris elpris-ner karta karta-nara bilar bilar-en installningar installningar-temp; do
+            for tab in ladda valkomst valkomst-vald ladda-manad batterier widgetar ladda-paminnelse ladda-effekt ladda-fast ladda-bilar ladda-pagar ladda-klar ladda-o elpris elpris-ner karta karta-nara bilar bilar-en installningar installningar-temp; do
               mer=""
               case $tab in
                 karta-nara) mer="-ort 59.3326/18.0649" ;;
@@ -51,6 +51,8 @@ jobs:
                 valkomst-vald) mer="-valkomst 2" ;;
                 ladda-manad|elpris-ner) mer="-ner 1" ;;
                 ladda-effekt) mer="-natbolag goteborgtid" ;;
+                ladda-pagar|ladda-o) mer="-laddar 1" ;;
+                ladda-klar) mer="-laddar 2" ;;
                 ladda-bilar) mer="-bil2 volvo-ex90" ;;
                 ladda-paminnelse) mer="-paminnelse 1" ;;
                 ladda-fast) mer="-avtal fixed" ;;
@@ -59,6 +61,8 @@ jobs:
                 installningar) mer="-natbolag goteborg" ;;
               esac
               xcrun simctl launch --terminate-running-process "$UDID" nu.elladda.app -flik ${tab%%-*} -bil volvo-ex30-extended-range $mer
+              # Laddningen i Dynamic Island syns när en annan app är framme.
+              if [ $tab = ladda-o ]; then sleep 12; xcrun simctl launch "$UDID" com.apple.Preferences; fi
               # Simulatorn är långsam på Intel: vänta tills appen har ritat något (en tom startbild blir en liten fil).
               for i in 1 2 3 4 5 6 7 8 9 10; do
                 sleep 6; xcrun simctl io "$UDID" screenshot "bilder-app/$mode-$tab.png" >/dev/null 2>&1
