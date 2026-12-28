@@ -8,6 +8,7 @@ struct ElladdaApp: App {
         WindowGroup {
             #if DEBUG
             if UserDefaults.standard.string(forKey: "flik") == "widgetar" { WidgetGallery().environment(model) }
+            else if UserDefaults.standard.string(forKey: "flik") == "batterier" { BatteryGallery() }
             else { RootView().environment(model).tint(.brand) }
             #else
             RootView().environment(model).tint(.brand)
@@ -123,6 +124,15 @@ struct RootView: View {
 }
 
 #if DEBUG
+/// Batteriet i alla lägen där siffrorna kan få ont om plats.
+private struct BatteryGallery: View {
+    private let cases: [(Double, Double)] = [(0, 100), (1, 6), (5, 20), (10, 80), (15, 45), (20, 25), (40, 60), (50, 90), (70, 100), (80, 85), (95, 100)]
+    var body: some View {
+        VStack(spacing: 3) { ForEach(cases, id: \.0) { a, b in BatteryRange(from: .constant(a), to: .constant(b)) } }
+            .padding(.horizontal, 32).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(.secondarySystemGroupedBackground))
+    }
+}
+
 /// Widgetarna i sina riktiga storlekar, för skärmbilderna i GitHub Actions.
 private struct WidgetGallery: View {
     @Environment(AppModel.self) private var model

@@ -94,12 +94,14 @@ struct ChargeView: View {
                 Text(chartNote(c, prices, now, best, span)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             Card {
-                HStack {
-                    Text("Batteri").font(.headline)
-                    Spacer()
-                    Text("\(Int(model.settings.from)) till \(Int(model.settings.to)) %").font(.headline).monospacedDigit()
-                }
+                Text("Batteri").font(.headline)
                 BatteryRange(from: $model.settings.from, to: $model.settings.to)
+                HStack {
+                    Text("Laddar \(Fmt.num(car.kwh * (model.settings.to - model.settings.from) / 100, 0)) kWh")
+                    Spacer()
+                    Text("ca " + Fmt.duration(c.hours))
+                }
+                .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
             }
             if model.settings.powerFee { feeCard(c, prices, now, best) }
             monthCard(c, prices, now).id("manad")
