@@ -808,7 +808,7 @@ function calculator(area) {
 
       <article class="card car-only" id="compare-card">
         <h2>Lönar sig kvartspris för dig?</h2>
-        <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna och <button type="button" class="link-btn" data-goto="cmp-mil">körsträckan du angett</button>.</p>
+        <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna och <button type="button" class="link-btn" data-goto="cmp-mil">körsträckan du angett</button>. Månadspriset är uppskattat och kan skilja sig från det på din faktura.</p>
         <ul class="cmp-rows" id="compare-rows"></ul>
         <p class="summary" id="compare-summary"></p>
         <details class="calc-info"><summary>Så räknar vi</summary><p class="hint" id="compare-note"></p></details>
@@ -2429,7 +2429,7 @@ written.push(page({
 
     <h2>Så fungerar det</h2>
     <p>Varje dag hämtar sajten dagens spotpriser för ditt elområde (SE1–SE4) och, när de har publicerats runt kl. 13, även morgondagens priser. Utifrån bilens batteristorlek, laddnivåerna du väljer och laddeffekten räknar ${NAME} ut hur mycket energi som behövs, vad det kostar att börja ladda direkt och vilket sammanhängande laddfönster som blir billigast idag och i natt. Har du månadspris eller fast pris i stället för kvartspris kan du välja det, så räknar kalkylatorn med ditt pris och visar vad samma laddning hade kostat med kvartspris.</p>
-    <p>Elpriserna sätts numera per kvart. ${NAME} räknar med kvartspriserna.</p>
+    <p>Elpriserna sätts numera per kvart. ${NAME} räknar med kvartspriserna. Laddningen får börja när en kvart börjar, eller så att den slutar när en kvart slutar om det sparar minst 10 öre.</p>
 
     <h2>Var kommer elpriserna ifrån?</h2>
     <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och ett förvalt belopp på 80 öre/kWh för nätavgift, energiskatt och påslag. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.</p>
