@@ -121,7 +121,7 @@ struct ChargeView: View {
                     if best.start.timeIntervalSince(now) > 60 || (model.reminder.date ?? .distantPast) > now { ReminderRow(best: best, car: car, now: now) }
                 } else {
                     Text("Elpriserna räcker inte hela laddningen").font(.title3.weight(.semibold))
-                    Text("Den tar ca \(Fmt.duration(c.hours))." + (prices.hasTomorrow ? "" : " Morgondagens priser kommer vanligtvis runt kl. 13."))
+                    Text("Den tar ca \(Fmt.duration(c.hours))." + (c.fuseLimits ? " Huvudsäkringen räcker bara till \(Fmt.num(c.power)) kW." : "") + (prices.hasTomorrow ? "" : " Morgondagens priser kommer vanligtvis runt kl. 13."))
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             } }
@@ -219,7 +219,7 @@ struct ChargeView: View {
                     if let run {
                         Text("Rekommenderad tid är \(Fmt.run(run, now: now).replacingOccurrences(of: "kl. ", with: "kl.\u{a0}")).").font(.subheadline).foregroundStyle(.secondary)
                     }
-                    Text("Avgiften tillkommer utöver laddkostnaden. Huset antas dra som mest 5 kW och på natten 1 kW.\(s.fuse.map { " Huvudsäkringen på \(Int($0)) A sätter taket vid ca \(Fmt.num(fee.cap)) kW." } ?? "") Pris: \(fee.text).")
+                    Text("Avgiften tillkommer utöver laddkostnaden. Huset antas dra som mest 5 kW och på natten 1 kW.\(s.fuse.map { " Huvudsäkringen på \(Int($0)) A klarar ca \(Fmt.num(fee.cap)) kW till hus och bil." + (c.fuseLimits ? " Bilen får då högst \(Fmt.num(c.power)) kW, och laddboxen behöver lastbalansering." : "") } ?? "") Pris: \(fee.text).")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("Ingen effektavgift april–oktober.").font(.subheadline).foregroundStyle(.secondary)
@@ -251,10 +251,13 @@ struct ChargeView: View {
             let from = best.start <= now.addingTimeInterval(1) ? "nu" : Day.clock(best.start)
             // "imorgon 13:00–16:56": dagen sägs när klockslaget annars kan misstas för idag.
             let word = Day.word(best.start, now: now), day = from == "nu" || Day.same(best.start, now) || word == "i natt" ? "" : word + " "
-            out.append(("Allra billigast", day + from + (from == "nu" ? " till " : "–") + Day.clock(Fmt.end(best.end, from: best.start))))
-            out.append(("Börja senast", Fmt.until(span.latest, from: max(span.start, now), now: now).replacingOccurrences(of: "kl. ", with: "")))
+            out.append(("Allra billigast", day + from + (from == "nu" ? " till " : "–") + Fmt.last(best, now: now)))
+            // Pågår den billiga tiden står senaste starten redan i rubriken.
+            let started = span.start <= now.addingTimeInterval(1), last = Fmt.until(started ? span.end : span.latest, from: max(span.start, now), now: now)
+            out.append((started ? "Klar senast" : "Börja senast", last.replacingOccurrences(of: "kl. ", with: "")))
         }
         if let nowRun, nowRun.cost - best.cost > (span.map { max(5, $0.extra) } ?? 1) { out.append(("Laddar du nu", Fmt.kr(nowRun.cost))) }
+        if c.fuseLimits { out.append(("Säkringen räcker till", "\(Fmt.num(c.power)) kW")) }
         return out
     }
 

@@ -15,7 +15,7 @@ struct ChargeWidgetView: View {
 
     private var when: String? {
         switch entry.advice {
-        case let .timed(when, _): return when
+        case let .timed(when, _): return when.replacingOccurrences(of: "om du börjar", with: "börja")
         case .flat: return "samma pris dygnet runt"
         default: return nil
         }
@@ -36,7 +36,7 @@ struct ChargeWidgetView: View {
     var body: some View {
         switch family {
         case .accessoryInline:
-            Label(when.map { (flat ? "" : "Ladda ") + $0 } ?? "Öppna Elladda", systemImage: "bolt.fill")
+            Label(when.map { (flat || $0.hasPrefix("börja") ? $0.prefix(1).uppercased() + $0.dropFirst() : "Ladda " + $0) } ?? "Öppna Elladda", systemImage: "bolt.fill")
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: 1) {
                 Label(flat ? "Laddning" : "Billigast", systemImage: "bolt.fill").font(.headline).widgetAccentable()

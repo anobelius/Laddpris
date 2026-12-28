@@ -64,7 +64,7 @@ struct SettingsView: View {
                     }
                 } footer: {
                     if let wrong = model.settings.wrongNetwork { Text(wrong) }
-                    else { Text("Nätbolaget och huvudsäkringen står på fakturan för elnätet. Nätbolaget är ofta ett annat bolag än det du köper el av.") }
+                    else { Text("Nätbolaget och huvudsäkringen står på fakturan för elnätet. Säkringen avgör också hur snabbt bilen kan ladda. Nätbolaget är ofta ett annat bolag än det du köper el av.") }
                 }
                 Section {
                     Toggle("Räkna med körsträcka", isOn: $model.settings.monthly).tint(.green)

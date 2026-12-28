@@ -118,7 +118,7 @@ struct CarView: View {
                 LabeledContent("Hemma, 20–80 %", value: "ca " + Fmt.duration(home.hours))
                 if let dc = car.dc { LabeledContent("Snabbladdning, 10–80 %", value: "ca \(dc) min") }
             } header: { Text("Laddtid") } footer: {
-                Text((car.isCustom ? "Förbrukningen är en uppskattning. " : "") + "Hemma räknas med din laddbox. Bilen laddar med \(Fmt.num(home.power)) kW." + (car.prel == true ? " Bilens uppgifter är preliminära." : ""))
+                Text((car.isCustom ? "Förbrukningen är en uppskattning. " : "") + "Hemma räknas med din laddbox. Bilen laddar med \(Fmt.num(home.power)) kW." + car.dcNote + (car.prel == true ? " Bilens uppgifter är preliminära." : ""))
             }
             Section {
                 Button {

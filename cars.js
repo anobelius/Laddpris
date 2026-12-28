@@ -41,7 +41,11 @@
  * preliminära WLTP-räckvidden 72 mil) och ska bytas när ev-database.org har bilen.
  * vp: 0 betyder att bilen saknar värmepump enligt ev-database.org och drar mer i kyla. Finns värmepump
  * bara i vissa årsmodeller av samma post räknas bilen som utan.
+ * 2026-12-28 kom 9 poster efter en granskning (Mach-E med värmepump, C40/XC40 Twin 79 kWh, ID.3 Neo 58 kWh, Polestar 3 med
+ * 800 V, Renault 5 37 kWh och X9 Standard Range), med värden från ev-database.org.
  * prel: true visar en rad på bilens sida om att uppgifterna är preliminära.
+ * sok: fler ord som sökningen hittar bilen på, t.ex. ett nyare namn.
+ * dcNot: villkoret för dc när tiden bara gäller med en viss laddare.
  * bild: bilens bild, bilder/<bild>.webp (600 px bred) och bilder/<bild>-liten.webp (176 px, listan på bilar.html). */
 window.VOLTLADD_CARS = [
   { id: "abarth-500e", brand: "Abarth", model: "500e", fran: 2023, kwh: 37, mil: 1.65, ac: 11, dc: 25, vp: 0, bild: "abarth-500e" },
@@ -56,8 +60,8 @@ window.VOLTLADD_CARS = [
   { id: "audi-a6-avant-e-tron-75-kwh", brand: "Audi", model: "A6 Avant e-tron (75 kWh)", fran: 2024, kwh: 75.8, mil: 1.65, ac: 11, dc: 20, bild: "audi-a6-avant-e-tron" },
   { id: "audi-a6-sportback-e-tron", brand: "Audi", model: "A6 Sportback e-tron", fran: 2024, kwh: 95, mil: 1.6, ac: 11, dc: 25, bild: "audi-a6-sportback-e-tron" },
   { id: "audi-a6-sportback-e-tron-75-kwh", brand: "Audi", model: "A6 Sportback e-tron (75 kWh)", fran: 2024, kwh: 75.8, mil: 1.55, ac: 11, dc: 20, bild: "audi-a6-sportback-e-tron" },
-  { id: "audi-e-tron-50-quattro", brand: "Audi", model: "e-tron 50 quattro (2019–2022)", kwh: 65, mil: 2.3, ac: 11, dc: 25, bild: "audi-e-tron" },
-  { id: "audi-e-tron-55-quattro", brand: "Audi", model: "e-tron 55 quattro (2019–2022)", kwh: 87, mil: 2.35, ac: 11, dc: 25, bild: "audi-e-tron" },
+  { id: "audi-e-tron-50-quattro", brand: "Audi", model: "e-tron 50 quattro (2019–2022)", kwh: 65, mil: 2.3, ac: 11, acAlt: 22, dc: 25, bild: "audi-e-tron" },
+  { id: "audi-e-tron-55-quattro", brand: "Audi", model: "e-tron 55 quattro (2019–2022)", kwh: 87, mil: 2.35, ac: 11, acAlt: 22, dc: 25, bild: "audi-e-tron" },
   { id: "audi-e-tron-gt-quattro", brand: "Audi", model: "e-tron GT quattro", fran: 2025, kwh: 97, mil: 1.8, ac: 11, dc: 18, bild: "audi-e-tron-gt-utf-2" },
   { id: "audi-e-tron-gt-quattro-2021", brand: "Audi", model: "e-tron GT quattro (2021–2024)", kwh: 84, mil: 2.0, ac: 11, dc: 19, bild: "audi-e-tron-gt-utf-1" },
   { id: "audi-q4-e-tron-35", brand: "Audi", model: "Q4 e-tron 35 (2021–2023)", kwh: 52, mil: 1.8, ac: 7.2, fas: 2, enfas: 7.2, dc: 35, bild: "audi-q4-e-tron" },
@@ -83,7 +87,7 @@ window.VOLTLADD_CARS = [
   { id: "bmw-i3-40-xdrive", brand: "BMW", model: "i3 40 xDrive", fran: 2026, kwh: 83, mil: 1.5, ac: 11, dc: 20, bild: "bmw-i3-neue-klasse" },
   { id: "bmw-i3-50-xdrive", brand: "BMW", model: "i3 50 xDrive", fran: 2026, kwh: 109, mil: 1.5, ac: 11, dc: 20, bild: "bmw-i3-neue-klasse" },
   { id: "bmw-i3-60-ah", brand: "BMW", model: "i3 60 Ah (2013–2017)", kwh: 19, mil: 1.65, ac: 3.7, acAlt: 7.4, fas: 1, dc: 20, bild: "bmw-i3-utf-1" },
-  { id: "bmw-i3-94-ah", brand: "BMW", model: "i3 94 Ah (2016–2018)", kwh: 27, mil: 1.65, ac: 7.4, acAlt: 11, fas: 1, dc: 25, bild: "bmw-i3-utf-1" },
+  { id: "bmw-i3-94-ah", brand: "BMW", model: "i3 94 Ah (2016–2018)", kwh: 27, mil: 1.65, ac: 7.4, acAlt: 11, fas: 1, dc: 25, bildAr: "modellen före 2018", bild: "bmw-i3-utf-1", andra: [["Från 2018", "bmw-i3-utf-2"]] },
   { id: "bmw-i4-edrive35", brand: "BMW", model: "i4 eDrive35", fran: 2022, kwh: 67, mil: 1.55, ac: 11, dc: 30, bildAr: "modellen från 2024", bild: "bmw-i4", andra: [["Före 2024", "bmw-i4-edrive-tidig"]] },
   { id: "bmw-i4-edrive40", brand: "BMW", model: "i4 eDrive40", fran: 2021, kwh: 81, mil: 1.6, ac: 11, dc: 30, bildAr: "modellen från 2024", bild: "bmw-i4", andra: [["Före 2024", "bmw-i4-edrive-tidig"]] },
   { id: "bmw-i4-m50", brand: "BMW", model: "i4 M50", fran: 2021, till: 2025, kwh: 81, mil: 1.8, ac: 11, dc: 30, bildAr: "modellen från 2024", bild: "bmw-i4-m50", andra: [["Före 2024", "bmw-i4-m50-tidig"]] },
@@ -163,8 +167,10 @@ window.VOLTLADD_CARS = [
   { id: "ford-mustang-mach-e-extended-range-2023", brand: "Ford", model: "Mustang Mach-E Extended Range (2023–2025)", drift: "Snabbare laddning från hösten 2023", kwh: 91, mil: 1.9, ac: 11, dc: 35, vp: 0, bild: "ford-mustang-mach-e" },
   { id: "ford-mustang-mach-e-extended-range-2022", brand: "Ford", model: "Mustang Mach-E Extended Range (2022–2023)", drift: "Före uppdateringen hösten 2023", kwh: 91, mil: 1.9, ac: 11, dc: 45, vp: 0, bild: "ford-mustang-mach-e" },
   { id: "ford-mustang-mach-e-extended-range-2021", brand: "Ford", model: "Mustang Mach-E Extended Range (2021–2022)", kwh: 88, mil: 1.9, ac: 11, dc: 45, vp: 0, bild: "ford-mustang-mach-e" },
-  { id: "ford-mustang-mach-e-gt", brand: "Ford", model: "Mustang Mach-E GT", fran: 2022, kwh: 91, mil: 2.1, ac: 11, dc: 35, vp: 0, bild: "ford-mustang-mach-e-gt" },
-  { id: "ford-mustang-mach-e-standard-range", brand: "Ford", model: "Mustang Mach-E Standard Range", fran: 2023, kwh: 73, mil: 1.9, ac: 11, dc: 30, vp: 0, bild: "ford-mustang-mach-e" },
+  { id: "ford-mustang-mach-e-gt-2025", brand: "Ford", model: "Mustang Mach-E GT", drift: "Med värmepump, från årsmodell 2025", fran: 2025, kwh: 91, mil: 2.1, ac: 11, dc: 35, bild: "ford-mustang-mach-e-gt" },
+  { id: "ford-mustang-mach-e-gt", brand: "Ford", model: "Mustang Mach-E GT (2022–2025)", kwh: 91, mil: 2.1, ac: 11, dc: 35, vp: 0, bild: "ford-mustang-mach-e-gt" },
+  { id: "ford-mustang-mach-e-standard-range-2025", brand: "Ford", model: "Mustang Mach-E Standard Range", drift: "Med värmepump, från årsmodell 2025", fran: 2025, kwh: 73, mil: 1.9, ac: 11, dc: 30, bild: "ford-mustang-mach-e" },
+  { id: "ford-mustang-mach-e-standard-range", brand: "Ford", model: "Mustang Mach-E Standard Range (2023–2025)", kwh: 73, mil: 1.9, ac: 11, dc: 30, vp: 0, bild: "ford-mustang-mach-e" },
   { id: "ford-mustang-mach-e-standard-range-2022", brand: "Ford", model: "Mustang Mach-E Standard Range (2022–2023)", kwh: 70, mil: 1.85, ac: 11, dc: 40, vp: 0, bild: "ford-mustang-mach-e" },
   { id: "ford-mustang-mach-e-standard-range-2021", brand: "Ford", model: "Mustang Mach-E Standard Range (2021–2022)", kwh: 68, mil: 2.05, ac: 11, dc: 40, vp: 0, bild: "ford-mustang-mach-e" },
   { id: "ford-puma-gen-e", brand: "Ford", model: "Puma Gen-E", fran: 2026, kwh: 47, mil: 1.55, ac: 11, dc: 25, vp: 0, bild: "ford-puma-gen-e" },
@@ -255,7 +261,7 @@ window.VOLTLADD_CARS = [
   { id: "mazda-6e-long-range-2025", brand: "Mazda", model: "6e Long Range (2025–2026)", kwh: 78, mil: 1.6, ac: 11, dc: 47, bild: "mazda-6e" },
   { id: "mazda-cx-6e", brand: "Mazda", model: "CX-6e", fran: 2026, kwh: 77, mil: 1.9, ac: 11, dc: 25, bild: "mazda-cx-6e" },
   { id: "mazda-mx-30", brand: "Mazda", model: "MX-30", fran: 2020, till: 2024, kwh: 30, mil: 1.75, ac: 6.6, acAlt: 11, fas: 1, dc: 40, bild: "mazda-mx-30" },
-  { id: "mercedes-benz-amg-gt-4-dorrars-coupe-53", brand: "Mercedes-Benz", model: "AMG GT 4-dörrars Coupé 53", fran: 2026, kwh: 106, mil: 1.7, ac: 11, dc: 10, vp: 0, bild: "mercedes-benz-amg-gt-4-dorrars-coupe" },
+  { id: "mercedes-benz-amg-gt-4-dorrars-coupe-53", brand: "Mercedes-Benz", model: "AMG GT 4-dörrars Coupé 53", fran: 2026, kwh: 106, mil: 1.7, ac: 11, dc: 16, dcNot: "Gäller vid 350 kW. Med en laddare på 600 kW tar det ca 11 min.", vp: 0, bild: "mercedes-benz-amg-gt-4-dorrars-coupe" },
   { id: "mercedes-benz-c-300-4matic", brand: "Mercedes-Benz", model: "C 300 4MATIC", fran: 2026, kwh: 85, mil: 1.65, ac: 11, dc: 25, bild: "mercedes-benz-c" },
   { id: "mercedes-benz-c-400-4matic", brand: "Mercedes-Benz", model: "C 400 4MATIC", fran: 2026, kwh: 94, mil: 1.65, ac: 11, dc: 20, bild: "mercedes-benz-c" },
   { id: "mercedes-benz-cla-200", brand: "Mercedes-Benz", model: "CLA 200", fran: 2025, kwh: 58, mil: 1.45, ac: 11, dc: 20, bild: "mercedes-benz-cla" },
@@ -359,8 +365,10 @@ window.VOLTLADD_CARS = [
   { id: "polestar-2-standard-range-2022", brand: "Polestar", model: "2 Standard Range (2022–2023)", drift: "Framhjulsdrift, 231 hk", kwh: 66, mil: 1.75, ac: 11, dc: 25, bild: "polestar-2-utf-1" },
   { id: "polestar-2-standard-range-2023", brand: "Polestar", model: "2 Standard Range (2023–2024)", drift: "Bakhjulsdrift, 272 hk", kwh: 66, mil: 1.65, ac: 11, dc: 25, bild: "polestar-2-utf-2" },
   { id: "polestar-2-standard-range-2024", brand: "Polestar", model: "2 Standard Range (2024–2025)", kwh: 67, mil: 1.65, ac: 11, dc: 30, bild: "polestar-2-utf-2" },
+  { id: "polestar-3-dual-motor", brand: "Polestar", model: "3 Dual Motor", drift: "800 V, från årsmodell 2026", fran: 2025, kwh: 102, mil: 2.1, ac: 11, dc: 22, dcNot: "Gäller vid en laddare på 800 V. På en laddare på 400 V tar det ca 32 min.", bild: "polestar-3" },
   { id: "polestar-3-long-range", brand: "Polestar", model: "3 Long Range", fran: 2022, till: 2026, kwh: 107, mil: 2.1, ac: 11, dc: 30, bild: "polestar-3" },
-  { id: "polestar-4-long-range", brand: "Polestar", model: "4 Long Range", fran: 2024, till: 2026, kwh: 94, mil: 1.9, ac: 11, dc: 30, bild: "polestar-4" },
+  { id: "polestar-3-performance", brand: "Polestar", model: "3 Performance", drift: "800 V, från årsmodell 2026", fran: 2025, kwh: 102, mil: 2.2, ac: 11, dc: 22, dcNot: "Gäller vid en laddare på 800 V. På en laddare på 400 V tar det ca 32 min.", bild: "polestar-3" },
+  { id: "polestar-4-long-range", brand: "Polestar", model: "4 Long Range", fran: 2024, till: 2026, kwh: 94, mil: 1.9, ac: 11, acAlt: 22, dc: 30, bild: "polestar-4" },
   { id: "polestar-5", brand: "Polestar", model: "5", fran: 2025, kwh: 106, mil: 1.85, ac: 11, dc: 20, bild: "polestar-5" },
   { id: "porsche-cayenne-electric", brand: "Porsche", model: "Cayenne Electric", fran: 2025, kwh: 109, mil: 2.05, ac: 22, dc: 15, bild: "porsche-cayenne-electric" },
   { id: "porsche-macan-4-electric", brand: "Porsche", model: "Macan 4 Electric", fran: 2024, kwh: 95, mil: 2.0, ac: 11, dc: 25, bild: "porsche-macan-electric" },
@@ -373,6 +381,7 @@ window.VOLTLADD_CARS = [
   { id: "porsche-taycan-sport-turismo", brand: "Porsche", model: "Taycan Sport Turismo", fran: 2024, kwh: 82, mil: 1.8, ac: 11, dc: 20, bild: "porsche-taycan-sport-turismo" },
   { id: "renault-4-e-tech-40-kwh", brand: "Renault", model: "4 E-Tech 40 kWh", fran: 2025, kwh: 40, mil: 1.65, ac: 11, dc: 30, bild: "renault-4-e-tech" },
   { id: "renault-4-e-tech-52-kwh", brand: "Renault", model: "4 E-Tech 52 kWh", fran: 2025, kwh: 52, mil: 1.65, ac: 11, dc: 30, bild: "renault-4-e-tech" },
+  { id: "renault-5-e-tech-37-kwh", brand: "Renault", model: "5 E-Tech 37 kWh (110 hk)", drift: "Five med LFP-batteri på 36,5 kWh", fran: 2027, kwh: 36.5, mil: 1.5, ac: 6.6, fas: 1, dc: 30, sok: "36,5 five", vp: 0, prel: true, bild: "renault-5-e-tech" },
   { id: "renault-5-e-tech-40-kwh", brand: "Renault", model: "5 E-Tech 40 kWh (120 hk)", fran: 2024, kwh: 40, mil: 1.5, ac: 11, dc: 30, bild: "renault-5-e-tech" },
   { id: "renault-5-e-tech-40-kwh-95-hk", brand: "Renault", model: "5 E-Tech 40 kWh (95 hk)", fran: 2025, kwh: 40, mil: 1.55, ac: 11, vp: 0, bild: "renault-5-e-tech" },
   { id: "renault-5-e-tech-52-kwh", brand: "Renault", model: "5 E-Tech 52 kWh", fran: 2024, kwh: 52, mil: 1.5, ac: 11, dc: 30, bild: "renault-5-e-tech" },
@@ -445,7 +454,7 @@ window.VOLTLADD_CARS = [
   { id: "tesla-model-y-performance", brand: "Tesla", model: "Model Y Performance (2022–2025)", kwh: 75, mil: 1.75, ac: 11, dc: 25, bild: "tesla-model-y-performance-utf-1" },
   { id: "tesla-model-y-performance-79-kwh", brand: "Tesla", model: "Model Y Performance", fran: 2025, kwh: 79, mil: 1.7, ac: 11, dc: 28, bild: "tesla-model-y-performance-utf-2" },
   { id: "tesla-model-y-premium-awd", brand: "Tesla", model: "Model Y Premium AWD", fran: 2025, kwh: 79, mil: 1.65, ac: 11, dc: 28, bild: "tesla-model-y-utf-2" },
-  { id: "tesla-model-y-rwd", brand: "Tesla", model: "Model Y RWD (från 2025)", kwh: 60, mil: 1.6, ac: 11, dc: 25, bild: "tesla-model-y-utf-2" },
+  { id: "tesla-model-y-rwd", brand: "Tesla", model: "Model Y RWD (från 2025)", drift: "Säljs som Standard med annan front sedan oktober 2025", kwh: 60, mil: 1.6, ac: 11, dc: 25, sok: "standard", bildAr: "modellen före oktober 2025", bild: "tesla-model-y-utf-2" },
   { id: "tesla-model-y-rwd-2022", brand: "Tesla", model: "Model Y RWD (2022–2025)", kwh: 57, mil: 1.65, ac: 11, dc: 25, bild: "tesla-model-y-utf-1" },
   { id: "toyota-bz4x", brand: "Toyota", model: "bZ4X", fran: 2025, kwh: 69, mil: 1.8, ac: 11, acAlt: 22, dc: 30, bild: "toyota-bz4x-utf-2" },
   { id: "toyota-bz4x-2022", brand: "Toyota", model: "bZ4X (2022–2025)", kwh: 64, mil: 1.85, ac: 6.6, fas: 1, dc: 35, bild: "toyota-bz4x-utf-1" },
@@ -454,16 +463,17 @@ window.VOLTLADD_CARS = [
   { id: "toyota-c-hr-plus-58-kwh", brand: "Toyota", model: "C-HR+ 58 kWh", fran: 2025, kwh: 54, mil: 1.65, ac: 11, dc: 30, bild: "toyota-c-hr-plus" },
   { id: "toyota-urban-cruiser", brand: "Toyota", model: "Urban Cruiser 61 kWh", fran: 2025, kwh: 60, mil: 1.8, ac: 11, dc: 45, bild: "toyota-urban-cruiser" },
   { id: "toyota-urban-cruiser-49-kwh", brand: "Toyota", model: "Urban Cruiser 49 kWh", fran: 2025, kwh: 48, mil: 1.75, ac: 11, dc: 45, bild: "toyota-urban-cruiser" },
-  { id: "volkswagen-e-golf-2014", brand: "Volkswagen", model: "e-Golf (2014–2016)", kwh: 21, mil: 1.65, ac: 3.6, fas: 1, dc: 20, bild: "volkswagen-e-golf-utf-1" },
+  { id: "volkswagen-e-golf-2014", brand: "Volkswagen", model: "e-Golf (2014–2016)", kwh: 21, mil: 1.65, ac: 3.6, fas: 1, dc: 20, dcVal: true, bild: "volkswagen-e-golf-utf-1" },
   { id: "volkswagen-e-golf", brand: "Volkswagen", model: "e-Golf (2017–2020)", kwh: 32, mil: 1.7, ac: 7.2, fas: 2, enfas: 7.2, dc: 35, bild: "volkswagen-e-golf-utf-2" },
-  { id: "volkswagen-e-up-2014", brand: "Volkswagen", model: "e-up! (2013–2016)", drift: "Före ansiktslyftet 2016", kwh: 16, mil: 1.7, ac: 3.6, fas: 1, dc: 25, vp: 0, bild: "volkswagen-e-up-utf-1" },
-  { id: "volkswagen-e-up-2016", brand: "Volkswagen", model: "e-up! (2016–2019)", drift: "Efter ansiktslyftet 2016", kwh: 16, mil: 1.6, ac: 3.6, fas: 1, dc: 25, vp: 0, bild: "volkswagen-e-up-utf-2" },
-  { id: "volkswagen-e-up", brand: "Volkswagen", model: "e-up! (2019–2023)", kwh: 32, mil: 1.6, ac: 7.2, fas: 2, dc: 50, vp: 0, bild: "volkswagen-e-up-utf-2" },
+  { id: "volkswagen-e-up-2014", brand: "Volkswagen", model: "e-up! (2013–2016)", drift: "Före ansiktslyftet 2016", kwh: 16, mil: 1.7, ac: 3.6, fas: 1, dc: 25, dcVal: true, vp: 0, bild: "volkswagen-e-up-utf-1" },
+  { id: "volkswagen-e-up-2016", brand: "Volkswagen", model: "e-up! (2016–2019)", drift: "Efter ansiktslyftet 2016", kwh: 16, mil: 1.6, ac: 3.6, fas: 1, dc: 25, dcVal: true, vp: 0, bild: "volkswagen-e-up-utf-2" },
+  { id: "volkswagen-e-up", brand: "Volkswagen", model: "e-up! (2019–2023)", kwh: 32, mil: 1.6, ac: 7.2, fas: 2, dc: 50, dcVal: true, vp: 0, bild: "volkswagen-e-up-utf-2" },
   { id: "volkswagen-id-3-45-kwh", brand: "Volkswagen", model: "ID.3 45 kWh (2021–2022)", kwh: 45, mil: 1.65, ac: 7.2, fas: 2, enfas: 7.2, dc: 30, bild: "volkswagen-id-3-tidig" },
-  { id: "volkswagen-id-3-50-kwh", brand: "Volkswagen", model: "ID.3 50 kWh", fran: 2026, kwh: 50, mil: 1.6, ac: 11, dc: 25, bild: "volkswagen-id-3-neo" },
+  { id: "volkswagen-id-3-50-kwh", brand: "Volkswagen", model: "ID.3 Neo 50 kWh", fran: 2026, kwh: 50, mil: 1.6, ac: 11, dc: 25, bild: "volkswagen-id-3-neo" },
+  { id: "volkswagen-id-3-neo-58-kwh", brand: "Volkswagen", model: "ID.3 Neo 58 kWh", fran: 2026, kwh: 58, mil: 1.6, ac: 11, dc: 25, bild: "volkswagen-id-3-neo" },
   { id: "volkswagen-id-3-77-kwh", brand: "Volkswagen", model: "ID.3 77 kWh (2020–2023)", kwh: 77, mil: 1.7, ac: 11, dc: 35, bild: "volkswagen-id-3-tidig" },
   { id: "volkswagen-id-3-pro-s-2024", brand: "Volkswagen", model: "ID.3 Pro S (2024–2025)", kwh: 77, mil: 1.65, ac: 11, dc: 30, bild: "volkswagen-id-3-facelift" },
-  { id: "volkswagen-id-3-79-kwh", brand: "Volkswagen", model: "ID.3 79 kWh", fran: 2026, kwh: 79, mil: 1.6, ac: 11, dc: 30, bild: "volkswagen-id-3-neo" },
+  { id: "volkswagen-id-3-79-kwh", brand: "Volkswagen", model: "ID.3 Neo 79 kWh", fran: 2026, kwh: 79, mil: 1.6, ac: 11, dc: 30, bild: "volkswagen-id-3-neo" },
   { id: "volkswagen-id-3-gtx-2024", brand: "Volkswagen", model: "ID.3 GTX (2024–2026)", kwh: 79, mil: 1.7, ac: 11, dc: 26, bildAr: "GTX Performance", bild: "volkswagen-id-3-gtx-performance" },
   { id: "volkswagen-id-3-pro", brand: "Volkswagen", model: "ID.3 Pro (2020–2023)", drift: "Före ansiktslyftet 2023", kwh: 58, mil: 1.7, ac: 11, dc: 30, bild: "volkswagen-id-3-tidig" },
   { id: "volkswagen-id-3-pro-2023", brand: "Volkswagen", model: "ID.3 Pro (2023–2024)", drift: "Efter ansiktslyftet 2023", kwh: 58, mil: 1.65, ac: 11, dc: 30, bild: "volkswagen-id-3-facelift" },
@@ -496,16 +506,17 @@ window.VOLTLADD_CARS = [
   { id: "volvo-c40-recharge-single-motor", brand: "Volvo", model: "C40 Recharge Single Motor (2022–2024)", kwh: 66, mil: 1.85, ac: 11, dc: 25, bild: "volvo-c40-recharge" },
   { id: "volvo-c40-recharge-single-motor-extended-range", brand: "Volvo", model: "C40 Recharge Single Motor Extended Range (2022–2024)", kwh: 79, mil: 1.9, ac: 11, dc: 30, bild: "volvo-c40-recharge" },
   { id: "volvo-c40-recharge-twin", brand: "Volvo", model: "C40 Recharge Twin (2021–2023)", kwh: 75, mil: 2.1, ac: 11, dc: 35, bild: "volvo-c40-recharge" },
-  { id: "volvo-ec40", brand: "Volvo", model: "EC40", fran: 2024, kwh: 79, mil: 1.9, ac: 11, dc: 30, bild: "volvo-ec40" },
-  { id: "volvo-ec40-single-motor", brand: "Volvo", model: "EC40 Single Motor", fran: 2024, kwh: 67, mil: 1.85, ac: 11, dc: 30, bild: "volvo-ec40" },
+  { id: "volvo-c40-recharge-twin-79-kwh", brand: "Volvo", model: "C40 Recharge Twin (2022–2024)", drift: "Årsmodell 2024 med större batteri", kwh: 79, mil: 2.0, ac: 11, dc: 30, bild: "volvo-c40-recharge" },
+  { id: "volvo-ec40", brand: "Volvo", model: "EC40", fran: 2024, kwh: 79, mil: 1.9, ac: 11, dc: 30, sok: "twin motor c40 p5 long range p8 awd", bild: "volvo-ec40" },
+  { id: "volvo-ec40-single-motor", brand: "Volvo", model: "EC40 Single Motor", fran: 2024, kwh: 67, mil: 1.85, ac: 11, dc: 30, sok: "p5", bild: "volvo-ec40" },
   { id: "volvo-es90", brand: "Volvo", model: "ES90", fran: 2025, kwh: 88, mil: 1.7, ac: 11, dc: 20, bild: "volvo-es90" },
   { id: "volvo-es90-twin-motor", brand: "Volvo", model: "ES90 Twin Motor", fran: 2025, kwh: 102, mil: 1.8, ac: 11, dc: 20, bild: "volvo-es90" },
-  { id: "volvo-ex30-cross-country", brand: "Volvo", model: "EX30 Cross Country", fran: 2025, kwh: 65, mil: 1.95, ac: 11, acAlt: 22, dc: 30, bild: "volvo-ex30-cross-country" },
-  { id: "volvo-ex30-extended-range", brand: "Volvo", model: "EX30 Extended Range", fran: 2023, kwh: 65, mil: 1.8, ac: 11, acAlt: 22, dc: 25, popular: true, bild: "volvo-ex30" },
-  { id: "volvo-ex30-single-motor", brand: "Volvo", model: "EX30 Single Motor", fran: 2023, kwh: 49, mil: 1.8, ac: 11, dc: 30, bild: "volvo-ex30" },
-  { id: "volvo-ex30-twin-motor-performance", brand: "Volvo", model: "EX30 Twin Motor Performance", fran: 2023, kwh: 65, mil: 1.9, ac: 11, acAlt: 22, dc: 30, bild: "volvo-ex30" },
-  { id: "volvo-ex40-single-motor", brand: "Volvo", model: "EX40 Single Motor", fran: 2024, kwh: 67, mil: 1.95, ac: 11, dc: 30, bild: "volvo-ex40" },
-  { id: "volvo-ex40-xc40-recharge", brand: "Volvo", model: "EX40 / XC40 Recharge", drift: "Hette XC40 Recharge till februari 2024", fran: 2022, kwh: 79, mil: 2.0, ac: 11, dc: 30, popular: true, bild: "volvo-ex40" },
+  { id: "volvo-ex30-cross-country", brand: "Volvo", model: "EX30 Cross Country", fran: 2025, kwh: 65, mil: 1.95, ac: 11, acAlt: 22, dc: 30, sok: "p5 long range p8 awd", bild: "volvo-ex30-cross-country" },
+  { id: "volvo-ex30-extended-range", brand: "Volvo", model: "EX30 Extended Range", drift: "Heter P3 eller P5 Long Range från 2026", fran: 2023, kwh: 65, mil: 1.8, ac: 11, acAlt: 22, dc: 25, sok: "p3 p5 long", popular: true, bild: "volvo-ex30" },
+  { id: "volvo-ex30-single-motor", brand: "Volvo", model: "EX30 Single Motor", drift: "Heter P3 eller P5 från 2026", fran: 2023, kwh: 49, mil: 1.8, ac: 11, dc: 30, sok: "p3 p5", bild: "volvo-ex30" },
+  { id: "volvo-ex30-twin-motor-performance", brand: "Volvo", model: "EX30 Twin Motor Performance", drift: "Heter P8 AWD från 2026", fran: 2023, kwh: 65, mil: 1.9, ac: 11, acAlt: 22, dc: 30, sok: "p8 awd", bild: "volvo-ex30" },
+  { id: "volvo-ex40-single-motor", brand: "Volvo", model: "EX40 Single Motor", fran: 2024, kwh: 67, mil: 1.95, ac: 11, dc: 30, sok: "p5", bild: "volvo-ex40" },
+  { id: "volvo-ex40-xc40-recharge", brand: "Volvo", model: "EX40 / XC40 Recharge", drift: "Hette XC40 Recharge till februari 2024", fran: 2022, kwh: 79, mil: 2.0, ac: 11, dc: 30, sok: "twin motor p5 long range p8 awd", popular: true, bild: "volvo-ex40" },
   { id: "volvo-ex60-p10-awd", brand: "Volvo", model: "EX60 P10 AWD", fran: 2026, kwh: 91, mil: 1.8, ac: 22, acAlt: 11, dc: 16, bild: "volvo-ex60" },
   { id: "volvo-ex60-p12-awd", brand: "Volvo", model: "EX60 P12 AWD", fran: 2026, kwh: 112, mil: 1.8, ac: 22, acAlt: 11, dc: 19, bild: "volvo-ex60" },
   { id: "volvo-ex60-p6", brand: "Volvo", model: "EX60 P6", fran: 2026, kwh: 80, mil: 1.75, ac: 22, acAlt: 11, dc: 16, bild: "volvo-ex60" },
@@ -516,6 +527,7 @@ window.VOLTLADD_CARS = [
   { id: "volvo-xc40-recharge-single-motor-2022", brand: "Volvo", model: "XC40 Recharge Single Motor (2022–2024)", drift: "Bakhjulsdrift, 238 hk, från december 2022", kwh: 66, mil: 1.95, ac: 11, dc: 25, bild: "volvo-ex40" },
   { id: "volvo-xc40-recharge-twin", brand: "Volvo", model: "XC40 Recharge Twin (2020–2022)", drift: "Före uppdateringen 2022", kwh: 75, mil: 2.25, ac: 11, dc: 35, bild: "volvo-xc40-recharge" },
   { id: "volvo-xc40-recharge-twin-2022", brand: "Volvo", model: "XC40 Recharge Twin (2022–2023)", drift: "Med ny front från 2022", kwh: 75, mil: 2.15, ac: 11, dc: 35, bild: "volvo-ex40" },
+  { id: "volvo-xc40-recharge-twin-79-kwh", brand: "Volvo", model: "XC40 Recharge Twin (2022–2024)", drift: "Årsmodell 2024 med större batteri", kwh: 79, mil: 2.05, ac: 11, dc: 30, bild: "volvo-ex40" },
   { id: "xpeng-g6-long-range", brand: "XPeng", model: "G6 Long Range", fran: 2025, kwh: 80, mil: 1.8, ac: 11, dc: 12, bild: "xpeng-g6" },
   { id: "xpeng-g6-long-range-2024", brand: "XPeng", model: "G6 Long Range (2024–2025)", kwh: 87.5, mil: 1.8, ac: 11, dc: 20, bild: "xpeng-g6-2024" },
   { id: "xpeng-g6-standard-range", brand: "XPeng", model: "G6 Standard Range", fran: 2025, kwh: 68, mil: 1.75, ac: 11, dc: 12, bild: "xpeng-g6" },
@@ -528,7 +540,8 @@ window.VOLTLADD_CARS = [
   { id: "xpeng-p7-long-range", brand: "XPeng", model: "P7 Long Range", fran: 2023, till: 2026, kwh: 83, mil: 1.65, ac: 11, dc: 25, bild: "xpeng-p7" },
   { id: "xpeng-p7-performance", brand: "XPeng", model: "P7 Performance", fran: 2023, till: 2026, kwh: 83, mil: 1.8, ac: 11, dc: 25, bild: "xpeng-p7" },
   { id: "xpeng-p7-plus-standard-range", brand: "XPeng", model: "P7+ Standard Range", fran: 2026, kwh: 60, mil: 1.6, ac: 11, dc: 12, bild: "xpeng-p7-plus" },
-  { id: "xpeng-x9", brand: "XPeng", model: "X9", fran: 2026, kwh: 106, mil: 1.95, ac: 11, dc: 12, bild: "xpeng-x9" },
+  { id: "xpeng-x9", brand: "XPeng", model: "X9 Long Range", drift: "Performance med fyrhjulsdrift har samma batteri", fran: 2026, kwh: 106, mil: 1.95, ac: 11, dc: 12, sok: "performance awd", bild: "xpeng-x9" },
+  { id: "xpeng-x9-standard-range", brand: "XPeng", model: "X9 Standard Range", fran: 2026, kwh: 93, mil: 1.95, ac: 11, dc: 12, bild: "xpeng-x9" },
   { id: "zeekr-001", brand: "Zeekr", model: "001", fran: 2023, kwh: 94, mil: 1.85, ac: 22, dc: 30, bild: "zeekr-001" },
   { id: "zeekr-7gt-core", brand: "Zeekr", model: "7GT Core", fran: 2026, kwh: 73, mil: 1.7, ac: 22, dc: 15, bild: "zeekr-7gt" },
   { id: "zeekr-7gt-long-range", brand: "Zeekr", model: "7GT Long Range", fran: 2026, kwh: 97, mil: 1.75, ac: 22, dc: 15, bild: "zeekr-7gt" },
@@ -567,6 +580,14 @@ window.voltladdUse = function (w, car) { return !w ? 1 : car && car.vp === 0 ? w
 window.voltladdName = function (c, kort) {
   var n = c.model.indexOf(c.brand) === 0 ? c.model : c.brand + " " + c.model;
   return kort ? n.replace(/ \([^)]*\)$/, "") : n;
+};
+/* Bilen som den såg ut ett visst år: samma bil med bilden och bildtexten därifrån, eller bilen själv när bilden redan stämmer. */
+window.voltladdLook = function (c, year) {
+  var l = (c.andra || []).filter(function (a) {
+    var m = /^(Före|Från) (\d{4})$/.exec(a[0]);
+    return m && (m[1] === "Före" ? year < +m[2] : year >= +m[2]);
+  })[0];
+  return l ? Object.assign({}, c, { bild: l[1], bildAr: "modellen " + l[0].toLowerCase() }) : c;
 };
 /* Det som rubriken utelämnar: "2021–2024", "75 kWh" eller "". */
 window.voltladdExtra = function (c) { return (/ \(([^)]*)\)$/.exec(c.model) || ["", ""])[1]; };

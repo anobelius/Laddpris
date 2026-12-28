@@ -6,7 +6,7 @@ const R = path.join(__dirname, "..", "..") + "/", I = R + "ios/";
 const src = fs.readFileSync(R + "cars.js", "utf8"), win = {};
 vm.runInNewContext(src, { window: win });
 const CARS = win.VOLTLADD_CARS;
-const falt = ["id", "brand", "fran", "till", "kwh", "mil", "ac", "acAlt", "fas", "enfas", "dc", "vp", "popular", "prel", "drift"];
+const falt = ["id", "brand", "fran", "till", "kwh", "mil", "ac", "acAlt", "fas", "enfas", "dc", "vp", "popular", "prel", "drift", "sok", "dcVal", "dcNot"];
 const rows = CARS.map((c) => {
   const o = { name: win.voltladdName(c, true), extra: win.voltladdExtra(c) };
   falt.forEach((k) => { if (c[k] !== undefined) o[k] = c[k]; });
@@ -36,7 +36,7 @@ fs.writeFileSync(I + "Shared/natbolag.json", "[\n" + natbolag.map((b) => JSON.st
 
 const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "sakringKw", "husLast", "effektOkning", "effektPris", "ledigDag", "passTimmar", "passOkning", "medEffekt",
   "monthAvgSpot", "contractStats", "contractPrice", "addDays", "hm", "hourOf", "shownEnd", "endAt", "clockAt", "kr", "krHel", "wholeMinutes", "duration", "num",
-  "carPower", "effectivePrice", "simulate", "cheapestRun", "cheapSpan", "extraKr", "spanText"];
+  "carPower", "faser", "sakradEffekt", "effectivePrice", "simulate", "cheapestRun", "cheapSpan", "extraKr", "spanText"];
 const NOW = { t: 0 };
 const FakeDate = class extends Date { constructor(...a) { a.length ? super(...a) : super(NOW.t); } static now() { return NOW.t; } };
 const ctx = { Date: FakeDate, Intl, Math, Number, String, Object, isFinite, out: {}, window: win };
@@ -91,6 +91,7 @@ F.manad(manad);
     const from = [20, 40][hi], to = [80, 100][(bi + di) % 2], avtal = ["hour", "fixed", "month"][(bi + di) % 3], fees = 80, forluster = (bi + di + hi) % 5 !== 0;
     const s = { vat: true, area: "SE3", fees, losses: forluster, winter: !!vinter, winterLevel: vinter, car: c ? c.id : "custom", kwhPerMil: c ? c.mil : 1.8, milPerMonth: mil, power: F.carPower(box, c, egen),
       contract: avtal, contractFixed: 91.5, effekt: true, effektBolag: bolag, effektEgen: 41.25, effektSakring: sakring };
+    s.power = F.sakradEffekt(s, s.power, box, c, egen);
     const now = rader[0].start + Math.round(h * 3.6e6), energy = (c ? c.kwh : batteri) * (to - from) / 100 / F.lossFactor(s);
     NOW.t = now;
     const p = F.medEffekt(s, dag, energy), kvar = slots.filter((x) => +x.end > now), fran = (t) => p ? F.effektOkning(p.delar, [{ power: s.power, hours: energy / s.power }], t, p.vinter, p.helaDygnet, p.tak) : 0;

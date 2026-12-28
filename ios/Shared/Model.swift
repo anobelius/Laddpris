@@ -22,6 +22,14 @@ struct Car: Codable, Identifiable, Hashable {
     let popular: Bool?
     let prel: Bool?
     let drift: String?
+    /// Fler ord som sökningen hittar bilen på.
+    let sok: String?
+    /// Snabbladdning var tillval, och villkoret för laddtiden.
+    let dcVal: Bool?
+    let dcNot: String?
+    var dcNote: String {
+        (dcNot.map { " Snabbladdningstiden: \($0)" } ?? "") + (dcVal == true ? " Snabbladdning kräver CCS-uttag, som var tillval." : "")
+    }
 
     /// Modellen utan märket, för listor där märket står som rubrik.
     var model: String { name.hasPrefix(brand + " ") ? String(name.dropFirst(brand.count + 1)) : name }
@@ -50,7 +58,7 @@ struct Car: Codable, Identifiable, Hashable {
     /// "Annan bil": bara batteriets storlek är känd. Förbrukningen är samma antagande som på sajten.
     static func custom(kwh: Double) -> Car {
         Car(id: customID, brand: "", name: "Annan bil", extra: "", fran: nil, till: nil, kwh: kwh, mil: 1.8, ac: nil, acAlt: nil, fas: nil, enfas: nil,
-            dc: nil, vp: nil, popular: nil, prel: nil, drift: nil)
+            dc: nil, vp: nil, popular: nil, prel: nil, drift: nil, sok: nil, dcVal: nil, dcNot: nil)
     }
     var isCustom: Bool { id == Self.customID }
 
@@ -64,7 +72,7 @@ struct Car: Codable, Identifiable, Hashable {
         }
         let hits = cars.filter { car in
             let alias = ["Volkswagen": ["vw", "folkvagn"], "Mercedes-Benz": ["mb", "merca"]][car.brand] ?? []
-            let tokens = Self.words(car.name + " " + car.extra + " " + (car.drift ?? "")) + alias
+            let tokens = Self.words(car.name + " " + car.extra + " " + (car.drift ?? "") + " " + (car.sok ?? "")) + alias
             let short = Self.words(car.model).joined()
             // Ord får också träffa modellen ihopskriven: "vw id4" hittar ID.4.
             return starts(car) || words.allSatisfy { w in tokens.contains { $0.hasPrefix(w) } || short.hasPrefix(w) }

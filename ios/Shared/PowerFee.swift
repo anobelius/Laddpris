@@ -151,6 +151,9 @@ struct MonthFile: Codable, Equatable {
 }
 
 extension Settings {
+    /// Huvudsäkringen räknas bara när dess val syns: med effektavgiften på och ett nätbolag som tar den.
+    var activeFuse: Double? { powerFee && (network == Network.other || Network.find(network)?.delar.isEmpty == false) ? fuse : nil }
+
     /// Nätbolaget och elområdet hör inte ihop: troligen har fel nätbolag blivit valt.
     var wrongNetwork: String? {
         guard powerFee, let area, let n = Network.find(network), let omr = n.omr, omr != area.rawValue else { return nil }

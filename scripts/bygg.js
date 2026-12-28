@@ -141,22 +141,29 @@ const lookYears = (when) => {
   if (!m) throw new Error(`Okänt årtal för bilden: ${when}`);
   return m[1] === "Före" ? [0, m[2] - 1] : [+m[2], 9999];
 };
-// Kommer man från en sökning med årtal (ladda-…#2022) byter den stora och den lilla bilden plats om den lilla är från det året.
+// Kommer man från en sökning med årtal (ladda-…#2022), eller ändras årtalet i adressen, byter den stora och den lilla
+// bilden plats när den lilla är från det året. Året följer också med till kalkylatorn.
 const LOOK_SCRIPT = `
       <script>
       (function () {
-        var m = /^#(20\\d\\d)$/.exec(location.hash), big = document.querySelector("#bil-svep .car-img");
-        if (!m || !big) return;
-        document.querySelectorAll(".car-looks li").forEach(function (li) {
-          if (+m[1] < +li.getAttribute("data-fran") || +m[1] > +li.getAttribute("data-till")) return;
-          var img = li.querySelector("img"), txt = li.querySelector("small"), note = document.querySelector(".intro-car .ai-note");
-          var nu = /modellen (.+)\\.$/.exec(note.textContent)[1], ny = txt.textContent.toLowerCase(), namn = big.alt.replace(/ \\(bilden.*$/, "");
-          var src = big.getAttribute("src");
-          big.src = img.getAttribute("src"); img.src = src;
-          big.alt = namn + " (bilden visar modellen " + ny + ")"; img.alt = namn + ", " + nu;
-          txt.textContent = nu.charAt(0).toUpperCase() + nu.slice(1);
-          note.textContent = note.textContent.replace("modellen " + nu, "modellen " + ny);
-        });
+        var big = document.querySelector("#bil-svep .car-img"), li = document.querySelector(".car-looks li");
+        if (!big || !li) return;
+        var img = li.querySelector("img"), txt = li.querySelector("small"), note = document.querySelector(".intro-car .ai-note");
+        var nu = /modellen (.+)\\.$/.exec(note.textContent)[1], ny = txt.textContent.toLowerCase(), namn = big.alt.replace(/ \\(bilden.*$/, ""), bas = note.textContent;
+        var src = [big.getAttribute("src"), img.getAttribute("src")];
+        function visa() {
+          if (!big.isConnected) return removeEventListener("hashchange", visa);
+          var m = /^#(20\\d\\d)$/.exec(location.hash), byt = !!m && +m[1] >= +li.getAttribute("data-fran") && +m[1] <= +li.getAttribute("data-till");
+          var stor = byt ? ny : nu, liten = byt ? nu : ny, knapp = document.querySelector(".cp-go");
+          if (big.getAttribute("src") !== src[+byt]) { big.src = src[+byt]; img.src = src[+!byt]; }
+          big.alt = namn + " (bilden visar modellen " + stor + ")"; img.alt = namn + ", " + liten;
+          txt.textContent = liten.charAt(0).toUpperCase() + liten.slice(1);
+          note.textContent = bas.replace("modellen " + nu, "modellen " + stor);
+          if (knapp) knapp.href = knapp.getAttribute("href").replace(/&ar=\\d+/, "") + (m ? "&ar=" + m[1] : "");
+        }
+        visa();
+        addEventListener("hashchange", visa);
+        document.addEventListener("DOMContentLoaded", visa);
       })();
       </script>`.replace(/\\\\/g, "\\");
 // andra i cars.js: samma bil med ett annat utseende, som en liten bild med årtal under den stora.
@@ -1053,7 +1060,7 @@ for (const c of CARS) {
   timeRows.push(["Vanligt uttag", 2.3, 2.3]);
   // Så kort laddtid kräver en laddare som är starkare än de flesta (snitteffekt till batteriet 10–80 %).
   const dcKw = c.dc ? c.kwh * 0.7 / (c.dc / 60) : 0;
-  const dcTxt = (c.dcVal ? " Det gäller bara bilar med CCS-uttag, som var tillval." : "") +
+  const dcTxt = (c.dcNot ? ` ${c.dcNot}` : "") + (c.dcVal ? " Det gäller bara bilar med CCS-uttag, som var tillval." : "") +
     (dcKw >= 250 ? ` Så kort tid kräver en laddare som klarar minst ${fmt(Math.ceil(dcKw / 10) * 10)} kW i snitt.` : "");
   const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, beroende på årsmodell och utrustning – kontrollera vilken din har. I kalkylatorn räknar du med den versionen genom att välja Egen laddeffekt och skriva ${fmt(c.acAlt, c.acAlt % 1 ? 1 : 0)}.` : "";
   const faq = [
@@ -1122,7 +1129,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
           </tbody>
           <thead class="lb-dc"><tr><th>Snabbladdning</th><th colspan="2">10–80 %</th></tr></thead>
           <tbody class="time-rows">
-            <tr><td>Snabbladdare<small class="lb-limit">Likström</small></td><td colspan="2">${c.dc ? `${c.dc} min${c.dcVal ? '<small class="lb-limit">med CCS-uttag (tillval)</small>' : ""}` : "går inte"}</td></tr>
+            <tr><td>Snabbladdare<small class="lb-limit">Likström</small></td><td colspan="2">${c.dc ? `${c.dc} min${c.dcVal ? '<small class="lb-limit">med CCS-uttag (tillval)</small>' : ""}${c.dcNot ? `<small class="lb-limit">${c.dcNot}</small>` : ""}` : "går inte"}</td></tr>
           </tbody>
         </table>
       </div>
@@ -1247,7 +1254,7 @@ written.push(page({
         x.ar.textContent = l ? l[3] : x.text;
         x.a.setAttribute("href", x.href + (l ? "#" + y : ""));
       });
-      status.textContent = hits ? (n ? bilar(n) + (/\\b20(1[1-9]|2\\d)\\b/.test(input.value) ? " som gick att köpa då" : "") : "Ingen bil matchar – prova bara märket eller modellen, utan årtal.") : "";
+      status.textContent = hits ? (n ? (y > new Date().getFullYear() ? (n === 1 ? "1 bil" : n + " bilar") + " som väntas " + y : bilar(n) + (y ? " som gick att köpa då" : "")) : "Ingen bil matchar – prova bara märket eller modellen, utan årtal.") : "";
       document.querySelectorAll(".brand-group").forEach(function (g) {
         g.hidden = !g.querySelector(".brand:not([hidden])");
         g.querySelector("h2").hidden = !!hits; // träffarna visas utan rubriker
@@ -1402,7 +1409,7 @@ written.push(page({
     <ol class="steps">
       <li><strong>Prata med styrelsen.</strong> Många föreningar har redan planer – eller grannar som också vill ladda.</li>
       <li><strong>Gör en enkät</strong> bland medlemmarna om hur många som har eller planerar att skaffa laddbar bil.</li>
-      <li><strong>Lämna en motion</strong> till föreningsstämman om det behövs ett beslut.</li>
+      <li><strong>Lämna en motion</strong> till föreningsstämman om ni vill bygga ut laddningen gemensamt och det behövs ett beslut. En begäran om en laddpunkt på din egen plats prövas av styrelsen, så den behöver inte vänta på stämman.</li>
       <li><strong>Ta in offerter</strong> från flera leverantörer. Fråga om lastbalansering, så att föreningens huvudsäkring räcker, och hur debiteringen per laddplats ska skötas.</li>
       <li><strong>Sök bidraget Ladda bilen</strong> innan ni beställer, om föreningen ska äga laddstationerna.</li>
       <li><strong>Bygg för framtiden.</strong> Det är ofta billigare att dra kablar till fler platser direkt, även om alla laddare inte sätts upp nu.</li>
@@ -1623,7 +1630,7 @@ function carPrice(c) {
         <p class="best-time" id="best-time">\u00a0</p>
         <p class="sub" id="cost-best-sub">\u00a0</p>
       </div>
-      <a class="btn cp-go" href="./#bil=${c.id}">Räkna i kalkylatorn</a>
+      <a class="btn cp-go" href="./#bil=${c.id}&amp;fran=20&amp;till=80">Räkna i kalkylatorn</a>
       <p class="hint" id="cp-basis"></p>
     </section>`;
 }
@@ -2156,7 +2163,7 @@ written.push(page({
     <p>Till alla avtal kommer elhandlarens påslag och månadsavgift, energiskatt, moms och nätavgiften till ditt nätbolag.</p>
 
     <h2 id="kvartspris">När lönar sig kvartspris?</h2>
-    <p>Kvartspris lönar sig när bilen laddar under dygnets billigaste timmar. En bil som står parkerad över natten behöver sällan mer än några timmar för att fylla på en dags körning, och det är ofta då priset är som lägst.</p>
+    <p>Med kvartspris kan du sänka kostnaden genom att ladda under dygnets billigaste timmar. Jämför priset för just de timmarna, och de fasta avgifterna, med ditt nuvarande avtal innan du byter. Ett bra fast pris kan vara billigare. En bil som står parkerad över natten behöver sällan mer än några timmar för att fylla på en dags körning, och det är ofta då priset är som lägst.</p>
     <ul>
       <li><strong>Ladda schemalagt.</strong> Starta laddningen på natten i bilen eller laddboxen i stället för direkt när du kommer hem.</li>
       <li><strong>Skillnaden är störst i södra Sverige.</strong> I SE3 och SE4 varierar priset mer under dygnet än i norr, särskilt på vintern.</li>
@@ -2452,7 +2459,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
 
 const FAQ_KARTA = [
   ["Var kommer uppgifterna om laddstationerna från?",
-    "Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. Elladda.nu hämtar uppgifterna en gång i veckan. De flesta publika laddstationer i Sverige finns med, men nya stationer kan saknas och uppgifter om uttag och effekt kan vara ofullständiga."],
+    "Från OpenStreetMap, en öppen karta som uppdateras av frivilliga. Elladda.nu hämtar uppgifterna en gång i veckan. Kartan visar ett urval: alla laddstationer finns inte med, och uppgifter om uttag och effekt kan vara ofullständiga. Hittar du ingen laddare på en ort kan du också titta i operatörernas appar."],
   ["Visar kartan om laddaren är ledig?",
     "Nej. Kartan visar var laddstationerna finns, inte om de är lediga eller fungerar just nu. Det ser du i operatörens app, till exempel den du betalar med."],
   ["Vad är skillnaden mellan snabbladdare och vanlig laddare?",
