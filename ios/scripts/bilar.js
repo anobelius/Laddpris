@@ -29,12 +29,12 @@ vm.runInNewContext(ta("EFFEKT", "var HUS_TOPP") + "\nout.har = EFFEKT; out.ingen
 const delar = (d) => d.map((x) => ({ vinter: x[0], sommar: x[1], tider: x.slice(2) }));
 const natbolag = Object.keys(nat.har).map((id) => {
   const b = nat.har[id];
-  return { id, namn: b.namn, delar: delar(b.delar), text: b.text, n: b.n || 0, vardag: !!b.vardag, helg: !!b.helg, sommarHelaDygnet: !!b.sommarHelaDygnet,
+  return { id, omr: b.omr, namn: b.namn, delar: delar(b.delar), text: b.text, n: b.n || 0, vardag: !!b.vardag, helg: !!b.helg, sommarHelaDygnet: !!b.sommarHelaDygnet,
     nytt: b.nytt && { delar: delar(b.nytt.delar), text: b.nytt.text } };
 }).concat(Object.keys(nat.ingen).map((id) => ({ id, namn: nat.ingen[id], delar: [], text: "", n: 0, vardag: false, helg: false, sommarHelaDygnet: false })));
 fs.writeFileSync(I + "Shared/natbolag.json", "[\n" + natbolag.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n");
 
-const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "husLast", "effektOkning", "effektPris", "ledigDag", "passTimmar", "passOkning", "medEffekt",
+const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "sakringKw", "husLast", "effektOkning", "effektPris", "ledigDag", "passTimmar", "passOkning", "medEffekt",
   "monthAvgSpot", "contractStats", "contractPrice", "addDays", "hm", "hourOf", "shownEnd", "endAt", "clockAt", "kr", "krHel", "wholeMinutes", "duration", "num",
   "carPower", "effectivePrice", "simulate", "cheapestRun", "cheapSpan", "extraKr", "spanText"];
 const NOW = { t: 0 };
@@ -86,16 +86,16 @@ F.manad(manad);
   const serie = serier.push({ today: dag, slots: rader }) - 1;
   const slots = rader.map((x) => ({ start: new Date(x.start), end: new Date(x.start + 9e5), spot: x.spot, key: dag === F.stockholmDate(new Date(x.start)) ? dag : F.addDays(dag, 1) }));
   Object.keys(nat.har).concat("vattenfall", "annat").forEach((bolag, bi) => [7.3, 16.6].forEach((h, hi) => {
-    const c = egna[(bi + di + hi) % egna.length], vinter = VINTER[(bi + di + hi) % 11], mil = [125, 60, 310][(bi + hi) % 3], batteri = 47.5;
+    const c = egna[(bi + di + hi) % egna.length], vinter = VINTER[(bi + di + hi) % 11], mil = [125, 60, 310][(bi + hi) % 3], batteri = 47.5, sakring = [null, 16, 20, 25][(bi + di * 3 + hi) % 4];
     const box = c && c.acAlt && hi ? c.acAlt : [11, 6.9, 7.4, 3.7, 4.1][(bi + di) % 5], egen = ![11, 7.4, 3.7].includes(box) || !!(c && c.acAlt && hi);
     const from = [20, 40][hi], to = [80, 100][(bi + di) % 2], avtal = ["hour", "fixed", "month"][(bi + di) % 3], fees = 80;
     const s = { vat: true, area: "SE3", fees, losses: true, winter: !!vinter, winterLevel: vinter, car: c ? c.id : "custom", kwhPerMil: c ? c.mil : 1.8, milPerMonth: mil, power: F.carPower(box, c, egen),
-      contract: avtal, contractFixed: 91.5, effekt: true, effektBolag: bolag, effektEgen: 41.25 };
+      contract: avtal, contractFixed: 91.5, effekt: true, effektBolag: bolag, effektEgen: 41.25, effektSakring: sakring };
     const now = rader[0].start + Math.round(h * 3.6e6), energy = (c ? c.kwh : batteri) * (to - from) / 100 / F.lossFactor(s);
     NOW.t = now;
-    const p = F.medEffekt(s, dag, energy), kvar = slots.filter((x) => +x.end > now), fran = (t) => p ? F.effektOkning(p.delar, [{ power: s.power, hours: energy / s.power }], t, p.vinter, p.helaDygnet) : 0;
+    const p = F.medEffekt(s, dag, energy), kvar = slots.filter((x) => +x.end > now), fran = (t) => p ? F.effektOkning(p.delar, [{ power: s.power, hours: energy / s.power }], t, p.vinter, p.helaDygnet, p.tak) : 0;
     const nu = F.simulate(kvar, now, energy, s), best = F.cheapestRun(kvar, s, now, energy, nu, null, false), span = F.cheapSpan(kvar, s, now, best, energy, null);
-    extra.push({ mil, serie, now, bil: s.car, batteri, box, egen, fees, vinter: vinter || "none", from, to, avtal, fast: 91.5, bolag, egenAvgift: 41.25, power: s.power, energy,
+    extra.push({ mil, serie, now, bil: s.car, batteri, box, egen, fees, vinter: vinter || "none", from, to, avtal, fast: 91.5, bolag, egenAvgift: 41.25, sakring, power: s.power, energy,
       best: pass(best) || undefined, avgift: best ? best.avgift : 0, avgiftNu: nu ? nu.avgift : 0, fran17: fran(17), fran22: fran(22),
       span: span ? { start: +span.start, end: +span.end } : undefined, avtalspris: avtal === "hour" ? undefined : F.contractPrice(s, { today: dag, slots }) });
   }));

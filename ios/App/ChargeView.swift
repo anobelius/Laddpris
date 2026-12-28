@@ -183,6 +183,7 @@ struct ChargeView: View {
         Card {
             if let fee = PowerFee(s, now: now) {
                 Text("Effektavgift" + (fee.name.isEmpty ? "" : " hos " + fee.name)).font(.headline)
+                if let wrong = s.wrongNetwork { Text(wrong).font(.subheadline).fixedSize(horizontal: false, vertical: true) }
                 if fee.applies {
                     let evening = fee.increase(startingAt: 17, hours: c.hours, power: c.power)
                     // Innan nattens priser har kommit jämförs med kl. 22, som på sajten.
@@ -195,7 +196,7 @@ struct ChargeView: View {
                     if let run {
                         Text("Rekommenderad tid är \(Fmt.run(run, now: now).replacingOccurrences(of: "kl. ", with: "kl.\u{a0}")).").font(.subheadline).foregroundStyle(.secondary)
                     }
-                    Text("Avgiften tillkommer utöver laddkostnaden. Huset antas dra som mest 5 kW och på natten 1 kW. Pris: \(fee.text).")
+                    Text("Avgiften tillkommer utöver laddkostnaden. Huset antas dra som mest 5 kW och på natten 1 kW.\(s.fuse.map { " Huvudsäkringen på \(Int($0)) A sätter taket vid ca \(Fmt.num(fee.cap)) kW." } ?? "") Pris: \(fee.text).")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("Ingen effektavgift april–oktober.").font(.subheadline).foregroundStyle(.secondary)

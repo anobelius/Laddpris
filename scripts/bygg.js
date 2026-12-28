@@ -673,6 +673,11 @@ function calculator(area) {
             <select id="effekt-bolag" name="effekt-bolag" aria-describedby="effekt-hint"><option value="">Välj ditt nätbolag</option></select>
             <div class="input-unit" id="effekt-egen-field" hidden><input id="effekt-egen" name="effekt-egen" type="number" min="0" max="500" step="0.01" placeholder="t.ex. 50" inputmode="decimal" aria-label="Effektavgift i kronor per kW och månad, inkl. moms"><span aria-hidden="true">kr/kW</span></div>
             <small class="hint" id="effekt-hint">Nätbolaget äger elnätet där du bor och står på fakturan för elnätet. Det är ofta ett annat bolag än det du köper el av.</small>
+            <div class="field effekt-sakring" id="effekt-sakring-field" hidden>
+              <label class="label" for="effekt-sakring">Huvudsäkring</label>
+              <select id="effekt-sakring" name="effekt-sakring" aria-describedby="effekt-sakring-hint"><option value="">Vet inte</option><option value="16">16 A</option><option value="20">20 A</option><option value="25">25 A</option><option value="35">35 A</option></select>
+              <small class="hint" id="effekt-sakring-hint">Står på fakturan för elnätet. Huset och bilen kan inte dra mer än säkringen klarar.</small>
+            </div>
           </div>
           <label class="toggle" id="vinter"><span>Räkna med vinter</span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="winter-field"></label>
         </div>

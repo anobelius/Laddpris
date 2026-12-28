@@ -1251,6 +1251,8 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .winter-here:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .effekt-field { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
 .effekt-field .input-unit { margin-top: 8px; }
+.effekt-sakring { margin-top: 14px; }
+.effekt-sakring .hint { line-height: 1.5; }
 .effekt-cols h3 { margin: 0 0 4px; color: var(--muted); font-size: .95rem; font-weight: 600; }
 .effekt-cols p { margin: 0; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .effekt-cols small { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 400; letter-spacing: 0; }
