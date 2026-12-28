@@ -1234,7 +1234,11 @@ written.push(page({
     window.addEventListener("hashchange", fromHash);
     fromHash();
     input.addEventListener("input", function () {
-      var hits = window.voltladdFindCars(input.value), n = hits ? hits.length : 0, show = {};
+      var hits = window.voltladdFindCars(input.value), show = {}, nara = hits && !hits.length ? window.voltladdNearCars(input.value) : null;
+      if (nara && nara.hits.length) hits = nara.hits; else nara = null;
+      var n = hits ? hits.length : 0, sok = input.value.trim();
+      // Sökningen följer med i adressen, så att den går att dela och finns kvar när man går tillbaka från en bil.
+      history.replaceState(null, "", location.pathname + (sok ? "?sok=" + encodeURIComponent(sok) : ""));
       (hits || []).forEach(function (c) { show[c.id] = true; });
       if (hits && !before) before = brands.filter(function (d) { return d.open; });
       brands.forEach(function (d) {
@@ -1254,12 +1258,14 @@ written.push(page({
         x.ar.textContent = l ? l[3] : x.text;
         x.a.setAttribute("href", x.href + (l ? "#" + y : ""));
       });
-      status.textContent = hits ? (n ? (y > new Date().getFullYear() ? (n === 1 ? "1 bil" : n + " bilar") + " som väntas " + y : bilar(n) + (y ? " som gick att köpa då" : "")) : "Ingen bil matchar – prova bara märket eller modellen, utan årtal.") : "";
+      status.textContent = nara ? "Ingen exakt träff. Visar " + nara.q + ", " + bilar(n) + "." : hits ? (n ? (y > new Date().getFullYear() ? (n === 1 ? "1 bil" : n + " bilar") + " som väntas " + y : bilar(n) + (y ? " som gick att köpa då" : "")) : "Ingen bil matchar – prova bara märket eller modellen, utan årtal.") : "";
       document.querySelectorAll(".brand-group").forEach(function (g) {
         g.hidden = !g.querySelector(".brand:not([hidden])");
         g.querySelector("h2").hidden = !!hits; // träffarna visas utan rubriker
       });
     });
+    var delad = new URLSearchParams(location.search).get("sok");
+    if (delad) { input.value = delad; input.dispatchEvent(new Event("input")); }
   })();
   </script>`
 }));
@@ -1551,13 +1557,23 @@ if (HIST) {
         <div><span>Högst</span><strong id="d-max">–</strong><small id="d-max-t"></small></div>
       </div>
       <p class="summary" id="month-summary"></p>
-      <div class="pgraf" id="days-chart" role="img" aria-label="Linjediagram med dygnets snittpris de senaste 30 dagarna"></div>
+      <div class="pgraf" id="days-chart"></div>
       <p class="hint" id="days-note">Dygnets snittpris i öre/kWh, utan nätavgift, energiskatt och elhandlarens påslag.</p>
+      <details class="calc-info">
+        <summary>Visa priset dag för dag</summary>
+        <p class="hint" id="days-unit"></p>
+        <div class="table-scroll">
+          <table class="price-table hist-table" id="days-table">
+            ${head.replace("Period", "Dag")}
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
     </article>
 
     <article class="card">
       <h2 id="months-title">Snittpris per månad – SE3</h2>
-      <div class="pgraf" id="months-chart" role="img" aria-label="Linjediagram med snittpris per månad de senaste två åren"></div>
+      <div class="pgraf" id="months-chart"></div>
       <p class="hint">De senaste 24 månaderna. Innevarande månad räknas hittills.</p>
     </article>
 
@@ -1757,7 +1773,7 @@ written.push(page({
       <p class="hint" id="eb-el-note">Hämtar elpriset…</p>
       <ul class="cmp-rows" id="eb-rows" data-needs-car></ul>
       <p class="summary" id="eb-summary" data-needs-car></p>
-      <p class="hint">Bara drivmedel – inte skatt, försäkring, service eller värdeminskning. Elbilen räknas med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning. Bensin- och dieselpriset är ungefärliga listpriser i december 2026 – ändra till priset vid din mack.</p>
+      <p class="hint">Bara drivmedel – inte skatt, försäkring, service eller värdeminskning. <span id="eb-loss">Elbilen räknas med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning.</span> Bensin- och dieselpriset är ungefärliga listpriser i december 2026 – ändra till priset vid din mack.</p>
     </div>
 
     <h2 id="exempel">Exempel: 1 500 mil om året</h2>
@@ -2000,7 +2016,7 @@ written.push(page({
       </form>
       <ul class="cmp-rows" id="sn-rows" data-needs-car></ul>
       <p class="hint" id="sn-note" data-needs-car></p>
-      <p class="hint">Räknaren utgår från bilens ungefärliga blandade förbrukning och räknar med cirka 10 procent laddförluster hemma, där elmätaren mäter allt som går åt, och 5 procent vid snabbladdning, där du betalar för elen som lämnar laddaren. Fyll i priserna från din egen operatör och ditt elavtal.</p>
+      <p class="hint">Räknaren utgår från bilens ungefärliga blandade förbrukning.<span id="sn-loss"> Laddförlusterna är cirka 10 procent hemma, där elmätaren mäter allt som går åt, och 5 procent vid snabbladdning, där du betalar för elen som lämnar laddaren.</span> Fyll i priserna från din egen operatör och ditt elavtal.</p>
     </div>
     <p>Vill du veta vad elen hemma kostar just idag? <a href="./">Se dagens laddkostnad och billigaste laddtid</a>.</p>
 

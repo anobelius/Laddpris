@@ -219,10 +219,15 @@ struct ChargeView: View {
     @ViewBuilder private func feeCard(_ c: Charge, _ prices: Prices, _ now: Date, _ best: Run?) -> some View {
         let s = model.settings
         Card {
-            if let fee = PowerFee(s, now: now) {
+            if let wrong = s.wrongNetwork {
+                Text("Effektavgift").font(.headline)
+                Text(wrong + " Så länge räknar vi utan effektavgift.").font(.subheadline).fixedSize(horizontal: false, vertical: true)
+                Button("Öppna inställningar") { model.tab = .settings }.font(.headline)
+            } else if let fee = c.fee ?? PowerFee(s, now: now) {
                 Text("Effektavgift" + (fee.name.isEmpty ? "" : " hos " + fee.name)).font(.headline)
-                if let wrong = s.wrongNetwork { Text(wrong).font(.subheadline).fixedSize(horizontal: false, vertical: true) }
-                if fee.applies {
+                if fee.applies && c.fee == nil {
+                    Text("Med 0 mil i månaden blir det ingen effektavgift för laddningen.").font(.subheadline).foregroundStyle(.secondary)
+                } else if fee.applies {
                     let evening = fee.increase(startingAt: 17, hours: c.hours, power: c.power)
                     // Innan nattens priser har kommit jämförs med kl. 22, som på sajten.
                     let run = prices.hasTomorrow ? best : nil
@@ -233,6 +238,10 @@ struct ChargeView: View {
                     }
                     if let run {
                         Text("Rekommenderad tid är \(Fmt.run(run, now: now).replacingOccurrences(of: "kl. ", with: "kl.\u{a0}")).").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                    if fee.share < 1 {
+                        Text("Med din körsträcka blir det \(c.passes < 0.95 ? "mindre än en laddning" : "ca \(Fmt.num(c.passes, c.passes < 9.5 ? 1 : 0)) laddningar") i månaden, så bara en del av höjningen räknas. Laddar du oftare men kortare kan avgiften bli högre.")
+                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     Text("Avgiften tillkommer utöver laddkostnaden. Huset antas dra som mest 5 kW och på natten 1 kW.\(s.fuse.map { " Huvudsäkringen på \(Int($0)) A klarar ca \(Fmt.num(fee.cap)) kW till hus och bil." + (c.fuseLimits ? " Bilen får då högst \(Fmt.num(c.power)) kW, och laddboxen behöver lastbalansering." : "") } ?? "") Pris: \(fee.text).")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

@@ -80,7 +80,9 @@
     return fmtKm(km(origin, s.pos)) + (originKind === "place" ? " från " + originName : " från kartans mitt");
   }
 
+  // Under 20 kW hos en snabbladdare utan effekt på snabbuttaget: siffran gäller det vanliga uttaget bredvid, så den visas bara där.
   function kwText(s) {
+    if (s.fast && s.maxKw < 20 && !/(CCS|CHAdeMO|Tesla\)?) \(\d/.test(s.sockets)) return "";
     return s.maxKw ? (s.maxKw >= 10 ? Math.round(s.maxKw) : String(s.maxKw).replace(".", ",")) + " kW" : "";
   }
 

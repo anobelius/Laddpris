@@ -34,9 +34,11 @@ struct PowerFee {
     let name, text: String
     /// Så många kW klarar huvudsäkringen, trefas med jämn belastning.
     let cap: Double
+    /// Så stor del av avgiften som månadens laddningar ger.
+    var share = 1.0
 
     init?(_ s: Settings, now: Date) {
-        guard s.powerFee else { return nil }
+        guard s.powerFee, s.wrongNetwork == nil else { return nil } // fel elområde: ingen avgift förrän nätbolaget stämmer
         let month = Day.calendar.component(.month, from: now), year = Day.year(now)
         cap = s.fuse.map { $0 * 0.69 } ?? .infinity
         winter = month >= 11 || month <= 3
@@ -59,7 +61,7 @@ struct PowerFee {
     static func house(_ h: Int) -> Double { h >= 22 || h < 6 ? 1 : 5 }
 
     private func sum(_ peak: (Network.Part) -> Double) -> Double {
-        parts.reduce(0) { total, p in
+        share * parts.reduce(0) { total, p in
             guard price(p) > 0 else { return total }
             let base = (0..<24).filter { covers(p, $0) }.map(Self.house).max() ?? 0
             return total + price(p) * max(0, min(cap, peak(p)) - base)

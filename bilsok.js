@@ -76,17 +76,31 @@
       if (s.brandWords.some(function (t) { return t.indexOf(qw[0]) === 0; })) score += 2;
       if (s.car.popular) score += 1;
       // Hela modellnamnet före början av ett annat: "e-C4" ger ë-C4 före EC40.
-      if (s.namn.indexOf(qj) >= 0) score += 4;
-      hits.push({ car: s.car, score: score, i: s.i, start: s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0, inuti: inuti });
+      var hela = s.namn.indexOf(qj) >= 0;
+      if (hela) score += 4;
+      var ord = hela || qw.every(function (w) { return tokens.indexOf(w) >= 0; });
+      hits.push({ hela: hela, ord: ord, car: s.car, score: score, i: s.i, start: s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0, inuti: inuti });
     });
     // "NIO" ska inte ge Junior: träffar mitt i ett ord visas bara när inget annat passar.
     if (hits.some(function (h) { return !h.inuti; })) hits = hits.filter(function (h) { return !h.inuti; });
+    // Och i listan över alla bilar, som står i märkesordning, ska andra märken inte komma med för att ord börjar likadant.
+    if (qw.length > 1 && hits.some(function (h) { return h.hela; })) {
+      var marken = hits.filter(function (h) { return h.hela; }).map(function (h) { return h.car.brand; });
+      hits = hits.filter(function (h) { return h.ord || marken.indexOf(h.car.brand) >= 0; });
+    }
     // "EV 6" ska inte ge EV2 61 kWh: slutar sökningen på en siffra går modellnamnet före.
     if (qw.length > 1 && /^\d/.test(qw[qw.length - 1]) && hits.some(function (h) { return h.start; })) hits = hits.filter(function (h) { return h.start; });
     hits.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
     return hits.map(function (h) { return h.car; });
   }
   // Alla bilar som matchar sökningen, eller null om den är tom. Används av listan på bilar.html.
+  // Ger hela sökningen ingen träff visas de närmaste: samma sökning utan sista ordet, tills något hittas.
+  function narmast(q) {
+    var w = String(q).trim().split(/\s+/), hits = [];
+    while (w.length > 1 && !hits.length) { w.pop(); hits = suggest(w.join(" ")); }
+    return { q: w.join(" "), hits: hits };
+  }
+  window.voltladdNearCars = narmast;
   window.voltladdFindCars = function (q) { return words(q).length ? suggest(q) : null; };
   function label(id) {
     for (var i = 0; i < CARS.length; i++) if (CARS[i].id === id) return window.voltladdName(CARS[i]);
@@ -133,7 +147,7 @@
     sel.tabIndex = -1;
     if (lbl) { lbl.htmlFor = input.id; lbl.textContent = "Bilmodell"; }
 
-    var list = [], active = -1;
+    var list = [], active = -1, nara = null;
     function show() { input.value = label(sel.value); }
     function close() {
       ul.hidden = true;
@@ -153,14 +167,16 @@
       var q = input.value.trim();
       if (q && q === label(sel.value)) q = "";
       list = suggest(q);
+      nara = q && !list.length ? narmast(q) : null;
+      if (nara && nara.hits.length) list = nara.hits; else nara = null;
       ul.textContent = "";
       active = -1;
       input.removeAttribute("aria-activedescendant");
-      if (!q) {
+      if (!q || nara) {
         var head = document.createElement("li");
         head.className = "car-suggest-head";
         head.setAttribute("role", "presentation");
-        head.textContent = "Vanliga elbilar";
+        head.textContent = nara ? "Ingen exakt träff. Visar " + nara.q : "Vanliga elbilar";
         ul.appendChild(head);
       }
       list.forEach(function (c, i) {
@@ -198,7 +214,7 @@
       }
       ul.hidden = false;
       input.setAttribute("aria-expanded", "true");
-      status.textContent = !q ? "" : list.length ? list.length + " förslag. Använd pil upp och ner." : "Ingen bil hittades.";
+      status.textContent = !q ? "" : nara ? "Ingen exakt träff. " + list.length + " förslag för " + nara.q + "." : list.length ? list.length + " förslag. Använd pil upp och ner." : "Ingen bil hittades.";
     }
     function pick(carId) {
       sel.value = carId;
@@ -219,7 +235,7 @@
       } else if (e.key === "Enter") {
         e.preventDefault();
         var typed = input.value.trim() && input.value.trim() !== label(sel.value);
-        var i = active >= 0 ? active : typed && list.length ? 0 : -1;
+        var i = active >= 0 ? active : typed && !nara && list.length ? 0 : -1;
         if (!ul.hidden && list[i]) pick(list[i].id);
       } else if (e.key === "Escape") {
         if (!ul.hidden) { e.preventDefault(); close(); }

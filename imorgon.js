@@ -150,32 +150,37 @@
 
       // Billigaste 4 timmarna i följd (räcker ofta för en vanlig dags körning). Bara för imorgon.
       var bw = $("best-window"), best = null;
-      if (rowsT && hours.length >= 4) {
-        for (var k = 0; k + 4 <= hours.length; k++) {
-          var sum4 = hours[k].price + hours[k + 1].price + hours[k + 2].price + hours[k + 3].price;
-          if (!best || sum4 < best.sum) best = { k: k, sum: sum4 };
+      // Starten kan ligga på vilken kvart som helst, som på startsidan.
+      if (rowsT) {
+        var per4 = Math.round(4 * 3.6e6 / (new Date(rows[0].time_end) - new Date(rows[0].time_start)));
+        for (var k = 0; k + per4 <= rows.length; k++) {
+          var sum4 = 0;
+          for (var j = k; j < k + per4; j++) sum4 += q[j].price;
+          if (!best || sum4 / per4 < best.snitt - 1e-9) best = { k: k, snitt: sum4 / per4, start: new Date(rows[k].time_start), end: new Date(rows[k + per4 - 1].time_end),
+            txt: rows[k].time_start.slice(11, 16) + "–" + rows[k + per4 - 1].time_end.slice(11, 16) };
         }
       }
       bw.textContent = "";
       bw.hidden = !best;
       if (best) {
         var bb = document.createElement("strong");
-        bb.textContent = "kl. " + hours[best.k].hour + ":00–" + String((Number(hours[best.k + 3].hour) + 1) % 24).padStart(2, "0") + ":00";
-        bw.append("Billigast att ladda 4 timmar i följd: ", bb, ", i snitt " + ore(best.sum / 4) + "/kWh. Timmarna är markerade i tabellen.");
+        bb.textContent = "kl. " + best.txt;
+        bw.append("Billigast att ladda 4 timmar i följd: ", bb, ", i snitt " + ore(best.snitt) + "/kWh. Tiden är markerad i diagrammet och tabellen.");
       }
 
       // Diagram: samma graf som på startsidan, exakt kvartspris när man drar över grafen.
       var pts = rows.map(function (r) {
         return { start: new Date(r.time_start), end: new Date(r.time_end), price: Number(r.SEK_per_kWh) * (vat ? 1.25 : 1) };
       });
-      // Början av timmens första kvart och slutet av dess sista.
-      var inHour = function (k) { return pts.filter(function (p, i) { return rows[i].time_start.slice(11, 13) === hours[k].hour; }); };
-      var ptOf = function (k) { return inHour(k)[0]; };
-      var ptEnd = function (k) { return inHour(k).pop().end; };
+      // Timmar där minst halva timmen ligger i den billigaste tiden.
+      var iBest = function (k) {
+        var del = pts.filter(function (p, i) { return rows[i].time_start.slice(11, 13) === hours[k].hour; });
+        return del.filter(function (p) { return p.start >= best.start && p.end <= best.end; }).length * 2 >= del.length;
+      };
       if (window.Prisgraf) {
         window.Prisgraf($("chart"), pts, {
           now: showing === today ? Date.now() : null,
-          best: best && { start: ptOf(best.k).start, end: ptEnd(best.k + 3) },
+          best: best && { start: best.start, end: best.end },
           animate: shownArea !== area,
           label: "Linjediagram med elpriset " + (showing === today ? "idag" : "imorgon") + ", från " + ore(qMin.price) + " till " + ore(qMax.price) + " per kWh"
         });
@@ -190,7 +195,7 @@
       hours.forEach(function (h) {
         var tr = document.createElement("tr");
         var hi = hours.indexOf(h);
-        if (best && hi >= best.k && hi < best.k + 4) tr.classList.add("row-best");
+        if (best && iBest(hi)) tr.classList.add("row-best");
         var t = document.createElement("td"); t.textContent = hourLabel(h.hour);
         var p = document.createElement("td"); p.textContent = ore(h.price);
         var barTd = document.createElement("td"); barTd.className = "bar-cell";
@@ -203,7 +208,7 @@
       var quarter = rows.length > 30;
       $("table-note").textContent = "Pris i öre/kWh " + (vat ? "inkl. moms" : "exkl. moms") +
         ", utan nätavgift, energiskatt och påslag." +
-        (best ? " Gröna rader = billigaste 4 timmarna i följd." : "") +
+        (best ? " Gröna rader = timmarna i den billigaste tiden." : "") +
         (quarter ? " Elpriset sätts per kvart – tabellen visar timmens medelpris." : "");
 
     }).catch(function (err) {

@@ -37,10 +37,10 @@
     return out;
   }
 
-  // Byter man elavtal betyder beloppen något annat: då visas alla nya belopp direkt, så att ingen läser en mellansumma.
+  // Byter man elavtal, moms eller bil betyder siffrorna något annat: då visas alla nya belopp direkt, så att ingen läser en mellansumma.
   var direkt = -1e9;
   ["input", "change"].forEach(function (typ) {
-    document.addEventListener(typ, function (e) { if (e.target.name === "contract") direkt = performance.now(); }, true);
+    document.addEventListener(typ, function (e) { if (e.target.name === "contract" || e.target.id === "vat" || /(^|-)car$/.test(e.target.id)) direkt = performance.now(); }, true);
   });
 
   var tweens = [], running = false, obs;

@@ -164,11 +164,11 @@
   "date": "2026-12-28"
  },
  "ladda-bmw-i3-40-xdrive.html": {
-  "hash": "0731dac107a20e754293fce2ceee6b46",
+  "hash": "265324be06d83faeb0278368f563e422",
   "date": "2026-12-28"
  },
  "ladda-bmw-i3-50-xdrive.html": {
-  "hash": "55d9bf33bc1d86bf3c2e9ce3e33f5777",
+  "hash": "ab5934452438ca1a4de52e3a143cc609",
   "date": "2026-12-28"
  },
  "ladda-bmw-i3-60-ah.html": {
@@ -196,11 +196,11 @@
   "date": "2026-12-28"
  },
  "ladda-bmw-i5-edrive40.html": {
-  "hash": "75602945a244059edb2611377e52931c",
+  "hash": "c4ed74ee6a46031a8ad388f4da6edbbc",
   "date": "2026-12-28"
  },
  "ladda-bmw-i5-touring-edrive40.html": {
-  "hash": "e44b6064c647290dd91d4a0c38896293",
+  "hash": "58f6319b750e09ef0774813e6231e8bd",
   "date": "2026-12-28"
  },
  "ladda-bmw-i7-xdrive60.html": {
@@ -236,19 +236,19 @@
   "date": "2026-12-28"
  },
  "ladda-bmw-ix3-40.html": {
-  "hash": "dc84f2cc6ed26322edab1b380b843ba4",
+  "hash": "af016f5926e6b5f6cc327363bbd83499",
   "date": "2026-12-28"
  },
  "ladda-bmw-ix3-50-xdrive.html": {
-  "hash": "1ae5c999866887940fe66ac7577552f9",
+  "hash": "fb3ba8c496d527c9e82fcc99c1721259",
   "date": "2026-12-28"
  },
  "ladda-bmw-ix4-40-xdrive.html": {
-  "hash": "b0e51e335992e88c808b21c37cfeb28f",
+  "hash": "de64b75726632b240e241c0690d9380a",
   "date": "2026-12-28"
  },
  "ladda-bmw-ix4-50-xdrive.html": {
-  "hash": "cbc289be93e4d2282c43c33343101704",
+  "hash": "1ba77515b2515c5afbc5d0bbb74b25ca",
   "date": "2026-12-28"
  },
  "ladda-bmw-ix5-60-xdrive.html": {
@@ -1428,11 +1428,15 @@
   "date": "2026-12-28"
  },
  "ladda-skoda-elroq-85.html": {
-  "hash": "05b0938d6b039f67d352f73becaafa15",
+  "hash": "748d8b9c9cac764a8d68cbca83a336da",
+  "date": "2026-12-28"
+ },
+ "ladda-skoda-elroq-85x.html": {
+  "hash": "7940b1af5274697397c825e090c914b0",
   "date": "2026-12-28"
  },
  "ladda-skoda-enyaq-60.html": {
-  "hash": "830a43c74bb0eba7264c53a910b25f82",
+  "hash": "8f3edb0a8b95dc888fd00cf485c4ba9d",
   "date": "2026-12-28"
  },
  "ladda-skoda-enyaq-60-2023.html": {
@@ -1452,15 +1456,23 @@
   "date": "2026-12-28"
  },
  "ladda-skoda-enyaq-85.html": {
-  "hash": "1c99649e625dad98252efdb2e83da62d",
+  "hash": "cbd1ea3972053c84d949bd88159d9414",
+  "date": "2026-12-28"
+ },
+ "ladda-skoda-enyaq-85x.html": {
+  "hash": "e410fd652f7c341ca426e7d2f1336ed3",
   "date": "2026-12-28"
  },
  "ladda-skoda-enyaq-coupe-85.html": {
-  "hash": "cef328dd87aa7394bbdb63b343070afb",
+  "hash": "f59fd7cee6b7ae66fcc28d296b60997a",
+  "date": "2026-12-28"
+ },
+ "ladda-skoda-enyaq-coupe-85x.html": {
+  "hash": "6bf7b8aa87ab36fb0cd2b3ea175df047",
   "date": "2026-12-28"
  },
  "ladda-skoda-epiq-40.html": {
-  "hash": "090fee1c4b2654fbafe68af9b8d7f8c9",
+  "hash": "dbfc7f3110ae782750f9d03b9907dbfc",
   "date": "2026-12-28"
  },
  "ladda-skoda-epiq-55.html": {
@@ -1620,15 +1632,23 @@
   "date": "2026-12-28"
  },
  "ladda-tesla-model-y-long-range.html": {
-  "hash": "a3d395dfbfd75a776a9ce7bfb577b911",
+  "hash": "ba4d72f8840bea3710ec78161e84675c",
+  "date": "2026-12-28"
+ },
+ "ladda-tesla-model-y-long-range-rwd.html": {
+  "hash": "724b1d625c1e510c02a07e1a0d682cc0",
   "date": "2026-12-28"
  },
  "ladda-tesla-model-y-long-range-2025.html": {
-  "hash": "7df71f1317b3161c864bcf545b1023f9",
+  "hash": "76e817286ef2aae5fba98a1175ae7d78",
+  "date": "2026-12-28"
+ },
+ "ladda-tesla-model-y-long-range-rwd-2025.html": {
+  "hash": "5ebdd77752b4bcf3331a176d37ddb4cc",
   "date": "2026-12-28"
  },
  "ladda-tesla-model-y-performance.html": {
-  "hash": "acbb3eb0b2c9892d43d130dac17b05dd",
+  "hash": "9c96577656874e61e57f1918be6cf90c",
   "date": "2026-12-28"
  },
  "ladda-tesla-model-y-performance-79-kwh.html": {
@@ -1848,15 +1868,19 @@
   "date": "2026-12-28"
  },
  "ladda-volvo-c40-recharge-twin-79-kwh.html": {
-  "hash": "90bdd21e8f2db9fe74d4aa93db90f98b",
+  "hash": "b4581677ba6f00ab2ab6423a8177cc2e",
   "date": "2026-12-28"
  },
  "ladda-volvo-ec40.html": {
-  "hash": "f22e93f16c82918998946595629201b2",
+  "hash": "c10c528365ef250e489326c8dce5187a",
+  "date": "2026-12-28"
+ },
+ "ladda-volvo-ec40-twin-motor.html": {
+  "hash": "54cd586861e364b204e04de85898f3d5",
   "date": "2026-12-28"
  },
  "ladda-volvo-ec40-single-motor.html": {
-  "hash": "b2f033b7971d18f4abfa3d3892c40c2b",
+  "hash": "ce564c71fc0ce4b73a88b10fa8c79900",
   "date": "2026-12-28"
  },
  "ladda-volvo-es90.html": {
@@ -1884,15 +1908,19 @@
   "date": "2026-12-28"
  },
  "ladda-volvo-ex40-single-motor.html": {
-  "hash": "c55e8734de5b0d2304ea3480fd4d7ea4",
+  "hash": "365ba3d9d9904f383caa94879d3ec59f",
   "date": "2026-12-28"
  },
  "ladda-volvo-ex40-xc40-recharge.html": {
-  "hash": "573283c760d0441e4db7b563241c37e8",
+  "hash": "a00a10c5652f72bd5fa1089f01e8b370",
+  "date": "2026-12-28"
+ },
+ "ladda-volvo-ex40-twin-motor.html": {
+  "hash": "1bd375b039e52b544457d56a24f41202",
   "date": "2026-12-28"
  },
  "ladda-volvo-ex60-p10-awd.html": {
-  "hash": "6edd87ea0b1fb61d265baa11e065c20f",
+  "hash": "be4c3dd1ed16bf4d25cec8ebd48872ef",
   "date": "2026-12-28"
  },
  "ladda-volvo-ex60-p12-awd.html": {
@@ -2020,7 +2048,7 @@
   "date": "2026-12-28"
  },
  "bilar.html": {
-  "hash": "fbaba9b0e255c86aa957da6219a9258d",
+  "hash": "afeac915e867bba94521e0c467216819",
   "date": "2026-12-28"
  },
  "elpris-imorgon.html": {
@@ -2032,20 +2060,20 @@
   "date": "2026-12-28"
  },
  "elpris-historik.html": {
-  "hash": "e46454e5efad6667b55ab5765f284684",
-  "date": "2026-12-27"
+  "hash": "4d2845f6bed4127dc25e0abe568d32d4",
+  "date": "2026-12-28"
  },
  "elbil-eller-bensinbil.html": {
-  "hash": "efc650380db6b8b7d5d524f942d3ac20",
-  "date": "2026-12-27"
+  "hash": "4725b64403221fe6328af64318a06e9c",
+  "date": "2026-12-28"
  },
  "elbil-vinter.html": {
   "hash": "0edd1b59d5718c76819aeb4b70ce2b44",
   "date": "2026-12-27"
  },
  "snabbladdning.html": {
-  "hash": "fe4a6f477816d9e28b04f7630b146638",
-  "date": "2026-12-27"
+  "hash": "0c83e788aa9bbf59029a24afaa71313f",
+  "date": "2026-12-28"
  },
  "effektavgift.html": {
   "hash": "4f358ceac3286011b54a17738fcdb731",
