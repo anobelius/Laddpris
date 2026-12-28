@@ -274,6 +274,15 @@ final class FacitTests: XCTestCase {
         XCTAssertEqual(fee.increase(from: date("28T23:45"), to: date("29T06:25"), power: 11), 114.33, accuracy: 0.01)
         fee.passes = 3
         XCTAssertEqual(fee.increase(from: date("28T23:30"), to: date("29T06:10"), power: 11), 343, accuracy: 0.01)
+        // Årsskiftet: 1,5 kW den 31 december för 49 kr och 7 kW den 1 januari för 53 kr.
+        fee = try XCTUnwrap(PowerFee(s, now: date("31T17:00")))
+        fee.passes = 1
+        XCTAssertEqual(fee.increase(from: date("31T23:30"), to: date("31T23:30").addingTimeInterval(24000), power: 11), (1.5 * 49 + 7 * 53) / 3, accuracy: 0.01)
+        // Nacka: tre timmar från samma natt får räknas.
+        s.network = "nacka"
+        fee = try XCTUnwrap(PowerFee(s, now: date("28T17:00")))
+        fee.passes = 1
+        XCTAssertEqual(fee.increase(from: date("28T23:45"), to: date("29T06:21"), power: 11), 7 * 56.52, accuracy: 0.01)
     }
 
     /// Laddeffekten kan inte vara högre än huvudsäkringen klarar.

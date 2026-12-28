@@ -30,12 +30,12 @@ vm.runInNewContext(ta("EFFEKT", "var HUS_TOPP") + "\nout.har = EFFEKT; out.ingen
 const delar = (d) => d.map((x) => ({ vinter: x[0], sommar: x[1], tider: x.slice(2) }));
 const natbolag = Object.keys(nat.har).map((id) => {
   const b = nat.har[id];
-  return { id, omr: b.omr, namn: b.namn, delar: delar(b.delar), text: b.text, n: b.n || 0, vardag: !!b.vardag, skar: !!b.skar, sommarHelaDygnet: !!b.sommarHelaDygnet,
+  return { id, omr: b.omr, namn: b.namn, delar: delar(b.delar), text: b.text, n: b.n || 0, vardag: !!b.vardag, skar: !!b.skar, sammaDygn: !!b.sammaDygn, normaltid: !!b.normaltid, sommarHelaDygnet: !!b.sommarHelaDygnet,
     nytt: b.nytt && { delar: delar(b.nytt.delar), text: b.nytt.text } };
-}).concat(Object.keys(nat.ingen).map((id) => ({ id, namn: nat.ingen[id], delar: [], text: "", n: 0, vardag: false, skar: false, sommarHelaDygnet: false })));
+}).concat(Object.keys(nat.ingen).map((id) => ({ id, namn: nat.ingen[id], delar: [], text: "", n: 0, vardag: false, skar: false, sammaDygn: false, normaltid: false, sommarHelaDygnet: false })));
 fs.writeFileSync(I + "Shared/natbolag.json", "[\n" + natbolag.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n");
 
-const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "sakringKw", "husLast", "snittOkning", "toppOkning", "effektOkning", "felOmrade", "effektPris", "ledigDag", "passTimmar", "passOkning", "medEffekt",
+const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "sakringKw", "husLast", "snittOkning", "toppOkning", "effektOkning", "felOmrade", "effektPris", "harPris", "ledigDag", "passTimmar", "passOkning", "medEffekt",
   "monthAvgSpot", "contractStats", "contractPrice", "addDays", "hm", "hourOf", "shownEnd", "endAt", "clockAt", "kr", "krHel", "wholeMinutes", "duration", "num",
   "carPower", "faser", "sakradEffekt", "effectivePrice", "simulate", "cheapestRun", "cheapSpan", "extraKr", "spanText"];
 const NOW = { t: 0 };
@@ -82,8 +82,8 @@ const extra = [], egna = CARS.filter((c) => c.acAlt).slice(0, 4).concat(CARS.fil
 const manad = { start: "2026-11-25", SE3: Array.from({ length: 80 }, (_, i) => i % 9 === 4 ? null : 20 + (i * 37) % 60) };
 manad.SE2 = manad.SE4 = manad.SE3;
 F.manad(manad);
-["2026-12-23", "2026-12-28", "2027-01-05", "2027-01-15", "2027-03-25", "2026-07-06", "2027-05-13", "2027-05-06"].forEach((dag, di) => {
-  const off = +dag.slice(5, 7) >= 4 && +dag.slice(5, 7) <= 10 ? "+02:00" : "+01:00", morgon = di % 3 !== 1;
+["2026-12-23", "2026-12-28", "2027-01-05", "2027-01-15", "2027-03-25", "2026-07-06", "2027-05-13", "2027-05-06", "2026-12-31", "2027-03-31", "2026-10-31"].forEach((dag, di) => {
+  const off = new Date(dag + "T12:00:00Z").toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit" }) === "14" ? "+02:00" : "+01:00", morgon = di % 3 !== 1;
   const rader = [...dygn(dag, off), ...(morgon ? dygn(F.addDays(dag, 1), off, di % 2 ? "minus" : undefined) : [])];
   const serie = serier.push({ today: dag, slots: rader }) - 1;
   const slots = rader.map((x) => ({ start: new Date(x.start), end: new Date(x.start + 9e5), spot: x.spot, key: dag === F.stockholmDate(new Date(x.start)) ? dag : F.addDays(dag, 1) }));

@@ -649,7 +649,7 @@ function calculator(area) {
 
         <div class="card settings-card settings-panel collapsible" id="more-card">
         <details class="more-set" id="more-set">
-        <summary><span>Fler inställningar<small>Elavtal, laddeffekt, körsträcka, avgifter</small></span></summary>
+        <summary><span>Fler inställningar<small>Elavtal, laddeffekt, klartid, avgifter</small></span></summary>
         <div class="more-set-body">
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
@@ -699,6 +699,11 @@ function calculator(area) {
           <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning.html">Räkna på snabbladdning →</a></small>
         </div>
         <div class="field">
+          <label class="label" for="ready">Klar senast (valfritt)</label>
+          <div class="ready-wrap is-empty"><input id="ready" name="ready" type="time" aria-describedby="ready-hint"><span class="ready-ph" aria-hidden="true">Välj tid</span><svg class="ready-arrow" aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg><button type="button" class="ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden>×</button></div>
+          <small class="hint" id="ready-hint">Tiden på dygnet då bilen behöver vara färdigladdad. Lämna tomt för den billigaste tiden.</small>
+        </div>
+        <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
           <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="0.1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
           <small class="hint" id="fees-hint">Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Lägg ihop dina egna belopp från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
@@ -715,6 +720,11 @@ function calculator(area) {
               <label class="label" for="effekt-sakring">Huvudsäkring</label>
               <select id="effekt-sakring" name="effekt-sakring" aria-describedby="effekt-sakring-hint"><option value="">Vet inte</option><option value="16">16 A</option><option value="20">20 A</option><option value="25">25 A</option><option value="35">35 A</option></select>
               <small class="hint" id="effekt-sakring-hint">Står på fakturan för elnätet. Huset och bilen kan inte dra mer än säkringen klarar.</small>
+            </div>
+            <div class="field effekt-sakring" id="effekt-hus-field" hidden>
+              <label class="label" for="effekt-hus">Husets högsta effekt utan elbil (valfritt)</label>
+              <div class="input-unit"><input id="effekt-hus" name="effekt-hus" type="number" min="0.5" max="50" step="0.1" placeholder="5" inputmode="decimal" aria-describedby="effekt-hus-hint"><span aria-hidden="true">kW</span></div>
+              <small class="hint" id="effekt-hus-hint">Finns ofta på nätbolagets Mina sidor eller på fakturan. Lämnar du tomt räknar vi med 5&nbsp;kW.</small>
             </div>
           </div>
         </div>
@@ -831,6 +841,7 @@ function calculator(area) {
         <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna och <button type="button" class="link-btn" data-goto="cmp-mil">körsträckan du angett</button>. Månadspriset är uppskattat och kan skilja sig från det på din faktura.</p>
         <ul class="cmp-rows" id="compare-rows"></ul>
         <p class="summary" id="compare-summary"></p>
+        <p class="hint utan-effekt" hidden>Effektavgiften och fasta månadsavgifter ingår inte i beloppen här.</p>
         <details class="calc-info"><summary>Så räknar vi</summary><p class="hint" id="compare-note"></p></details>
         <p class="hint" id="compare-tip" hidden>Har ditt nätbolag effektavgift eller tidstariff kan det löna sig att ladda på natten även med ditt avtal. <a href="effektavgift.html">Läs om effektavgift</a> · <a href="elavtal-elbil.html">Vilket elavtal passar elbilen?</a></p>
       </article>
@@ -858,6 +869,7 @@ function calculator(area) {
         </form>
         <ul class="cmp-rows" id="permil-rows"></ul>
         <p class="summary" id="permil-summary"></p>
+        <p class="hint utan-effekt" hidden>Effektavgiften ingår inte i milkostnaden.</p>
         <p class="go"><a href="elbil-eller-bensinbil.html">Se hela jämförelsen per månad och år →</a></p>
         <details class="calc-info"><summary>Så räknar vi</summary><p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensin- och dieselpriset till dagens pris vid din mack.</p><p class="hint" id="permil-note"></p></details>
       </article>

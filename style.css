@@ -1351,7 +1351,7 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 /* Datorns klocksymbol göms men täcker hela fältet, så att ett klick var som helst öppnar tidsväljaren. */
 .ready-wrap input { position: relative; }
 .ready-wrap input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: auto; height: auto; margin: 0; padding: 0; opacity: 0; cursor: pointer; }
-.ready-clear { z-index: 1; }
+.ready-clear { z-index: 1; position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 1.4rem; line-height: 1; cursor: pointer; }
 /* Knapparna: halvgenomskinliga så att den glidande markeringen (.segmented::before) syns igenom,
    och den valda knappen genomskinlig så att markeringen inte täcks och hamnar snett. */
 .settings-panel .segmented span { background: var(--fill); background: color-mix(in srgb, var(--fill) 65%, transparent); }

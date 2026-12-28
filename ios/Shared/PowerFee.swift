@@ -16,6 +16,8 @@ struct Network: Decodable, Identifiable {
     /// Så många av månadens högsta timmar ger snittet.
     let n: Int
     let vardag, skar, sommarHelaDygnet: Bool
+    /// Flera av de högsta timmarna får vara från samma dygn. normaltid: tiderna gäller vintertid året runt.
+    let sammaDygn, normaltid: Bool
     let nytt: Newer?
 
     static let other = "annat"
@@ -29,7 +31,7 @@ struct Network: Decodable, Identifiable {
 /// Effektavgiften som gäller den här månaden. Samma antaganden som på sajten: huset drar som mest 5 kW och 1 kW kl. 22–06.
 struct PowerFee {
     let parts: [Network.Part]
-    let winter, allDay, weekdays, thursday: Bool
+    let winter, allDay, weekdays, thursday, sameDay: Bool
     let peaks: Int
     let name, text: String
     /// Så många kW klarar huvudsäkringen, trefas med jämn belastning.
@@ -37,44 +39,56 @@ struct PowerFee {
     /// Laddningar i månaden med den egna körsträckan.
     var passes = Double.infinity
     /// Färre laddningar än topparna som räknas: då ger de bara en del av avgiften.
-    var few: Bool { passes < Double(max(1, peaks)) }
+    var few: Bool { passes < (sameDay ? 1 : Double(max(1, peaks))) }
+    /// Nästa månads pris och tider den sista dagen i månaden, för en laddning över månadsskiftet. Annars tom.
+    private(set) var next: [PowerFee] = []
+    private let month: Int
 
     init?(_ s: Settings, now: Date) {
+        self.init(s, on: now)
+        let tomorrow = Day.adding(1, to: now)
+        if Day.calendar.component(.month, from: tomorrow) != month { next = PowerFee(s, on: tomorrow).map { [$0] } ?? [] }
+    }
+    private init?(_ s: Settings, on now: Date) {
         guard s.powerFee, s.wrongNetwork == nil else { return nil } // fel elområde: ingen avgift förrän nätbolaget stämmer
-        let month = Day.calendar.component(.month, from: now), year = Day.year(now)
+        month = Day.calendar.component(.month, from: now)
+        let year = Day.year(now)
         cap = s.fuse.map { $0 * 0.69 } ?? .infinity
         winter = month >= 11 || month <= 3
         if s.network == Network.other, let kr = s.ownFee {
             parts = [.init(vinter: kr, sommar: kr, tider: [])]
-            (allDay, weekdays, thursday, peaks, name) = (false, false, false, 0, "")
+            (allDay, weekdays, thursday, sameDay, peaks, name) = (false, false, false, false, 0, "")
             text = Fmt.num(kr) + " kr/kW, hela dygnet"
         } else if let n = Network.find(s.network), !n.delar.isEmpty {
             let new = year >= 2027 ? n.nytt : nil
-            parts = new?.delar ?? n.delar
-            (allDay, weekdays, thursday, peaks, name) = (n.sommarHelaDygnet && !winter, n.vardag, n.skar, n.n, n.namn)
+            let later = n.normaltid && Day.calendar.timeZone.isDaylightSavingTime(for: Day.start(now).addingTimeInterval(12 * 3600)) ? 1 : 0
+            parts = (new?.delar ?? n.delar).map { p in .init(vinter: p.vinter, sommar: p.sommar, tider: p.tider.map { $0.map { $0 + later } }) }
+            (allDay, weekdays, thursday, sameDay, peaks, name) = (n.sommarHelaDygnet && !winter, n.vardag, n.skar, n.sammaDygn, n.n, n.namn)
             text = (new?.text ?? n.text) + " (\(new == nil ? 2026 : 2027), inkl. moms)"
         } else { return nil }
     }
 
     /// Kostar effekten något så här års?
-    var applies: Bool { parts.contains { price($0) > 0 } }
+    var applies: Bool { parts.contains { price($0) > 0 } || next.contains { $0.applies } }
     private func price(_ p: Network.Part) -> Double { winter ? p.vinter : p.sommar }
     private func covers(_ p: Network.Part, _ h: Int) -> Bool { allDay || p.covers(h) }
     static func house(_ h: Int) -> Double { h >= 22 || h < 6 ? 1 : 5 }
 
     /// En timme av ett laddpass: vilket dygn den ligger på, klockslaget, om det är en ledig dag och lasten i kW.
-    private struct Hour { let day, h: Int; let off: Bool; let load: Double }
+    private struct Hour { let day, h: Int; let off: Bool; let load: Double; let nextMonth: Bool }
 
     /// Så mycket ökar avgiften i månaden. Varje dygn ger en topp, så ett pass över midnatt kan ge två. Samma regel som toppOkning i app.js.
     private func sum(_ hours: [Hour]) -> Double {
-        parts.reduce(0) { total, p in
-            guard price(p) > 0 else { return total }
-            let base = (0..<24).filter { covers(p, $0) }.map(Self.house).max() ?? 0, timed = !allDay && !p.tider.isEmpty
-            var days: [Int: Double] = [:]
-            for x in hours where covers(p, x.h) && !(weekdays && timed && x.off) {
-                days[x.day] = max(days[x.day] ?? 0, min(cap, x.load) - base)
+        parts.indices.reduce(0) { total, nr in
+            var tops: [Int: Double] = [:]
+            for (i, x) in hours.enumerated() {
+                // En timme efter månadsskiftet räknas med nästa månads pris och tider.
+                let fee = x.nextMonth ? next.first ?? self : self, p = fee.parts[nr]
+                guard fee.price(p) > 0, fee.covers(p, x.h), !(fee.weekdays && !fee.allDay && !p.tider.isEmpty && x.off) else { continue }
+                let base = (0..<24).filter { fee.covers(p, $0) }.map(Self.house).max() ?? 0, key = sameDay ? i : x.day
+                tops[key] = max(tops[key] ?? 0, fee.price(p) * (min(cap, x.load) - base))
             }
-            return total + price(p) * average(Array(days.values))
+            return total + average(Array(tops.values))
         }
     }
 
@@ -99,7 +113,7 @@ struct PowerFee {
             let next = t.addingTimeInterval(3600), h = Day.hour(t)
             let part: Double = min(end, next).timeIntervalSince(max(start, t)) / 3600
             let day = Int(Day.start(t).timeIntervalSince1970), off = weekdays && Self.dayOff(t, thursday: thursday)
-            hours.append(Hour(day: day, h: h, off: off, load: Self.house(h) + part * power))
+            hours.append(Hour(day: day, h: h, off: off, load: Self.house(h) + part * power, nextMonth: Day.calendar.component(.month, from: t) != month))
             t = next
         }
         return sum(hours)
@@ -110,7 +124,7 @@ struct PowerFee {
         let count = min(48, Int(hours.rounded(.up)))
         return sum((0..<count).map { i in
             let h = (hour + i) % 24, part: Double = min(1, hours - Double(i))
-            return Hour(day: (hour + i) / 24, h: h, off: false, load: Self.house(h) + part * power)
+            return Hour(day: (hour + i) / 24, h: h, off: false, load: Self.house(h) + part * power, nextMonth: hour + i >= 24)
         })
     }
 
