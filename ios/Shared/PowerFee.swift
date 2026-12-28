@@ -10,6 +10,8 @@ struct Network: Decodable, Identifiable {
     }
     struct Newer: Decodable { let delar: [Part]; let text: String }
     let id, namn, text: String
+    /// Elområdet där nätet ligger. Saknas för bolag utan effektavgift, som ofta finns i flera.
+    let omr: String?
     let delar: [Part]
     /// Så många av månadens högsta timmar ger snittet.
     let n: Int
@@ -30,10 +32,13 @@ struct PowerFee {
     let winter, allDay, weekdays, holidays: Bool
     let peaks: Int
     let name, text: String
+    /// Så många kW klarar huvudsäkringen, trefas med jämn belastning.
+    let cap: Double
 
     init?(_ s: Settings, now: Date) {
         guard s.powerFee else { return nil }
         let month = Day.calendar.component(.month, from: now), year = Day.year(now)
+        cap = s.fuse.map { $0 * 0.69 } ?? .infinity
         winter = month >= 11 || month <= 3
         if s.network == Network.other, let kr = s.ownFee {
             parts = [.init(vinter: kr, sommar: kr, tider: [])]
@@ -57,7 +62,7 @@ struct PowerFee {
         parts.reduce(0) { total, p in
             guard price(p) > 0 else { return total }
             let base = (0..<24).filter { covers(p, $0) }.map(Self.house).max() ?? 0
-            return total + price(p) * max(0, peak(p) - base)
+            return total + price(p) * max(0, min(cap, peak(p)) - base)
         }
     }
 
@@ -146,6 +151,12 @@ struct MonthFile: Codable, Equatable {
 }
 
 extension Settings {
+    /// Nätbolaget och elområdet hör inte ihop: troligen har fel nätbolag blivit valt.
+    var wrongNetwork: String? {
+        guard powerFee, let area, let n = Network.find(network), let omr = n.omr, omr != area.rawValue else { return nil }
+        return "\(n.namn) har sitt elnät i \(omr), men du har valt \(area.rawValue). Kontrollera att nätbolaget stämmer."
+    }
+
     /// Priset per kWh i kr med avgifter, för den som har samma pris dygnet runt. nil när det inte går att räkna än.
     func contractPrice(_ month: MonthFile?, prices: Prices?, now: Date) -> Double? {
         switch contract {

@@ -169,6 +169,8 @@ struct Settings: Codable, Equatable {
     var network: String?
     /// kr/kW för "Annat nätbolag".
     var ownFee: Double?
+    /// Huvudsäkringen i ampere. nil = vet inte.
+    var fuse: Double?
 
     var kw: Double { ownPower ? min(400, max(0.5, ownKw)) : box }
     var chosenCar: Car? { car == Car.customID ? .custom(kwh: min(250, max(5, battery))) : Car.find(car) }
@@ -195,5 +197,6 @@ extension Settings {
         tempTime = try? c.decode(Date.self, forKey: .tempTime)
         network = try? c.decode(String.self, forKey: .network)
         ownFee = try? c.decode(Double.self, forKey: .ownFee)
+        fuse = try? c.decode(Double.self, forKey: .fuse)
     }
 }

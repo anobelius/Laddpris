@@ -44,16 +44,27 @@ struct SettingsView: View {
                     if model.settings.powerFee {
                         Picker("Elnätsbolag", selection: $model.settings.network) {
                             Text("Välj").tag(String?.none)
-                            Section("Har effektavgift") { ForEach(Network.all.filter { !$0.delar.isEmpty }) { Text($0.namn).tag(Optional($0.id)) } }
+                            // De i det valda elområdet först, de andra sist.
+                            if !networks(here: true).isEmpty { Section("Har effektavgift" + (model.settings.area.map { " i " + $0.rawValue } ?? "")) { ForEach(networks(here: true)) { Text($0.namn).tag(Optional($0.id)) } } }
                             Section("Ingen effektavgift för villor") { ForEach(Network.all.filter(\.delar.isEmpty)) { Text($0.namn).tag(Optional($0.id)) } }
+                            if !networks(here: false).isEmpty { Section("Har effektavgift i andra elområden") { ForEach(networks(here: false)) { Text($0.namn).tag(Optional($0.id)) } } }
                             Text("Annat nätbolag").tag(Optional(Network.other))
                         }
                         .pickerStyle(.navigationLink)
                         if model.settings.network == Network.other {
                             NumberRow(title: "Avgift", unit: "kr/kW", hint: "t.ex. 50", limit: 0...500, value: $model.settings.ownFee, editing: $editing)
                         }
+                        if model.settings.network == Network.other || Network.find(model.settings.network)?.delar.isEmpty == false {
+                            Picker("Huvudsäkring", selection: $model.settings.fuse) {
+                                Text("Vet inte").tag(Double?.none)
+                                ForEach([16.0, 20, 25, 35], id: \.self) { Text("\(Int($0)) A").tag(Optional($0)) }
+                            }
+                        }
                     }
-                } footer: { Text("Nätbolaget står på fakturan för elnätet. Det är ofta ett annat bolag än det du köper el av.") }
+                } footer: {
+                    if let wrong = model.settings.wrongNetwork { Text(wrong) }
+                    else { Text("Nätbolaget och huvudsäkringen står på fakturan för elnätet. Nätbolaget är ofta ett annat bolag än det du köper el av.") }
+                }
                 Section {
                     NumberRow(title: "Körsträcka", unit: "mil/månad", hint: "125", limit: 1...3000,
                               value: Binding(get: { model.settings.mil }, set: { if let v = $0 { model.settings.mil = v } }), editing: $editing)
@@ -85,6 +96,14 @@ struct SettingsView: View {
             .scrollDismissesKeyboard(.interactively)
             .toolbar { ToolbarItemGroup(placement: .keyboard) { Spacer(); Button("Klar") { editing = nil } } }
         }
+    }
+}
+
+private extension SettingsView {
+    /// Nätbolagen med effektavgift, i det valda elområdet eller i de andra.
+    func networks(here: Bool) -> [Network] {
+        let area = model.settings.area?.rawValue
+        return Network.all.filter { !$0.delar.isEmpty && (area == nil || $0.omr == area) == here }
     }
 }
 

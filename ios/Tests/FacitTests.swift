@@ -14,7 +14,7 @@ final class FacitTests: XCTestCase {
         }
         struct Extra: Decodable {
             let mil: Double; let serie: Int; let now: Double; let bil: String; let batteri, box: Double; let egen: Bool; let fees: Double; let vinter: Winter
-            let from, to: Double; let avtal: Contract; let fast: Double; let bolag: String; let egenAvgift, power, energy: Double
+            let from, to: Double; let avtal: Contract; let fast: Double; let bolag: String; let sakring: Double?; let egenAvgift, power, energy: Double
             let best: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
         }
         struct Smart: Decodable { let kwh, power, pris: Double }
@@ -36,7 +36,7 @@ final class FacitTests: XCTestCase {
             var s = Settings()
             s.area = .SE3; s.car = f.bil; s.battery = f.batteri; s.fees = f.fees; s.winter = f.vinter; s.from = f.from; s.to = f.to
             if f.egen { s.ownPower = true; s.ownKw = f.box } else { s.box = f.box }
-            s.contract = f.avtal; s.fixedPrice = f.fast; s.powerFee = true; s.network = f.bolag; s.ownFee = f.egenAvgift; s.mil = f.mil
+            s.contract = f.avtal; s.fixedPrice = f.fast; s.powerFee = true; s.network = f.bolag; s.ownFee = f.egenAvgift; s.fuse = f.sakring; s.mil = f.mil
             // Valen ska överleva att sparas och läsas igen.
             XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s)), s, id)
             let c = Charge(car: try XCTUnwrap(s.chosenCar), settings: s, now: now), left = slots.filter { $0.end > now }
