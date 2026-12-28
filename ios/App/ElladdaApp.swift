@@ -156,12 +156,14 @@ struct RootView: View {
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
-            ChargeView().tabItem { Label("Ladda", systemImage: "bolt.fill") }.tag(AppModel.Tab.charge)
-            PriceView().tabItem { Label("Elpris", systemImage: "chart.bar.fill") }.tag(AppModel.Tab.price)
-            MapTab(model: model.map).tabItem { Label("Karta", systemImage: "map.fill") }.tag(AppModel.Tab.map)
-            CarsView().tabItem { Label("Bilar", systemImage: "car.fill") }.tag(AppModel.Tab.cars)
-            SettingsView().tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
+            ChargeView().tint(.brand).tabItem { Label("Ladda", systemImage: "bolt.fill") }.tag(AppModel.Tab.charge)
+            PriceView().tint(.brand).tabItem { Label("Elpris", systemImage: "chart.bar.fill") }.tag(AppModel.Tab.price)
+            MapTab(model: model.map).tint(.brand).tabItem { Label("Karta", systemImage: "map.fill") }.tag(AppModel.Tab.map)
+            CarsView().tint(.brand).tabItem { Label("Bilar", systemImage: "car.fill") }.tag(AppModel.Tab.cars)
+            SettingsView().tint(.brand).tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
         }
+        // Bara den valda fliken blir blå: innehållet har kvar appens svartvita färg.
+        .tint(Color(.systemBlue))
         .sensoryFeedback(.selection, trigger: model.tab)
         // Ett tryck på laddningen på låsskärmen öppnar fliken Ladda.
         .onOpenURL { if $0.scheme == "elladda" { model.tab = .charge } }
