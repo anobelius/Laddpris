@@ -18,8 +18,9 @@ final class FacitTests: XCTestCase {
             let best: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
         }
         struct Smart: Decodable { let kwh, power, pris: Double }
+        struct Plats: Decodable { let lat, lon: Double; let omr: Area; let km, nara: Double }
         struct Kort: Decodable { let start, end: Double }
-        let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]; let smart: [Smart]
+        let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]; let smart: [Smart]; let platser: [Plats]
     }
 
     /// Elavtal, effektavgift, egen laddeffekt och annan bil.
@@ -247,6 +248,32 @@ final class FacitTests: XCTestCase {
         XCTAssertTrue(s.monthly)
         XCTAssertEqual(s.contract, .hour)
         XCTAssertEqual(s.ownPower, false)
+    }
+
+    /// Elområdet där man är ska bli samma som på sajten.
+    func testElomrade() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "facit", withExtension: "json"))
+        let facit = try JSONDecoder().decode(Facit.self, from: Data(contentsOf: url)), map = try XCTUnwrap(AreaMap.shared)
+        XCTAssertGreaterThan(facit.platser.count, 200)
+        for p in facit.platser {
+            let n = map.nearest(latitude: p.lat, longitude: p.lon)
+            XCTAssertEqual(n[0].km, p.km, accuracy: 1e-6, "\(p.lat) \(p.lon)")
+            XCTAssertEqual(n[1].km, p.nara, accuracy: 1e-6, "\(p.lat) \(p.lon)")
+            if p.km != p.nara { XCTAssertEqual(n[0].area, p.omr, "\(p.lat) \(p.lon)") }
+        }
+    }
+
+    /// Ett laddpass över midnatt kan ge två av månadens tre dygnstoppar.
+    func testEffektavgiftOverMidnatt() throws {
+        func date(_ s: String) -> Date { ISO8601DateFormatter().date(from: "2026-12-\(s):00+01:00")! }
+        var s = Settings(); s.area = .SE3; s.powerFee = true; s.network = "goteborg"
+        var fee = try XCTUnwrap(PowerFee(s, now: date("28T17:00")))
+        fee.passes = 1
+        XCTAssertEqual(fee.increase(from: date("28T23:30"), to: date("29T06:10"), power: 11), 138.83, accuracy: 0.01)
+        XCTAssertEqual(fee.increase(from: date("28T22:15"), to: date("29T06:24"), power: 9), 163.33, accuracy: 0.01)
+        XCTAssertEqual(fee.increase(from: date("28T23:45"), to: date("29T06:25"), power: 11), 114.33, accuracy: 0.01)
+        fee.passes = 3
+        XCTAssertEqual(fee.increase(from: date("28T23:30"), to: date("29T06:10"), power: 11), 343, accuracy: 0.01)
     }
 
     /// Laddeffekten kan inte vara högre än huvudsäkringen klarar.

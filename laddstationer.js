@@ -347,7 +347,10 @@
     mapReady = null;
     document.body.classList.add("ls-utan-karta"); // döljer "Visa på kartan" i listan
     el.className = "ls-map ls-map-off";
-    p.textContent = "Kartan kan inte visas just nu, men listan med närmaste laddstationer fungerar.";
+    var grafik = false;
+    try { var c = document.createElement("canvas"); grafik = !!(c.getContext("webgl2") || c.getContext("webgl")); } catch (e) { /* saknas */ }
+    p.textContent = grafik ? "Kartan kan inte visas just nu, men listan med närmaste laddstationer fungerar." :
+      "Kartan behöver grafikstödet WebGL, som saknas eller är avstängt i din webbläsare. Listan med närmaste laddstationer fungerar ändå.";
     b.type = "button";
     b.className = "btn";
     b.textContent = "Försök igen";

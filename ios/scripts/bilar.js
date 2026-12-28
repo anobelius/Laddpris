@@ -35,7 +35,7 @@ const natbolag = Object.keys(nat.har).map((id) => {
 }).concat(Object.keys(nat.ingen).map((id) => ({ id, namn: nat.ingen[id], delar: [], text: "", n: 0, vardag: false, helg: false, sommarHelaDygnet: false })));
 fs.writeFileSync(I + "Shared/natbolag.json", "[\n" + natbolag.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n");
 
-const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "sakringKw", "husLast", "effektOkning", "felOmrade", "effektPris", "ledigDag", "passTimmar", "passOkning", "medEffekt",
+const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "sakringKw", "husLast", "snittOkning", "toppOkning", "effektOkning", "felOmrade", "effektPris", "ledigDag", "passTimmar", "passOkning", "medEffekt",
   "monthAvgSpot", "contractStats", "contractPrice", "addDays", "hm", "hourOf", "shownEnd", "endAt", "clockAt", "kr", "krHel", "wholeMinutes", "duration", "num",
   "carPower", "faser", "sakradEffekt", "effectivePrice", "simulate", "cheapestRun", "cheapSpan", "extraKr", "spanText"];
 const NOW = { t: 0 };
@@ -97,7 +97,7 @@ F.manad(manad);
     const now = rader[0].start + Math.round(h * 3.6e6), energy = (c ? c.kwh : batteri) * (to - from) / 100 / F.lossFactor(s);
     NOW.t = now;
     s.area = (nat.har[bolag] || {}).omr || "SE3"; // nätbolagets eget elområde
-    const p = F.medEffekt(s, dag, energy), kvar = slots.filter((x) => +x.end > now), fran = (t) => p ? s.andel * F.effektOkning(p.delar, [{ power: s.power, hours: energy / s.power }], t, p.vinter, p.helaDygnet, p.tak) : 0;
+    const p = F.medEffekt(s, dag, energy), kvar = slots.filter((x) => +x.end > now), fran = (t) => p ? F.effektOkning(p, [{ power: s.power, hours: energy / s.power }], t, s.pass) : 0;
     const nu = F.simulate(kvar, now, energy, s), best = F.cheapestRun(kvar, s, now, energy, nu, null, false), span = F.cheapSpan(kvar, s, now, best, energy, null);
     extra.push({ omr: s.area, forluster, mil, serie, now, bil: s.car, batteri, box, egen, fees, vinter: vinter || "none", from, to, avtal, fast: 91.5, bolag, egenAvgift: 41.25, sakring, power: s.power, energy,
       best: pass(best) || undefined, avgift: best ? best.avgift : 0, avgiftNu: nu ? nu.avgift : 0, fran17: fran(17), fran22: fran(22),
@@ -107,5 +107,13 @@ F.manad(manad);
 // Kostnaden per månad: snittet av de billigaste kvartarna varje dygn.
 const dagar = serier.map((d) => d.slots.slice(0, 96)), smart = [[2, 2.3], [7, 11], [31.5, 3.7], [60, 2.3]].map(([kwh, power]) =>
   ({ kwh, power, pris: F.contractStats(dagar.map((d) => d.map((x) => ({ start: x.start, end: x.start + 9e5, spot: x.spot }))), kwh, power).smart }));
-fs.writeFileSync(I + "Tests/facit.json", JSON.stringify({ smart, manad, extra, serier: serier.map((d) => ({ today: d.today, start: d.slots.map((x) => x.start), spot: d.slots.map((x) => x.spot) })), cases }) + "\n");
+// Elområdet på orter i hela landet, vid gränserna och utanför Sverige.
+const ringar = JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/elomraden.json"), "utf8")), kx = {};
+vm.runInNewContext(fn("areaAt") + "\nout.areaAt = areaAt;", { out: kx, Math });
+const platser = [];
+for (let lat = 54.5; lat < 70; lat += .7) for (let lon = 10.3; lon < 25; lon += 1.3) {
+  const n = kx.areaAt(lon, lat, ringar);
+  platser.push({ lat, lon, omr: n[0].area, km: n[0].km, nara: n[1].km });
+}
+fs.writeFileSync(I + "Tests/facit.json", JSON.stringify({ platser, smart, manad, extra, serier: serier.map((d) => ({ today: d.today, start: d.slots.map((x) => x.start), spot: d.slots.map((x) => x.spot) })), cases }) + "\n");
 console.log(CARS.length + " bilar, " + cases.length + " uträkningar, " + extra.length + " med avtal och effektavgift, " + cases.filter((c) => c.span).length + " med billig tid, " + cases.filter((c) => !c.best).length + " som inte hinner klart");

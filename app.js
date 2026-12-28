@@ -899,28 +899,47 @@
   // Så många kW klarar huvudsäkringen, trefas med jämn belastning. Tomt val: inget tak.
   function sakringKw(a) { return a > 0 ? a * .69 : Infinity; }
   function husLast(h) { return h >= 22 || h < 6 ? HUS_NATT : HUS_TOPP; }
-  // Hur mycket effektavgiften ökar per månad när bilen (eller bilarna i följd) börjar ladda en viss timme.
-  // Toppen är medeleffekten under en hel timme. Utanför natten antas huset dra som mest. tak: huvudsäkringens gräns i kW.
-  function effektOkning(delar, laster, start, vinter, helaDygnet, tak) {
-    return delar.reduce(function (sum, d) {
-      var pris = d[vinter ? 0 : 1], tider = helaDygnet ? [] : d.slice(2);
+  // Snittet av månadens n högsta dygnstoppar. dygn: hur mycket ett laddpass höjer toppen varje dygn det ligger på.
+  // Över midnatt ger ett pass två toppar. pass: laddningar i månaden; mellan två heltal räknas ett snitt av dem.
+  function snittOkning(dygn, pass, n) {
+    dygn = dygn.slice().sort(function (a, b) { return b - a; });
+    var med = function (antal) {
+      var kvar = n, sum = 0;
+      dygn.forEach(function (v) { var k = Math.min(antal, kvar); sum += k * v; kvar -= k; });
+      return sum / n;
+    };
+    if (pass >= n) return dygn[0] || 0;
+    var hela = Math.floor(pass);
+    return med(hela) + (pass - hela) * (med(hela + 1) - med(hela));
+  }
+  // Hur mycket avgiften ökar per månad av laster: en rad per timme med dygn (dag), klockslag (h), last i kW och ledig dag.
+  // Den del av toppen som huset redan har räknas inte. Utanför natten antas huset dra som mest.
+  function toppOkning(p, timmar, pass) {
+    return p.delar.reduce(function (sum, d) {
+      var pris = d[p.vinter ? 0 : 1], tider = p.helaDygnet ? [] : d.slice(2), bas = 0, dygn = {}, h;
       if (!pris) return sum;
       var med = function (h) { return !tider.length || tider.some(function (t) { return t[0] < t[1] ? h >= t[0] && h < t[1] : h >= t[0] || h < t[1]; }); };
-      var bas = 0, topp = 0, slut = 0, h, k;
       for (h = 0; h < 24; h++) if (med(h)) bas = Math.max(bas, husLast(h));
-      laster.forEach(function (l) { slut += l.hours; });
-      for (k = 0; k < slut && k < 48; k++) {
-        h = (start + k) % 24;
-        if (!med(h)) continue;
-        var kwh = 0, t0 = 0;
-        laster.forEach(function (l) {
-          kwh += Math.max(0, Math.min(k + 1, t0 + l.hours) - Math.max(k, t0)) * l.power;
-          t0 += l.hours;
-        });
-        topp = Math.max(topp, Math.min(husLast(h) + kwh, tak || Infinity));
-      }
-      return sum + pris * Math.max(0, topp - bas);
+      timmar.forEach(function (x) {
+        if (med(x.h) && !(p.vardag && tider.length && x.ledig)) dygn[x.dag] = Math.max(dygn[x.dag] || 0, Math.min(x.last, p.tak) - bas);
+      });
+      return sum + pris * snittOkning(Object.keys(dygn).map(function (k) { return dygn[k]; }), pass, Math.max(1, p.n));
     }, 0);
+  }
+  // Ökningen när bilen (eller bilarna i följd) börjar ladda en viss timme en vanlig dag, till exempel kl. 17.
+  // Toppen är medeleffekten under en hel timme.
+  function effektOkning(p, laster, start, pass) {
+    var slut = 0, timmar = [];
+    laster.forEach(function (l) { slut += l.hours; });
+    for (var k = 0; k < slut && k < 48; k++) {
+      var kwh = 0, t0 = 0, h = (start + k) % 24;
+      laster.forEach(function (l) {
+        kwh += Math.max(0, Math.min(k + 1, t0 + l.hours) - Math.max(k, t0)) * l.power;
+        t0 += l.hours;
+      });
+      timmar.push({ dag: Math.floor((start + k) / 24), h: h, last: husLast(h) + kwh });
+    }
+    return toppOkning(p, timmar, pass);
   }
   // Avgiften som gäller för de valda inställningarna, eller null.
   function effektPris(s, today) {
@@ -945,37 +964,36 @@
     return skillnad === -2 || skillnad === 1;
   }
   var timInfo = {}; // klockslag och ledig dag per timme, så att de bara räknas ut en gång
-  // Varje timme i ett laddpass: husets last, bilens och om det är en ledig dag.
+  // Varje timme i ett laddpass: dygnet, husets och bilens last och om det är en ledig dag.
   function passTimmar(start, end, power, helg) {
     var ut = [], t, key, i;
     for (t = Math.floor(start / 3.6e6) * 3.6e6; t < end - 1000; t += 3.6e6) {
       key = t + (helg ? "h" : "");
-      i = timInfo[key] || (timInfo[key] = { h: stockholmHour(new Date(t)), ledig: ledigDag(stockholmDate(new Date(t)), helg) });
-      ut.push({ h: i.h, ledig: i.ledig, last: husLast(i.h) + (Math.min(end, t + 3.6e6) - Math.max(start, t)) / 3.6e6 * power });
+      i = timInfo[key] || (timInfo[key] = { h: stockholmHour(new Date(t)), dag: stockholmDate(new Date(t)), ledig: ledigDag(stockholmDate(new Date(t)), helg) });
+      ut.push({ t: t, h: i.h, dag: i.dag, ledig: i.ledig, last: husLast(i.h) + (Math.min(end, t + 3.6e6) - Math.max(start, t)) / 3.6e6 * power });
     }
     return ut;
   }
-  // Hur mycket avgiften ökar per månad jämfört med utan laddpasset. Den del av toppen som huset redan har räknas inte.
-  function passOkning(p, start, end, power) {
-    var timmar = passTimmar(start, end, power, p.helg);
-    return p.delar.reduce(function (sum, d) {
-      var pris = d[p.vinter ? 0 : 1], tider = p.helaDygnet ? [] : d.slice(2), bas = 0, topp = 0, h;
-      if (!pris) return sum;
-      var med = function (h) { return !tider.length || tider.some(function (t) { return t[0] < t[1] ? h >= t[0] && h < t[1] : h >= t[0] || h < t[1]; }); };
-      for (h = 0; h < 24; h++) if (med(h)) bas = Math.max(bas, husLast(h));
-      timmar.forEach(function (x) { if (med(x.h) && !(p.vardag && tider.length && x.ledig)) topp = Math.max(topp, Math.min(x.last, p.tak)); });
-      return sum + pris * Math.max(0, topp - bas);
-    }, 0);
+  // Hur mycket avgiften ökar per månad av ett laddpass, eller av flera i följd: [[start, slut, kW], …].
+  function passOkning(p, delar, pass) {
+    var timmar = [];
+    delar.forEach(function (d) {
+      passTimmar(d[0], d[1], d[2], p.helg).forEach(function (x) {
+        var sist = timmar[timmar.length - 1];
+        if (sist && sist.t === x.t) sist.last += x.last - husLast(x.h); else timmar.push(x); // två bilar samma timme
+      });
+    });
+    return toppOkning(p, timmar, pass);
   }
   // Låter valet av laddtid ta hänsyn till effektavgiften. Avgiften gäller hela månaden, så den delas på månadens laddningar.
-  // pass: laddningar i månaden med den egna körsträckan. andel: hur stor del av avgiften de ger. Räknas snittet av
-  // tre timmar höjer en enda laddning det med en tredjedel, och utan körsträcka blir det ingen avgift alls.
+  // pass: laddningar i månaden med den egna körsträckan. andel: under 1 när de är färre än topparna som räknas.
+  // Räknas snittet av tre dygn höjer en laddning på ett dygn det med en tredjedel, och utan körsträcka blir det ingen avgift alls.
   function medEffekt(s, today, energy) {
     var p = effektPris(s, today);
     s.pass = (s.milPerMonth || 0) * s.kwhPerMil * useFactor(s) / lossFactor(s) / energy;
     s.andel = Math.min(1, s.pass / Math.max(1, p ? p.n : 1));
     if (!p || !s.pass || !p.delar.some(function (d) { return d[p.vinter ? 0 : 1]; })) return null; // ingen avgift så här års, eller ingen laddning
-    s.avgift = function (start, end, power) { return s.andel * passOkning(p, start, end, power); };
+    s.avgift = function (delar) { return passOkning(p, delar, s.pass); };
     return p;
   }
   function renderEffektNote(s) {
@@ -1014,7 +1032,7 @@
     var c2 = findCar(car2), car = findCar(s.car), fast = s.contract === "hour" ? null : contractPrice(s, data);
     var last = function (x) { return { power: x.power, hours: x.battery * (x.to - x.from) / 100 / lossFactor(x) / x.power }; };
     var laster = [last(s)].concat(c2 ? [last(twoSettings(s, c2))] : []);
-    var fran = function (l, h) { return s.andel * effektOkning(p.delar, l, h, p.vinter, p.helaDygnet, p.tak); };
+    var fran = function (l, h) { return effektOkning(p, l, h, s.pass); };
     var sen = !!(ready && ready.tooLate);
     // Ett förslag per laddeffekt: den billigaste tiden, eller från kl. 22 när nattens priser saknas.
     var forslag = function (power) {
@@ -1073,7 +1091,7 @@
       "Avgiften tillkommer utöver laddkostnaden" + (c2 ? ", när båda bilarna laddas efter varandra" : "") + ". Pris: " + p.text + ".";
     $("effekt-hur").textContent = (p.n === 1 ? "Månadens högsta timme räknas, så det räcker att ladda så en gång. " :
         p.n ? "Snittet av månadens " + (p.n === 5 ? "fem" : "tre") + " högsta timmar räknas, " + (s.andel < 1 ? "och med din körsträcka blir det " + antalPass(s) + ". Därför räknas bara en del av höjningen. Laddar du oftare men kortare kan avgiften bli högre. " :
-          "så beloppet gäller om du laddar så minst " + (p.n === 5 ? "fem" : "tre") + " dagar i månaden. ") : "") +
+          "så beloppet gäller om du laddar så minst " + (p.n === 5 ? "fem" : "tre") + " dagar i månaden. ") + (s.andel < 1 ? "Ett laddpass över midnatt kan höja toppen två dygn, och då räknas båda. " : "") : "") +
       "Vi räknar bara det som laddningen lägger till, jämfört med samma hus utan laddning. " +
       "Huset antas dra som mest " + HUS_TOPP + "\u00a0kW och på natten kl.\u00a022–06 " + HUS_NATT + "\u00a0kW. " +
       (p.tak < Infinity ? "Huvudsäkringen på " + s.effektSakring + "\u00a0A klarar ca " + num(p.tak) + "\u00a0kW med jämn belastning, så toppen räknas aldrig högre än så. " : "") +
@@ -1092,7 +1110,8 @@
       if (t < now) return;
       [[a, b], [b, a]].forEach(function (o, i) {
         var one = simulate(slots, t, o[0].energy, o[0].s), two = one && simulate(slots, one.end.getTime(), o[1].energy, o[1].s);
-        var rank = two && one.cost + two.cost + Math.max(one.avgift, two.avgift) / (a.s.pass || 1);
+        var avgift = two && a.s.avgift ? a.s.avgift([[one.start.getTime(), one.end.getTime(), o[0].s.power], [two.start.getTime(), two.end.getTime(), o[1].s.power]]) : 0;
+        var rank = two && one.cost + two.cost + avgift / (a.s.pass || 1);
         if (two && (!bests[i] || rank < bests[i].rank - 1e-9)) bests[i] = { rank: rank, cost: one.cost + two.cost, start: one.start, end: two.end, first: o[0], last: o[1] };
       });
     });
@@ -1698,7 +1717,7 @@
       remaining -= e;
       if (remaining <= 1e-9) {
         // rank: det som jämförs när tiden väljs, med passets del av effektavgiften när den räknas med.
-        var slut = from + (e / s.power) * 3.6e6, avgift = s.avgift ? s.avgift(startMs, slut, s.power) : 0;
+        var slut = from + (e / s.power) * 3.6e6, avgift = s.avgift ? s.avgift([[startMs, slut, s.power]]) : 0;
         return { cost: cost, avgift: avgift, rank: cost + avgift / (s.pass || 1), start: new Date(startMs), end: new Date(slut) };
       }
       t = sl.end.getTime();
@@ -2373,7 +2392,7 @@
       }
       if (s.avgift && !tooLate) {
         var utan = cheapestRun(slots, Object.assign({}, s, { avgift: null }), now, energy, simulate(slots, now, energy, Object.assign({}, s, { avgift: null })), deadline, false);
-        var merAvgift = utan && Math.round(s.avgift(utan.start.getTime(), utan.end.getTime(), s.power) - best.avgift);
+        var merAvgift = utan && Math.round(s.avgift([[utan.start.getTime(), utan.end.getTime(), s.power]]) - best.avgift);
         if (utan && best.cost - utan.cost > .05 && merAvgift >= 1) {
           rows.push("Elen är " + kr(best.cost - utan.cost) + " billigare " + (utan.start.getTime() <= now + 1000 ? "nu" : dayWord(utan.start, data.today) + " kl. " + hm(utan.start)) +
             ", men då ökar effektavgiften med ca " + krHel(merAvgift) + " i månaden.");
@@ -2393,7 +2412,7 @@
       // Okt–feb var natten billigare än dagens bästa tid ca 3 dagar av 4; mars–sep oftast mitt på dagen.
       if (unsure) {
         var month = Number(data.today.slice(5, 7)), avg = s.avgift && effektPris(s, data.today);
-        var nattAvgift = avg ? Math.round(best.avgift - s.andel * effektOkning(avg.delar, [{ power: s.power, hours: chargeHours }], 22, avg.vinter, avg.helaDygnet, avg.tak)) : 0;
+        var nattAvgift = avg ? Math.round(best.avgift - effektOkning(avg, [{ power: s.power, hours: chargeHours }], 22, s.pass)) : 0;
         rows.unshift("Nattens priser kommer " + (hourOf(new Date(now)) < 13 ? "runt kl.\u00a013" : "snart") + ". " +
           (nattAvgift >= 1 ? "Laddar du från kl.\u00a022 blir effektavgiften ca " + krHel(nattAvgift) + " lägre i månaden." :
             month >= 3 && month <= 9 ? "Så här års är det ofta billigast mitt på dagen." : "På vintern är natten oftast billigare."));

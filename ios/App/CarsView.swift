@@ -6,12 +6,20 @@ struct CarsView: View {
     var body: some View {
         NavigationStack(path: $path) {
             CarList { path.append($0) }
-                .navigationTitle("Bilar")
+                .navigationTitle("Bilar").navigationBarTitleDisplayMode(.inline)
+                .toolbar { ToolbarItem(placement: .principal) { CarHeading().font(.title.bold()).frame(maxWidth: .infinity, alignment: .leading) } }
                 .navigationDestination(for: Car.self) { CarView(car: $0) }
                 #if DEBUG
                 .onAppear { if path.isEmpty, let c = Car.find(UserDefaults.standard.string(forKey: "visa")) { path = [c] } }
                 #endif
         }
+    }
+}
+
+/// Samma rubrik som på sajten, med frågan nedtonad.
+struct CarHeading: View {
+    var body: some View {
+        (Text("Bil. ") + Text("Vilken kör du?").foregroundStyle(.secondary)).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
     }
 }
 

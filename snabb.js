@@ -57,6 +57,7 @@
     if (!hasCar("sn-pick")) return;
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
     var mil = num("sn-mil", 125);
+    window.voltladdLas($("sn-share"), !car.dc);
     var share = car.dc ? num("sn-share", 20, 100) / 100 : 0;
     ["sn-share", "sn-drop", "sn-sub", "sn-fee"].forEach(function (id) { $(id).disabled = !car.dc; });
     var home = num("sn-home", 2);

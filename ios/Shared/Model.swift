@@ -154,6 +154,8 @@ struct Settings: Codable, Equatable {
     static let group = "group.nu.elladda.app"
 
     var area: Area?
+    /// Elområdet följer var man är och uppdateras när appen öppnas.
+    var autoArea = false
     var car: String?
     /// Sparade bilar i den ordning de lades till. car är den som är vald.
     var garage: [String] = []
@@ -228,7 +230,7 @@ extension Settings {
         area = try? c.decode(Area.self, forKey: .area)
         car = try? c.decode(String.self, forKey: .car)
         read(.box, &box); read(.garage, &garage); read(.fees, &fees); read(.losses, &losses); read(.winter, &winter); read(.mil, &mil); read(.monthly, &monthly); read(.from, &from); read(.to, &to)
-        read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.powerFee, &powerFee)
+        read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.powerFee, &powerFee); read(.autoArea, &autoArea)
         fixedPrice = try? c.decode(Double.self, forKey: .fixedPrice)
         tempTime = try? c.decode(Date.self, forKey: .tempTime)
         network = try? c.decode(String.self, forKey: .network)

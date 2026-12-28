@@ -172,10 +172,11 @@
       var pts = rows.map(function (r) {
         return { start: new Date(r.time_start), end: new Date(r.time_end), price: Number(r.SEK_per_kWh) * (vat ? 1.25 : 1) };
       });
-      // Timmar där minst halva timmen ligger i den billigaste tiden.
+      // Den del av timmen som ligger i den billigaste tiden: "hel", "01:45–02:00" eller null.
       var iBest = function (k) {
-        var del = pts.filter(function (p, i) { return rows[i].time_start.slice(11, 13) === hours[k].hour; });
-        return del.filter(function (p) { return p.start >= best.start && p.end <= best.end; }).length * 2 >= del.length;
+        var del = rows.filter(function (r) { return r.time_start.slice(11, 13) === hours[k].hour; });
+        var med = del.filter(function (r) { return new Date(r.time_start) >= best.start && new Date(r.time_end) <= best.end; });
+        return !med.length ? null : med.length === del.length ? "hel" : med[0].time_start.slice(11, 16) + "–" + med[med.length - 1].time_end.slice(11, 16);
       };
       if (window.Prisgraf) {
         window.Prisgraf($("chart"), pts, {
@@ -195,8 +196,13 @@
       hours.forEach(function (h) {
         var tr = document.createElement("tr");
         var hi = hours.indexOf(h);
-        if (best && iBest(hi)) tr.classList.add("row-best");
-        var t = document.createElement("td"); t.textContent = hourLabel(h.hour);
+        var t = document.createElement("td"), del = best && iBest(hi); t.textContent = hourLabel(h.hour);
+        if (del) tr.classList.add("row-best");
+        if (del && del !== "hel") { // bara en del av timmen
+          var kl = document.createElement("small");
+          kl.textContent = "Billigast " + del;
+          t.append(kl);
+        }
         var p = document.createElement("td"); p.textContent = ore(h.price);
         var barTd = document.createElement("td"); barTd.className = "bar-cell";
         var i = document.createElement("i");
@@ -208,7 +214,7 @@
       var quarter = rows.length > 30;
       $("table-note").textContent = "Pris i öre/kWh " + (vat ? "inkl. moms" : "exkl. moms") +
         ", utan nätavgift, energiskatt och påslag." +
-        (best ? " Gröna rader = timmarna i den billigaste tiden." : "") +
+        (best ? " Gröna rader ligger i den billigaste tiden, kl. " + best.txt + "." : "") +
         (quarter ? " Elpriset sätts per kvart – tabellen visar timmens medelpris." : "");
 
     }).catch(function (err) {

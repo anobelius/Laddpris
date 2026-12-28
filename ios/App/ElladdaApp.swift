@@ -37,7 +37,9 @@ final class AppModel {
     var welcome: Bool
     let reminder = Reminder()
     let charging = Charging()
-    let weather = Weather()
+    let weather = Locator(instead: "välj vinterläge själv")
+    let place = Locator(instead: "välj elområde själv")
+    @ObservationIgnored private var opened = Date.distantPast
     let map = MapModel()
     /// De senaste 30 dygnens priser, för kostnaden per månad med kvartspris.
     var month30: [[Double]] = []
@@ -59,6 +61,7 @@ final class AppModel {
         if let n = args.string(forKey: "natbolag") { s.powerFee = true; s.network = n }
         if let a = args.string(forKey: "avtal").flatMap(Contract.init) { s.contract = a; s.fixedPrice = 90 }
         if args.bool(forKey: "temp") { s.winter = Winter(temperature: 0) }
+        if args.bool(forKey: "omrade") { s.autoArea = true }
         if args.integer(forKey: "valkomst") > 0 { s.area = nil }
         #endif
         s.holdPower()
@@ -76,12 +79,37 @@ final class AppModel {
     var month: MonthFile?
 
     func fetchTemperature(quiet: Bool = false) {
-        weather.fetch(quiet: quiet) { t in
+        weather.temperature(quiet: quiet) { t in
             var s = self.settings
             s.winter = Winter(temperature: t)
             s.tempTime = .now
             self.settings = s
         }
+    }
+
+    /// Väljer elområdet där man är och följer med det tills man väljer ett själv.
+    func findArea(quiet: Bool = false) {
+        place.findArea(quiet: quiet) { area in
+            var s = self.settings
+            s.area = area
+            s.autoArea = true
+            self.settings = s
+        }
+    }
+    func choose(_ area: Area) {
+        place.cancel()
+        var s = settings
+        s.area = area
+        s.autoArea = false
+        settings = s
+    }
+    /// Varje gång appen öppnas: elområdet och temperaturen där man är, för den som har valt det.
+    /// Kommer man tillbaka inom en minut räcker det som redan är hämtat.
+    func open() {
+        guard -opened.timeIntervalSinceNow > 60 else { return }
+        opened = .now
+        if settings.autoArea { findArea(quiet: true) }
+        if settings.winter.temperature != nil { fetchTemperature(quiet: true) }
     }
 
     func price(_ a: Area, at now: Date) -> Double? { (a == settings.area ? prices : others[a])?.slot(at: now)?.ore }
@@ -101,7 +129,7 @@ final class AppModel {
     }
 
     func refresh() async {
-        // En temperatur som är äldre än en timme hämtas om, om man redan har tillåtit platsen.
+        // Är appen framme länge hämtas temperaturen om varje timme, om man redan har tillåtit platsen.
         if settings.winter.temperature != nil, -(settings.tempTime ?? .distantPast).timeIntervalSinceNow > 3600 { fetchTemperature(quiet: true) }
         guard let area = settings.area else { return }
         defer { Task { await charging.tick(prices) } }
@@ -128,12 +156,14 @@ struct RootView: View {
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
-            ChargeView().tabItem { Label("Ladda", systemImage: "bolt.fill") }.tag(AppModel.Tab.charge)
-            PriceView().tabItem { Label("Elpris", systemImage: "chart.bar.fill") }.tag(AppModel.Tab.price)
-            MapTab(model: model.map).tabItem { Label("Karta", systemImage: "map.fill") }.tag(AppModel.Tab.map)
-            CarsView().tabItem { Label("Bilar", systemImage: "car.fill") }.tag(AppModel.Tab.cars)
-            SettingsView().tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
+            ChargeView().tint(.brand).tabItem { Label("Ladda", systemImage: "bolt.fill") }.tag(AppModel.Tab.charge)
+            PriceView().tint(.brand).tabItem { Label("Elpris", systemImage: "chart.bar.fill") }.tag(AppModel.Tab.price)
+            MapTab(model: model.map).tint(.brand).tabItem { Label("Karta", systemImage: "map.fill") }.tag(AppModel.Tab.map)
+            CarsView().tint(.brand).tabItem { Label("Bilar", systemImage: "car.fill") }.tag(AppModel.Tab.cars)
+            SettingsView().tint(.brand).tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
         }
+        // Bara den valda fliken blir blå: innehållet har kvar appens svartvita färg.
+        .tint(Color(.systemBlue))
         .sensoryFeedback(.selection, trigger: model.tab)
         // Ett tryck på laddningen på låsskärmen öppnar fliken Ladda.
         .onOpenURL { if $0.scheme == "elladda" { model.tab = .charge } }
@@ -144,6 +174,7 @@ struct RootView: View {
         .task(id: "\(phase) \(model.settings.area?.rawValue ?? "") \(model.settings.contract.rawValue)") {
             // Priserna hålls färska så länge appen är framme.
             guard phase == .active else { return }
+            model.open()
             while !Task.isCancelled {
                 await model.refresh()
                 try? await Task.sleep(for: .seconds(60))

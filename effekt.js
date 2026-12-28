@@ -8,8 +8,8 @@
     var v = parseFloat(String($(id).value).replace(",", "."));
     return isFinite(v) && v >= 0 ? v : def;
   }
-  function kr(v) { return Math.round(v).toLocaleString("sv-SE") + "\u00a0kr"; }
-  function kw(v) { return v.toLocaleString("sv-SE", { maximumFractionDigits: 1 }) + "\u00a0kW"; }
+  function kr(v) { return Math.round(+v.toFixed(6)).toLocaleString("sv-SE") + "\u00a0kr"; }
+  function kw(v) { return v.toLocaleString("sv-SE", { maximumFractionDigits: 2 }) + "\u00a0kW"; }
 
   function render() {
     var price = num("ef-price", 50);

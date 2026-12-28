@@ -34,8 +34,10 @@ struct PowerFee {
     let name, text: String
     /// Så många kW klarar huvudsäkringen, trefas med jämn belastning.
     let cap: Double
-    /// Så stor del av avgiften som månadens laddningar ger.
-    var share = 1.0
+    /// Laddningar i månaden med den egna körsträckan.
+    var passes = Double.infinity
+    /// Färre laddningar än topparna som räknas: då ger de bara en del av avgiften.
+    var few: Bool { passes < Double(max(1, peaks)) }
 
     init?(_ s: Settings, now: Date) {
         guard s.powerFee, s.wrongNetwork == nil else { return nil } // fel elområde: ingen avgift förrän nätbolaget stämmer
@@ -60,42 +62,56 @@ struct PowerFee {
     private func covers(_ p: Network.Part, _ h: Int) -> Bool { allDay || p.covers(h) }
     static func house(_ h: Int) -> Double { h >= 22 || h < 6 ? 1 : 5 }
 
-    private func sum(_ peak: (Network.Part) -> Double) -> Double {
-        share * parts.reduce(0) { total, p in
+    /// En timme av ett laddpass: vilket dygn den ligger på, klockslaget, om det är en ledig dag och lasten i kW.
+    private struct Hour { let day, h: Int; let off: Bool; let load: Double }
+
+    /// Så mycket ökar avgiften i månaden. Varje dygn ger en topp, så ett pass över midnatt kan ge två. Samma regel som toppOkning i app.js.
+    private func sum(_ hours: [Hour]) -> Double {
+        parts.reduce(0) { total, p in
             guard price(p) > 0 else { return total }
-            let base = (0..<24).filter { covers(p, $0) }.map(Self.house).max() ?? 0
-            return total + price(p) * max(0, min(cap, peak(p)) - base)
+            let base = (0..<24).filter { covers(p, $0) }.map(Self.house).max() ?? 0, timed = !allDay && !p.tider.isEmpty
+            var days: [Int: Double] = [:]
+            for x in hours where covers(p, x.h) && !(weekdays && timed && x.off) {
+                days[x.day] = max(days[x.day] ?? 0, min(cap, x.load) - base)
+            }
+            return total + price(p) * average(Array(days.values))
         }
     }
 
-    /// Så mycket ökar avgiften i månaden av ett laddpass. Toppen är medeleffekten under en hel timme.
+    /// Snittet av månadens högsta dygnstoppar. Mellan två heltal laddningar räknas ett snitt av dem.
+    private func average(_ days: [Double]) -> Double {
+        let sorted = days.sorted(by: >), n = Double(max(1, peaks))
+        if passes >= n { return sorted.first ?? 0 }
+        func with(_ count: Double) -> Double {
+            var left = n, sum = 0.0
+            for v in sorted { let k = min(count, left); sum += k * v; left -= k }
+            return sum / n
+        }
+        let whole = passes.rounded(.down)
+        return with(whole) + (passes - whole) * (with(whole + 1) - with(whole))
+    }
+
+    /// Ökningen av ett laddpass. Toppen är medeleffekten under en hel timme.
     func increase(from start: Date, to end: Date, power: Double) -> Double {
-        var hours: [(h: Int, off: Bool, load: Double)] = []
+        var hours: [Hour] = []
         var t = start.floored(to: 3600)
         while t < end.addingTimeInterval(-1) {
             let next = t.addingTimeInterval(3600), h = Day.hour(t)
             let part: Double = min(end, next).timeIntervalSince(max(start, t)) / 3600
-            let off = weekdays && Self.dayOff(t, holidays: holidays)
-            hours.append((h: h, off: off, load: Self.house(h) + part * power))
+            let day = Int(Day.start(t).timeIntervalSince1970), off = weekdays && Self.dayOff(t, holidays: holidays)
+            hours.append(Hour(day: day, h: h, off: off, load: Self.house(h) + part * power))
             t = next
         }
-        return sum { p in
-            let timed = !allDay && !p.tider.isEmpty
-            return hours.filter { covers(p, $0.h) && !($0.off && timed) }.map(\.load).max() ?? 0
-        }
+        return sum(hours)
     }
 
     /// Samma sak för en laddning som börjar en viss timme en vanlig vardag, till exempel kl. 17.
     func increase(startingAt hour: Int, hours: Double, power: Double) -> Double {
         let count = min(48, Int(hours.rounded(.up)))
-        return sum { p in
-            var peak = 0.0
-            for i in 0..<count where covers(p, (hour + i) % 24) {
-                let part: Double = min(1, hours - Double(i))
-                peak = max(peak, Self.house((hour + i) % 24) + part * power)
-            }
-            return peak
-        }
+        return sum((0..<count).map { i in
+            let h = (hour + i) % 24, part: Double = min(1, hours - Double(i))
+            return Hour(day: (hour + i) / 24, h: h, off: false, load: Self.house(h) + part * power)
+        })
     }
 
     /// Lördag och söndag, och röda dagar, julafton och nyårsafton under november–mars där nätbolaget räknar dem som helg.

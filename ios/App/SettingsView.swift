@@ -8,7 +8,12 @@ struct SettingsView: View {
         @Bindable var model = model
         NavigationStack {
             ScrollViewReader { scroll in Form {
-                Section("Elområde") { AreaPicker().listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12)) }
+                Section {
+                    AreaPicker().listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+                    AreaRow()
+                } header: { Text("Elområde") } footer: {
+                    Text(model.settings.autoArea ? "Välj ett elområde ovanför om du hellre vill ha samma hela tiden. Din plats lämnar aldrig telefonen." : "Din plats lämnar aldrig telefonen när elområdet hittas.")
+                }
                 Section {
                     Picker("Elavtal", selection: $model.settings.contract) { ForEach(Contract.allCases) { Text($0.name).tag($0) } }.pickerStyle(.segmented)
                     if model.settings.contract == .fixed { NumberRow(title: "Ditt elpris", unit: "öre/kWh", hint: "t.ex. 120", limit: 0...1000, value: $model.settings.fixedPrice, editing: $editing) }
@@ -79,7 +84,7 @@ struct SettingsView: View {
                          : "Kostnaden per månad visas inte. Effektavgiften räknas på 125 mil i månaden.")
                 }
                 Section { TemperatureRow() } header: { Text("Temperatur") } footer: {
-                    Text("Räknar med hur kallt det är där du är. Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.")
+                    Text("Räknar med hur kallt det är där du är, och uppdateras när du öppnar appen. Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.")
                 }
                 Section {
                     Picker("Vinter", selection: Binding(get: { model.settings.winter }, set: { model.weather.cancel(); model.settings.winter = $0 })) {

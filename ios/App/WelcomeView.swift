@@ -5,6 +5,7 @@ struct WelcomeView: View {
     @Environment(AppModel.self) private var model
     @State private var step = 1
     @State private var area: Area?
+    @State private var auto = false
     @State private var car: Car?
 
     var body: some View {
@@ -44,7 +45,7 @@ struct WelcomeView: View {
                 Text("Elpriset skiljer sig mellan elområdena.").foregroundStyle(.secondary).padding(.bottom, 12)
                 ForEach(Area.allCases) { a in
                     let on = area == a
-                    Button { area = a } label: {
+                    Button { model.place.cancel(); area = a; auto = false } label: {
                         HStack {
                             Text("\(a.rawValue) \(a.city)").font(.headline).foregroundStyle(.primary)
                             Spacer()
@@ -57,6 +58,15 @@ struct WelcomeView: View {
                     }
                     .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
                 }
+                Button { model.place.findArea { area = $0; auto = true } } label: {
+                    HStack(spacing: 8) {
+                        if model.place.loading { ProgressView() } else { Image(systemName: auto ? "location.fill" : "location") }
+                        Text(auto ? "Följer var du är" : "Hitta mitt elområde").fontWeight(.semibold)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+                }
+                .buttonStyle(.plain).foregroundStyle(Color.brand).disabled(model.place.loading)
+                Text(model.place.message ?? "Din plats lämnar aldrig telefonen.").font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity).multilineTextAlignment(.center)
             }
             .padding(.horizontal, 24).padding(.vertical, 16)
         }
@@ -66,8 +76,9 @@ struct WelcomeView: View {
     private var cars: some View {
         NavigationStack {
             CarList(chosen: car) { car = $0 }
-                .navigationTitle("Vilken bil har du?")
+                .navigationTitle("Vilken bil har du?").navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    ToolbarItem(placement: .principal) { CarHeading().font(.headline) }
                     ToolbarItem(placement: .cancellationAction) { Button("Tillbaka") { step = 1 } }
                     ToolbarItem(placement: .confirmationAction) { Button("Hoppa över") { car = nil; finish() } }
                 }
@@ -77,6 +88,7 @@ struct WelcomeView: View {
     private func finish() {
         var s = model.settings
         s.area = area
+        s.autoArea = auto
         s.car = car?.id
         model.settings = s
         model.tab = .charge

@@ -21,7 +21,7 @@ struct AreaPicker: View {
         HStack(spacing: 8) {
             ForEach(Area.allCases) { a in
                 let on = model.settings.area == a, ore = now.flatMap { model.price(a, at: $0) }
-                Button { model.settings.area = a } label: {
+                Button { model.choose(a) } label: {
                     VStack(spacing: 2) {
                         Text(a.rawValue).font(.subheadline.weight(.semibold))
                         Text(a.city).font(.caption2).opacity(on ? 0.9 : 0.6).lineLimit(1).minimumScaleFactor(0.7)
