@@ -3,8 +3,8 @@ import SwiftUI
 /// Första fliken: när och till vilket pris det är billigast att ladda din bil.
 struct ChargeView: View {
     @Environment(AppModel.self) private var model
-    @State private var choosingCar = false
-    @State private var selected: Date?
+    @State private var sheet: CarSheet?
+    private enum CarSheet: Identifiable { case change, add; var id: Self { self } }
 
     var body: some View {
         @Bindable var model = model
@@ -31,33 +31,71 @@ struct ChargeView: View {
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Ladda billigast")
             .refreshable { await model.refresh() }
-            .sheet(isPresented: $choosingCar) {
+            .sheet(item: $sheet) { kind in
                 NavigationStack {
-                    CarList { model.settings.car = $0.id; choosingCar = false }
-                        .navigationTitle("Välj bil").navigationBarTitleDisplayMode(.inline)
-                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Stäng") { choosingCar = false } } }
+                    CarList {
+                        if kind == .add { model.settings.add($0.id) } else { model.settings.choose($0.id) }
+                        sheet = nil
+                    }
+                    .navigationTitle(kind == .add ? "Lägg till en bil" : "Välj bil").navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) { Button("Stäng") { sheet = nil } }
+                        if kind == .change, model.settings.myCars.count > 1 {
+                            ToolbarItem(placement: .destructiveAction) { Button("Ta bort bilen", role: .destructive) { sheet = nil; model.settings.removeCar() } }
+                        }
+                    }
                 }
             }
         }
     }
 
     private var carCard: some View {
-        Button { choosingCar = true } label: {
-            Card(vertical: 14) {
-                HStack {
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(model.car?.name ?? "Välj din elbil").font(.headline)
-                        Text(model.car.map { "\(Fmt.num($0.kwh)) kWh" + ($0.detail().isEmpty ? "" : " · " + $0.detail()) } ?? "Så räknar vi ut vad laddningen kostar.")
-                            .font(.subheadline).foregroundStyle(.secondary)
+        let cars = model.settings.myCars
+        return Card(vertical: 14) {
+            if cars.count > 1 { carPicker(cars) }
+            HStack(spacing: 12) {
+                Button { sheet = .change } label: {
+                    HStack {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(model.car?.name ?? "Välj din elbil").font(.headline)
+                            Text(model.car.map { "\(Fmt.num($0.kwh)) kWh" + ($0.detail().isEmpty ? "" : " · " + $0.detail()) } ?? "Så räknar vi ut vad laddningen kostar.")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                        }
+                        .multilineTextAlignment(.leading)
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.up.chevron.down").foregroundStyle(.tertiary).accessibilityHidden(true)
                     }
-                    .multilineTextAlignment(.leading)
-                    Spacer()
-                    Image(systemName: "chevron.up.chevron.down").foregroundStyle(.tertiary).accessibilityHidden(true)
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Välj en annan bil")
+                if !cars.isEmpty, cars.count < Settings.maxCars {
+                    Button { sheet = .add } label: {
+                        Image(systemName: "plus").font(.headline).frame(width: 44, height: 44).background(Color(.tertiarySystemFill), in: .circle)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Lägg till en bil")
                 }
             }
         }
-        .buttonStyle(.plain)
-        .accessibilityHint("Välj en annan bil")
+    }
+
+    /// Byt mellan sparade bilar med ett tryck.
+    private func carPicker(_ cars: [String]) -> some View {
+        HStack(spacing: 8) {
+            ForEach(cars, id: \.self) { id in
+                let on = id == model.settings.car, name = model.settings.find(id)?.name ?? "Okänd bil"
+                Button { model.settings.choose(id) } label: {
+                    Text(name).font(.subheadline.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.75).multilineTextAlignment(.center)
+                        .padding(.horizontal, 6).frame(maxWidth: .infinity, minHeight: 48)
+                        .foregroundStyle(on ? Color.white : .primary)
+                        .background(on ? Color.choice : Color(.tertiarySystemFill), in: .rect(cornerRadius: 12, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(on ? .isSelected : [])
+            }
+        }
+        .sensoryFeedback(.selection, trigger: model.settings.car)
     }
 
     @ViewBuilder private func result(_ car: Car, _ prices: Prices, now: Date) -> some View {
@@ -66,46 +104,32 @@ struct ChargeView: View {
         let slots = prices.slots.filter { $0.end > now }
         let nowRun = c.run(slots, at: now), best = c.cheapest(slots, now: now), span = c.span(slots, now: now, best: best)
         VStack(spacing: 14) {
+            // Först det man ställer in, sedan svaret.
+            BatteryCard(kwh: car.kwh, hours: c.hours / max(1, model.settings.to - model.settings.from), from: $model.settings.from, to: $model.settings.to)
             if model.settings.contract != .hour {
                 contractCard(c, prices, now, best)
             } else { Card {
                 if let best {
                     let when = span.map { Fmt.span($0, now: now) } ?? Fmt.run(best, now: now)
                     Text(when == "nu" ? "Billigast att ladda nu" : "Billigast " + when.replacingOccurrences(of: "kl. ", with: "kl.\u{a0}"))
-                        .font(.title3.weight(.semibold)).foregroundStyle(Color.cheap)
+                        .font(.title3.weight(.semibold)).foregroundStyle(Color.cheapText)
                         .fixedSize(horizontal: false, vertical: true)
                     bigCost(best.cost, perMil: best.cost / c.energy * c.gridPerMil)
-                    Rows(rows: rows(c, best, span, nowRun, now))
+                    let details = rows(c, best, span, nowRun, now)
+                    if !details.isEmpty { Rows(rows: details) }
                     // Utan knapp och påminnelse ska raden inte lämna ett tomrum.
                     if best.start.timeIntervalSince(now) > 60 || (model.reminder.date ?? .distantPast) > now { ReminderRow(best: best, car: car, now: now) }
                 } else {
                     Text("Elpriserna räcker inte hela laddningen").font(.title3.weight(.semibold))
-                    Text("Den tar ca \(Fmt.duration(c.hours))." + (prices.hasTomorrow ? "" : " Morgondagens priser kommer vanligtvis runt kl. 13."))
+                    Text("Den tar ca \(Fmt.duration(c.hours))." + (c.fuseLimits ? " Huvudsäkringen räcker bara till \(Fmt.num(c.power)) kW." : "") + (prices.hasTomorrow ? "" : " Morgondagens priser kommer vanligtvis runt kl. 13."))
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             } }
-            Card {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Elpris").font(.headline)
-                    Spacer()
-                    Text("öre/kWh").font(.subheadline).foregroundStyle(.secondary)
-                }
-                PriceChart(slots: prices.slots, now: now, marked: model.settings.contract != .hour ? nil : span.map { $0.start...$0.end } ?? best.map { $0.start...$0.end }, selected: $selected)
-                    .frame(height: 130)
-                Text(chartNote(c, prices, now, best, span)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            }
-            Card {
-                Text("Batteri").font(.headline)
-                BatteryRange(from: $model.settings.from, to: $model.settings.to)
-                HStack {
-                    Text("Laddar \(Fmt.num(car.kwh * (model.settings.to - model.settings.from) / 100, 0)) kWh")
-                    Spacer()
-                    Text("ca " + Fmt.duration(c.hours))
-                }
-                .font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
-            }
+            let hourly = model.settings.contract == .hour
+            ChartCard(slots: prices.slots, now: now, best: hourly ? best.map { $0.start...$0.end } : nil, span: hourly ? span.map { $0.start...$0.end } : nil,
+                      note: chartNote(c, prices, now, best, span))
             if model.settings.powerFee { feeCard(c, prices, now, best) }
-            monthCard(c, prices, now).id("manad")
+            if model.settings.monthly { monthCard(c, prices, now).id("manad") }
         }
     }
 
@@ -137,7 +161,6 @@ struct ChargeView: View {
             if let price = s.contractPrice(model.month, prices: prices, now: now) {
                 let cost = c.energy * price
                 bigCost(cost, perMil: price * c.gridPerMil)
-                Rows(rows: [("Laddtid", "ca " + Fmt.duration(c.hours))])
                 Text("Elen kostar lika mycket när du än laddar."
                      + (s.contract == .month ? " Räknat på månadens snittpris hittills." : "") + (best.map { compare(cost - $0.cost) } ?? ""))
                     .font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -162,7 +185,7 @@ struct ChargeView: View {
             Card {
                 Text("Per månad").font(.headline)
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text("ca \(Fmt.num(kwh * price, 0))\u{a0}kr").font(.system(.title, design: .rounded).bold()).monospacedDigit()
+                    Text("ca \(Fmt.num(kwh * price, 0))\u{a0}kr").font(.system(size: 42, weight: .bold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                     Text("för \(Fmt.num(s.mil, 0)) mil").font(.subheadline).foregroundStyle(.secondary)
                 }
                 Text(monthText(s, kwh, c)).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -196,7 +219,7 @@ struct ChargeView: View {
                     if let run {
                         Text("Rekommenderad tid är \(Fmt.run(run, now: now).replacingOccurrences(of: "kl. ", with: "kl.\u{a0}")).").font(.subheadline).foregroundStyle(.secondary)
                     }
-                    Text("Avgiften tillkommer utöver laddkostnaden. Huset antas dra som mest 5 kW och på natten 1 kW.\(s.fuse.map { " Huvudsäkringen på \(Int($0)) A sätter taket vid ca \(Fmt.num(fee.cap)) kW." } ?? "") Pris: \(fee.text).")
+                    Text("Avgiften tillkommer utöver laddkostnaden. Huset antas dra som mest 5 kW och på natten 1 kW.\(s.fuse.map { " Huvudsäkringen på \(Int($0)) A klarar ca \(Fmt.num(fee.cap)) kW till hus och bil." + (c.fuseLimits ? " Bilen får då högst \(Fmt.num(c.power)) kW, och laddboxen behöver lastbalansering." : "") } ?? "") Pris: \(fee.text).")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("Ingen effektavgift april–oktober.").font(.subheadline).foregroundStyle(.secondary)
@@ -215,7 +238,7 @@ struct ChargeView: View {
     private func feeColumn(_ title: String, _ kr: Double) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.caption).foregroundStyle(.secondary)
-            Text((kr >= 0.5 ? "+" : "") + Fmt.num(kr, 0) + "\u{a0}kr").font(.title2.weight(.semibold)).monospacedDigit()
+            Text((kr >= 0.5 ? "+" : "") + Fmt.num(kr, 0) + "\u{a0}kr").font(.system(size: 32, weight: .bold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
             Text("per månad").font(.caption2).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
@@ -223,22 +246,25 @@ struct ChargeView: View {
 
     /// Det viktigaste på korta rader. Kostnaden för att ladda nu visas bara när det blir märkbart dyrare.
     private func rows(_ c: Charge, _ best: Run, _ span: Span?, _ nowRun: Run?, _ now: Date) -> [(String, String)] {
-        var out = [("Laddtid", "ca " + Fmt.duration(c.hours))]
+        var out: [(String, String)] = []
         if let span {
             let from = best.start <= now.addingTimeInterval(1) ? "nu" : Day.clock(best.start)
             // "imorgon 13:00–16:56": dagen sägs när klockslaget annars kan misstas för idag.
             let word = Day.word(best.start, now: now), day = from == "nu" || Day.same(best.start, now) || word == "i natt" ? "" : word + " "
-            out.append(("Allra billigast", day + from + (from == "nu" ? " till " : "–") + Day.clock(Fmt.end(best.end, from: best.start))))
-            out.append(("Börja senast", Fmt.until(span.latest, from: max(span.start, now), now: now).replacingOccurrences(of: "kl. ", with: "")))
+            out.append(("Allra billigast", day + from + (from == "nu" ? " till " : "–") + Fmt.last(best, now: now)))
+            // Pågår den billiga tiden står senaste starten redan i rubriken.
+            let started = span.start <= now.addingTimeInterval(1), last = Fmt.until(started ? span.end : span.latest, from: max(span.start, now), now: now)
+            out.append((started ? "Klar senast" : "Börja senast", last.replacingOccurrences(of: "kl. ", with: "")))
         }
         if let nowRun, nowRun.cost - best.cost > (span.map { max(5, $0.extra) } ?? 1) { out.append(("Laddar du nu", Fmt.kr(nowRun.cost))) }
+        if c.fuseLimits { out.append(("Säkringen räcker till", "\(Fmt.num(c.power)) kW")) }
         return out
     }
 
     private func chartNote(_ c: Charge, _ prices: Prices, _ now: Date, _ best: Run?, _ span: Span?) -> String {
         var t = "Med moms, utan nätavgift och skatt."
         if model.settings.contract != .hour { return t + " Med \(model.settings.contract.name.lowercased()) påverkar det inte din kostnad." }
-        if let span { t += " Laddar du när som helst under den gröna tiden blir det högst \(Fmt.extra(span.extra)) dyrare." }
+        if let span { t += " Laddar du när som helst under den gröna tiden blir det högst \(Fmt.extra(span.extra)) dyrare. Den allra billigaste har starkast grön bakgrund." }
         else if best != nil { t += " Den billigaste laddtiden är grön." }
         if best != nil, c.fee != nil { t += " Den tar hänsyn till effektavgiften." }
         if best != nil, !prices.hasTomorrow { t += " Nästa dygns priser kommer \(Day.hour(now) < 13 ? "runt kl.\u{a0}13" : "snart")." }
@@ -256,7 +282,7 @@ private struct Rows: View {
                 HStack(alignment: .firstTextBaseline) {
                     Text(title).foregroundStyle(.secondary)
                     Spacer(minLength: 12)
-                    Text(value).fontWeight(.semibold).monospacedDigit().multilineTextAlignment(.trailing)
+                    Text(value).font(.system(.body, design: .rounded).weight(.bold)).monospacedDigit().multilineTextAlignment(.trailing)
                 }
                 .font(.subheadline).padding(.vertical, 8)
                 .accessibilityElement(children: .combine)

@@ -34,7 +34,9 @@ struct Span: Equatable {
 struct Charge {
     let car: Car
     let energy: Double
-    let power: Double
+    private(set) var power: Double
+    /// Huvudsäkringen, inte bilen eller laddboxen, sätter gränsen för effekten.
+    private(set) var fuseLimits = false
     let fees: Double
     /// kWh från elnätet per mil.
     let gridPerMil: Double
@@ -42,18 +44,25 @@ struct Charge {
     private(set) var fee: PowerFee?
     private(set) var passes = 1.0
 
-    init(car: Car, box: Double, own: Bool = false, fees: Double, winter: Winter, from: Double, to: Double) {
+    init(car: Car, box: Double, own: Bool = false, fees: Double, losses: Bool = true, winter: Winter, from: Double, to: Double) {
+        let loss = losses ? winter.loss : 1
         self.car = car
         self.fees = fees
         power = Self.power(box: box, car: car, own: own)
-        energy = car.kwh * max(0, to - from) / 100 / winter.loss
-        gridPerMil = car.mil * winter.use(car) / winter.loss
+        energy = car.kwh * max(0, to - from) / 100 / loss
+        gridPerMil = car.mil * winter.use(car) / loss
     }
     init(car: Car, settings s: Settings, now: Date) {
-        self.init(car: car, box: s.kw, own: s.ownPower, fees: s.fees, winter: s.winter, from: s.from, to: s.to)
+        self.init(car: car, box: s.kw, own: s.ownPower, fees: s.fees, losses: s.losses, winter: s.winter, from: s.from, to: s.to)
+        // Huset, med nattens last jämnt på tre faser, delar säkringen med bilen. Samma regel som sakradEffekt i app.js.
+        if let fuse = s.activeFuse {
+            let limit = Double(Self.phases(box: s.kw, car: car, own: s.ownPower)) * (fuse * 0.23 - PowerFee.house(0) / 3)
+            fuseLimits = limit < power - 0.05
+            power = min(power, limit)
+        }
         if let f = PowerFee(s, now: now), f.applies, energy > 0 {
             fee = f
-            passes = max(1, Double(f.peaks), s.mil * gridPerMil / energy)
+            passes = max(1, Double(f.peaks), s.monthMil * gridPerMil / energy)
         }
     }
     var hours: Double { energy / power }
@@ -64,6 +73,12 @@ struct Charge {
         if car.fas == 1 { return min(box == 11 ? 3.7 : box == 22 ? 7.4 : box, ac) }
         if car.fas == 2 && box <= 7.4 { return min(box, car.enfas ?? ac / 2) }
         return min(box, ac)
+    }
+
+    static func phases(box: Double, car: Car, own: Bool) -> Int {
+        if own, let alt = car.acAlt, abs(box - alt) < 0.05 { return alt > 7.4 ? 3 : 1 }
+        if [2.3, 3.7, 7.4].contains(box) || car.fas == 1 { return 1 }
+        return car.fas == 2 ? (box <= 7.4 ? 1 : 2) : 3
     }
 
     func price(_ spot: Double) -> Double { spot * 1.25 + fees / 100 }

@@ -15,21 +15,27 @@ struct Card<Content: View>: View {
 
 struct AreaPicker: View {
     @Environment(AppModel.self) private var model
+    /// Med priset just nu i varje elområde, på fliken Elpris.
+    var now: Date?
     var body: some View {
         HStack(spacing: 8) {
             ForEach(Area.allCases) { a in
-                let on = model.settings.area == a
+                let on = model.settings.area == a, ore = now.flatMap { model.price(a, at: $0) }
                 Button { model.settings.area = a } label: {
                     VStack(spacing: 2) {
                         Text(a.rawValue).font(.subheadline.weight(.semibold))
                         Text(a.city).font(.caption2).opacity(on ? 0.9 : 0.6).lineLimit(1).minimumScaleFactor(0.7)
+                        if now != nil {
+                            Text(ore.map { Fmt.ore($0) } ?? "–").font(.system(size: 20, weight: .bold, design: .rounded)).monospacedDigit()
+                                .lineLimit(1).minimumScaleFactor(0.6).padding(.top, 4).padding(.horizontal, 4)
+                        }
                     }
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .foregroundStyle(on ? Color(.systemBackground) : .primary)
-                    .background(on ? Color.brand : Color(.tertiarySystemFill), in: .rect(cornerRadius: 12, style: .continuous))
+                    .frame(maxWidth: .infinity, minHeight: now == nil ? 48 : 84)
+                    .foregroundStyle(on ? Color.white : .primary)
+                    .background(on ? Color.choice : Color(.tertiarySystemFill), in: .rect(cornerRadius: 12, style: .continuous))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(a.rawValue) \(a.city)")
+                .accessibilityLabel("\(a.rawValue) \(a.city)" + (ore.map { ", " + Fmt.ore($0) } ?? ""))
                 .accessibilityAddTraits(on ? .isSelected : [])
             }
         }
@@ -37,51 +43,133 @@ struct AreaPicker: View {
     }
 }
 
-/// Elpriset som staplar. En billig tid markeras i grönt och resten är grått. Dra med fingret för att läsa av.
+/// Kvartarna sammanslagna till en hel timme, så att grafen blir lugn och går att läsa på en telefon.
+struct HourPrice: Identifiable {
+    let id: Date; let end: Date; let ore: Double
+    static func all(_ slots: [Slot]) -> [HourPrice] {
+        Dictionary(grouping: slots) { $0.start.floored(to: 3600) }.map { k, v in
+            HourPrice(id: k, end: v.map(\.end).max()!, ore: v.map(\.ore).reduce(0, +) / Double(v.count))
+        }.sorted { $0.id < $1.id }
+    }
+}
+
+/// Billigt, medel eller dyrt jämfört med resten av dygnet, i tredjedelar som på sajten.
+enum PriceLevel: CaseIterable {
+    case low, mid, high
+    init(_ ore: Double, in day: [HourPrice]) {
+        let low = day.map(\.ore).min() ?? 0, high = day.map(\.ore).max() ?? 0
+        self = high - low < 0.5 || ore <= low + (high - low) / 3 ? .low : ore >= low + (high - low) * 2 / 3 ? .high : .mid
+    }
+    var name: String { self == .low ? "Billigt" : self == .mid ? "Medelpris" : "Dyrt" }
+    var color: Color { self == .low ? .cheap : self == .mid ? Color(.systemYellow) : Color(.systemOrange) }
+}
+
+/// Elpriset som en mjuk linje genom timmarnas snitt, som på sajten. I timmen som pågår går den genom kvarten just nu.
+struct PriceCurve {
+    struct Point: Identifiable { let id: Date; let ore: Double }
+    private let knots: [Point]
+
+    init(_ rows: [HourPrice], current: Slot?) {
+        var k = rows.map { h -> Point in
+            if let c = current, c.start >= h.id, c.start < h.end { return Point(id: c.middle, ore: c.ore) }
+            return Point(id: h.id.addingTimeInterval(h.end.timeIntervalSince(h.id) / 2), ore: h.ore)
+        }
+        if let first = rows.first, let last = rows.last {
+            k.insert(Point(id: first.id, ore: k[0].ore), at: 0)
+            k.append(Point(id: last.end, ore: k[k.count - 1].ore))
+        }
+        knots = k
+    }
+    func ore(at t: Date) -> Double {
+        guard let i = knots.firstIndex(where: { $0.id >= t }), i > 0 else { return (knots.first.map { t <= $0.id } ?? true ? knots.first : knots.last)?.ore ?? 0 }
+        let a = knots[i - 1], b = knots[i], u = t.timeIntervalSince(a.id) / max(1, b.id.timeIntervalSince(a.id))
+        return a.ore + (b.ore - a.ore) * u * u * (3 - 2 * u)
+    }
+    var points: [Point] {
+        guard let a = knots.first?.id, let b = knots.last?.id else { return [] }
+        return stride(from: 0, through: b.timeIntervalSince(a), by: 600).map { let t = a.addingTimeInterval($0); return Point(id: t, ore: ore(at: t)) }
+    }
+}
+
+/// "Billigt", "Medelpris" eller "Dyrt". Rutan är alltid lika bred och texterna tonas över i varandra.
+struct LevelBadge: View {
+    let level: PriceLevel
+    var body: some View {
+        ZStack {
+            ForEach(PriceLevel.allCases, id: \.self) { l in
+                HStack(spacing: 6) {
+                    Circle().fill(l.color).frame(width: 9, height: 9)
+                    Text(l.name).font(.subheadline.weight(.semibold))
+                }
+                .fixedSize().opacity(l == level ? 1 : 0)
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 6).background(level.color.opacity(0.18), in: .capsule)
+        .animation(.easeInOut(duration: 0.25), value: level)
+        .accessibilityElement(children: .ignore).accessibilityLabel(level.name)
+    }
+}
+
+/// Dra med fingret för att läsa av varje kvart: priset visas i rubriken ovanför.
 struct PriceChart: View {
     let slots: [Slot]
     let now: Date
-    var marked: ClosedRange<Date>?
+    /// Den allra billigaste laddningen, och hela tiden som är nästan lika billig i en ljusare ton.
+    var best: ClosedRange<Date>?
+    var span: ClosedRange<Date>?
+    /// Visar dygnets billiga timmar i stället för en laddning.
+    var levels = false
     @Binding var selected: Date?
 
-    /// Kvartarna slås ihop till hela timmar, så att grafen blir lugn och går att läsa på en telefon.
-    private struct Hour: Identifiable { let id: Date; let end: Date; let ore: Double }
-    private var hours: [Hour] {
-        Dictionary(grouping: slots) { $0.start.floored(to: 3600) }.map { k, v in
-            Hour(id: k, end: v.map(\.end).max()!, ore: v.map(\.ore).reduce(0, +) / Double(v.count))
-        }.sorted { $0.id < $1.id }
-    }
-
     var body: some View {
-        let rows = hours, pick = selected.flatMap { d in rows.first { $0.id <= d && d < $0.end } }
+        let rows = HourPrice.all(slots), pick = selected.flatMap { d in slots.first { $0.start <= d && d < $0.end } }
+        let current = slots.first { $0.start <= now && now < $0.end }
+        let curve = PriceCurve(rows, current: current), points = curve.points
+        let scale = self.scale(points.map(\.ore)), start = rows.first?.id ?? now, end = rows.last?.end ?? now.addingTimeInterval(3600)
+        let cheap = levels ? Self.cheapTimes(rows) : []
+        let longest = cheap.max { $0.upperBound.timeIntervalSince($0.lowerBound) < $1.upperBound.timeIntervalSince($1.lowerBound) }
+        let stops = self.stops(levels ? cheap : (span ?? best).map { [$0] } ?? [], start, end)
         Chart {
-            ForEach(rows) { h in
-                RectangleMark(xStart: .value("Från", h.id.addingTimeInterval(240)), xEnd: .value("Till", h.end.addingTimeInterval(-240)),
-                              yStart: .value("Noll", 0), yEnd: .value("Pris", h.ore))
-                    .clipShape(.rect(cornerRadius: 3))
-                    .foregroundStyle(color(h, pick: pick))
-                    .accessibilityLabel("Kl. \(Day.clock(h.id))")
-                    .accessibilityValue(Fmt.ore(h.ore))
+            ForEach(cheap, id: \.lowerBound) { r in
+                band(r, scale, 0.18).annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                    if r == longest { label("Billigt", r.lowerBound, r.upperBound) }
+                }
             }
-            if let last = rows.last, let first = rows.first, now >= first.id, now < last.end {
-                RuleMark(x: .value("Nu", now)).lineStyle(StrokeStyle(lineWidth: 1.5)).foregroundStyle(.primary.opacity(0.5))
-            }
-            if let pick {
-                RuleMark(x: .value("Vald", pick.id.addingTimeInterval(1800))).lineStyle(StrokeStyle(lineWidth: 1)).foregroundStyle(.secondary)
-                    .annotation(position: .top, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
-                        Text("\(Day.clock(pick.id))–\(Day.clock(pick.end))  \(Fmt.ore(pick.ore))")
-                            .font(.caption.weight(.semibold)).monospacedDigit()
-                            .padding(.horizontal, 10).padding(.vertical, 6)
-                            .background(Color(.tertiarySystemBackground), in: .capsule)
-                            .shadow(color: .black.opacity(0.12), radius: 6, y: 2)
+            if let span { band(span, scale, 0.12) }
+            if let best {
+                band(best, scale, 0.18)
+                    .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                        label(span == nil ? "Ladda" : "Billigast", best.lowerBound, Fmt.end(best.upperBound, from: best.lowerBound))
                     }
             }
+            ForEach(points) { p in
+                LineMark(x: .value("Tid", p.id), y: .value("Pris", p.ore))
+                    .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
+                    .foregroundStyle(LinearGradient(stops: stops, startPoint: .leading, endPoint: .trailing))
+                    .alignsMarkStylesWithPlotArea()
+            }
+            if let midnight = rows.dropFirst().first(where: { Day.hour($0.id) == 0 }) {
+                RuleMark(x: .value("Midnatt", midnight.id)).lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3])).foregroundStyle(.tertiary)
+            }
+            if let current {
+                // Det som redan har varit tonas ned.
+                RectangleMark(xStart: .value("Från", start), xEnd: .value("Nu", current.middle), yStart: .value("Lägst", scale.lowerBound), yEnd: .value("Högst", scale.upperBound))
+                    .foregroundStyle(Color(.secondarySystemGroupedBackground).opacity(0.6))
+                RuleMark(x: .value("Nu", current.middle)).lineStyle(StrokeStyle(lineWidth: 1)).foregroundStyle(.secondary)
+                dot(current.middle, current.ore)
+            }
+            if let pick {
+                RuleMark(x: .value("Vald", pick.middle)).lineStyle(StrokeStyle(lineWidth: 2)).foregroundStyle(.primary)
+                dot(pick.middle, curve.ore(at: pick.middle))
+            }
         }
-        .chartYScale(domain: scale(rows.map(\.ore)))
-        .chartXScale(domain: (rows.first?.id ?? now)...(rows.last?.end ?? now.addingTimeInterval(3600)))
+        .chartYScale(domain: scale)
+        .chartXScale(domain: start...end)
         .chartXAxis {
             AxisMarks(values: ticks(rows.map(\.id))) { v in
-                AxisValueLabel(anchor: .top) { if let d = v.as(Date.self) { Text(String(format: "%02d", Day.hour(d))) } }
+                AxisValueLabel(anchor: .top, collisionResolution: .disabled) {
+                    if let d = v.as(Date.self) { Text(Day.hour(d) == 0 ? "Imorgon" : String(format: "%02d", Day.hour(d))).fixedSize() }
+                }
             }
         }
         .chartYAxis {
@@ -91,8 +179,42 @@ struct PriceChart: View {
             }
         }
         .chartXSelection(value: $selected)
-        .sensoryFeedback(.selection, trigger: pick?.id)
+        .padding(.top, best == nil && !levels ? 0 : 18)
+        .sensoryFeedback(.selection, trigger: pick?.start)
         .accessibilityLabel("Elpris i öre per kilowattimme")
+        .accessibilityChildren {
+            HStack { ForEach(rows) { h in Rectangle().accessibilityLabel("Kl. \(Day.clock(h.id))").accessibilityValue(Fmt.ore(h.ore)) } }
+        }
+    }
+
+    /// Dygnets billiga timmar i en följd, så som märket Billigt räknar dem.
+    static func cheapTimes(_ rows: [HourPrice]) -> [ClosedRange<Date>] {
+        rows.filter { PriceLevel($0.ore, in: rows) == .low }.reduce(into: []) { out, h in
+            if let last = out.last, last.upperBound == h.id { out[out.count - 1] = last.lowerBound...h.end } else { out.append(h.id...h.end) }
+        }
+    }
+    private func label(_ word: String, _ from: Date, _ to: Date) -> some View {
+        Text("\(word) \(Day.clock(from))–\(Day.clock(to))").font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Color.cheapText).fixedSize()
+    }
+    private func band(_ r: ClosedRange<Date>, _ y: ClosedRange<Double>, _ strength: Double) -> some ChartContent {
+        RectangleMark(xStart: .value("Från", r.lowerBound), xEnd: .value("Till", r.upperBound), yStart: .value("Lägst", y.lowerBound), yEnd: .value("Högst", y.upperBound))
+            .foregroundStyle(Color.cheap.opacity(strength))
+    }
+    private func dot(_ t: Date, _ ore: Double) -> some ChartContent {
+        PointMark(x: .value("Tid", t), y: .value("Pris", ore)).symbol {
+            Circle().fill(Color.brand).frame(width: 11, height: 11).overlay { Circle().stroke(Color(.secondarySystemGroupedBackground), lineWidth: 2) }
+        }
+    }
+    /// Linjen är grön under den billiga tiden och grå annars.
+    private func stops(_ green: [ClosedRange<Date>], _ start: Date, _ end: Date) -> [Gradient.Stop] {
+        func at(_ t: Date) -> Double { min(1, max(0, t.timeIntervalSince(start) / max(1, end.timeIntervalSince(start)))) }
+        let grey = Color(.systemGray)
+        var out: [Gradient.Stop] = [.init(color: grey, location: 0)]
+        for r in green {
+            let a = at(r.lowerBound), b = at(r.upperBound)
+            out += [.init(color: grey, location: a), .init(color: .cheap, location: a), .init(color: .cheap, location: b), .init(color: grey, location: b)]
+        }
+        return out + [.init(color: grey, location: 1)]
     }
 
     /// Skalan följer priserna tätt: utan det här får små minuspriser lika mycket plats som höga priser.
@@ -100,79 +222,153 @@ struct PriceChart: View {
         let low = min(0, v.min() ?? 0), high = max(low < 0 ? 0 : 10, v.max() ?? 10), air = (high - low) * 0.06
         return (low < 0 ? low - air : 0)...(high + air)
     }
+    /// Var tredje timme, eller var sjätte när morgondagen är med. Första midnatten behövs inte.
     private func ticks(_ starts: [Date]) -> [Date] {
-        let step = starts.count > 26 ? 12 : 6
-        return starts.filter { Day.hour($0) % step == 0 }
-    }
-    private func color(_ h: Hour, pick: Hour?) -> Color {
-        let on = marked.map { h.id < $0.upperBound && h.end > $0.lowerBound } ?? false
-        let base = on ? Color.cheap : Color(.systemGray3)
-        return h.end <= now ? base.opacity(0.4) : pick != nil && pick?.id != h.id ? base.opacity(0.55) : base
+        let step = starts.count > 26 ? 6 : 3
+        return starts.dropFirst().filter { Day.hour($0) % step == 0 }
     }
 }
 
-/// Batteriet: grått finns redan i bilen, svart är det som laddas. Dra i kanterna, i steg om 5 %.
+/// Grafen på fliken Ladda. Har eget minne för fingret, så att resten av sidan inte räknas om när man drar.
+struct ChartCard: View {
+    let slots: [Slot]
+    let now: Date
+    let best, span: ClosedRange<Date>?
+    let note: String
+    @State private var selected: Date?
+
+    var body: some View {
+        let pick = selected.flatMap { d in slots.first { $0.start <= d && d < $0.end } }
+        Card {
+            if let slot = pick ?? slots.first(where: { $0.start <= now && now < $0.end }) {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(pick == nil ? "Elpris just nu" : slot.title(now: now)).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Text(Fmt.num(slot.ore, 0)).font(.system(size: 34, weight: .bold, design: .rounded)).monospacedDigit()
+                        Text("öre/kWh").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            PriceChart(slots: slots, now: now, best: best, span: span, selected: $selected).frame(height: 170)
+            Text(note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+extension Slot {
+    var middle: Date { start.addingTimeInterval(end.timeIntervalSince(start) / 2) }
+    /// "Kl. 14:45–15:00" eller "Imorgon kl. 14:45–15:00".
+    func title(now: Date) -> String { (Day.same(start, now) ? "Kl. " : "Imorgon kl. ") + Day.clock(start) + "–" + Day.clock(end) }
+}
+
+/// Batteriet med hur mycket och hur länge bilen laddar. Resten av sidan räknas om först när man släpper.
+struct BatteryCard: View {
+    let kwh: Double
+    /// Timmar för varje procent av batteriet.
+    let hours: Double
+    @Binding var from: Double
+    @Binding var to: Double
+    @State private var live: ClosedRange<Double>?
+
+    var body: some View {
+        let part = live.map { $0.upperBound - $0.lowerBound } ?? to - from
+        Card {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Batteri").font(.headline)
+                Spacer(minLength: 8)
+                (Text("\(Fmt.num(kwh * part / 100, 0)) kWh").fontWeight(.semibold) + Text(" · ca ").foregroundStyle(.secondary) + Text(Fmt.duration(hours * part)).fontWeight(.semibold))
+                    .font(.system(.body, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+            }
+            BatteryRange(from: $from, to: $to, live: $live)
+        }
+    }
+}
+
+/// Batteriet: grått finns redan i bilen, grönt är det som laddas. Kanterna följer fingret och stannar på hela 10 %.
 struct BatteryRange: View {
     @Binding var from: Double
     @Binding var to: Double
-    @State private var active: Bool? // true = den nedre kanten
+    /// Nivåerna medan man drar, avrundade till hela 10 %.
+    @Binding var live: ClosedRange<Double>?
+    @State private var low: Bool? // true = den nedre kanten
+    @State private var raw = 0.0
+    @GestureState private var touching = false
 
     var body: some View {
         HStack(spacing: 3) {
             GeometryReader { geo in bar(geo.size) }
             UnevenRoundedRectangle(bottomTrailingRadius: 4, topTrailingRadius: 4).fill(Color(.systemGray4)).frame(width: 5, height: 22)
         }
-        .frame(height: 64)
-        .sensoryFeedback(.selection, trigger: from)
-        .sensoryFeedback(.selection, trigger: to)
+        .frame(height: 68)
+        .sensoryFeedback(.selection, trigger: live)
+        // Körs också när rullningen tar över draget, så att det man har valt aldrig försvinner.
+        .onChange(of: touching) { if !touching { finish() } }
+    }
+
+    private func finish() {
+        withAnimation(.snappy(duration: 0.2)) {
+            if let live {
+                if live.lowerBound != from { from = live.lowerBound }
+                if live.upperBound != to { to = live.upperBound }
+            }
+            live = nil; low = nil
+        }
     }
 
     private func bar(_ size: CGSize) -> some View {
-        let w = size.width, has = w * from / 100, new = w * (to - from) / 100, rest = w - has - new
-        let low = "\(Int(from)) %", high = "\(Int(to)) %", both = "\(Int(from)) till \(Int(to)) %"
+        let w = size.width, a = low == true ? raw : from, b = low == false ? raw : to
+        let has = w * a / 100, new = max(0, w * (b - a) / 100), rest = max(0, w - has - new)
+        let v0 = Int(live?.lowerBound ?? from), v1 = Int(live?.upperBound ?? to)
+        let first = "\(v0) %", last = "\(v1) %", both = "\(v0) till \(v1) %"
         // Siffrorna står där de får plats, så att de aldrig krockar.
-        let inGrey = has >= 56, inBlack = new >= (inGrey ? 72 : 130), after = rest >= 62
+        let inGrey = has >= 62, inGreen = new >= (inGrey ? 88 : 156), after = rest >= 70
         return ZStack(alignment: .leading) {
             Color(.tertiarySystemFill)
             Color(.systemGray3).frame(width: has)
             UnevenRoundedRectangle(bottomTrailingRadius: min(14, new / 2), topTrailingRadius: min(14, new / 2), style: .continuous)
-                .fill(Color.brand).frame(width: new).offset(x: has)
+                .fill(Color.cheap).frame(width: new).offset(x: has)
             HStack(spacing: 0) {
-                number(inGrey ? (inBlack || after ? low : both) : "", .primary).padding(.leading, 12).frame(width: has, alignment: .leading)
+                number(inGrey ? (inGreen || after ? first : both) : "", .primary).padding(.leading, 12).frame(width: has, alignment: .leading)
                 HStack(spacing: 8) {
                     grip
                     if new >= 28 {
-                        if !inGrey && inBlack { number(low, Color(.systemBackground)) }
+                        if !inGrey && inGreen { number(first, .black) }
                         Spacer(minLength: 0)
-                        if inBlack { number(high, Color(.systemBackground)) }
+                        if inGreen { number(last, .black) }
                         grip
                     }
                 }
                 .padding(.horizontal, new >= 28 ? 7 : 0).frame(width: new)
-                number(inBlack ? "" : inGrey ? (after ? high : "") : both, .primary).padding(.leading, 10).frame(width: rest, alignment: .leading)
+                number(inGreen ? "" : inGrey ? (after ? last : "") : both, .primary).padding(.leading, 10).frame(width: rest, alignment: .leading)
             }
         }
         .frame(width: w, height: size.height)
         .clipShape(.rect(cornerRadius: 18, style: .continuous))
         .contentShape(.rect)
-        .gesture(DragGesture(minimumDistance: 4).onChanged { g in
-            let at = { (px: CGFloat) in Double(px / w) * 100 }
-            if active == nil { active = abs(at(g.startLocation.x) - from) < abs(at(g.startLocation.x) - to) }
-            let v = (at(g.location.x) / 5).rounded() * 5
-            if active == true { from = min(to - 5, max(0, v)) } else { to = max(from + 5, min(100, v)) }
-        }.onEnded { _ in active = nil })
+        .gesture(DragGesture(minimumDistance: 4).updating($touching) { _, on, _ in on = true }.onChanged { g in
+            let start = Double(g.startLocation.x / w) * 100
+            let edge = low ?? (abs(start - from) < abs(start - to))
+            // Kanten flyttas lika långt som fingret, utan att hoppa till det.
+            let v = (edge ? from : to) + Double(g.translation.width / w) * 100
+            raw = edge ? min(max(0, to - 10), max(0, v)) : max(min(100, from + 10), min(100, v))
+            low = edge
+            let step = (raw / 10).rounded() * 10
+            let new = edge ? min(max(0, to - 10), step)...to : from...max(min(100, from + 10), step)
+            if new != live { live = new }
+        })
         .accessibilityRepresentation {
             VStack {
-                Slider(value: Binding { from } set: { from = min(to - 5, max(0, $0)) }, in: 0...100, step: 5) { Text("Laddnivå nu") }
-                Slider(value: Binding { to } set: { to = max(from + 5, min(100, $0)) }, in: 0...100, step: 5) { Text("Ladda till") }
+                Slider(value: Binding { from } set: { from = min(max(0, to - 10), max(0, $0)) }, in: 0...100, step: 10) { Text("Laddnivå nu") }
+                Slider(value: Binding { to } set: { to = max(min(100, from + 10), min(100, $0)) }, in: 0...100, step: 10) { Text("Ladda till") }
             }
         }
     }
 
     private func number(_ text: String, _ color: Color) -> some View {
-        Text(text).font(.system(size: 17, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(color).fixedSize()
+        Text(text).font(.system(size: 20, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(color).fixedSize()
     }
-    private var grip: some View { Capsule().fill(Color(.systemBackground).opacity(0.75)).frame(width: 4, height: 24) }
+    private var grip: some View { Capsule().fill(.black.opacity(0.35)).frame(width: 4, height: 26) }
 }
 
 struct LoadFailed: View {

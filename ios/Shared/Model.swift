@@ -22,6 +22,14 @@ struct Car: Codable, Identifiable, Hashable {
     let popular: Bool?
     let prel: Bool?
     let drift: String?
+    /// Fler ord som sökningen hittar bilen på.
+    let sok: String?
+    /// Snabbladdning var tillval, och villkoret för laddtiden.
+    let dcVal: Bool?
+    let dcNot: String?
+    var dcNote: String {
+        (dcNot.map { " Snabbladdningstiden: \($0)" } ?? "") + (dcVal == true ? " Snabbladdning kräver CCS-uttag, som var tillval." : "")
+    }
 
     /// Modellen utan märket, för listor där märket står som rubrik.
     var model: String { name.hasPrefix(brand + " ") ? String(name.dropFirst(brand.count + 1)) : name }
@@ -50,7 +58,7 @@ struct Car: Codable, Identifiable, Hashable {
     /// "Annan bil": bara batteriets storlek är känd. Förbrukningen är samma antagande som på sajten.
     static func custom(kwh: Double) -> Car {
         Car(id: customID, brand: "", name: "Annan bil", extra: "", fran: nil, till: nil, kwh: kwh, mil: 1.8, ac: nil, acAlt: nil, fas: nil, enfas: nil,
-            dc: nil, vp: nil, popular: nil, prel: nil, drift: nil)
+            dc: nil, vp: nil, popular: nil, prel: nil, drift: nil, sok: nil, dcVal: nil, dcNot: nil)
     }
     var isCustom: Bool { id == Self.customID }
 
@@ -64,7 +72,7 @@ struct Car: Codable, Identifiable, Hashable {
         }
         let hits = cars.filter { car in
             let alias = ["Volkswagen": ["vw", "folkvagn"], "Mercedes-Benz": ["mb", "merca"]][car.brand] ?? []
-            let tokens = Self.words(car.name + " " + car.extra + " " + (car.drift ?? "")) + alias
+            let tokens = Self.words(car.name + " " + car.extra + " " + (car.drift ?? "") + " " + (car.sok ?? "")) + alias
             let short = Self.words(car.model).joined()
             // Ord får också träffa modellen ihopskriven: "vw id4" hittar ID.4.
             return starts(car) || words.allSatisfy { w in tokens.contains { $0.hasPrefix(w) } || short.hasPrefix(w) }
@@ -147,14 +155,21 @@ struct Settings: Codable, Equatable {
 
     var area: Area?
     var car: String?
+    /// Sparade bilar i den ordning de lades till. car är den som är vald.
+    var garage: [String] = []
     var box: Double = 11
     /// Nätavgift, energiskatt och påslag i öre/kWh.
     var fees: Double = 80
+    /// En del av elen blir värme i laddaren och når aldrig batteriet.
+    var losses = true
     var winter: Winter = .off
     /// När temperaturen i winter hämtades.
     var tempTime: Date?
     /// Körsträckan per månad i mil. 125 är sajtens förval.
     var mil: Double = 125
+    /// Visar kostnaden per månad. Av: effektavgiften räknas på förvalet 125 mil.
+    var monthly = true
+    var monthMil: Double { monthly ? mil : 125 }
     var from: Double = 20
     var to: Double = 80
     var contract: Contract = .hour
@@ -173,7 +188,28 @@ struct Settings: Codable, Equatable {
     var fuse: Double?
 
     var kw: Double { ownPower ? min(400, max(0.5, ownKw)) : box }
-    var chosenCar: Car? { car == Car.customID ? .custom(kwh: min(250, max(5, battery))) : Car.find(car) }
+    static let maxCars = 3
+    /// En ensam bil behöver inte ligga i garage.
+    var myCars: [String] { car.map { garage.contains($0) ? garage : [$0] } ?? [] }
+    func find(_ id: String?) -> Car? { id == Car.customID ? .custom(kwh: min(250, max(5, battery))) : Car.find(id) }
+    /// Byter till en sparad bil, eller ersätter den valda med en ny.
+    mutating func choose(_ id: String) {
+        garage = myCars
+        if !garage.contains(id) {
+            if let i = garage.firstIndex(where: { $0 == car }) { garage[i] = id } else { garage = [id] }
+        }
+        car = id
+    }
+    mutating func add(_ id: String) {
+        garage = myCars
+        if !garage.contains(id), garage.count < Self.maxCars { garage.append(id) }
+        if garage.contains(id) { car = id }
+    }
+    mutating func removeCar() {
+        garage = myCars.filter { $0 != car }
+        car = garage.first
+    }
+    var chosenCar: Car? { find(car) }
 
     static var store: UserDefaults { UserDefaults(suiteName: group) ?? .standard }
     static func load() -> Settings {
@@ -191,7 +227,7 @@ extension Settings {
         func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) { if let v = try? c.decode(T.self, forKey: key) { value = v } }
         area = try? c.decode(Area.self, forKey: .area)
         car = try? c.decode(String.self, forKey: .car)
-        read(.box, &box); read(.fees, &fees); read(.winter, &winter); read(.mil, &mil); read(.from, &from); read(.to, &to)
+        read(.box, &box); read(.garage, &garage); read(.fees, &fees); read(.losses, &losses); read(.winter, &winter); read(.mil, &mil); read(.monthly, &monthly); read(.from, &from); read(.to, &to)
         read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.powerFee, &powerFee)
         fixedPrice = try? c.decode(Double.self, forKey: .fixedPrice)
         tempTime = try? c.decode(Date.self, forKey: .tempTime)

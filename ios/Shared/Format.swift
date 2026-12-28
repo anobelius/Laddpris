@@ -65,13 +65,18 @@ enum Fmt {
         let start = exact.floored(to: 60), e = end(last, from: start)
         return (Day.same(e.addingTimeInterval(-0.001), start) ? "" : Day.word(e, now: now) + " ") + "kl. " + Day.clock(e)
     }
-    /// "i kväll kl. 21:30 – imorgon kl. 08:15", eller "fram till kl. 08:15" när tiden redan pågår.
+    /// "i kväll kl. 21:30 – imorgon kl. 08:15", eller "om du börjar senast kl. 02:15" när tiden redan pågår.
     static func span(_ s: Span, now: Date) -> String {
         let e = until(s.end, from: s.start, now: now)
-        if s.start <= now.addingTimeInterval(1) { return "fram till " + e }
+        if s.start <= now.addingTimeInterval(1) { return "om du börjar senast " + until(s.latest, from: now, now: now) }
         return Day.word(s.start, now: now) + " kl. " + Day.clock(s.start) + (e.hasPrefix("kl. ") ? "–" + e.dropFirst(4) : "\u{a0}– " + e)
     }
     static func run(_ r: Run, now: Date) -> String {
-        r.start <= now.addingTimeInterval(1) ? "nu" : Day.word(r.start, now: now) + " kl. " + Day.clock(r.start) + "–" + Day.clock(end(r.end, from: r.start))
+        r.start <= now.addingTimeInterval(1) ? "nu" : Day.word(r.start, now: now) + " kl. " + Day.clock(r.start) + "–" + last(r, now: now)
+    }
+    /// "05:12", eller "imorgon 12:42" när passet är så långt att dagen annars kan missförstås. Som passText i app.js.
+    static func last(_ r: Run, now: Date) -> String {
+        let e = end(r.end, from: r.start)
+        return (e.timeIntervalSince(r.start) >= 43200 && !Day.same(e.addingTimeInterval(-0.001), r.start) ? Day.word(e, now: now) + " " : "") + Day.clock(e)
     }
 }

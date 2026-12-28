@@ -32,7 +32,8 @@ struct CarList: View {
         let hits = query.isEmpty ? [] : Car.search(query, in: Car.all)
         List {
             if query.isEmpty {
-                if let car = model.car { Section("Din bil") { row(car, full: true) } }
+                let mine = model.settings.myCars.compactMap { model.settings.find($0) }
+                if !mine.isEmpty { Section(mine.count > 1 ? "Dina bilar" : "Din bil") { ForEach(mine) { row($0, full: true) } } }
                 Section { other } footer: { Text("Om din bil saknas, eller om du vill ange batteriets storlek själv.") }
                 Section("Populära") { ForEach(Car.all.filter { $0.popular == true }) { row($0, full: true) } }
                 ForEach(Self.brands, id: \.0) { brand, cars in
@@ -95,7 +96,7 @@ struct CarView: View {
 
     var body: some View {
         let s = model.settings, mine = s.car == car.id, use = car.mil * s.winter.use(car)
-        let home = Charge(car: car, box: s.kw, own: s.ownPower, fees: s.fees, winter: s.winter, from: 20, to: 80)
+        let home = Charge(car: car, box: s.kw, own: s.ownPower, fees: s.fees, losses: s.losses, winter: s.winter, from: 20, to: 80)
         List {
             Section {
                 VStack(alignment: .leading, spacing: 4) {
@@ -117,16 +118,19 @@ struct CarView: View {
                 LabeledContent("Hemma, 20–80 %", value: "ca " + Fmt.duration(home.hours))
                 if let dc = car.dc { LabeledContent("Snabbladdning, 10–80 %", value: "ca \(dc) min") }
             } header: { Text("Laddtid") } footer: {
-                Text((car.isCustom ? "Förbrukningen är en uppskattning. " : "") + "Hemma räknas med din laddbox. Bilen laddar med \(Fmt.num(home.power)) kW." + (car.prel == true ? " Bilens uppgifter är preliminära." : ""))
+                Text((car.isCustom ? "Förbrukningen är en uppskattning. " : "") + "Hemma räknas med din laddbox. Bilen laddar med \(Fmt.num(home.power)) kW." + car.dcNote + (car.prel == true ? " Bilens uppgifter är preliminära." : ""))
             }
             Section {
                 Button {
-                    model.settings.car = car.id
+                    model.settings.choose(car.id)
                     model.tab = .charge
                 } label: {
-                    Text(mine ? "Det här är din bil" : "Välj den här bilen").font(.headline).frame(maxWidth: .infinity)
+                    Text(mine ? "Det här är din valda bil" : s.myCars.contains(car.id) ? "Byt till den här bilen" : "Välj den här bilen").font(.headline).frame(maxWidth: .infinity)
                 }
                 .disabled(mine)
+                if !s.myCars.isEmpty, s.myCars.count < Settings.maxCars, !s.myCars.contains(car.id) {
+                    Button { model.settings.add(car.id); model.tab = .charge } label: { Text("Lägg till som en bil till").frame(maxWidth: .infinity) }
+                }
             }
         }
         .navigationBarTitleDisplayMode(.inline)

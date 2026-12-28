@@ -44,7 +44,7 @@
     return {
       car: c, i: i,
       brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
-      modelWords: words(c.model).concat(modelAlias(c)),
+      modelWords: words(c.model).concat(modelAlias(c), words(c.sok || "")),
       all: norm(c.brand + c.model),
       model: norm(c.model), namn: namn(c), years: years(c)
     };

@@ -77,7 +77,8 @@ function describe(el) {
   if (maxKw >= 50) dc = true;
   if (maxKw && !socketKw) sockets.push("upp till " + kwText(maxKw));
 
-  const operator = (t.operator || t.network || t.brand || "").trim();
+  // Kända felstavningar i källan rättas här, så att operatören går att hitta i sin app.
+  const operator = (t.operator || t.network || t.brand || "").trim().replace(/^Allgo$/i, "Allego");
   // Utan namn och operatör: adressen eller orten säger mer än bara "Laddstation".
   const street = t["addr:street"] ? (t["addr:street"] + (t["addr:housenumber"] ? " " + t["addr:housenumber"] : "")) : "";
   const place = street || t["addr:place"] || t["addr:city"] || "";

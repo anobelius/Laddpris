@@ -39,6 +39,9 @@ final class AppModel {
     let map = MapModel()
     /// De senaste 30 dygnens priser, för kostnaden per månad med kvartspris.
     var month30: [[Double]] = []
+    /// Priserna i alla elområden och gårdagens snittpris, för fliken Elpris.
+    var others: [Area: Prices] = [:]
+    private var yesterday: [String: Double] = [:]
     @ObservationIgnored private var widgets: Task<Void, Never>?
 
     enum Tab: String { case charge = "ladda", price = "elpris", map = "karta", cars = "bilar", settings = "installningar" }
@@ -49,7 +52,8 @@ final class AppModel {
         // Skärmbilderna i GitHub Actions startas med t.ex. -flik elpris -bil volvo-ex30-extended-range.
         let args = UserDefaults.standard
         if let t = args.string(forKey: "flik").flatMap(Tab.init) { tab = t }
-        if let c = args.string(forKey: "bil") { s.car = c; s.area = .SE3 }
+        if let c = args.string(forKey: "bil") { s.car = c; s.garage = []; s.area = .SE3 }
+        if let c = args.string(forKey: "bil2") { s.add(c) }
         if let n = args.string(forKey: "natbolag") { s.powerFee = true; s.network = n }
         if let a = args.string(forKey: "avtal").flatMap(Contract.init) { s.contract = a; s.fixedPrice = 90 }
         if args.bool(forKey: "temp") { s.winter = Winter(temperature: 0) }
@@ -71,6 +75,22 @@ final class AppModel {
             s.winter = Winter(temperature: t)
             s.tempTime = .now
             self.settings = s
+        }
+    }
+
+    func price(_ a: Area, at now: Date) -> Double? { (a == settings.area ? prices : others[a])?.slot(at: now)?.ore }
+    func yesterdayMean(_ now: Date) -> Double? { settings.area.flatMap { yesterday[$0.rawValue + Day.iso(Day.adding(-1, to: now))] } }
+
+    /// Hämtas bara när fliken Elpris visas.
+    func loadPriceTab(now: Date = .now) async {
+        if let area = settings.area {
+            let day = Day.adding(-1, to: now), key = area.rawValue + Day.iso(day)
+            if yesterday[key] == nil, let slots = try? await PriceService.day(area, day), !slots.isEmpty {
+                yesterday[key] = slots.map(\.ore).reduce(0, +) / Double(slots.count)
+            }
+        }
+        for a in Area.allCases where a != settings.area {
+            if let p = await PriceService.any(a, now: now), p != others[a] { others[a] = p }
         }
     }
 
@@ -128,7 +148,7 @@ struct RootView: View {
 private struct BatteryGallery: View {
     private let cases: [(Double, Double)] = [(0, 100), (1, 6), (5, 20), (10, 80), (15, 45), (20, 25), (40, 60), (50, 90), (70, 100), (80, 85), (95, 100)]
     var body: some View {
-        VStack(spacing: 3) { ForEach(cases, id: \.0) { a, b in BatteryRange(from: .constant(a), to: .constant(b)) } }
+        VStack(spacing: 3) { ForEach(cases, id: \.0) { a, b in BatteryRange(from: .constant(a), to: .constant(b), live: .constant(nil)) } }
             .padding(.horizontal, 32).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(.secondarySystemGroupedBackground))
     }
 }
