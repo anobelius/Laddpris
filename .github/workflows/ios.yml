@@ -3,7 +3,7 @@ name: iPhone-app
 # Bygger appen i ios/, jämför uträkningarna med sajtens och tar skärmbilder i simulatorn.
 on:
   push:
-    paths: ["ios/**", "cars.js", "app.js", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "cars.js", "app.js", "data/elomraden.json", ".github/workflows/ios.yml"]
   workflow_dispatch:
 
 permissions:
@@ -43,7 +43,7 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance $mode
-            for tab in ladda valkomst valkomst-vald ladda-manad batterier widgetar ladda-paminnelse ladda-effekt ladda-fast ladda-bilar ladda-pagar ladda-klar ladda-o elpris elpris-ner karta karta-nara bilar bilar-en installningar installningar-temp; do
+            for tab in ladda valkomst valkomst-vald ladda-manad batterier widgetar ladda-paminnelse ladda-effekt ladda-fast ladda-bilar ladda-pagar ladda-klar ladda-o elpris elpris-ner karta karta-nara bilar bilar-en installningar installningar-omrade installningar-temp; do
               mer=""
               case $tab in
                 karta-nara) mer="-ort 59.3326/18.0649" ;;
@@ -57,6 +57,7 @@ jobs:
                 ladda-paminnelse) mer="-paminnelse 1" ;;
                 ladda-fast) mer="-avtal fixed" ;;
                 bilar-en) mer="-visa byd-seal-82-kwh" ;;
+                installningar-omrade) mer="-omrade 1 -ort 65.58/22.15" ;;
                 installningar-temp) mer="-temp 1 -ner 1 -ort 65.58/22.15" ;;
                 installningar) mer="-natbolag goteborg" ;;
               esac

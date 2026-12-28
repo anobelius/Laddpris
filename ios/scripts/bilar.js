@@ -107,5 +107,13 @@ F.manad(manad);
 // Kostnaden per månad: snittet av de billigaste kvartarna varje dygn.
 const dagar = serier.map((d) => d.slots.slice(0, 96)), smart = [[2, 2.3], [7, 11], [31.5, 3.7], [60, 2.3]].map(([kwh, power]) =>
   ({ kwh, power, pris: F.contractStats(dagar.map((d) => d.map((x) => ({ start: x.start, end: x.start + 9e5, spot: x.spot }))), kwh, power).smart }));
-fs.writeFileSync(I + "Tests/facit.json", JSON.stringify({ smart, manad, extra, serier: serier.map((d) => ({ today: d.today, start: d.slots.map((x) => x.start), spot: d.slots.map((x) => x.spot) })), cases }) + "\n");
+// Elområdet på orter i hela landet, vid gränserna och utanför Sverige.
+const ringar = JSON.parse(fs.readFileSync(path.join(__dirname, "../../data/elomraden.json"), "utf8")), kx = {};
+vm.runInNewContext(fn("areaAt") + "\nout.areaAt = areaAt;", { out: kx, Math });
+const platser = [];
+for (let lat = 54.5; lat < 70; lat += .7) for (let lon = 10.3; lon < 25; lon += 1.3) {
+  const n = kx.areaAt(lon, lat, ringar);
+  platser.push({ lat, lon, omr: n[0].area, km: n[0].km, nara: n[1].km });
+}
+fs.writeFileSync(I + "Tests/facit.json", JSON.stringify({ platser, smart, manad, extra, serier: serier.map((d) => ({ today: d.today, start: d.slots.map((x) => x.start), spot: d.slots.map((x) => x.spot) })), cases }) + "\n");
 console.log(CARS.length + " bilar, " + cases.length + " uträkningar, " + extra.length + " med avtal och effektavgift, " + cases.filter((c) => c.span).length + " med billig tid, " + cases.filter((c) => !c.best).length + " som inte hinner klart");

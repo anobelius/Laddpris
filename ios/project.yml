@@ -14,7 +14,7 @@ targets:
   Elladda:
     type: application
     platform: iOS
-    sources: [App, Shared, { path: ../data/laddstationer.json, buildPhase: resources }]
+    sources: [App, Shared, { path: ../data/laddstationer.json, buildPhase: resources }, { path: ../data/elomraden.json, buildPhase: resources }]
     dependencies: [{ target: ElladdaWidget }]
     settings:
       base:
@@ -31,7 +31,7 @@ targets:
         UILaunchScreen: {}
         NSSupportsLiveActivities: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSLocationWhenInUseUsageDescription: Din plats används för att visa laddstationer nära dig och för att hämta temperaturen från SMHI. Den skickas inte till Elladda.
+        NSLocationWhenInUseUsageDescription: Din plats används för att visa laddstationer nära dig, hitta ditt elområde och hämta temperaturen från SMHI. Den skickas inte till Elladda.
         ITSAppUsesNonExemptEncryption: false
         LSApplicationCategoryType: public.app-category.utilities
     entitlements:

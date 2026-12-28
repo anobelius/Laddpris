@@ -18,8 +18,9 @@ final class FacitTests: XCTestCase {
             let best: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
         }
         struct Smart: Decodable { let kwh, power, pris: Double }
+        struct Plats: Decodable { let lat, lon: Double; let omr: Area; let km, nara: Double }
         struct Kort: Decodable { let start, end: Double }
-        let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]; let smart: [Smart]
+        let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]; let smart: [Smart]; let platser: [Plats]
     }
 
     /// Elavtal, effektavgift, egen laddeffekt och annan bil.
@@ -247,6 +248,19 @@ final class FacitTests: XCTestCase {
         XCTAssertTrue(s.monthly)
         XCTAssertEqual(s.contract, .hour)
         XCTAssertEqual(s.ownPower, false)
+    }
+
+    /// Elområdet där man är ska bli samma som på sajten.
+    func testElomrade() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "facit", withExtension: "json"))
+        let facit = try JSONDecoder().decode(Facit.self, from: Data(contentsOf: url)), map = try XCTUnwrap(AreaMap.shared)
+        XCTAssertGreaterThan(facit.platser.count, 200)
+        for p in facit.platser {
+            let n = map.nearest(latitude: p.lat, longitude: p.lon)
+            XCTAssertEqual(n[0].km, p.km, accuracy: 1e-6, "\(p.lat) \(p.lon)")
+            XCTAssertEqual(n[1].km, p.nara, accuracy: 1e-6, "\(p.lat) \(p.lon)")
+            if p.km != p.nara { XCTAssertEqual(n[0].area, p.omr, "\(p.lat) \(p.lon)") }
+        }
     }
 
     /// Laddeffekten kan inte vara högre än huvudsäkringen klarar.
