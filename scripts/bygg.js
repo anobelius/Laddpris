@@ -831,6 +831,7 @@ function calculator(area) {
         <p class="hint">Vad laddningen hade kostat per månad med olika elavtal, räknat på elpriserna de senaste 30 dagarna och <button type="button" class="link-btn" data-goto="cmp-mil">körsträckan du angett</button>. Månadspriset är uppskattat och kan skilja sig från det på din faktura.</p>
         <ul class="cmp-rows" id="compare-rows"></ul>
         <p class="summary" id="compare-summary"></p>
+        <p class="hint utan-effekt" hidden>Effektavgiften och fasta månadsavgifter ingår inte i beloppen här.</p>
         <details class="calc-info"><summary>Så räknar vi</summary><p class="hint" id="compare-note"></p></details>
         <p class="hint" id="compare-tip" hidden>Har ditt nätbolag effektavgift eller tidstariff kan det löna sig att ladda på natten även med ditt avtal. <a href="effektavgift.html">Läs om effektavgift</a> · <a href="elavtal-elbil.html">Vilket elavtal passar elbilen?</a></p>
       </article>
@@ -858,6 +859,7 @@ function calculator(area) {
         </form>
         <ul class="cmp-rows" id="permil-rows"></ul>
         <p class="summary" id="permil-summary"></p>
+        <p class="hint utan-effekt" hidden>Effektavgiften ingår inte i milkostnaden.</p>
         <p class="go"><a href="elbil-eller-bensinbil.html">Se hela jämförelsen per månad och år →</a></p>
         <details class="calc-info"><summary>Så räknar vi</summary><p class="hint">Elpriset räknas med nätavgift, skatt och påslag från dina inställningar ovan. Ändra bensin- och dieselpriset till dagens pris vid din mack.</p><p class="hint" id="permil-note"></p></details>
       </article>
