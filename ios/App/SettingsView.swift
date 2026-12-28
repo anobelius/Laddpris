@@ -140,9 +140,11 @@ private struct NumberRow: View {
             // Hela raden går att trycka på, inte bara siffran.
             .contentShape(.rect).onTapGesture { editing.wrappedValue = title }
             if let slider {
-                Slider(value: Binding { min(slider.upperBound, max(slider.lowerBound, drag ?? value ?? slider.lowerBound)) } set: { v in
+                Slider(value: Binding { min(slider.upperBound, max(slider.lowerBound, drag ?? value ?? slider.lowerBound)) } set: { raw in
+                    // Avrundas här: med step ritar iOS en prick för varje steg.
+                    let v = (raw / step).rounded() * step
                     if sliding { drag = v; text = Fmt.num(v, 0) } else { value = v }
-                }, in: slider, step: step) { Text(title) } onEditingChanged: { on in
+                }, in: slider) { Text(title) } onEditingChanged: { on in
                     sliding = on
                     if on { editing.wrappedValue = nil } else if let v = drag { value = v; drag = nil; show() }
                 }

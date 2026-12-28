@@ -31,6 +31,9 @@ struct PriceView: View {
                 }
                 .padding(.horizontal, 16).padding(.bottom, 24)
             }
+            #if DEBUG
+            .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "ner") ? .bottom : .top)
+            #endif
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Elpris")
             .refreshable { await model.refresh(); await model.loadPriceTab() }

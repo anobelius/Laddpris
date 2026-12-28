@@ -107,27 +107,29 @@ struct PriceChart: View {
         let current = slots.first { $0.start <= now && now < $0.end }
         let curve = PriceCurve(rows, current: current), points = curve.points
         let scale = self.scale(points.map(\.ore)), start = rows.first?.id ?? now, end = rows.last?.end ?? now.addingTimeInterval(3600)
-        let stops = self.stops(rows, start, end)
+        // Billigt och dyrt färgas efter höjden, den billiga laddtiden efter klockan.
+        let stops = levels ? heights(rows, scale) : self.stops(start, end)
+        let from = levels ? UnitPoint.bottom : .leading, to = levels ? UnitPoint.top : .trailing
         Chart {
             if let span { band(span, scale, 0.12) }
             if let best {
                 band(best, scale, 0.18)
                     .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
-                        Text((span == nil ? "Ladda " : "Billigast ") + Day.clock(best.lowerBound) + "–" + Day.clock(best.upperBound))
+                        Text((span == nil ? "Ladda " : "Billigast ") + Day.clock(best.lowerBound) + "–" + Day.clock(Fmt.end(best.upperBound, from: best.lowerBound)))
                             .font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(Color.cheapText).fixedSize()
                     }
             }
             if levels {
                 ForEach(points) { p in
                     AreaMark(x: .value("Tid", p.id), yStart: .value("Noll", 0), yEnd: .value("Pris", p.ore))
-                        .foregroundStyle(LinearGradient(stops: stops.map { .init(color: $0.color.opacity(0.22), location: $0.location) }, startPoint: .leading, endPoint: .trailing))
+                        .foregroundStyle(LinearGradient(stops: stops.map { .init(color: $0.color.opacity(0.25), location: $0.location) }, startPoint: from, endPoint: to))
                         .alignsMarkStylesWithPlotArea()
                 }
             }
             ForEach(points) { p in
                 LineMark(x: .value("Tid", p.id), y: .value("Pris", p.ore))
                     .lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-                    .foregroundStyle(LinearGradient(stops: stops, startPoint: .leading, endPoint: .trailing))
+                    .foregroundStyle(LinearGradient(stops: stops, startPoint: from, endPoint: to))
                     .alignsMarkStylesWithPlotArea()
             }
             if let midnight = rows.dropFirst().first(where: { Day.hour($0.id) == 0 }) {
@@ -178,15 +180,16 @@ struct PriceChart: View {
             Circle().fill(Color.brand).frame(width: 11, height: 11).overlay { Circle().stroke(Color(.secondarySystemGroupedBackground), lineWidth: 2) }
         }
     }
-    /// Linjens färg längs dygnet: mjuka övergångar mellan nivåerna, skarpa kanter runt den billiga tiden.
-    private func stops(_ rows: [HourPrice], _ start: Date, _ end: Date) -> [Gradient.Stop] {
+    /// Grönt längst ner, gult i mitten och orange högst upp.
+    private func heights(_ rows: [HourPrice], _ scale: ClosedRange<Double>) -> [Gradient.Stop] {
+        let low = rows.map(\.ore).min() ?? 0, range = (rows.map(\.ore).max() ?? 0) - low
+        guard range >= 0.5 else { return [.init(color: .cheap, location: 0), .init(color: .cheap, location: 1)] }
+        func at(_ part: Double) -> Double { min(1, max(0, (low + range * part - scale.lowerBound) / (scale.upperBound - scale.lowerBound))) }
+        return [.init(color: .cheap, location: at(0.25)), .init(color: Color(.systemYellow), location: at(0.5)), .init(color: Color(.systemOrange), location: at(0.75))]
+    }
+    /// Linjen är grön under den billiga tiden och grå annars.
+    private func stops(_ start: Date, _ end: Date) -> [Gradient.Stop] {
         func at(_ t: Date) -> Double { min(1, max(0, t.timeIntervalSince(start) / max(1, end.timeIntervalSince(start)))) }
-        if levels {
-            return rows.map { h in
-                let day = rows.filter { Day.same($0.id, h.id) }
-                return .init(color: PriceLevel(h.ore, in: day).color, location: at(h.id.addingTimeInterval(1800)))
-            }
-        }
         let grey = Color(.systemGray)
         guard let green = span ?? best else { return [.init(color: grey, location: 0), .init(color: grey, location: 1)] }
         let a = at(green.lowerBound), b = at(green.upperBound)
