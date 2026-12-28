@@ -39,6 +39,7 @@ struct ChargeView: View {
                     }
                     .navigationTitle(kind == .add ? "Lägg till en bil" : "Välj bil").navigationBarTitleDisplayMode(.inline)
                     .toolbar {
+                        if kind == .change { ToolbarItem(placement: .principal) { CarHeading().font(.headline) } }
                         ToolbarItem(placement: .cancellationAction) { Button("Stäng") { sheet = nil } }
                         if kind == .change, model.settings.myCars.count > 1 {
                             ToolbarItem(placement: .destructiveAction) { Button("Ta bort bilen", role: .destructive) { sheet = nil; model.settings.removeCar() } }

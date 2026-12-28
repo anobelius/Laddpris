@@ -76,8 +76,9 @@ struct WelcomeView: View {
     private var cars: some View {
         NavigationStack {
             CarList(chosen: car) { car = $0 }
-                .navigationTitle("Vilken bil har du?")
+                .navigationTitle("Vilken bil har du?").navigationBarTitleDisplayMode(.inline)
                 .toolbar {
+                    ToolbarItem(placement: .principal) { CarHeading().font(.headline) }
                     ToolbarItem(placement: .cancellationAction) { Button("Tillbaka") { step = 1 } }
                     ToolbarItem(placement: .confirmationAction) { Button("Hoppa över") { car = nil; finish() } }
                 }
