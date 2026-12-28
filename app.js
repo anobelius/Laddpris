@@ -711,7 +711,7 @@
         fees: isFinite(raw) ? Math.max(0, raw) : FEES_GUESS,
         contract: o.contract === "fixed" || o.contract === "month" ? o.contract : "hour",
         contractFixed: isFinite(n(o.contractFixedRaw)) ? Math.max(0, n(o.contractFixedRaw)) : null,
-        effekt: o.effekt === true, effektBolag: o.effektBolag, effektEgen: isFinite(n(o.effektEgenRaw)) ? Math.max(0, n(o.effektEgenRaw)) : null, effektSakring: o.effektSakring,
+        effekt: o.effekt === true, effektBolag: o.effektBolag, effektEgen: isFinite(n(o.effektEgenRaw)) ? Math.max(0, n(o.effektEgenRaw)) : null, effektSakring: o.effektSakring, effektHus: o.effektHus,
         milPerMonth: o.milPerMonth == null ? 125 : +o.milPerMonth || 0
       };
       return sattEffekt(s, car, box, own, o.powerDc === true);
@@ -719,7 +719,7 @@
     function say(id, t) { $(id).textContent = t; $(id).hidden = !t; }
     function basis(s) {
       var box = $("cp-basis"), b = document.createElement("button");
-      var key = [s.area, s.contract, s.power, s.fees, s.winter && s.winterLevel, s.effekt && s.effektBolag, s.effekt && s.effektSakring].join("|");
+      var key = [s.area, s.contract, s.power, s.fees, s.winter && s.winterLevel, s.effekt && s.effektBolag, s.effekt && s.effektSakring, s.effekt && s.effektHus].join("|");
       if (box.getAttribute("data-key") === key) return;
       box.setAttribute("data-key", key);
       b.type = "button"; b.className = "link-btn"; b.textContent = "Byt elområde";
@@ -901,7 +901,8 @@
   function antalPass(s) { return s.pass < .95 ? "mindre än en laddning i månaden" : "ca " + num(s.pass, s.pass < 9.5 ? 1 : 0) + (Math.round(s.pass * 10) === 10 ? " laddning" : " laddningar") + " i månaden"; }
   // Så många kW klarar huvudsäkringen, trefas med jämn belastning. Tomt val: inget tak.
   function sakringKw(a) { return a > 0 ? a * .69 : Infinity; }
-  function husLast(h) { return h >= 22 || h < 6 ? HUS_NATT : HUS_TOPP; }
+  // topp: husets högsta effekt utan elbilen. På natten räknas 1 kW, eller mindre om toppen är lägre än så.
+  function husLast(h, topp) { return h >= 22 || h < 6 ? Math.min(HUS_NATT, topp) : topp; }
   // Snittet av månadens n högsta dygnstoppar. dygn: hur mycket ett laddpass höjer toppen varje dygn det ligger på.
   // Över midnatt ger ett pass två toppar. pass: laddningar i månaden; mellan två heltal räknas ett snitt av dem.
   function snittOkning(dygn, pass, n) {
@@ -923,7 +924,7 @@
         if (!q) return null;
         var d = q.delar[nr], tider = q.helaDygnet ? [] : d.slice(2), bas = 0;
         var med = function (h) { return !tider.length || tider.some(function (t) { return t[0] < t[1] ? h >= t[0] && h < t[1] : h >= t[0] || h < t[1]; }); };
-        for (var h = 0; h < 24; h++) if (med(h)) bas = Math.max(bas, husLast(h));
+        for (var h = 0; h < 24; h++) if (med(h)) bas = Math.max(bas, husLast(h, p.hus));
         return { pris: d[q.vinter ? 0 : 1], med: med, bas: bas, vardag: q.vardag && tider.length };
       });
       timmar.forEach(function (x, i) {
@@ -943,7 +944,7 @@
         kwh += Math.max(0, Math.min(k + 1, t0 + l.hours) - Math.max(k, t0)) * l.power;
         t0 += l.hours;
       });
-      timmar.push({ dag: Math.floor((start + k) / 24), h: h, last: husLast(h) + kwh });
+      timmar.push({ dag: Math.floor((start + k) / 24), h: h, last: husLast(h, p.hus) + kwh });
     }
     return toppOkning(p, timmar, pass);
   }
@@ -959,7 +960,7 @@
       return d.slice(0, 2).concat(d.slice(2).map(function (t) { return [t[0] + 1, t[1] + 1]; }));
     });
     return { delar: delar, manad: today.slice(0, 7), nasta: !utanNasta && imorgon.slice(0, 7) !== today.slice(0, 7) ? effektPris(s, imorgon, true) : null,
-      sammaDygn: !!(bolag && bolag.sammaDygn), lagenhet: !!(bolag && bolag.lagenhet), alternativ: !!(bolag && bolag.alternativ), egen: egen, vinter: vinter, tak: sakringKw(s.effektSakring), n: bolag ? bolag.n || 0 : 0,
+      sammaDygn: !!(bolag && bolag.sammaDygn), lagenhet: !!(bolag && bolag.lagenhet), alternativ: !!(bolag && bolag.alternativ), hus: s.effektHus > 0 ? s.effektHus : HUS_TOPP, egen: egen, vinter: vinter, tak: sakringKw(s.effektSakring), n: bolag ? bolag.n || 0 : 0,
       helaDygnet: !!(bolag && bolag.sommarHelaDygnet && !vinter), vardag: !!(bolag && bolag.vardag), skar: !!(bolag && bolag.skar), lank: bolag ? bolag.lank : "",
       namn: bolag ? bolag.namn : "", text: egen ? num(s.effektEgen) + " kr/kW, hela dygnet" : (nytt || bolag).text + " (" + (nytt ? "2027" : "2026") + ", inkl. moms)" };
   }
@@ -976,12 +977,12 @@
   }
   var timInfo = {}; // klockslag och ledig dag per timme, så att de bara räknas ut en gång
   // Varje timme i ett laddpass: dygnet, husets och bilens last och om det är en ledig dag.
-  function passTimmar(start, end, power, skar) {
+  function passTimmar(start, end, power, skar, hus) {
     var ut = [], t, key, i;
     for (t = Math.floor(start / 3.6e6) * 3.6e6; t < end - 1000; t += 3.6e6) {
       key = t + (skar ? "s" : "");
       i = timInfo[key] || (timInfo[key] = { h: stockholmHour(new Date(t)), dag: stockholmDate(new Date(t)), ledig: ledigDag(stockholmDate(new Date(t)), skar) });
-      ut.push({ t: t, h: i.h, dag: i.dag, ledig: i.ledig, last: husLast(i.h) + (Math.min(end, t + 3.6e6) - Math.max(start, t)) / 3.6e6 * power });
+      ut.push({ t: t, h: i.h, dag: i.dag, ledig: i.ledig, last: husLast(i.h, hus) + (Math.min(end, t + 3.6e6) - Math.max(start, t)) / 3.6e6 * power });
     }
     return ut;
   }
@@ -989,9 +990,9 @@
   function passOkning(p, delar, pass) {
     var timmar = [];
     delar.forEach(function (d) {
-      passTimmar(d[0], d[1], d[2], p.skar).forEach(function (x) {
+      passTimmar(d[0], d[1], d[2], p.skar, p.hus).forEach(function (x) {
         var sist = timmar[timmar.length - 1];
-        if (sist && sist.t === x.t) sist.last += x.last - husLast(x.h); else timmar.push(x); // två bilar samma timme
+        if (sist && sist.t === x.t) sist.last += x.last - husLast(x.h, p.hus); else timmar.push(x); // två bilar samma timme
       });
     });
     return toppOkning(p, timmar, pass);
@@ -1011,7 +1012,7 @@
   function renderEffektNote(s) {
     $("effekt-field").hidden = !s.effekt;
     $("effekt-egen-field").hidden = s.effektBolag !== "annat";
-    $("effekt-sakring-field").hidden = !EFFEKT[s.effektBolag] && s.effektBolag !== "annat"; // spelar bara roll när det finns en avgift
+    $("effekt-hus-field").hidden = $("effekt-sakring-field").hidden = !EFFEKT[s.effektBolag] && s.effektBolag !== "annat"; // spelar bara roll när det finns en avgift
     sortEffekt(s.area);
     var hint = $("effekt-hint"), fel = felOmrade(s);
     if (!hint.hasAttribute("data-text")) hint.setAttribute("data-text", hint.textContent);
@@ -1113,7 +1114,7 @@
       $("effekt-byt").setAttribute("data-kw", "");
     }
     var topp = 0, over;
-    if (lagst.run) passTimmar(lagst.run.start.getTime(), lagst.run.end.getTime(), lagst.power).forEach(function (x) { topp = Math.max(topp, x.last); });
+    if (lagst.run) passTimmar(lagst.run.start.getTime(), lagst.run.end.getTime(), lagst.power, p.skar, p.hus).forEach(function (x) { topp = Math.max(topp, x.last); });
     over = topp > p.tak + .05;
     // En enda laddning kan ge ett annat svar än en vana: då räknas färre av månadens toppar.
     var gang = par && s.pass > 1.05 && par[1].run ? par.map(function (f) { return f.kostnad + passOkning(p, [[f.run.start.getTime(), f.run.end.getTime(), f.power]], 1); }) : null;
@@ -1131,9 +1132,9 @@
         p.n ? "Snittet av månadens " + (p.n === 5 ? "fem" : "tre") + " högsta timmar räknas" + (p.sammaDygn ? ". Prislistan säger inte att de måste vara från olika dygn, så flera timmar från samma laddning räknas. " : ", " + (s.andel < 1 ? "och med din körsträcka blir det " + antalPass(s) + ". Därför räknas bara en del av höjningen. Laddar du oftare men kortare kan avgiften bli högre. " :
           "så beloppet gäller om du laddar så minst " + (p.n === 5 ? "fem" : "tre") + " dagar i månaden. ") + (s.andel < 1 ? "Ett laddpass över midnatt kan höja toppen två dygn, och då räknas båda. " : "")) : "") +
       "Vi räknar bara det som laddningen lägger till, jämfört med samma hus utan laddning. " +
-      "Huset antas dra som mest " + HUS_TOPP + "\u00a0kW och på natten kl.\u00a022–06 " + HUS_NATT + "\u00a0kW. " +
+      (s.effektHus > 0 ? "Huset räknas med den högsta effekt du angett, " : "Huset antas dra som mest ") + num(p.hus) + "\u00a0kW, och på natten kl.\u00a022–06 " + num(husLast(0, p.hus)) + "\u00a0kW. " +
       (p.tak < Infinity ? "Huvudsäkringen på " + s.effektSakring + "\u00a0A klarar ca " + num(p.tak) + "\u00a0kW med jämn belastning, så toppen räknas aldrig högre än så. " : "") +
-      (par ? "En lägre laddeffekt föreslås bara när bilen hinner bli klar till kl.\u00a07. " : "") +
+      (par ? "En lägre laddeffekt föreslås bara när bilen hinner bli klar till kl.\u00a0" + (ready ? s.ready : "7") + ". " : "") +
       (p.vardag ? "Helger, röda dagar, " + (p.skar ? "skärtorsdagen, " : "") + "julafton och nyårsafton " + (p.delar.some(function (d) { return d.length < 3; }) ? "gäller bara priset för hela dygnet. " : "räknas inte. ") : "") + (p.lagenhet ? "Här betalar även lägenheter effektavgift." : "Bor du i lägenhet betalar du oftast ingen effektavgift.");
   }
 
@@ -1481,6 +1482,7 @@
       effektEgen: numOrNull("effekt-egen"),
       effektEgenRaw: $("effekt-egen").value,
       effektSakring: Number($("effekt-sakring").value) || null, // A, null = vet inte
+      effektHus: Math.min(50, numOrNull("effekt-hus") || 0) || null, // kW, null = 5 kW
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
       kwhPerMil: carObj ? carObj.mil : DEFAULT_KWH_PER_MIL,
       petrol: numOrNull("pm-petrol"),
@@ -1575,6 +1577,7 @@
     if (s.effektBolag === "annat" || EFFEKT[s.effektBolag] || EFFEKT_INGEN[s.effektBolag]) $("effekt-bolag").value = s.effektBolag;
     if (s.effektEgenRaw) $("effekt-egen").value = s.effektEgenRaw;
     if (SAKRINGAR.indexOf(s.effektSakring) >= 0) $("effekt-sakring").value = s.effektSakring;
+    if (s.effektHus > 0) $("effekt-hus").value = s.effektHus;
     var ct = form.querySelector('input[name="contract"][value="' + s.contract + '"]');
     if (ct) ct.checked = true;
     if (s.contractFixedRaw) $("contract-fixed").value = s.contractFixedRaw;
@@ -2702,13 +2705,13 @@
   // Valen som påverkar resultatet ligger efter # i länken: de skickas aldrig till servern och hamnar inte i statistiken.
   var SHARE_KEYS = { omr: "area", bil: "car", ar: "carYear", kwh: "customBattery", fran: "from", till: "to", kw: "powerSel", egen: "powerCustom", dc: "powerDc",
     avtal: "contract", fast: "contractFixedRaw", avg: "feesRaw", forl: "losses", vinter: "winter", niva: "winterLevel", klar: "ready",
-    nat: "effektBolag", kwpris: "effektEgenRaw", sakr: "effektSakring", mil: "milPerMonth" };
+    nat: "effektBolag", kwpris: "effektEgenRaw", sakr: "effektSakring", hus: "effektHus", mil: "milPerMonth" };
   function shareLink(s, car) {
     if (!car && s.car !== "custom") return "https://www.elladda.nu/";
     var skip = { ar: !s.carYear, kwh: s.car !== "custom", egen: s.powerSel !== "custom", dc: s.powerSel !== "custom", fast: s.contract !== "fixed", niva: !s.winter, klar: !s.ready };
     // Effektavgiften, huvudsäkringen och körsträckan (som avgiften delas på) följer med när de påverkar resultatet.
     var egen = s.effektBolag === "annat", med = s.effekt && (EFFEKT[s.effektBolag] || egen);
-    skip.nat = !med; skip.kwpris = !med || !egen || s.effektEgen == null; skip.sakr = !med || !s.effektSakring; skip.mil = !med;
+    skip.nat = !med; skip.kwpris = !med || !egen || s.effektEgen == null; skip.sakr = !med || !s.effektSakring; skip.hus = !med || !s.effektHus; skip.mil = !med;
     return "https://www.elladda.nu/#dela&" + Object.keys(SHARE_KEYS).filter(function (k) { return !skip[k]; }).map(function (k) {
       var v = s[SHARE_KEYS[k]];
       return k + "=" + encodeURIComponent(typeof v === "boolean" ? Number(v) : v);
@@ -2756,6 +2759,7 @@
       $("effekt-bolag").value = s.effektBolag;
       $("effekt-egen").value = tal(s.effektEgenRaw, 0, 1000) || "";
       $("effekt-sakring").value = SAKRINGAR.indexOf(Number(s.effektSakring)) >= 0 ? s.effektSakring : "";
+      $("effekt-hus").value = tal(s.effektHus, 0.5, 50) || "";
       set("cmp-mil", tal(s.milPerMonth, 0, 2000));
     }
   }
