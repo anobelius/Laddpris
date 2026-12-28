@@ -979,10 +979,10 @@ written.push(page({
         <div class="app-text">
           <p class="app-snart">Snart i App Store</p>
           <h2 id="appen">Elladda blir en app</h2>
-          <p>Se direkt i din iPhone när det är billigast att ladda, vad det kostar och var närmaste laddstation finns. Lägg den billigaste tiden som widget på hemskärmen.</p>
+          <p>Se direkt i din iPhone när det är billigast att ladda, vad det kostar och var närmaste laddstation finns. Få en påminnelse när det är dags, följ laddningen på låsskärmen och lägg den billigaste tiden som widget på hemskärmen.</p>
           <p class="hint">Gratis och utan konto.</p>
         </div>
-        ${["ljus", "mork"].map((l) => `<img class="app-bild app-${l}" src="bilder/app-${l}.webp" width="1120" height="1240" loading="lazy" decoding="async" alt="Elladdas app på två iPhone: billigaste laddtiden och kartan över laddstationer.">`).join("\n        ")}
+        ${["ljus", "mork"].map((l) => `<img class="app-bild app-${l}" src="${ver(`bilder/app-${l}.webp`)}" width="1120" height="1240" loading="lazy" decoding="async" alt="Elladdas app på två iPhone: billigaste laddtiden och kartan över laddstationer.">`).join("\n        ")}
       </div>
     </section>
 

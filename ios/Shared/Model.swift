@@ -42,9 +42,9 @@ struct Car: Codable, Identifiable, Hashable {
         return till == fran ? "\(fran)" : "\(fran)–\(till)"
     }
 
-    /// Det som skiljer versionen från andra med samma namn.
+    /// Årtalen, och på en egen rad det som skiljer versionen från andra med samma namn.
     func detail(now: Date = Date()) -> String {
-        [drift ?? "", extra, years(now: now)].filter { !$0.isEmpty }.joined(separator: " · ")
+        [[extra, years(now: now)].filter { !$0.isEmpty }.joined(separator: " · "), drift ?? ""].filter { !$0.isEmpty }.joined(separator: "\n")
     }
 
     static let all: [Car] = {
