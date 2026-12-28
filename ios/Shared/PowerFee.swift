@@ -155,6 +155,20 @@ struct MonthFile: Codable, Equatable {
 extension Settings {
     /// Huvudsäkringen räknas bara när dess val syns: med effektavgiften på och ett nätbolag som tar den.
     var activeFuse: Double? { powerFee && (network == Network.other || Network.find(network)?.delar.isEmpty == false) ? fuse : nil }
+    /// 7,4 och 22 kW behöver 32 A. De går inte att välja när huvudsäkringen är mindre.
+    var allowedBoxes: [Double] { (activeFuse ?? 63) < 32 ? Self.boxes.filter { $0 != 7.4 && $0 != 22 } : Self.boxes }
+    /// Högsta egna laddeffekten som säkringen klarar, på de faser bilen använder. Samma regel som hogstEgen i app.js.
+    var maxOwnKw: Double {
+        guard let fuse = activeFuse else { return 400 }
+        let car = chosenCar
+        let single = car?.acAlt.map { $0 <= 7.4 && abs(ownKw - $0) < 0.05 } ?? false
+        return (fuse * Double(single ? 1 : car?.fas ?? 3) * 2.3).rounded() / 10
+    }
+    /// Sänker laddeffekten till det som huvudsäkringen klarar.
+    mutating func holdPower() {
+        if !allowedBoxes.contains(box) { box = box == 22 ? 11 : 3.7 }
+        if ownPower { ownKw = min(ownKw, maxOwnKw) }
+    }
 
     /// Nätbolaget och elområdet hör inte ihop: troligen har fel nätbolag blivit valt.
     var wrongNetwork: String? {

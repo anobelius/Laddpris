@@ -26,18 +26,20 @@ struct SettingsView: View {
                         if v > 0 { s.box = v }
                         model.settings = s
                     })) {
-                        ForEach(Settings.boxes, id: \.self) { Text($0 == 2.3 ? "Vanligt uttag, 2,3 kW" : "\(Fmt.num($0)) kW").tag($0) }
+                        ForEach(model.settings.allowedBoxes, id: \.self) { Text($0 == 2.3 ? "Vanligt uttag, 2,3 kW" : "\(Fmt.num($0)) kW").tag($0) }
                         Text("Egen effekt").tag(-1.0)
                     }
                     if model.settings.ownPower {
-                        NumberRow(title: "Laddeffekt", unit: "kW", hint: "6,9", limit: 0.5...400,
+                        NumberRow(title: "Laddeffekt", unit: "kW", hint: "6,9", limit: 0.5...model.settings.maxOwnKw,
                                   value: Binding(get: { model.settings.ownKw }, set: { if let v = $0 { model.settings.ownKw = v } }), editing: $editing)
                     }
                     NumberRow(title: "Avgifter", unit: "öre/kWh", hint: "80", limit: 0...1000, slider: 0...200, step: 5,
                               value: Binding(get: { model.settings.fees }, set: { if let v = $0 { model.settings.fees = v } }), editing: $editing)
                     Toggle("Räkna med laddförluster", isOn: $model.settings.losses).tint(.green)
                 } header: { Text("Laddning hemma") } footer: {
-                    Text((model.settings.ownPower ? "Trefas: 6 A ger 4,1 kW, 8 A 5,5 kW, 10 A 6,9 kW, 13 A 9 kW och 16 A 11 kW. " : "")
+                    Text((!model.settings.ownPower ? "" : model.settings.chosenCar?.fas == nil ? "Trefas: 6 A ger 4,1 kW, 8 A 5,5 kW, 10 A 6,9 kW, 13 A 9 kW och 16 A 11 kW. "
+                            : "En fas: 10 A ger 2,3 kW, 13 A 3 kW, 16 A 3,7 kW" + ((model.settings.activeFuse ?? 63) < 32 ? ". " : ", 20 A 4,6 kW, 25 A 5,8 kW och 32 A 7,4 kW. "))
+                         + (model.settings.activeFuse.map { "Med din huvudsäkring på \(Int($0)) A går det att välja högst \(model.settings.ownPower ? Fmt.num(model.settings.maxOwnKw) + " kW" : $0 < 32 ? "en laddbox på 16 A, så 7,4 och 22 kW går inte att välja" : "en laddbox på 32 A"). " } ?? "")
                          + "Avgifter är nätavgift, energiskatt och elbolagets påslag, med moms. 80 öre är ett ungefärligt snitt. Laddförluster är ca 10 procent av elen, upp till 18 procent i kyla.")
                 }
                 Section {

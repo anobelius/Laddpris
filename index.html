@@ -193,7 +193,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=1387a209">
+  <link rel="stylesheet" href="style.css?v=e7510d14">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -414,6 +414,7 @@
             <label><input type="radio" name="power-pick" value="22"><span>22 kW<small>3-fas 32 A</small></span></label>
             <label><input type="radio" name="power-pick" value="custom"><span>Egen<small>Valfri kW</small></span></label>
           </div>
+          <small class="hint" id="power-sakring" hidden></small>
           <p class="power-cap" id="power-cap" role="status" hidden></p>
           <select id="power" name="power" hidden aria-hidden="true" tabindex="-1">
             <option value="2.3">2,3 kW</option>
@@ -426,7 +427,7 @@
           <div class="custom-power" id="custom-power-field" hidden>
             <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
             <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
-            <small class="hint">Trefas: 6 A ger 4,1 kW, 8 A 5,5 kW, 10 A 6,9 kW, 13 A 9 kW och 16 A 11 kW.</small>
+            <small class="hint" id="power-steg">Trefas: 6&nbsp;A ger 4,1&nbsp;kW, 8&nbsp;A 5,5&nbsp;kW, 10&nbsp;A 6,9&nbsp;kW, 13&nbsp;A 9&nbsp;kW och 16&nbsp;A 11&nbsp;kW.</small>
             <label class="toggle check"><span>Laddboxen ger likström (DC)</span><input type="checkbox" role="switch" id="power-dc" name="power-dc"></label>
             <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger, upp till vad bilen klarar i snitt.</small>
           </div>
@@ -682,7 +683,7 @@
   <script src="cars.js?v=b881a510"></script>
   <script src="bilsok.js?v=96bc402a"></script>
   <script src="prisgraf.js?v=096ed5e3"></script>
-  <script src="app.js?v=0e7c5d74"></script>
+  <script src="app.js?v=b4ace7cd"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=b0265426"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladda.nu/#webbplats","name":"Elladda.nu","alternateName":["Elladda","elladda.nu","Elladd"],"url":"https://www.elladda.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladda.nu/#org"}},{"@type":"Organization","@id":"https://www.elladda.nu/#org","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vilken tid på dygnet är det billigast att ladda?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladda.nu även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning."}}]}]}</script>

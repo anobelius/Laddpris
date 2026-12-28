@@ -677,6 +677,7 @@ function calculator(area) {
             <label><input type="radio" name="power-pick" value="22"><span>22 kW<small>3-fas 32 A</small></span></label>
             <label><input type="radio" name="power-pick" value="custom"><span>Egen<small>Valfri kW</small></span></label>
           </div>
+          <small class="hint" id="power-sakring" hidden></small>
           <p class="power-cap" id="power-cap" role="status" hidden></p>
           <select id="power" name="power" hidden aria-hidden="true" tabindex="-1">
             <option value="2.3">2,3 kW</option>
@@ -689,7 +690,7 @@ function calculator(area) {
           <div class="custom-power" id="custom-power-field" hidden>
             <label class="label" for="power-custom">Egen laddeffekt (kW)</label>
             <input id="power-custom" name="power-custom" type="number" min="0.5" max="400" step="0.1" value="11" inputmode="decimal">
-            <small class="hint">Trefas: 6 A ger 4,1 kW, 8 A 5,5 kW, 10 A 6,9 kW, 13 A 9 kW och 16 A 11 kW.</small>
+            <small class="hint" id="power-steg">Trefas: 6&nbsp;A ger 4,1&nbsp;kW, 8&nbsp;A 5,5&nbsp;kW, 10&nbsp;A 6,9&nbsp;kW, 13&nbsp;A 9&nbsp;kW och 16&nbsp;A 11&nbsp;kW.</small>
             <label class="toggle check"><span>Laddboxen ger likström (DC)</span><input type="checkbox" role="switch" id="power-dc" name="power-dc"></label>
             <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger, upp till vad bilen klarar i snitt.</small>
           </div>

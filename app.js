@@ -987,7 +987,13 @@
     if (!hint.hasAttribute("data-text")) hint.setAttribute("data-text", hint.textContent);
     hint.textContent = fel || hint.getAttribute("data-text");
   }
-  var EFFEKTER = [11, 7.4, 5.5, 3.7]; // kW som jämförs när en lägre laddeffekt kan sänka avgiften
+  // Steg i ampere som laddboxar och bilar brukar kunna ställas in på, samma som under "Egen". kW som jämförs när
+  // en lägre laddeffekt kan sänka avgiften: på en trefasbox trefas, på en enfasbox eller i en enfasbil en fas.
+  var TREFAS = [[6, 4.1], [8, 5.5], [10, 6.9], [13, 9], [16, 11]], ENFAS = [[10, 2.3], [13, 3], [16, 3.7], [20, 4.6], [25, 5.8], [32, 7.4]];
+  function effektSteg(s, car) {
+    if (car && car.fas) return ENFAS.filter(function (x) { return x[0] >= 16; });
+    return faser(s.powerRaw, car, s.powerSel === "custom") === 1 ? [[16, 3.7]] : TREFAS;
+  }
   function renderEffekt(s, data, slots, now, energy, best, ready, unsure) {
     var today = data.today, p = effektPris(s, today), ingen = EFFEKT_INGEN[s.effektBolag];
     $("effekt-card").hidden = !s.effekt;
@@ -1023,10 +1029,10 @@
     };
     var manad = function (f) { return f.avgift + s.pass * f.kostnad; };
     var vald = forslag(s.power), lagst = vald;
-    if (!c2 && !s.dcActive && !sen) EFFEKTER.forEach(function (box) {
-      var egen = box !== 7.4 && box !== 3.7, bil = carPower(box, car, egen), power = sakradEffekt(s, bil, box, car, egen);
+    if (!c2 && !s.dcActive && !sen) effektSteg(s, car).slice().reverse().forEach(function (steg) {
+      var box = steg[1], egen = box !== 7.4 && box !== 3.7 && box !== 11, bil = carPower(box, car, egen), power = sakradEffekt(s, bil, box, car, egen);
       var f = power < s.power - .05 && Math.abs(bil - box) < .05 && power > box - .5 ? forslag(power) : null;
-      if (f) f.box = box;
+      if (f) { f.box = box; f.ampere = steg[0]; }
       // En lägre effekt föreslås bara när den spelar roll, och den högsta som räcker.
       if (f && !!f.run === !!vald.run && manad(f) < manad(lagst) - 10) lagst = f;
     });
@@ -1061,7 +1067,7 @@
     var topp = 0, over;
     if (lagst.run) passTimmar(lagst.run.start.getTime(), lagst.run.end.getTime(), lagst.power).forEach(function (x) { topp = Math.max(topp, x.last); });
     over = topp > p.tak + .05;
-    $("effekt-info").textContent = (byt ? "Sänk effekten i laddboxens eller bilens app, om det går. " : "") +
+    $("effekt-info").textContent = (byt ? "Sänk till " + lagst.ampere + "\u00a0A i laddboxens eller bilens app, om det går. " : "") +
       (topp && !c2 ? (over ? "Huset och bilen drar då högst ca " : "Snittet under en timme, som nätbolaget mäter, blir då högst ca ") + num(Math.min(topp, p.tak)) + "\u00a0kW" + (over ? " tillsammans" : " för huset och bilen") +
         (over ? ", så mycket som säkringen klarar. Laddboxen behöver då lastbalansering, och laddningen kan ta längre tid. " : ". ") : "") +
       "Avgiften tillkommer utöver laddkostnaden" + (c2 ? ", när båda bilarna laddas efter varandra" : "") + ". Pris: " + p.text + ".";
@@ -1338,7 +1344,7 @@
   // Så många faser laddningen använder. "Egen effekt" är trefas, utom de effekter som en 1-fasbox ger.
   function faser(box, car, own) {
     if (own && car && car.acAlt && Math.abs(box - car.acAlt) < 0.05) return car.acAlt > 7.4 ? 3 : 1;
-    if (box === 2.3 || box === 3.7 || box === 7.4 || car && car.fas === 1) return 1;
+    if (box === 2.3 || box === 3.7 || box === 7.4 && !own || car && car.fas === 1) return 1;
     return car && car.fas === 2 ? (box <= 7.4 ? 1 : 2) : 3;
   }
   // Det bilen får när huset, med nattens last jämnt på tre faser, delar huvudsäkringen med den.
@@ -1347,11 +1353,27 @@
     var a = s.effekt && (EFFEKT[s.effektBolag] || s.effektBolag === "annat") ? s.effektSakring : null;
     return a > 0 ? Math.min(power, faser(box, car, own) * (a * .23 - HUS_NATT / 3)) : power;
   }
-  // power är det som räknas, utanSakring det som bilen och laddboxen klarar. Snabbladdning går inte genom husets säkring.
+  // power är det som räknas, utanSakring det som bilen och laddboxen klarar. En likströmsbox hemma tar sin el på tre faser.
   function sattEffekt(s, car, box, own, dc) {
+    var lik = own && dc && !(car && !car.dc);
     s.utanSakring = powerOf(car, box, own, dc, lossFactor(s));
-    s.power = own && dc && !(car && !car.dc) ? s.utanSakring : sakradEffekt(s, s.utanSakring, box, car, own);
+    s.power = sakradEffekt(s, s.utanSakring, box, lik ? null : car, own);
     return s;
+  }
+  // Huvudsäkringen när den räknas, annars null.
+  function valdSakring() {
+    var b = $("effekt-bolag").value;
+    return $("effekt").checked && (EFFEKT[b] || b === "annat") ? Number($("effekt-sakring").value) || null : null;
+  }
+  // Högsta egna laddeffekten i kW som säkringen klarar: alla faser bilen använder, eller tre med likström.
+  function hogstEgen(car, raw, dc) {
+    var a = valdSakring(), f = !dc && car ? car.acAlt && car.acAlt <= 7.4 && Math.abs(raw - car.acAlt) < .05 ? 1 : car.fas || 3 : 3;
+    return a ? Math.round(a * f * 2.3) / 10 : 400;
+  }
+  // En laddbox på 7,4 eller 22 kW behöver 32 A. Räcker inte säkringen byts valet till 16 A på lika många faser.
+  function hallEffekt() {
+    var a = valdSakring(), v = $("power").value;
+    if (a && a < 32 && (v === "7.4" || v === "22")) $("power").value = v === "22" ? "11" : "3.7";
   }
 
   var car2 = "";
@@ -1361,12 +1383,14 @@
     var battery = carVal === "custom"
       ? Math.max(0, parseFloat(String($("battery").value).replace(",", ".")) || 0)
       : carObj ? carObj.kwh : 0;
+    hallEffekt();
     var powerSel = $("power").value;
     var customPower = powerSel === "custom";
-    var powerRaw = customPower
-      ? Math.min(400, Math.max(0.5, parseFloat(String($("power-custom").value).replace(",", ".")) || 11))
-      : Number(powerSel);
     var dc = customPower && $("power-dc").checked && !(carObj && !carObj.dc); // bilar utan dc kan bara ladda med växelström
+    var egenKw = parseFloat(String($("power-custom").value).replace(",", ".")) || 11, egenMax = hogstEgen(carObj, egenKw, dc);
+    // Ett för högt tal räknas ner direkt och skrivs om i fältet när besökaren har skrivit klart.
+    if (customPower && egenKw > egenMax && document.activeElement !== $("power-custom")) $("power-custom").value = egenMax;
+    var powerRaw = customPower ? Math.min(egenMax, Math.max(0.5, egenKw)) : Number(powerSel);
     return sattEffekt({
       area: (form.querySelector('input[name="area"]:checked') || {}).value || "",
       car: carVal,
@@ -2087,9 +2111,18 @@
     if ($("ready")) $("ready").parentNode.classList.toggle("is-empty", !$("ready").value);
     // Bilens inbyggda laddare sätter taket: tona ner effekter som inte gör skillnad, och förklara
     // när den valda effekten är högre än bilen klarar.
-    var capCar = findCar(s.car), capDc = s.dcActive;
+    var capCar = findCar(s.car), capDc = s.dcActive, sakringA = valdSakring();
+    var egenHogst = hogstEgen(capCar, s.powerRaw, capDc), stegen = capCar && capCar.fas ? ENFAS : TREFAS;
+    $("power-steg").textContent = (stegen === ENFAS ? "En fas: " : "Trefas: ") + stegen.filter(function (x) { return !sakringA || x[0] <= sakringA; }).map(function (x, i, alla) {
+      return (i && i === alla.length - 1 ? " och " : i ? ", " : "") + x[0] + "\u00a0A " + (i ? "" : "ger ") + num(x[1]) + "\u00a0kW";
+    }).join("") + "." + (sakringA ? " Med din huvudsäkring på " + sakringA + "\u00a0A går det att välja högst " + num(egenHogst) + "\u00a0kW" + (capCar && capCar.fas && !capDc ? " för den här bilen" : "") + "." : "");
+    $("power-custom").max = egenHogst;
+    $("power-sakring").hidden = !(sakringA && sakringA < 32);
+    $("power-sakring").textContent = sakringA ? "7,4 och 22\u00a0kW kräver 32\u00a0A och går inte att välja med din huvudsäkring på " + sakringA + "\u00a0A." : "";
     form.querySelectorAll('input[name="power-pick"]').forEach(function (r) {
       var v = Number(r.value);
+      r.disabled = !!sakringA && sakringA < 32 && (v === 7.4 || v === 22);
+      r.closest("label").classList.toggle("off", r.disabled);
       r.closest("label").classList.toggle("over", !!capCar && !capDc && !r.checked && v > 0 && carPower(v, capCar) < v);
     });
     var capEl = $("power-cap");
@@ -2097,7 +2130,7 @@
       var sakrad = s.power < s.utanSakring - .05, ejDc = !!capCar && !capCar.dc && s.powerSel === "custom" && s.powerDc, limited = !!capCar && !capDc && !ejDc && !sakrad && s.power < s.powerRaw;
       capEl.hidden = !limited;
       capEl.textContent = "";
-      if (capDc && (capCar ? s.power < s.powerRaw : s.powerRaw > 50)) {
+      if (capDc && !sakrad && (capCar ? s.power < s.powerRaw : s.powerRaw > 50)) {
         capEl.hidden = false;
         var capD = document.createElement("strong");
         if (capCar) {
@@ -2131,7 +2164,7 @@
         }
       }
       if (sakrad) {
-        var capS = document.createElement("strong"), fas = faser(s.powerRaw, capCar, s.powerSel === "custom");
+        var capS = document.createElement("strong"), fas = faser(s.powerRaw, capDc ? null : capCar, s.powerSel === "custom");
         capS.textContent = "Huvudsäkringen på " + s.effektSakring + "\u00a0A räcker till ca " + num(s.power) + "\u00a0kW.";
         capEl.hidden = false;
         capEl.append(capS, " Vi räknar med att bilen laddar på " + ["en fas", "två faser", "tre faser"][fas - 1] + " och att huset drar ca " + HUS_NATT +
@@ -2156,7 +2189,7 @@
           capEl.hidden = false;
           altB.textContent = "Räknat med versionen som tar " + num(capCar.acAlt) + "\u00a0kW.";
           capEl.append(altB, " Kontrollera att din bil har den.");
-        } else if (Math.abs(alt - s.power) > 0.05 && alt) {
+        } else if (Math.abs(alt - s.power) > 0.05 && alt && capCar.acAlt <= hogstEgen(capCar, capCar.acAlt, false)) {
           if (alt > s.power || capCar.acAlt < capCar.ac) {
             capEl.append(capEl.hidden ? "" : " ");
             capEl.hidden = false;
@@ -3333,6 +3366,8 @@
   form.querySelectorAll('input[name="power-pick"]').forEach(function (r) {
     r.addEventListener("input", function () { $("power").value = r.value; });
   });
+  // En egen effekt över huvudsäkringen skrivs om till den högsta som går när besökaren lämnar fältet.
+  $("power-custom").addEventListener("blur", function () { setTimeout(render, 0); });
   form.addEventListener("input", function (e) {
     if (e.target.id === "car-search") { openSuggest(); return; }
     if (e.target.name === "winter-level") { setWinterTemp(""); $("winter").checked = e.target.value !== "off"; }
