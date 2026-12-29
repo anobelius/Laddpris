@@ -1195,11 +1195,12 @@ html[data-theme="dark"] .area-list input:checked + span :is(.area-city, .area-un
 /* Märke vid "Ladda nu": billigt / medel / dyrt just nu */
 .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .stat-head h2 { margin-bottom: 0; }
-/* Bara ordet i färg, som på iPhone: ingen bricka och ingen prick. Medelpris är grått, inget att reagera på. */
+/* Bara ordet i färg, som på iPhone: ingen bricka och ingen prick. Billigt är grönt, medelpris orange och dyrt rött. */
 .level { flex: none; color: #1d7a36; font-size: .88rem; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
-.level-mid { color: var(--muted); }
+.level-mid { color: #b85600; } /* mörkare orange i ljust läge, så att texten går att läsa */
 .level-high { color: #d70015; }
 html[data-theme="dark"] .level-low { color: #30d158; }
+html[data-theme="dark"] .level-mid { color: #ff9f0a; }
 html[data-theme="dark"] .level-high { color: #ff453a; }
 /* Egen laddeffekt */
 .custom-power { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--fill); }
