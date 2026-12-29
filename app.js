@@ -711,7 +711,7 @@
         fees: isFinite(raw) ? Math.max(0, raw) : FEES_GUESS,
         contract: o.contract === "fixed" || o.contract === "month" ? o.contract : "hour",
         contractFixed: isFinite(n(o.contractFixedRaw)) ? Math.max(0, n(o.contractFixedRaw)) : null,
-        effekt: o.effekt === true, effektBolag: o.effektBolag, effektEgen: isFinite(n(o.effektEgenRaw)) ? Math.max(0, n(o.effektEgenRaw)) : null, effektSakring: o.effektSakring, effektHus: o.effektHus,
+        effekt: o.effekt === true, effektBolag: o.effektBolag, effektEgen: isFinite(n(o.effektEgenRaw)) ? Math.max(0, n(o.effektEgenRaw)) : null, effektSakring: o.effektSakring, effektHus: o.effektHus, varme: o.varme, varmeKw: +o.varmeKw || null,
         milPerMonth: o.milPerMonth == null ? 125 : +o.milPerMonth || 0
       };
       return sattEffekt(s, car, box, own, o.powerDc === true);
@@ -1009,10 +1009,20 @@
     s.avgift = function (delar) { return passOkning(p, delar, s.pass); };
     return p;
   }
+  function varmeText(s) {
+    var t = varmeTemp(s), kw = varmeEffekt(s);
+    return (s.varme === "pump" ? "Värmepumpen" : "Elpannan") + " räknas till " + (s.varmeKw ? num(kw) + "\u00a0kW." : kw ? "ca " + num(kw) + "\u00a0kW vid " + String(t).replace("-", "\u2212") + "\u00a0°C." : "0\u00a0kW vid " + t + "\u00a0°C.");
+  }
   function renderEffektNote(s) {
     $("effekt-field").hidden = !s.effekt;
     $("effekt-egen-field").hidden = s.effektBolag !== "annat";
     $("effekt-hus-field").hidden = $("effekt-sakring-field").hidden = !EFFEKT[s.effektBolag] && s.effektBolag !== "annat"; // spelar bara roll när det finns en avgift
+    var sakr = !$("effekt-sakring-field").hidden && s.effektSakring, kvar = sakr ? Math.max(0, sakr * .69 - HUS_NATT - varmeEffekt(s)) : 0;
+    $("varme-field").hidden = !sakr; // uppvärmningen spelar bara roll när den delar säkringen med bilen
+    $("varme-kw-field").hidden = !sakr || !s.varme;
+    $("varme-hint").textContent = !s.varme ? "Drar värmen mycket el blir det mindre över till bilen." :
+      varmeText(s) + (kvar < 4.14 ? " Då räcker säkringen inte till trefasladdning hela tiden." : " Då räcker säkringen till ca " + num(kvar) + "\u00a0kW för bilen på natten.") +
+      (s.winter || s.varmeKw ? "" : " Välj temperatur under Temperatur om det är kallare.");
     sortEffekt(s.area);
     var hint = $("effekt-hint"), fel = felOmrade(s);
     if (!hint.hasAttribute("data-text")) hint.setAttribute("data-text", hint.textContent);
@@ -1156,7 +1166,7 @@
     var en = Math.abs(enKr) > 1 && netto * enKr > 0 ? "Laddar du bara en gång i månaden är " + num(battre.power) + "\u00a0kW ca " + krHel(Math.abs(enKr)) + " billigare av de här två. " : "";
     var delas = bada && Math.round(Math.abs(el)) >= 1 ? "Effektavgiften blir " + (avg ? "ca " + krHel(Math.abs(avg)) + (avg > 0 ? " lägre" : " högre") : "lika stor") + " och elen ca " + krHel(Math.abs(el)) + (el < 0 ? " dyrare" : " billigare") + " i månaden, räknat på " + antalPass(s) + ". " : "";
     $("effekt-info").textContent = delas + en + (jfr && netto >= 1 && sida.ampere && jfr.power < s.power ? "Sänk till " + sida.ampere + "\u00a0A i laddboxens eller bilens app, om det går. " : "") +
-      (topp && !c2 ? (over ? "Huset och bilen drar då högst ca " : "Snittet under en timme, som nätbolaget mäter, blir då högst ca ") + num(Math.min(topp, p.tak)) + "\u00a0kW" + (over ? " tillsammans" : " för huset och bilen") +
+      (topp && !c2 ? (over ? "Huset och bilen drar då högst ca " : "Snittet under en timme, som nätbolaget mäter, blir då högst ca ") + num(Math.min(topp, p.tak)) + "\u00a0kW" + (over ? " tillsammans" : " för huset och bilen") + (varmeEffekt(s) && !over ? ", utöver värmen" : "") +
         (over ? ", så mycket som säkringen klarar. Laddboxen behöver då lastbalansering, och laddningen kan ta längre tid. " : ". ") : "") +
       "Avgiften tillkommer utöver laddkostnaden" + (c2 ? ", när båda bilarna laddas efter varandra" : "") + ". Pris: " + p.text + "." +
       (p.nasta && p.nasta.text !== p.text ? " Från den 1 " + ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"][Number(p.nasta.manad.slice(5)) - 1] + ": " + p.nasta.text + "." : "") +
@@ -1168,6 +1178,7 @@
           "så beloppet gäller om du laddar så minst " + (p.n === 5 ? "fem" : "tre") + " dagar i månaden. ") + (s.andel < 1 ? "Ett laddpass över midnatt kan höja toppen två dygn, och då räknas båda. " : "")) : "") +
       "Vi räknar bara det som laddningen lägger till, jämfört med samma hus utan laddning. " +
       (s.effektHus > 0 ? "Huset räknas med den högsta effekt du angett, " : "Huset antas dra som mest ") + num(p.hus) + "\u00a0kW, och på natten kl.\u00a022–06 " + num(husLast(0, p.hus)) + "\u00a0kW. " +
+      (varmeEffekt(s) ? "Uppvärmningen räknas bara mot huvudsäkringen, eftersom den höjer husets toppar ungefär lika mycket med som utan elbil. " : "") +
       (p.tak < Infinity ? "Huvudsäkringen på " + s.effektSakring + "\u00a0A klarar ca " + num(p.tak) + "\u00a0kW med jämn belastning, så toppen räknas aldrig högre än så. " : "") +
       (sidor.length ? "En lägre laddeffekt föreslås bara när bilen hinner bli klar till kl.\u00a0" + (ready ? s.ready : "7") + ". " : "") +
       (p.vardag ? "Helger, röda dagar, " + (p.skar ? "skärtorsdagen, " : "") + "julafton och nyårsafton " + (p.delar.some(function (d) { return d.length < 3; }) ? "gäller bara priset för hela dygnet. " : "räknas inte. ") : "") + (p.lagenhet ? "Här betalar även lägenheter effektavgift." : "Bor du i lägenhet betalar du oftast ingen effektavgift.");
@@ -1440,11 +1451,26 @@
     if (box === 2.3 || box === 3.7 || box === 7.4 && !own || car && car.fas === 1) return 1;
     return car && car.fas === 2 ? (box <= 7.4 ? 1 : 2) : 3;
   }
-  // Det bilen får när huset, med nattens last jämnt på tre faser, delar huvudsäkringen med den.
+  // Temperaturen som uppvärmningen räknas på: vald eller hämtad under Temperatur, annars ungefär årssnittet i södra Sverige.
+  function varmeTemp(s) {
+    var w = winterOf(s);
+    return !w ? 7 : w.temp != null ? w.temp : { cold: -10, harsh: -20 }[s.winterLevel] || 0;
+  }
+  // Elen som uppvärmningen drar i snitt, i kW: det egna värdet eller en grov uppskattning i halva kW. Huset antas tappa
+  // 0,2 kW per grad under 17 °C (ca 20 000 kWh om året). En elpanna drar lika mycket el, en värmepump delat med
+  // värmefaktorn, som är ca 3 vid 0 °C och 2 vid −15 °C.
+  function varmeEffekt(s) {
+    if (s.varme !== "pump" && s.varme !== "panna") return 0;
+    if (s.varmeKw > 0) return s.varmeKw;
+    var t = varmeTemp(s), behov = .2 * Math.max(0, 17 - t);
+    return Math.round(behov / (s.varme === "pump" ? Math.max(1.8, Math.min(4.5, 3 + .07 * t)) : 1) * 2) / 2;
+  }
+  // Det bilen får när huset, med nattens last och uppvärmningen jämnt på tre faser, delar huvudsäkringen med den.
+  // Minst 1 A per fas, så att laddtiden går att räkna ut även när nästan inget blir över.
   // Säkringen räknas bara när dess fält syns: med effektavgiften på och ett nätbolag som tar den.
   function sakradEffekt(s, power, box, car, own) {
     var a = s.effekt && (EFFEKT[s.effektBolag] || s.effektBolag === "annat") ? s.effektSakring : null;
-    return a > 0 ? Math.min(power, faser(box, car, own) * (a * .23 - HUS_NATT / 3)) : power;
+    return a > 0 ? Math.min(power, faser(box, car, own) * Math.max(.23, a * .23 - (HUS_NATT + varmeEffekt(s)) / 3)) : power;
   }
   // power är det som räknas, utanSakring det som bilen och laddboxen klarar. En likströmsbox hemma tar sin el på tre faser.
   function sattEffekt(s, car, box, own, dc) {
@@ -1518,6 +1544,8 @@
       effektEgenRaw: $("effekt-egen").value,
       effektSakring: Number($("effekt-sakring").value) || null, // A, null = vet inte
       effektHus: Math.min(50, numOrNull("effekt-hus") || 0) || null, // kW, null = 5 kW
+      varme: $("varme").value, // "", "pump" eller "panna"
+      varmeKw: Math.min(30, numOrNull("varme-kw") || 0) || null, // kW, null = uppskattas från temperaturen
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
       kwhPerMil: carObj ? carObj.mil : DEFAULT_KWH_PER_MIL,
       petrol: numOrNull("pm-petrol"),
@@ -1613,6 +1641,8 @@
     if (s.effektEgenRaw) $("effekt-egen").value = s.effektEgenRaw;
     if (SAKRINGAR.indexOf(s.effektSakring) >= 0) $("effekt-sakring").value = s.effektSakring;
     if (s.effektHus > 0) $("effekt-hus").value = s.effektHus;
+    if (s.varme === "pump" || s.varme === "panna") $("varme").value = s.varme;
+    if (s.varmeKw > 0) $("varme-kw").value = s.varmeKw;
     var ct = form.querySelector('input[name="contract"][value="' + s.contract + '"]');
     if (ct) ct.checked = true;
     if (s.contractFixedRaw) $("contract-fixed").value = s.contractFixedRaw;
@@ -1912,7 +1942,7 @@
   }
   // Positionen avrundas till ungefär en kilometer och skickas bara till SMHI. Den sparas inte.
   // quiet: uppdatering utan tryck, som inte visar något om den misslyckas.
-  function fetchTemp(quiet) {
+  function fetchTemp(quiet, klar) {
     var mine = ++tempNo, btn = $("winter-here"), status = $("winter-here-status");
     var done = function (err) {
       if (mine !== tempNo) return;
@@ -1949,6 +1979,7 @@
         $("winter").checked = true;
         render();
         status.classList.add("visually-hidden"); // knappen visar det redan, men skärmläsare ska få höra det
+        if (klar) klar(window.voltladdLevel(winterLevel()).name);
         if (!quiet) status.textContent = "Räknar med " + window.voltladdLevel(winterLevel()).name + ".";
       }).catch(function (e) {
         done(e.message === "utanför" ? "SMHI har ingen prognos där du är. Välj under Vinter i stället."
@@ -2167,12 +2198,17 @@
         if (n[0].km > 10) return done("Du verkar vara utanför Sverige. Välj elområde i listan i stället.");
         var a = n[0].area, radio = form.querySelector('input[name="area"][value="' + a + '"]');
         done("Du är i " + a + "." + (n[1].km < 30 ? " Det är nära gränsen till " + n[1].area + ", så kontrollera på elräkningen." : ""));
-        if (radio.checked) return;
+        // Temperaturen hämtas också, som knappen säger.
+        var medTemp = function () {
+          fetchTemp(true, function (namn) { if (mine === areaNo) status.textContent += " Räknar med " + namn + " där du är."; });
+        };
+        if (radio.checked) return medTemp();
         sharedView = false;
         radio.checked = true;
         areaFound = true;
         radio.dispatchEvent(new Event("input", { bubbles: true }));
         areaFound = false;
+        medTemp();
       }).catch(function () { done("Kunde inte hämta gränserna just nu. Försök igen, eller välj elområde i listan."); });
     }, function (err) {
       done(err.code === 1 ? "Du har inte gett sajten tillgång till din position. Tillåt det i webbläsaren, eller välj elområde i listan."
@@ -2263,7 +2299,8 @@
         capS.textContent = "Huvudsäkringen på " + s.effektSakring + "\u00a0A räcker till ca " + num(s.power) + "\u00a0kW.";
         capEl.hidden = false;
         capEl.append(capS, " Vi räknar med att bilen laddar på " + ["en fas", "två faser", "tre faser"][fas - 1] + " och att huset drar ca " + HUS_NATT +
-          "\u00a0kW samtidigt. Laddboxen behöver lastbalansering, och drar huset mer tar laddningen längre tid.");
+          "\u00a0kW samtidigt" + (s.varme ? ", utöver värmen. " + varmeText(s) : ".") + (s.power < fas * 1.38 - .01 ? " Laddboxar behöver minst 6\u00a0A per fas, så laddningen pausas när värmen går för fullt." : "") +
+          " Laddboxen behöver lastbalansering, och drar huset mer tar laddningen längre tid.");
       }
       if (s.powerSel === "2.3") {
         var capU = document.createElement("strong");
@@ -2740,13 +2777,13 @@
   // Valen som påverkar resultatet ligger efter # i länken: de skickas aldrig till servern och hamnar inte i statistiken.
   var SHARE_KEYS = { omr: "area", bil: "car", ar: "carYear", kwh: "customBattery", fran: "from", till: "to", kw: "powerSel", egen: "powerCustom", dc: "powerDc",
     avtal: "contract", fast: "contractFixedRaw", avg: "feesRaw", forl: "losses", vinter: "winter", niva: "winterLevel", klar: "ready",
-    nat: "effektBolag", kwpris: "effektEgenRaw", sakr: "effektSakring", hus: "effektHus", mil: "milPerMonth" };
+    nat: "effektBolag", kwpris: "effektEgenRaw", sakr: "effektSakring", hus: "effektHus", varme: "varme", varmekw: "varmeKw", mil: "milPerMonth" };
   function shareLink(s, car) {
     if (!car && s.car !== "custom") return "https://www.elladda.nu/";
     var skip = { ar: !s.carYear, kwh: s.car !== "custom", egen: s.powerSel !== "custom", dc: s.powerSel !== "custom", fast: s.contract !== "fixed", niva: !s.winter, klar: !s.ready };
     // Effektavgiften, huvudsäkringen och körsträckan (som avgiften delas på) följer med när de påverkar resultatet.
     var egen = s.effektBolag === "annat", med = s.effekt && (EFFEKT[s.effektBolag] || egen);
-    skip.nat = !med; skip.kwpris = !med || !egen || s.effektEgen == null; skip.sakr = !med || !s.effektSakring; skip.hus = !med || !s.effektHus; skip.mil = !med;
+    skip.nat = !med; skip.kwpris = !med || !egen || s.effektEgen == null; skip.sakr = !med || !s.effektSakring; skip.hus = !med || !s.effektHus; skip.varme = skip.sakr || !s.varme; skip.varmekw = skip.varme || !s.varmeKw; skip.mil = !med;
     return "https://www.elladda.nu/#dela&" + Object.keys(SHARE_KEYS).filter(function (k) { return !skip[k]; }).map(function (k) {
       var v = s[SHARE_KEYS[k]];
       return k + "=" + encodeURIComponent(typeof v === "boolean" ? Number(v) : v);
@@ -2795,6 +2832,8 @@
       $("effekt-egen").value = tal(s.effektEgenRaw, 0, 1000) || "";
       $("effekt-sakring").value = SAKRINGAR.indexOf(Number(s.effektSakring)) >= 0 ? s.effektSakring : "";
       $("effekt-hus").value = tal(s.effektHus, 0.5, 50) || "";
+      $("varme").value = s.varme === "pump" || s.varme === "panna" ? s.varme : "";
+      $("varme-kw").value = tal(s.varmeKw, 0.1, 30) || "";
       set("cmp-mil", tal(s.milPerMonth, 0, 2000));
     }
   }

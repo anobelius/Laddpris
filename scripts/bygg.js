@@ -557,7 +557,7 @@ function areaPicker(selected, ownVat, day) {
             </div>
             <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}</svg>
           </div>
-          ${ownVat ? "" : `<button type="button" class="here-btn" id="area-here"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 3.5 3.8 10.4l7 2.8 2.8 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Hitta mitt elområde</b><small>Använder din plats, som stannar i din webbläsare.</small></span></button>
+          ${ownVat ? "" : `<button type="button" class="here-btn" id="area-here"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 3.5 3.8 10.4l7 2.8 2.8 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Hitta mitt elområde</b><small>Hämtar också temperaturen. Din plats skickas avrundad till SMHI och sparas inte.</small></span></button>
           <p class="hint here-msg" id="area-here-status" role="status"></p>`}
           ${ownVat ? "" : `<label class="toggle check area-vat" hidden><span>Visa elområdenas priser inkl. moms</span><input type="checkbox" role="switch" id="area-vat" checked></label>`}
           <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
@@ -720,6 +720,16 @@ function calculator(area) {
               <label class="label" for="effekt-sakring">Huvudsäkring</label>
               <select id="effekt-sakring" name="effekt-sakring" aria-describedby="effekt-sakring-hint"><option value="">Vet inte</option><option value="16">16 A</option><option value="20">20 A</option><option value="25">25 A</option><option value="35">35 A</option></select>
               <small class="hint" id="effekt-sakring-hint">Står på fakturan för elnätet. Huset och bilen kan inte dra mer än säkringen klarar.</small>
+            </div>
+            <div class="field effekt-sakring" id="varme-field" hidden>
+              <label class="label" for="varme">Uppvärmning</label>
+              <select id="varme" name="varme" aria-describedby="varme-hint"><option value="">Ingen el</option><option value="pump">Värmepump</option><option value="panna">Elpanna</option></select>
+              <small class="hint" id="varme-hint"></small>
+            </div>
+            <div class="field effekt-sakring" id="varme-kw-field" hidden>
+              <label class="label" for="varme-kw">Uppvärmningens effekt (valfritt)</label>
+              <div class="input-unit"><input id="varme-kw" name="varme-kw" type="number" min="0.1" max="30" step="0.1" inputmode="decimal" aria-describedby="varme-kw-hint"><span aria-hidden="true">kW</span></div>
+              <small class="hint" id="varme-kw-hint">Elen som värmen drar en kall natt. Lämnar du tomt gör vi en grov uppskattning från temperaturen för en vanlig villa.</small>
             </div>
             <div class="field effekt-sakring" id="effekt-hus-field" hidden>
               <label class="label" for="effekt-hus">Husets högsta effekt utan elbil (valfritt)</label>
@@ -2488,7 +2498,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Kartan över elområdena bygger på fri kartdata från <a href="https://www.naturalearthdata.com" rel="noopener" target="_blank">Natural Earth</a>, med gränserna för elområdena från <a href="https://github.com/EnergieID/entsoe-py" rel="noopener" target="_blank">entsoe-py</a> (<a href="scripts/elomraden-LICENSE.txt">MIT-licens</a>). Gränserna är förenklade.</p>
     <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från <a href="https://openfreemap.org" rel="noopener" target="_blank">OpenFreeMap</a> (© <a href="https://openmaptiles.org" rel="noopener" target="_blank">OpenMapTiles</a>, kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap: <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a>, licens <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL</a>. Uttaget som sidan använder, där bara stationer i Sverige och de viktigaste uppgifterna är med, finns <a href="data/laddstationer.json">här som fil</a> under samma licens.</p>
     <p>Väljer du att visa din position räknas avstånden ut i din webbläsare, och den exakta positionen skickas inte vidare. Kartbilderna för området du tittar på hämtas däremot från OpenFreeMap, som därför kan se ungefär var på kartan du är. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim) när du trycker på Sök. Skriv en ort eller en allmän plats, inte din hemadress.</p>
-    <p>Trycker du på <strong>Hitta mitt elområde</strong> i kalkylatorn jämförs din position med gränserna för elområdena i din webbläsare. Positionen skickas inte vidare och sparas inte, bara elområdet.</p>
+    <p>Trycker du på <strong>Hitta mitt elområde</strong> i kalkylatorn jämförs din position med gränserna för elområdena i din webbläsare. Samtidigt hämtas temperaturen där du är, och då skickas positionen, avrundad till ungefär en kilometer, till SMHI. Positionen sparas inte, bara elområdet och temperaturen.</p>
     <p>I kalkylatorn kan du räkna med temperaturen där du är. Trycker du på den knappen skickas din position, avrundad till ungefär en kilometer, till SMHI för att hämta temperaturen. Positionen sparas inte, bara temperaturen, i din webbläsare. Har du redan tillåtit platsåtkomst uppdateras en äldre temperatur när du öppnar kalkylatorn igen. Väderdata: <a href="https://www.smhi.se/data" rel="noopener" target="_blank">SMHI</a>, licens <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" rel="noopener" target="_blank">CC BY 4.0</a>. Temperaturen är avrundad till hela grader.</p>
 
     <h2 id="kontakt">Kontakt</h2>
@@ -2519,7 +2529,7 @@ const FAQ_KARTA = [
   ["Vad är skillnaden mellan snabbladdare och vanlig laddare?",
     "Snabbladdare laddar med likström (DC), ofta 50–350 kW, och används mest på resan. Vanliga laddare (Typ 2) laddar med växelström, oftast 11–22 kW, och passar när bilen står parkerad en längre stund."],
   ["Sparar Elladda.nu min position?",
-    "Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare. Väljer du att räkna med temperaturen där du är skickas en avrundad position till SMHI, men den sparas inte."]
+    "Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare. Väljer du att räkna med temperaturen där du är, eller att hitta ditt elområde, skickas en avrundad position till SMHI, men den sparas inte."]
 ];
 
 written.push(page({
