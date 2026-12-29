@@ -727,7 +727,7 @@ function calculator(area) {
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
           <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="0.1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
-          <small class="hint" id="fees-hint">Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Lägg ihop dina egna belopp från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
+          <small class="hint" id="fees-hint">Uppskattat för 2026 och 2027: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Lägg ihop dina egna belopp från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, upp till 18 % på vintern</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
@@ -1128,7 +1128,7 @@ for (const c of CARS) {
   timeRows.push(["Vanligt uttag", 2.3, 2.3]);
   // Så kort laddtid kräver en laddare som är starkare än de flesta (snitteffekt till batteriet 10–80 %).
   const dcKw = c.dc ? c.kwh * 0.7 / (c.dc / 60) : 0;
-  const dcTxt = (c.dcNot ? ` ${c.dcNot}` : "") + (c.dcVal ? " Det gäller bara bilar med CCS-uttag, som var tillval." : "") +
+  const dcTxt = (c.dcNot ? ` ${c.dcNot}` : "") + (c.dcVal ? ` Det gäller bara bilar med uttag för snabbladdning (${c.uttag || "CCS"}), som är tillval.` : "") +
     (dcKw >= 250 ? ` Så kort tid kräver en laddare som klarar minst ${fmt(Math.ceil(dcKw / 10) * 10)} kW i snitt.` : "");
   const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, ${c.acNar || "beroende på årsmodell och utrustning"} – kontrollera vilken din har. I kalkylatorn räknar du med den versionen genom att välja Egen laddeffekt och skriva ${fmt(c.acAlt, c.acAlt % 1 ? 1 : 0)}.` : "";
   const faq = [
@@ -1197,7 +1197,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
           </tbody>
           <thead class="lb-dc"><tr><th>Snabbladdning</th><th colspan="2">10–80 %</th></tr></thead>
           <tbody class="time-rows">
-            <tr><td>Snabbladdare<small class="lb-limit">Likström</small></td><td colspan="2">${c.dc ? `${c.dc} min${c.dcVal ? '<small class="lb-limit">med CCS-uttag (tillval)</small>' : ""}${c.dcNot ? `<small class="lb-limit">vid ${/\d+ (kW|V)/.exec(c.dcNot)[0].replace(" ", "\u00a0")}</small>` : ""}` : "går inte"}</td></tr>
+            <tr><td>Snabbladdare<small class="lb-limit">Likström</small></td><td colspan="2">${c.dc ? `${c.dc} min${c.dcVal ? `<small class="lb-limit">med ${c.uttag || "CCS"}-uttag (tillval)</small>` : ""}${c.dcNot ? `<small class="lb-limit">vid ${/\d+ (kW|V)/.exec(c.dcNot)[0].replace(" ", "\u00a0")}</small>` : ""}` : "går inte"}</td></tr>
           </tbody>
         </table>
       </div>
@@ -2209,7 +2209,7 @@ const FAQ_AVTAL = [
   ["Vad är skillnaden mellan rörligt månadspris och kvartspris?",
     "Med kvartspris betalar du elbörsens pris för varje kvart när du använder elen. Med rörligt månadspris betalar du ett snitt för hela månaden, och då är elpriset detsamma oavsett när på dygnet du laddar."],
   ["Kan jag ha fast pris och ändå tjäna på att ladda på natten?",
-    "Elpriset blir detsamma, men nätavgiften kan påverkas. Har ditt nätbolag effektavgift eller tidstariff kan det bli billigare att ladda på natten och med lagom effekt, oavsett elavtal. Med effektavgift sparar du bara om laddningen annars hade höjt husets högsta effekt."],
+    "Elpriset blir detsamma, men nätavgiften kan påverkas. Har ditt nätbolag effektavgift eller tidstariff kan det bli billigare att ladda på natten och med lagom effekt, oavsett elavtal. Med effektavgift sparar du bara om laddningen annars hade höjt någon av de toppar som nätbolaget räknar. Många tar snittet av månadens tre högsta dygn. Då kan avgiften öka även när månadens högsta topp är oförändrad."],
   ["Kan jag byta elavtal när jag vill?",
     "Du kan byta elhandelsbolag fritt. Rörliga avtal har oftast kort uppsägningstid. Bryter du ett fastprisavtal i förtid kan det kosta en brytavgift – kontrollera villkoren först."],
   ["Hur vet jag vilket avtal jag har?",

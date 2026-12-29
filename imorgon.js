@@ -51,11 +51,17 @@
     var map = {}, order = [];
     rows.forEach(function (r) {
       var k = r.time_start.slice(0, 13) + r.time_start.slice(19); // tidszon med, se app.js
-      if (!map[k]) { map[k] = { hour: r.time_start.slice(11, 13), sum: 0, n: 0 }; order.push(k); }
+      if (!map[k]) { map[k] = { rows: [], sum: 0, n: 0 }; order.push(k); }
+      map[k].rows.push(r);
       map[k].sum += Number(r.SEK_per_kWh) * (vat ? 1.25 : 1);
       map[k].n += 1;
     });
-    return order.map(function (k) { return { hour: map[k].hour, price: map[k].sum / map[k].n }; });
+    // Klockslagen tas från raderna: när klockan ställs om i mars är det 01–03, och i oktober finns kl. 02 två gånger.
+    return order.map(function (k) {
+      var x = map[k].rows, kl = x[0].time_start.slice(11, 13);
+      var dubbel = order.filter(function (o) { return map[o].rows[0].time_start.slice(11, 13) === kl; }).length > 1;
+      return { rows: x, price: map[k].sum / map[k].n, label: x[0].time_start.slice(11, 16) + "–" + (dubbel ? String(+kl + 1).padStart(2, "0") + ":00" : x[x.length - 1].time_end.slice(11, 16)) + (dubbel ? tidNamn(x[0].time_start) : "") };
+    });
   }
 
   function avg(list) {
@@ -78,22 +84,32 @@
     return document.querySelector('input[name="area"]:checked').value;
   }
 
-  function hourLabel(h) {
-    var next = (Number(h) + 1) % 24;
-    return h + ":00–" + String(next).padStart(2, "0") + ":00";
-  }
+  // " (sommartid)" eller " (vintertid)", för klockslagen som finns två gånger i oktober.
+  function tidNamn(iso) { return /\+02:00$/.test(iso) ? " (sommartid)" : " (vintertid)"; }
+  function dubbelTid(rows, iso) { return rows.filter(function (r) { return r.time_start.slice(0, 19) === iso.slice(0, 19); }).length > 1 ? tidNamn(iso) : ""; }
 
+  // Tar bort priserna från sidan när de inte gäller det valda området.
+  function tomt(area) {
+    shownArea = null;
+    $("day-title").textContent = "Elpris – " + area + " " + CITY[area];
+    ["s-min", "s-avg", "s-max"].forEach(function (id) { $(id).textContent = "–"; });
+    ["s-min-t", "s-max-t", "compare-today", "chart", "hour-rows", "table-note"].forEach(function (id) { $(id).textContent = ""; });
+    $("best-window").hidden = $("pending").hidden = true;
+  }
   var shownArea = null, linked = null;
   function render() {
     var area = currentArea();
     var vat = $("vat").checked;
     var today = stockholmDate(new Date());
     var tomorrow = addDays(today, 1);
-    if (!linked) saveArea(area);
+    // Det visade området följer med till kalkylatorn, men sparas bara när man själv har valt det.
+    document.querySelectorAll('a[href="./"], a[href^="./#omr="]').forEach(function (a) { a.setAttribute("href", area === settings().area ? "./" : "./#omr=" + area); });
     $("status").textContent = "Hämtar elpriser…";
     $("status").classList.remove("error");
 
     var token = render.token = (render.token || 0) + 1;
+    // Nytt område och långsamt nät: det förra områdets priser får inte stå kvar.
+    if (shownArea && shownArea !== area) setTimeout(function () { if (token === render.token && shownArea !== area) tomt(area); }, 600);
     // Morgondagens priser publiceras runt kl. 13: fråga inte innan kl. 12 (det ger bara 404-fel).
     var hourNow = +new Intl.DateTimeFormat("sv-SE", { timeZone: TZ, hour: "2-digit", hourCycle: "h23" }).format(new Date());
     // Går morgondagens priser inte att hämta visas dagens i stället för ett fel.
@@ -157,7 +173,7 @@
           var sum4 = 0;
           for (var j = k; j < k + per4; j++) sum4 += q[j].price;
           if (!best || sum4 / per4 < best.snitt - 1e-9) best = { k: k, snitt: sum4 / per4, start: new Date(rows[k].time_start), end: new Date(rows[k + per4 - 1].time_end),
-            txt: rows[k].time_start.slice(11, 16) + "–" + rows[k + per4 - 1].time_end.slice(11, 16) };
+            txt: rows[k].time_start.slice(11, 16) + dubbelTid(rows, rows[k].time_start) + "–" + rows[k + per4 - 1].time_end.slice(11, 16) };
         }
       }
       bw.textContent = "";
@@ -174,7 +190,7 @@
       });
       // Den del av timmen som ligger i den billigaste tiden: "hel", "01:45–02:00" eller null.
       var iBest = function (k) {
-        var del = rows.filter(function (r) { return r.time_start.slice(11, 13) === hours[k].hour; });
+        var del = hours[k].rows;
         var med = del.filter(function (r) { return new Date(r.time_start) >= best.start && new Date(r.time_end) <= best.end; });
         return !med.length ? null : med.length === del.length ? "hel" : med[0].time_start.slice(11, 16) + "–" + med[med.length - 1].time_end.slice(11, 16);
       };
@@ -196,7 +212,7 @@
       hours.forEach(function (h) {
         var tr = document.createElement("tr");
         var hi = hours.indexOf(h);
-        var t = document.createElement("td"), del = best && iBest(hi); t.textContent = hourLabel(h.hour);
+        var t = document.createElement("td"), del = best && iBest(hi); t.textContent = h.label;
         if (del) tr.classList.add("row-best");
         if (del && del !== "hel") { // bara en del av timmen
           var kl = document.createElement("small");
@@ -219,7 +235,12 @@
 
     }).catch(function (err) {
       if (token !== render.token) return;
-      $("status").textContent = "Kunde inte hämta elpriserna just nu (" + err.message + "). Försök igen om en stund.";
+      if (shownArea !== area) tomt(area);
+      var igen = document.createElement("button");
+      igen.type = "button"; igen.className = "link-btn"; igen.textContent = "Försök igen";
+      igen.addEventListener("click", render);
+      $("status").textContent = "Kunde inte hämta elpriserna för " + area + " just nu (" + err.message + "). ";
+      $("status").append(igen);
       $("status").classList.add("error");
     });
   }
@@ -232,7 +253,7 @@
     document.querySelector('input[name="area"][value="' + saved + '"]').checked = true;
   }
   $("prices-form").addEventListener("change", function (e) {
-    if (e.target.name === "area") linked = null; // ett eget val sparas som vanligt
+    if (e.target.name === "area") { linked = null; saveArea(currentArea()); } // bara ett eget val sparas
     render();
   });
   $("prices-form").addEventListener("submit", function (e) { e.preventDefault(); });

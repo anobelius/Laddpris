@@ -80,10 +80,28 @@
     return fmtKm(km(origin, s.pos)) + (originKind === "place" ? " från " + originName : " från kartans mitt");
   }
 
-  // Under 20 kW hos en snabbladdare utan effekt på snabbuttaget: siffran gäller det vanliga uttaget bredvid, så den visas bara där.
+  // Snabbladdare där effekten på snabbuttaget saknas: siffran gäller det vanliga uttaget bredvid, så den visas bara där.
+  var SNABB = /CCS|CHAdeMO|Tesla/, SNABB_KW = /(CCS|CHAdeMO|Tesla)\)? \(\d/;
   function kwText(s) {
-    if (s.fast && s.maxKw < 20 && !/(CCS|CHAdeMO|Tesla\)?) \(\d/.test(s.sockets)) return "";
+    if (s.fast && SNABB.test(s.sockets) && !SNABB_KW.test(s.sockets) && !/upp till /.test(s.sockets)) return "";
     return s.maxKw ? (s.maxKw >= 10 ? Math.round(s.maxKw) : String(s.maxKw).replace(".", ",")) + " kW" : "";
+  }
+
+  // Uppgifter i källan som inte kan stämma, eller som är lätta att missförstå.
+  function rimlig(s) {
+    // Ett vanligt vägguttag ger högst 3,7 kW (230 V och 16 A): en högre siffra visas inte.
+    var fel = false;
+    s.sockets = s.sockets.split(", ").map(function (x) {
+      var m = /^(.*Vanligt eluttag) \(([\d,]+) kW\)$/.exec(x);
+      if (!m || parseFloat(m[2].replace(",", ".")) <= 3.7) return x;
+      fel = true;
+      return m[1];
+    }).join(", ");
+    if (fel) s.maxKw = Math.max.apply(null, [0].concat((s.sockets.match(/[\d,]+(?= kW)/g) || []).map(function (x) { return parseFloat(x.replace(",", ".")); })));
+    // Så hög effekt finns inte i Typ 2, men källan säger inte vilken kontakt det är.
+    if (s.fast && /Typ 2/.test(s.sockets) && !SNABB.test(s.sockets)) s.extra = "Kontakt för snabbladdning ej bekräftad" + (s.extra ? " · " + s.extra : "");
+    if (s.fast && SNABB.test(s.sockets) && !kwText(s)) s.extra = "Snabbladdarens effekt okänd" + (s.extra ? " · " + s.extra : "");
+    return s;
   }
 
   function popupHtml(s) {
@@ -406,7 +424,7 @@
     })
     .then(function (data) {
       all = data.stations.map(function (a, i) {
-        return { i: i, pos: [a[0], a[1]], name: a[2], operator: a[3], sockets: a[4], maxKw: a[5], fast: !!a[6], extra: a[7] };
+        return rimlig({ i: i, pos: [a[0], a[1]], name: a[2], operator: a[3], sockets: a[4], maxKw: a[5], fast: !!a[6], extra: a[7] });
       });
       if (map) {
         if (map.isStyleLoaded()) addLayers();

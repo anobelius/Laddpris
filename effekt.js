@@ -40,7 +40,7 @@
       var c = document.createElement("strong"); c.textContent = kr(cost) + "/mån";
       t.append(n, c);
       var s = document.createElement("small");
-      s.textContent = "Topp " + kw(r[1]) + (i ? " · " + (extra > 0.5 ? "+" + kr(extra) + "/mån, " + kr(extra * 12) + "/år" : "ingen ökning") : "") + " – " + r[2];
+      s.textContent = "Topp " + kw(r[1]) + (i ? " · " + (extra > 0.005 ? (extra < 1 ? "mindre än 1\u00a0kr" : "+" + kr(extra)) + "/mån, " + (extra * 12 < 1 ? "mindre än 1\u00a0kr" : kr(extra * 12)) + "/år" : "ingen ökning") : "") + " – " + r[2];
       var bar = document.createElement("div"); bar.className = "cmp-bar";
       var fill = document.createElement("i"); fill.style.width = (max ? cost / max * 100 : 0) + "%";
       bar.appendChild(fill);

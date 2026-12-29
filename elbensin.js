@@ -29,13 +29,7 @@
   ph.value = ""; ph.textContent = "Välj din bil"; ph.disabled = true;
   sel.insertBefore(ph, sel.firstChild);
   sel.value = saved.car && CARS.some(function (c) { return c.id === saved.car; }) ? saved.car : "";
-  sel.addEventListener("change", function () {
-    try {
-      var s = JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {};
-      s.car = sel.value;
-      localStorage.setItem("voltladd-settings-v1", JSON.stringify(s));
-    } catch (e) { /* privat läge */ }
-  });
+  sel.addEventListener("change", function () { window.voltladdSparaBil(sel); });
   // Sökruta i stället för rullista (bilsok.js).
   if (window.voltladdCarSearch) window.voltladdCarSearch("eb-car");
   // Visar "Välj din bil" eller resultatet. Returnerar true när en bil är vald.
@@ -77,8 +71,8 @@
     $("eb-el-note").textContent = text;
   }
   function ownNote() {
-    var note = $("eb-el-note"), back = document.createElement("button");
-    note.textContent = "Räknat med ditt eget elpris, " + num("eb-el", 2).toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr/kWh. ";
+    var note = $("eb-el-note"), back = document.createElement("button"), v = parseFloat(String($("eb-el").value).replace(",", "."));
+    note.textContent = !(v >= 0 && v <= 20) ? "" : "Räknat med ditt eget elpris, " + num("eb-el", 2).toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " kr/kWh. ";
     if (!fill) return;
     back.type = "button"; back.className = "link-btn";
     back.textContent = "Återställ till " + fill.value.replace(".", ",") + " kr";
@@ -114,14 +108,19 @@
   function render() {
     if (!hasCar("eb-pick")) return;
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
+    window.voltladdLas($("eb-share"), !car.dc);
+    $("eb-share").disabled = $("eb-fast").disabled = !car.dc;
+    if (!window.voltladdGiltiga($("eb-form"))) {
+      $("eb-rows").textContent = "";
+      $("eb-summary").textContent = "Rätta fältet som är markerat, så räknar vi ut kostnaden.";
+      return;
+    }
     var mil = num("eb-mil", 125);
     var el = num("eb-el", 2);
-    window.voltladdLas($("eb-share"), !car.dc);
     var share = num("eb-share", 0, 100) / 100;
     var fast = num("eb-fast", 6.5);
     // Utan likström (CCS/CHAdeMO) går det inte att snabbladda: då räknas allt som hemmaladdning.
     if (!car.dc) share = 0;
-    $("eb-share").disabled = $("eb-fast").disabled = !car.dc;
     var petrol = num("eb-petrol", 18.4), lpm = num("eb-lpm", 0.65);
     var diesel = num("eb-diesel", 22.8), dpm = num("eb-dpm", 0.55);
 

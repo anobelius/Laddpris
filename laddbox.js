@@ -38,13 +38,7 @@
     if (lank) saved = { car: lank[1] };
     sel.value = saved.car && CARS.some(function (c) { return c.id === saved.car; }) ? saved.car : "";
   } catch (e) { sel.value = ""; }
-  sel.addEventListener("change", function () {
-    try {
-      var s = JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {};
-      s.car = sel.value;
-      localStorage.setItem("voltladd-settings-v1", JSON.stringify(s));
-    } catch (e) { /* privat läge */ }
-  });
+  sel.addEventListener("change", function () { window.voltladdSparaBil(sel); });
   // Sökruta i stället för rullista (bilsok.js).
   if (window.voltladdCarSearch) window.voltladdCarSearch("lb-car");
   // Visar "Välj din bil" eller resultatet. Returnerar true när en bil är vald.
