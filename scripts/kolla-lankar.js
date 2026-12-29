@@ -51,8 +51,8 @@ function check(file, raw, attr) {
     resolved = resolve(abs);
     if (!resolved) return errors.push(`${file}: ${attr}="${raw}" pekar på en fil som inte finns`);
   }
-  // "Räkna i kalkylatorn" (./#bil=kia-ev9): app.js på startsidan läser bilen, så den ska finnas i cars.js.
-  const car = hash && resolved === "index.html" && /^bil=([^&]+)/.exec(hash);
+  // "Räkna i kalkylatorn" (./#bil=kia-ev9): app.js på startsidan och laddbox.js läser bilen, så den ska finnas i cars.js.
+  const car = hash && (resolved === "index.html" || resolved === "laddbox.html") && /^bil=([^&]+)/.exec(hash);
   if (car) {
     if (!cars.has(car[1])) errors.push(`${file}: ${attr}="${raw}" pekar på en bil som inte finns i cars.js`);
     return;

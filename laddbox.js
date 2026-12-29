@@ -33,6 +33,9 @@
   sel.insertBefore(ph, sel.firstChild);
   try {
     var saved = JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {};
+    // Länken från en bils sida tar med bilen (#bil=…). Den sparade bilen ändras inte.
+    var lank = /^#bil=([\w-]+)$/.exec(location.hash);
+    if (lank) saved = { car: lank[1] };
     sel.value = saved.car && CARS.some(function (c) { return c.id === saved.car; }) ? saved.car : "";
   } catch (e) { sel.value = ""; }
   sel.addEventListener("change", function () {
