@@ -1872,7 +1872,8 @@
     var box = $("ready-varning");
     if (!box || !ready || !text && !ready.tooLate) return;
     var b = document.createElement("strong");
-    if ($("klar-rad-text")) $("klar-rad-text").textContent = (ready.tooLate ? "Bilen hinner inte bli klar till dess." : "Därför visas inte den billigaste tiden.") + " Gäller varje dag tills du tar bort den.";
+    if ($("klar-rad-ikon")) $("klar-rad-ikon").classList.remove("dold");
+    if ($("klar-rad-text")) $("klar-rad-text").textContent = (ready.tooLate ? "Bilen hinner inte bli klar till dess." : "Den billigaste tiden visas inte.") + " Gäller varje dag tills du tar bort den.";
     b.textContent = ready.tooLate ? "Bilen hinner inte bli klar till kl.\u00a0" + s.ready + "." : "Klartiden ligger utanför den billigaste tiden.";
     box.textContent = "";
     box.append(b, text ? " " + text : " Välj en senare tid, ladda till en lägre nivå eller starta nu.");
@@ -2360,7 +2361,8 @@
     if ($("ready-clear")) $("ready-clear").hidden = !s.ready;
     if ($("klar-rad")) {
       $("klar-rad").hidden = !s.ready;
-      $("klar-rad-tid").textContent = s.ready ? "Klar senast kl.\u00a0" + s.ready + " är på." : "";
+      $("klar-rad-tid").textContent = s.ready ? "Klar senast " + s.ready + " är på" : "";
+      $("klar-rad-ikon").classList.add("dold"); // triangeln visas av renderKlartid när tiden kostar extra eller inte hinns
       $("klar-rad-text").textContent = "Gäller varje dag tills du tar bort den.";
     }
     if ($("ready-varning")) $("ready-varning").hidden = true; // visas av renderKlartid när tiden kostar något
