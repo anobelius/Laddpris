@@ -719,6 +719,7 @@ function calculator(area) {
           <label class="label" for="ready">Klar senast (valfritt)</label>
           <div class="ready-wrap is-empty"><input id="ready" name="ready" type="time" aria-describedby="ready-hint"><span class="ready-ph" aria-hidden="true">Välj tid</span><svg class="ready-arrow" aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg><button type="button" class="ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden>×</button></div>
           <small class="hint" id="ready-hint">Tiden på dygnet då bilen behöver vara färdigladdad. Lämna tomt för den billigaste tiden.</small>
+          <p class="power-cap" id="ready-varning" role="status" hidden></p>
         </div>
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>

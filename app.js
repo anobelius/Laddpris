@@ -1853,6 +1853,29 @@
       dayWord(span.start, today) + " kl. " + hm(span.start) + (end.indexOf("kl. ") === 0 ? "–" + end.slice(4) : "\u00a0– " + end);
   }
 
+  // Klartiden ligger före slutet på det billigaste passet: vad det kostar, eller "" när det inte spelar någon roll.
+  function klartidText(slots, s, now, energy, nowRun, best, ready, today) {
+    if (!ready || ready.tooLate || !best || s.contract !== "hour") return ""; // med fast pris eller månadspris är elen lika dyr hela dygnet
+    var fri = cheapestRun(slots, s, now, energy, nowRun, null, false);
+    if (!fri || fri.end.getTime() <= ready.at.getTime() + 1000) return "";
+    var el = best.cost - fri.cost, avg = Math.round((best.avgift || 0) - (fri.avgift || 0));
+    if (el + avg / (s.pass || 1) < .5) return "";
+    var delar = [];
+    if (Math.abs(el) >= .5) delar.push("laddningen ca " + kr(Math.abs(el)) + (el > 0 ? " dyrare" : " billigare"));
+    if (Math.abs(avg) >= 1) delar.push("effektavgiften ca " + krHel(Math.abs(avg)) + (avg > 0 ? " högre" : " lägre") + " i månaden");
+    if (!delar.length) return "";
+    return "Billigast är " + (fri.start.getTime() <= now + 1000 ? "nu–" + passText(fri, today).split("–")[1] : dayWord(fri.start, today) + " kl.\u00a0" + passText(fri, today)) +
+      ". Ska bilen vara klar kl.\u00a0" + s.ready + " blir " + delar.join(" och ") + ".";
+  }
+  function renderKlartid(s, text, ready) {
+    var box = $("ready-varning");
+    if (!box || !ready || !text && !ready.tooLate) return;
+    var b = document.createElement("strong");
+    b.textContent = ready.tooLate ? "Bilen hinner inte bli klar till kl.\u00a0" + s.ready + "." : "Klartiden ligger utanför den billigaste tiden.";
+    box.textContent = "";
+    box.append(b, text ? " " + text : " Välj en senare tid, ladda till en lägre nivå eller starta nu.");
+    box.hidden = false;
+  }
   function readyDay(d, today) {
     var a = stockholmDate(d), n = Math.round((Date.UTC(+a.slice(0, 4), +a.slice(5, 7) - 1, +a.slice(8, 10)) -
       Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10))) / 864e5);
@@ -2332,6 +2355,7 @@
     $("pick-card").hidden = !noCar;
     if ($("car-clear")) $("car-clear").hidden = noCar;
     if ($("ready-clear")) $("ready-clear").hidden = !s.ready;
+    if ($("ready-varning")) $("ready-varning").hidden = true; // visas av renderKlartid när tiden kostar något
     if ($("ready")) $("ready").parentNode.classList.toggle("is-empty", !$("ready").value);
     // Bilens inbyggda laddare sätter taket: tona ner effekter som inte gör skillnad, och förklara
     // när den valda effekten är högre än bilen klarar.
@@ -2508,6 +2532,9 @@
     var info = num(energy) + "\u00a0kWh från elnätet · ca " + duration(chargeHours) + " med " + num(s.power) + "\u00a0kW" +
       (s.power < s.utanSakring - .05 ? " (huvudsäkringen på " + s.effektSakring + "\u00a0A sätter gränsen)" : s.power < s.powerRaw - .05 ? (s.dcActive ? " i snitt" : " (bilen klarar inte mer)") : "");
 
+    var klartid = klartidText(slots, s, now, energy, nowRun, best, ready, data.today);
+    renderKlartid(s, klartid, ready);
+
     // Morgondagens priser saknas (före ca kl. 13): nattens priser är okända, så förslaget gäller bara
     // det som syns hittills. Inte när klartiden ligger inom de priser som redan syns – då spelar natten ingen roll.
     var lastEnd = slots.length ? slots[slots.length - 1].end.getTime() : 0;
@@ -2614,6 +2641,7 @@
       } else if (ready) {
         rows.push("Starta senast " + dayWord(ready.latest, data.today) + " kl. " + hm(ready.latest) +
           " för att bilen ska vara klar " + readyDay(ready.at, data.today) + " kl. " + s.ready + ".");
+        if (klartid) rows.unshift(klartid);
       }
       // Nattens priser saknas: säg det först, så att förslaget inte läses som säkert.
       // Okt–feb var natten billigare än dagens bästa tid ca 3 dagar av 4; mars–sep oftast mitt på dagen.
