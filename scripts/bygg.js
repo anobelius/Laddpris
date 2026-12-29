@@ -734,7 +734,12 @@ function calculator(area) {
             <div class="field effekt-sakring" id="effekt-hus-field" hidden>
               <label class="label" for="effekt-hus">Husets högsta effekt utan elbil (valfritt)</label>
               <div class="input-unit"><input id="effekt-hus" name="effekt-hus" type="number" min="0.5" max="50" step="0.1" placeholder="5" inputmode="decimal" aria-describedby="effekt-hus-hint"><span aria-hidden="true">kW</span></div>
-              <small class="hint" id="effekt-hus-hint">Finns ofta på nätbolagets Mina sidor eller på fakturan. Lämnar du tomt räknar vi med 5&nbsp;kW.</small>
+              <small class="hint" id="effekt-hus-hint">Med uppvärmningen inräknad. Finns ofta på nätbolagets Mina sidor eller på fakturan. Lämnar du tomt räknar vi med 5&nbsp;kW, plus uppvärmningen.</small>
+            </div>
+            <div class="effekt-bast" id="effekt-bast" hidden>
+              <p><span>Högsta möjliga laddeffekt</span><b id="effekt-hogst"></b></p>
+              <p><span>Bästa laddeffekt</span><b id="effekt-bast-kw"></b></p>
+              <small class="hint" id="effekt-bast-hint"></small>
             </div>
           </div>
         </div>
