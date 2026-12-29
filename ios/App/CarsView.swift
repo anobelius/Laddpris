@@ -104,7 +104,7 @@ struct CarView: View {
 
     var body: some View {
         let s = model.settings, mine = s.car == car.id, use = car.mil * s.winter.use(car)
-        let home = Charge(car: car, box: s.kw, own: s.ownPower, fees: s.fees, losses: s.losses, winter: s.winter, from: 20, to: 80)
+        let home = Charge(car: s.version(car), box: s.kw, own: s.ownPower, fees: s.fees, losses: s.losses, winter: s.winter, from: 20, to: 80)
         List {
             Section {
                 VStack(alignment: .leading, spacing: 4) {

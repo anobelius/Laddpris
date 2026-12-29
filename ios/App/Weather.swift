@@ -1,7 +1,7 @@
 import CoreLocation
 import SwiftUI
 
-/// Frågar telefonen var man är och lämnar platsen vidare. Temperaturen och elområdet har var sin.
+/// Frågar telefonen var man är och lämnar platsen vidare.
 @Observable @MainActor
 final class Locator: NSObject {
     /// Det som ska göras med platsen: ändra något, eller visa ett fel.
@@ -11,15 +11,12 @@ final class Locator: NSObject {
     private(set) var loading = false
     var message: String?
     @ObservationIgnored private let location = CLLocationManager()
-    @ObservationIgnored private let instead: String
     @ObservationIgnored private var quiet = false
     /// Räknas upp för varje fråga, så att ett gammalt svar aldrig används.
     @ObservationIgnored private var number = 0
     @ObservationIgnored private var work: (@MainActor (CLLocationCoordinate2D) async -> Outcome)?
 
-    /// instead: vad man kan göra i stället när platsen inte går att använda.
-    init(instead: String) {
-        self.instead = instead
+    override init() {
         super.init()
         location.delegate = self
         location.desiredAccuracy = kCLLocationAccuracyKilometer
@@ -55,7 +52,7 @@ final class Locator: NSObject {
     private func ask() {
         switch location.authorizationStatus {
         case .notDetermined: location.requestWhenInUseAuthorization()
-        case .denied, .restricted: fail("Appen får inte använda din plats. Tillåt det i telefonens inställningar under Elladda, eller \(instead).")
+        case .denied, .restricted: fail("Appen får inte använda din plats. Tillåt det i telefonens inställningar under Elladda, eller välj elområde själv.")
         default: location.requestLocation()
         }
     }
@@ -91,11 +88,11 @@ extension Locator: @preconcurrency CLLocationManagerDelegate {
     }
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         guard work != nil else { return }
-        fail("Din plats kunde inte hittas just nu. Försök igen, eller \(instead).")
+        fail("Din plats kunde inte hittas just nu. Försök igen, eller välj elområde själv.")
     }
 }
 
-/// Elområdenas gränser, samma fil och räkning som sajtens areaAt. Platsen lämnar aldrig telefonen.
+/// Elområdenas gränser, samma fil och räkning som sajtens areaAt.
 struct AreaMap: Decodable {
     let SE1, SE2, SE3, SE4: [[Double]]
     static let shared: AreaMap? = Bundle.main.url(forResource: "elomraden", withExtension: "json")
@@ -133,44 +130,36 @@ struct AreaMap: Decodable {
 }
 
 extension Locator {
-    /// Hittar elområdet där man är och lämnar det till done.
-    func findArea(quiet: Bool = false, _ done: @escaping (Area) -> Void) {
+    /// Hittar elområdet där man är och temperaturen från SMHI. Platsen avrundas till ungefär en kilometer, skickas bara dit och sparas inte.
+    /// Svarar inte SMHI används elområdet ändå, och temperaturen är nil.
+    func find(quiet: Bool = false, _ done: @escaping @MainActor (Area, Int?) -> Void) {
         fetch(quiet: quiet) { c in
             switch AreaMap.place(c) {
-            case .inside(let area, let note): return .apply({ done(area) }, note: note)
+            case .inside(let area, let note):
+                let t = try? await SMHI.temperature(latitude: c.latitude, longitude: c.longitude)
+                let missing = t == nil && !quiet ? "Temperaturen kunde inte hämtas just nu. Försök igen om en stund." : nil
+                return .apply({ done(area, t) }, note: [note, missing].compactMap { $0 }.joined(separator: " ").nonEmpty)
             case .outside: return .failed("Du verkar vara utanför Sverige. Välj elområde själv.")
             case .missing: return .failed("Elområdet kunde inte hittas. Välj elområde själv.")
             }
         }
     }
-    /// Temperaturen från SMHI. Platsen avrundas till ungefär en kilometer, skickas bara dit och sparas inte.
-    func temperature(quiet: Bool = false, _ done: @escaping (Int) -> Void) {
-        fetch(quiet: quiet) { c in
-            do {
-                let t = try await SMHI.temperature(latitude: c.latitude, longitude: c.longitude)
-                return .apply({ done(t) }, note: nil)
-            } catch SMHI.Failure.outside {
-                return .failed("SMHI har ingen prognos där du är. Välj vinterläge själv.")
-            } catch {
-                return .failed("Temperaturen kunde inte hämtas just nu. Försök igen, eller välj vinterläge själv.")
-            }
-        }
-    }
 }
+private extension String { var nonEmpty: String? { isEmpty ? nil : self } }
 
-/// Knappen under elområdena i Inställningar. Vald följer elområdet med när man reser, tills man väljer ett själv.
-struct AreaRow: View {
+/// Knappen under elområdena i Inställningar: elområdet och temperaturen där man är. Elområdet följer med när man reser, tills man väljer ett själv.
+struct PlaceRow: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        let on = model.settings.autoArea
+        let s = model.settings, on = s.autoArea, allowed = model.place.allowed
         VStack(alignment: .leading, spacing: 6) {
-            Button { model.findArea() } label: {
+            Button { model.locate() } label: {
                 HStack {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(on ? (model.settings.area.map { "\($0.rawValue) där du är" } ?? "Elområdet där du är") : "Hitta mitt elområde")
-                            Text(!on ? "Väljer elområde efter var du är." : model.place.allowed ? "Uppdateras när du öppnar appen." : Locator.blocked).font(.caption).foregroundStyle(.secondary)
+                            Text(!on ? "Hitta elområde och temperatur" : [s.area?.rawValue, s.foundTemp.map { Winter(temperature: $0).name }].compactMap { $0 }.joined(separator: " och ") + " där du är")
+                            Text(!on ? "Efter var du är." : !allowed ? Locator.blocked : (s.tempTime.map { "Hämtat \(when($0)). " } ?? "") + "Uppdateras när du öppnar appen.").font(.caption).foregroundStyle(.secondary)
                         }
                     } icon: { Image(systemName: "location") }
                     Spacer()
@@ -182,35 +171,26 @@ struct AreaRow: View {
             if let text = model.place.message { Text(text).font(.caption).foregroundStyle(.secondary) }
         }
     }
-}
-
-/// Knappen under vinterläget i Inställningar.
-struct TemperatureRow: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        let s = model.settings, on = s.winter.temperature != nil
-        VStack(alignment: .leading, spacing: 6) {
-            Button { model.fetchTemperature() } label: {
-                HStack {
-                    Label {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(on ? "\(s.winter.name) där du är" : "Använd temperaturen där jag är")
-                            if on, let t = s.tempTime {
-                                Text("Hämtad \(when(t)) från SMHI. " + (model.weather.allowed ? "Uppdateras när du öppnar appen." : Locator.blocked)).font(.caption).foregroundStyle(.secondary)
-                            }
-                        }
-                    } icon: { Image(systemName: "thermometer.medium") }
-                    Spacer()
-                    if model.weather.loading { ProgressView() } else if on { Image(systemName: "checkmark").fontWeight(.semibold) }
-                }
-                .contentShape(.rect)
-            }
-            .disabled(model.weather.loading)
-            if let text = model.weather.message { Text(text).font(.caption).foregroundStyle(.secondary) }
-        }
-    }
     private func when(_ t: Date) -> String {
         (Day.same(t, .now) ? "" : t.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "sv_SE"))) + " ") + "kl.\u{a0}" + Day.clock(t)
+    }
+}
+
+/// Med temperaturen där man är räcker ett reglage. Utan den väljer man själv hur kallt det är.
+struct ColdRows: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        @Bindable var model = model
+        if let t = model.settings.foundTemp, model.place.allowed {
+            Toggle(isOn: Binding { model.settings.winter != .off } set: { model.settings.winter = $0 ? Winter(temperature: t) : .off }) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Räkna med temperatur")
+                    Text("\(Winter(temperature: t).name) där du är, från SMHI").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            .tint(.green)
+        } else {
+            Picker("Vinter", selection: $model.settings.winter) { ForEach(Winter.allCases) { Text($0.name).tag($0) } }.pickerStyle(.segmented)
+        }
     }
 }
