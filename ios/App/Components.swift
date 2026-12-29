@@ -272,7 +272,7 @@ struct ChartCard: View {
             PriceChart(slots: slots, now: now, best: best, span: span, fee: fee, selected: $selected).frame(height: 170)
             ForEach(key) { k in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    RoundedRectangle(cornerRadius: 3).fill(k.color).frame(width: 14, height: k.kind == .fee ? 5 : 12).alignmentGuide(.firstTextBaseline) { $0[.bottom] - (k.kind == .fee ? 3 : 0) }.accessibilityHidden(true)
+                    RoundedRectangle(cornerRadius: 3).fill(k.color).frame(width: 14, height: k.kind == .fee ? 5 : 12).alignmentGuide(.firstTextBaseline) { $0[.bottom] + (k.kind == .fee ? 2 : 0) }.accessibilityHidden(true)
                     (Text(k.title).fontWeight(.semibold) + Text(" " + k.text).foregroundStyle(.secondary)).font(.caption).monospacedDigit().fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .combine)

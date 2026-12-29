@@ -68,7 +68,7 @@ struct PowerCard: View {
         Text(sentence(c, other)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
         if let other {
             Button { choose(c, other) } label: { Text("Räkna med \(kw(other.power))").font(.headline).frame(maxWidth: .infinity, minHeight: 30) }
-                .buttonStyle(.bordered).buttonBorderShape(.capsule)
+                .buttonStyle(QuietButton())
         }
         charger(c)
         small(info(c, other, visible, split))

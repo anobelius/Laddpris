@@ -135,7 +135,7 @@ struct StartRow: View {
 }
 
 /// Knappen som inte är viktigast: samma ljusa grå som plusknappen, med svart text.
-private struct QuietButton: ButtonStyle {
+struct QuietButton: ButtonStyle {
     func makeBody(configuration c: Configuration) -> some View {
         c.label.font(.headline).foregroundStyle(Color.brand).padding(.vertical, 7).padding(.horizontal, 12)
             .background(Color(.tertiarySystemFill), in: .capsule).contentShape(.capsule).opacity(c.isPressed ? 0.6 : 1)

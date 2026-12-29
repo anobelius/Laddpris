@@ -234,7 +234,7 @@ struct ChargeView: View {
             out.append(("Allra billigast", day + from + (from == "nu" ? " till " : "–") + Fmt.last(best, now: now)))
             // Pågår den billiga tiden står senaste starten redan i rubriken.
             let started = span.start <= now.addingTimeInterval(1), last = Fmt.until(started ? span.end : span.latest, from: max(span.start, now), now: now)
-            out.append((started ? "Klar senast" : "Börja senast", last.replacingOccurrences(of: "kl. ", with: "")))
+            out.append((started ? "Billigt till" : "Börja senast", last.replacingOccurrences(of: "kl. ", with: "")))
         }
         if let nowRun, nowRun.cost - best.cost > (span.map { max(5, $0.extra) } ?? 1) { out.append(("Laddar du nu", Fmt.kr(nowRun.cost))) }
         if c.fuseLimits { out.append(("Säkringen räcker till", "\(c.slowerByDay ? "högst " : "")\(Fmt.num(c.power)) kW")) }
