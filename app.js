@@ -2328,15 +2328,17 @@
     var has = w * a / 100, neu = Math.max(0, w * (b - a) / 100), rest = Math.max(0, w - has - neu);
     var first = v0 + "\u00a0%", last = v1 + "\u00a0%", both = v0 + " till " + v1 + "\u00a0%";
     // Siffrorna står där de får plats, så att de aldrig krockar.
-    var iGratt = has >= 66, iGront = neu >= (iGratt ? 92 : 160), efter = rest >= 74;
+    var iGratt = has >= 61, iGront = neu >= (iGratt ? 80 : v1 === 100 ? 156 : 146), efter = rest >= 60;
+    // Smala skärmar: ryms inte båda efter det gröna står den första i det gröna, om den får plats.
+    var delad = !iGratt && !iGront && rest < 120 && neu >= 80;
     bar.style.setProperty("--a", a + "%");
     bar.style.setProperty("--b", b + "%");
     bar.classList.toggle("smal", neu < 28);
     var t = bar.querySelectorAll("b");
-    t[0].textContent = !iGratt ? "" : iGront || efter ? first : has >= 130 ? both : "";
-    t[1].textContent = !iGratt && iGront ? first : "";
-    t[2].textContent = iGront ? last : "";
-    t[3].textContent = iGront ? "" : iGratt ? (efter ? last : "") : both;
+    t[0].textContent = !iGratt ? "" : iGront || efter ? first : has >= 122 ? both : "";
+    t[1].textContent = !iGratt && iGront || delad && efter ? first : "";
+    t[2].textContent = iGront || delad && !efter ? last : "";
+    t[3].textContent = iGront ? "" : iGratt || delad ? (efter ? last : "") : both;
   }
   function renderBatt(s) {
     drawBatt();

@@ -1340,7 +1340,8 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .ss-title { margin: 0 0 2px; font-size: .82rem; font-weight: 500; letter-spacing: 0; line-height: 1.35; color: var(--muted); }
 .ss-line { min-width: 0; margin: 0; font-size: .92rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.4; }
 .ss-line span { display: inline-block; max-width: 100%; }
-.settings-summary .ss-edit { flex: 0 0 auto; width: auto; min-height: 40px; padding: 0 18px; background: var(--brand-soft); border-color: transparent !important; }
+.settings-summary .ss-edit { flex: 0 0 auto; width: auto; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 16px 0 13px; background: var(--brand-soft); border-color: transparent !important; }
+.settings-summary .ss-edit svg { flex: none; }
 .settings-summary .ss-edit::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); } /* hela raden går att trycka på */
 #car-card { scroll-margin-top: 72px; }
 #car-card:focus { outline: none; }
