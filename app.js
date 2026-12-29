@@ -2133,6 +2133,8 @@
     $("temp-rad").hidden = !rad;
     $("winter-av").hidden = rad;
     $("winter-label").hidden = document.querySelector(".winter-seg").hidden = funnen;
+    // Den egna temperaturknappen behövs bara på sidorna för ett elområde, och när temperaturen kom med en länk eller platsen nekats.
+    $("winter-here-falt").hidden = !pageArea && (winterTemp == null || tempFunnen());
     falt.hidden = !rad || !$("winter").checked;
     $("temp-nu").textContent = $("winter").checked && winterTemp != null ? window.voltladdLevel(winterLevel()).name : "";
     $("more-text").textContent = (tempNere ? "Temperatur, elavtal" : "Elavtal") + ", laddeffekt, klartid, avgifter";
@@ -2158,17 +2160,30 @@
     var v = !on ? "off" : winterTemp != null ? "" : now && now.value !== "off" ? now.value : "mild";
     form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { i.checked = i.value === v; });
   }
+  // Knappen under elområdena hämtar både elområdet och temperaturen, och visar vad den hittade.
+  function renderHere() {
+    var btn = $("area-here"), text = btn.querySelector("small");
+    if (btn.disabled) return;
+    if (!renderHere.text) renderHere.text = [btn.querySelector("b").textContent, text.textContent];
+    var hittat = omrLast && !pageArea, temp = hittat && tempFunnen() && $("winter").checked;
+    btn.querySelector("b").textContent = !hittat ? renderHere.text[0] : omrLast + (temp ? " och " + window.voltladdLevel(winterLevel()).name : "") + " där du är";
+    text.textContent = !hittat ? renderHere.text[1] : (temp ? "Temperaturen hämtad " + hamtad() + " från SMHI. " : "") + "Tryck för att uppdatera.";
+  }
+  function hamtad() {
+    var d = new Date(winterTime);
+    return (stockholmDate(d) === stockholmDate(new Date()) ? "" : d.toLocaleDateString("sv-SE", { timeZone: TZ, day: "numeric", month: "long" }) + " ") + "kl. " + hm(d);
+  }
   function renderWinterTemp() {
+    renderHere();
     var btn = $("winter-here"), on = $("winter").checked && winterTemp != null;
     btn.setAttribute("aria-pressed", String(on));
     if (btn.disabled) return;
     btn.querySelector("b").textContent = on ? window.voltladdLevel(winterLevel()).name + (winterTime ? " där du är" : "") : "Använd temperaturen där jag är";
-    var d = new Date(winterTime), day = stockholmDate(d) === stockholmDate(new Date()) ? "" : d.toLocaleDateString("sv-SE", { timeZone: TZ, day: "numeric", month: "long" }) + " ";
-    btn.querySelector("small").textContent = !on ? "" : winterTime ? "Hämtad " + day + "kl. " + hm(d) + " från SMHI. Tryck för att uppdatera." : "Tryck för att hämta temperaturen där du är.";
+    btn.querySelector("small").textContent = !on ? "" : winterTime ? "Hämtad " + hamtad() + " från SMHI. Tryck för att uppdatera." : "Tryck för att hämta temperaturen där du är.";
   }
   // Positionen avrundas till ungefär en kilometer och skickas bara till SMHI. Den sparas inte.
   // quiet: uppdatering utan tryck, som inte visar något om den misslyckas.
-  function fetchTemp(quiet, klar) {
+  function fetchTemp(quiet, klar, fel) {
     var mine = ++tempNo, btn = $("winter-here"), status = $("winter-here-status");
     var done = function (err, nekad) {
       if (mine !== tempNo) return;
@@ -2176,6 +2191,7 @@
       status.textContent = quiet && !nekad ? "" : err || "";
       status.classList.remove("visually-hidden");
       if (!quiet || nekad) tempFel = true;
+      if (fel) fel();
       renderWinterTemp();
       placeraTemp();
       syncWinterPick();
@@ -2418,7 +2434,8 @@
     var done = function (text) {
       if (mine !== areaNo) return;
       btn.disabled = false;
-      namn.textContent = "Hitta mitt elområde";
+      renderHere();
+      status.classList.remove("visually-hidden");
       status.textContent = text;
     };
     if (!navigator.geolocation) return done("Din webbläsare kan inte visa var du är. Välj elområde i listan i stället.");
@@ -2437,17 +2454,23 @@
         if (n[0].km > 10) return done("Du verkar vara utanför Sverige. Välj elområde i listan i stället.");
         var a = n[0].area, radio = form.querySelector('input[name="area"][value="' + a + '"]');
         if (quiet && (sharedView || !omrLast || a === omrLast)) return;
+        omrLast = a;
         done("Du är i " + a + "." + (n[1].km < 30 ? " Det är nära gränsen till " + n[1].area + ", så kontrollera på elräkningen." : ""));
+        // Knappen visar området. Skärmläsare får höra det, men texten syns bara när den säger något mer.
+        status.classList.toggle("visually-hidden", !quiet && !pageArea && n[1].km >= 30);
         // Temperaturen hämtas också, som knappen säger.
         var medTemp = function () {
           if (quiet) return; // hämtas för sig
           fetchTemp(true, function (namn) {
             tempNere = true;
             if (mine === areaNo) status.textContent += " Räknar med " + namn + " där du är. Det ändrar du under Fler inställningar.";
+          }, function () {
+            if (mine !== areaNo) return;
+            status.classList.remove("visually-hidden");
+            status.textContent += " Temperaturen kunde inte hämtas just nu. Tryck igen om en stund.";
           });
         };
         sharedView = false;
-        omrLast = a;
         if (radio.checked) { render(); return medTemp(); }
         form.querySelectorAll('input[name="area"]').forEach(function (i) { i.disabled = false; });
         radio.checked = true;
@@ -3868,7 +3891,7 @@
     if (e.target.id === "winter" && e.isTrusted && e.target.checked && winterTime && Date.now() - winterTime > TEMP_ALDER) fetchTemp(true); // gammal temperatur
     if (e.target.name === "winter-level") { setWinterTemp(""); $("winter").checked = e.target.value !== "off"; }
     if (e.target.name === "area") lanatOmr = false;
-    if (e.target.name === "area" && !areaFound) { areaNo++; $("area-here").disabled = false; $("area-here").querySelector("b").textContent = "Hitta mitt elområde"; $("area-here-status").textContent = ""; }
+    if (e.target.name === "area" && !areaFound) { areaNo++; $("area-here").disabled = false; renderHere(); $("area-here-status").textContent = ""; }
     // På en elområdessida öppnar ett annat elområde det områdets sida.
     if (pageArea && e.target.name === "area" && e.target.value !== pageArea.getAttribute("data-area")) {
       location.href = "elpris-" + e.target.value.toLowerCase();
@@ -3901,7 +3924,7 @@
         if (omrLast && !pageArea && $("area-here")) findArea(true);
         if ($("winter").checked && winterTemp != null && winterTime && Date.now() - winterTime > TEMP_ALDER) fetchTemp(true);
       }
-      if (p.state === "denied" && winterTime) { tempFel = true; placeraTemp(); syncWinterPick(); }
+      if (p.state === "denied" && winterTime) { tempFel = true; placeraTemp(); syncWinterPick(); renderWinterTemp(); }
     }).catch(function () {});
   }
   // Räkna med den lägre laddeffekt som ger lägst total kostnad.
@@ -3997,7 +4020,7 @@
     omrLast = "";
     areaNo++; // ett svar som är på väg gäller inte längre
     $("area-here").disabled = false;
-    $("area-here").querySelector("b").textContent = "Hitta mitt elområde";
+    renderHere();
     $("area-here-status").textContent = "";
     if (fromStorage) restoreSettings();
     if (pageArea) {

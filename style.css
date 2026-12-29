@@ -1299,6 +1299,8 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 /* Temperaturen från platsen: vinterrutan är dold och bara förklaringen är kvar. */
 .temp-falt .winter-field:has(.winter-seg[hidden]) { padding-top: 0; border-top: 0; }
 .temp-card > .temp-falt { padding-bottom: 0; border-bottom: 0; }
+#winter-here-falt[hidden] + .winter-field { padding-top: 0; border-top: 0; }
+.temp-falt #winter-here-falt[hidden] + .winter-field { margin-top: 0; }
 .temp-falt .winter-seg { --n: 3; }
 .temp-falt .winter-seg:has(label:nth-child(2) input:checked) { --idx: 0; }
 .temp-falt .winter-seg:has(label:nth-child(3) input:checked) { --idx: 1; }
