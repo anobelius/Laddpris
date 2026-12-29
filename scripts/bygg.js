@@ -776,6 +776,7 @@ function calculator(area) {
         <h2>Välj din bil</h2>
         <p>Välj bilmodell ovan, så räknar vi ut vad laddningen kostar och när det är billigast att ladda.</p>
       </article>
+      <div class="klar-rad car-only" id="klar-rad" hidden><p><strong id="klar-rad-tid"></strong> <span id="klar-rad-text"></span></p><button type="button" class="btn btn-secondary" id="klar-rad-bort" aria-label="Ta bort klartiden">Ta bort</button></div>
       <div class="card result-grid car-only" id="result-card">
         <article class="stat stat-best" id="best-card">
           <div class="stat-head"><h2 id="best-title">Billigast idag/i natt</h2><span class="level level-low" id="best-level" hidden>Billigast just nu</span></div>

@@ -1872,6 +1872,7 @@
     var box = $("ready-varning");
     if (!box || !ready || !text && !ready.tooLate) return;
     var b = document.createElement("strong");
+    if ($("klar-rad-text")) $("klar-rad-text").textContent = (ready.tooLate ? "Bilen hinner inte bli klar till dess." : "Därför visas inte den billigaste tiden.") + " Gäller varje dag tills du tar bort den.";
     b.textContent = ready.tooLate ? "Bilen hinner inte bli klar till kl.\u00a0" + s.ready + "." : "Klartiden ligger utanför den billigaste tiden.";
     box.textContent = "";
     box.append(b, text ? " " + text : " Välj en senare tid, ladda till en lägre nivå eller starta nu.");
@@ -2357,6 +2358,11 @@
     $("pick-card").hidden = !noCar;
     if ($("car-clear")) $("car-clear").hidden = noCar;
     if ($("ready-clear")) $("ready-clear").hidden = !s.ready;
+    if ($("klar-rad")) {
+      $("klar-rad").hidden = !s.ready;
+      $("klar-rad-tid").textContent = s.ready ? "Klar senast kl.\u00a0" + s.ready + " är på." : "";
+      $("klar-rad-text").textContent = "Gäller varje dag tills du tar bort den.";
+    }
     if ($("ready-varning")) $("ready-varning").hidden = true; // visas av renderKlartid när tiden kostar något
     if ($("ready")) $("ready").parentNode.classList.toggle("is-empty", !$("ready").value);
     // Bilens inbyggda laddare sätter taket: tona ner effekter som inte gör skillnad, och förklara
@@ -3783,6 +3789,13 @@
     $("effekt-hogre").addEventListener("click", function () { blad(-1); });
   })();
 
+  // Påminnelsen ovanför svaret: samma sak som krysset i fältet, men besökaren blir kvar vid svaret.
+  if ($("klar-rad-bort")) $("klar-rad-bort").addEventListener("click", function () {
+    $("ready").value = "";
+    $("ready").dispatchEvent(new Event("input", { bubbles: true }));
+    $("best-title").setAttribute("tabindex", "-1");
+    $("best-title").focus({ preventScroll: true });
+  });
   if ($("ready-clear")) $("ready-clear").addEventListener("click", function () {
     $("ready").value = "";
     $("ready").dispatchEvent(new Event("input", { bubbles: true }));
