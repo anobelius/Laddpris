@@ -1325,6 +1325,9 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .effekt-prickar i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: .35; }
 .effekt-prickar i.on { opacity: 1; background: var(--text); }
 .effekt-byt { margin: 4px 0 14px; }
+.effekt-cols h3 { hyphens: auto; overflow-wrap: anywhere; }
+.effekt-ver:not([hidden]) { display: block; margin-bottom: 12px; }
+.hint.fel { color: var(--text); font-weight: 600; }
 #effekt-card .hint + .hint { margin-top: 8px; }
 .contract-fixed { margin-top: 10px; }
 #chart-card { scroll-margin-top: 72px; }

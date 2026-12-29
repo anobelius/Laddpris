@@ -51,6 +51,8 @@
  * och iX3 börjar 2020, då den gick att beställa.
  * Samma dag, efter den sjunde granskningen: acAlt 11 för åtta enfasbilar, 16,5 och 22 för fyra äldre Tesla och dcVal för fem bilar
  * (ev-database.org och tillverkarna), och Model 3 Long Range delades där värmepumpen kom, i november 2020.
+ * 2026-12-29, efter den åttonde granskningen: 11 kW är standard för MG4 Long Range, S5 64 kWh och ZS Long Range i Norden
+ * (elbilen.se, FDM och Ayvens Sverige), Seal U med 71,8 kWh, och Polestar 5 snabbladdar på 22 minuter enligt Polestar.
  * prel: true visar en rad på bilens sida om att uppgifterna är preliminära.
  * sok: fler ord som sökningen hittar bilen på, t.ex. ett nyare namn.
  * dcNot: villkoret för dc när tiden bara gäller med en viss laddare.
@@ -128,7 +130,8 @@ window.VOLTLADD_CARS = [
   { id: "byd-han", brand: "BYD", model: "Han", fran: 2023, till: 2024, kwh: 85, mil: 1.8, ac: 6.6, fas: 1, dc: 45, bild: "byd-han" },
   { id: "byd-seal-61-kwh", brand: "BYD", model: "Seal 61 kWh", fran: 2025, kwh: 61, mil: 1.7, ac: 11, dc: 35, bild: "byd-seal" },
   { id: "byd-seal-82-kwh", brand: "BYD", model: "Seal 82 kWh", fran: 2023, kwh: 82, mil: 1.7, ac: 11, dc: 35, bild: "byd-seal" },
-  { id: "byd-seal-u", brand: "BYD", model: "Seal U", fran: 2024, kwh: 87, mil: 2.05, ac: 11, dc: 45, bild: "byd-seal-u" },
+  { id: "byd-seal-u", brand: "BYD", model: "Seal U 87 kWh", fran: 2024, kwh: 87, mil: 2.05, ac: 11, dc: 45, sok: "Design", bild: "byd-seal-u" },
+  { id: "byd-seal-u-72-kwh", brand: "BYD", model: "Seal U 71,8 kWh", fran: 2024, kwh: 71.8, mil: 2, ac: 11, dc: 43, sok: "Comfort", bild: "byd-seal-u" },
   { id: "byd-sealion-7-82-kwh", brand: "BYD", model: "Sealion 7 82 kWh", fran: 2024, kwh: 82, mil: 1.95, ac: 11, dc: 30, bild: "byd-sealion-7" },
   { id: "byd-sealion-7-91-kwh", brand: "BYD", model: "Sealion 7 91 kWh", fran: 2024, kwh: 91, mil: 2.1, ac: 11, dc: 25, bild: "byd-sealion-7" },
   { id: "byd-tang", brand: "BYD", model: "Tang", fran: 2024, kwh: 109, mil: 2.35, ac: 11, dc: 50, bild: "byd-tang" },
@@ -306,16 +309,16 @@ window.VOLTLADD_CARS = [
   { id: "mg-marvel-r-performance", brand: "MG", model: "Marvel R Performance", fran: 2021, till: 2025, kwh: 70, mil: 2.0, ac: 11, dc: 40, bild: "mg-marvel-r" },
   { id: "mg-mg4-51-kwh", brand: "MG", model: "MG4 51 kWh", fran: 2022, till: 2026, kwh: 51, mil: 1.7, ac: 6.6, fas: 1, dc: 35, vp: 0, bild: "mg-mg4" },
   { id: "mg-mg4-extended-range", brand: "MG", model: "MG4 Extended Range", fran: 2023, kwh: 74, mil: 1.7, ac: 11, dc: 40, bild: "mg-mg4" },
-  { id: "mg-mg4-long-range", brand: "MG", model: "MG4 Long Range", fran: 2022, kwh: 62, mil: 1.7, ac: 6.6, acAlt: 11, fas: 1, dc: 25, bild: "mg-mg4" },
+  { id: "mg-mg4-long-range", brand: "MG", model: "MG4 Long Range", fran: 2022, kwh: 62, mil: 1.7, ac: 11, acAlt: 6.6, dc: 25, bild: "mg-mg4" },
   { id: "mg-mg4-urban-long-range", brand: "MG", model: "MG4 Urban Long Range", fran: 2026, kwh: 53, mil: 1.55, ac: 11, dc: 30, bild: "mg-mg4-urban" },
   { id: "mg-mg4-urban-standard-range", brand: "MG", model: "MG4 Urban Standard Range", fran: 2026, kwh: 42, mil: 1.5, ac: 11, dc: 30, bild: "mg-mg4-urban" },
   { id: "mg-mg5-electric-long-range", brand: "MG", model: "MG5 Electric Long Range (2021–2025)", kwh: 57, mil: 1.7, ac: 11, dc: 40, bild: "mg-mg5-electric" },
   { id: "mg-mg5-electric-standard-range", brand: "MG", model: "MG5 Electric Standard Range (2022–2025)", kwh: 46, mil: 1.75, ac: 11, dc: 40, vp: 0, bild: "mg-mg5-electric" },
   { id: "mg-s5-ev-49-kwh", brand: "MG", model: "S5 EV 49 kWh", fran: 2025, kwh: 47, mil: 1.7, ac: 6.6, fas: 1, dc: 25, vp: 0, bild: "mg-s5-ev" },
-  { id: "mg-s5-ev-64-kwh", brand: "MG", model: "S5 EV 64 kWh", fran: 2025, kwh: 62, mil: 1.7, ac: 6.6, acAlt: 11, fas: 1, dc: 30, bild: "mg-s5-ev" },
+  { id: "mg-s5-ev-64-kwh", brand: "MG", model: "S5 EV 64 kWh", fran: 2025, kwh: 62, mil: 1.7, ac: 11, acAlt: 6.6, dc: 30, bild: "mg-s5-ev" },
   { id: "mg-s6-ev", brand: "MG", model: "S6 EV", fran: 2025, kwh: 74, mil: 1.85, ac: 6.6, acAlt: 11, fas: 1, dc: 35, bild: "mg-s6-ev" },
   { id: "mg-zs-ev", brand: "MG", model: "ZS EV (2019–2021)", kwh: 43, mil: 1.95, ac: 6.6, fas: 1, dc: 40, vp: 0, bild: "mg-zs-ev-utf-1" },
-  { id: "mg-zs-ev-long-range", brand: "MG", model: "ZS EV Long Range (2021–2025)", kwh: 68, mil: 1.85, ac: 6.6, acAlt: 11, fas: 1, dc: 35, vp: 0, bild: "mg-zs-ev-utf-2" },
+  { id: "mg-zs-ev-long-range", brand: "MG", model: "ZS EV Long Range (2021–2025)", kwh: 68, mil: 1.85, ac: 11, acAlt: 6.6, dc: 35, vp: 0, bild: "mg-zs-ev-utf-2" },
   { id: "mg-zs-ev-standard-range", brand: "MG", model: "ZS EV Standard Range (2021–2025)", kwh: 49, mil: 1.85, ac: 6.6, fas: 1, dc: 45, vp: 0, bild: "mg-zs-ev-utf-2" },
   { id: "mini-aceman-e", brand: "Mini", model: "Aceman E", fran: 2024, kwh: 38, mil: 1.65, ac: 11, dc: 30, bild: "mini-aceman" },
   { id: "mini-aceman-se", brand: "Mini", model: "Aceman SE", fran: 2024, kwh: 49, mil: 1.7, ac: 11, dc: 30, bild: "mini-aceman" },
@@ -381,7 +384,7 @@ window.VOLTLADD_CARS = [
   { id: "polestar-3-long-range", brand: "Polestar", model: "3 Long Range", fran: 2022, till: 2026, kwh: 107, mil: 2.1, ac: 11, dc: 30, bild: "polestar-3" },
   { id: "polestar-3-performance", brand: "Polestar", model: "3 Performance", drift: "800 V, från årsmodell 2026", fran: 2025, kwh: 102, mil: 2.2, ac: 11, dc: 22, dcNot: "Gäller vid en laddare på 800 V. På en laddare på 400 V tar det ca 32 min.", bild: "polestar-3" },
   { id: "polestar-4-long-range", brand: "Polestar", model: "4 Long Range", fran: 2024, till: 2026, kwh: 94, mil: 1.9, ac: 11, acAlt: 22, dc: 30, bild: "polestar-4" },
-  { id: "polestar-5", brand: "Polestar", model: "5", fran: 2025, kwh: 106, mil: 1.85, ac: 11, acAlt: 22, dc: 20, bild: "polestar-5" },
+  { id: "polestar-5", brand: "Polestar", model: "5", fran: 2025, kwh: 106, mil: 1.85, ac: 11, acAlt: 22, acNar: "som tillval på vissa marknader. Polestar i Sverige anger 11 kW", dc: 22, bild: "polestar-5" },
   { id: "porsche-cayenne-electric", brand: "Porsche", model: "Cayenne Electric", fran: 2025, kwh: 109, mil: 2.05, ac: 11, acAlt: 22, acNar: "som tillval", dc: 15, bild: "porsche-cayenne-electric" },
   { id: "porsche-macan-4-electric", brand: "Porsche", model: "Macan 4 Electric", fran: 2024, kwh: 95, mil: 2.0, ac: 11, acAlt: 22, dc: 25, bild: "porsche-macan-electric" },
   { id: "porsche-macan-electric", brand: "Porsche", model: "Macan Electric", fran: 2024, kwh: 95, mil: 1.9, ac: 11, acAlt: 22, dc: 25, bild: "porsche-macan-electric" },
@@ -527,7 +530,7 @@ window.VOLTLADD_CARS = [
   { id: "volkswagen-id-polo-52-kwh", brand: "Volkswagen", model: "ID. Polo 52 kWh", fran: 2026, kwh: 52, mil: 1.5, ac: 11, dc: 25, bild: "volkswagen-id-polo" },
   { id: "volkswagen-id-tiguan-pro", brand: "Volkswagen", model: "ID. Tiguan Pro", fran: 2026, kwh: 77, mil: 1.65, ac: 11, dc: 30, bild: "volkswagen-id-tiguan" },
   { id: "volkswagen-id-tiguan-pure", brand: "Volkswagen", model: "ID. Tiguan Pure", fran: 2026, kwh: 58, mil: 1.65, ac: 11, dc: 25, bild: "volkswagen-id-tiguan" },
-  { id: "volvo-c40-recharge-single-motor", brand: "Volvo", model: "C40 Recharge Single Motor (2022–2024)", kwh: 66, mil: 1.85, ac: 11, dc: 25, bild: "volvo-c40-recharge" },
+  { id: "volvo-c40-recharge-single-motor", brand: "Volvo", model: "C40 Recharge Single Motor (2022–2024)", drift: "Bakhjulsdrift från december 2022, framhjulsdrift innan", kwh: 66, mil: 1.85, ac: 11, dc: 25, bild: "volvo-c40-recharge" },
   { id: "volvo-c40-recharge-single-motor-extended-range", brand: "Volvo", model: "C40 Recharge Single Motor Extended Range (2022–2024)", kwh: 79, mil: 1.9, ac: 11, dc: 30, bild: "volvo-c40-recharge" },
   { id: "volvo-c40-recharge-twin", brand: "Volvo", model: "C40 Recharge Twin (2021–2023)", kwh: 75, mil: 2.1, ac: 11, dc: 35, bild: "volvo-c40-recharge" },
   { id: "volvo-c40-recharge-twin-79-kwh", brand: "Volvo", model: "C40 Recharge Twin (2022–2024)", drift: "Årsmodell 2024 med större batteri", kwh: 79, mil: 2.0, ac: 11, dc: 30, bild: "volvo-c40-recharge" },
