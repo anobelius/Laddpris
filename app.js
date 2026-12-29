@@ -1023,7 +1023,7 @@
     $("varme-hint").textContent = !s.varme ? "Välj husets huvudsakliga uppvärmning. Ju mer el den drar, desto mindre blir över till bilen. Tills du valt räknar vi utan värmen, och då kan laddeffekten bli för hög." :
       s.varme === "fjarr" ? "Drar nästan ingen el, så den påverkar inte laddningen." :
       varmeText(s) + (kvar < 4.14 ? " Då räcker säkringen inte till trefasladdning hela natten." : " På natten räcker säkringen till ca " + num(kvar) + "\u00a0kW för bilen.") +
-      (s.winter || s.varmeKw ? "" : (tempNere ? " Slå på Räkna med temperatur om det är kallare." : " Välj temperatur under Temperatur om det är kallare."));
+      (s.winter || s.varmeKw ? "" : (tempNere || tempFunnen() ? " Slå på Räkna med temperatur om det är kallare." : " Välj temperatur under Temperatur om det är kallare."));
     // Det tomma fältet visar värdet som gäller, med uppvärmningen inräknad.
     var tomt = husProfil(Object.assign({}, s, { effektHus: null })).hus, v = varmeEffekt(s);
     $("effekt-hus").placeholder = num(tomt);
@@ -2107,6 +2107,10 @@
   var winterTemp = null, winterTime = 0, tempNo = 0;
   // Har temperaturen kommit med elområdet behövs ingen egen ruta: då ligger valen under Räkna med temperatur i Fler inställningar.
   var tempNere = false;
+  // Nekad eller misslyckad position: då visas Mild, Kall och Sträng igen, även om det finns en äldre temperatur.
+  var tempFel = false;
+  // Temperaturen kommer från besökarens plats. Då behövs inget vinterval, bara reglaget som slår av och på.
+  function tempFunnen() { return winterTemp != null && winterTime > 0 && !tempFel; }
   // Elområdet som hittades med platsen. Då är de andra låsta, tills besökaren trycker på Välj själv eller letar igen.
   // På sidorna för ett elområde (elpris-se3 m.fl.) byter rutorna sida, så där låses inget.
   var omrLast = "";
@@ -2117,12 +2121,18 @@
     $("area-las").hidden = !last;
   }
   function placeraTemp() {
-    var hem = tempNere ? $("temp-falt") : $("vinter");
+    var funnen = tempFunnen(), rad = tempNere || funnen, falt = $("temp-falt");
+    // Reglaget och fältet ligger under Fler inställningar när temperaturen kom med elområdet, annars i rutan Temperatur.
+    if (!placeraTemp.plats) { placeraTemp.plats = document.createComment("temperatur"); $("temp-rad").before(placeraTemp.plats); }
+    if (tempNere) { if (placeraTemp.plats.nextSibling !== $("temp-rad")) placeraTemp.plats.after($("temp-rad"), falt); }
+    else if (falt.parentNode !== $("vinter")) $("vinter").append($("temp-rad"), falt);
+    var hem = rad ? falt : $("vinter");
     if ($("temp-val").parentNode !== hem) hem.append($("temp-val"));
     $("vinter").hidden = tempNere;
-    $("temp-rad").hidden = !tempNere;
-    $("winter-av").hidden = tempNere;
-    $("temp-falt").hidden = !tempNere || !$("winter").checked;
+    $("temp-rad").hidden = !rad;
+    $("winter-av").hidden = rad;
+    $("winter-label").hidden = document.querySelector(".winter-seg").hidden = funnen;
+    falt.hidden = !rad || !$("winter").checked;
     $("temp-nu").textContent = $("winter").checked && winterTemp != null ? window.voltladdLevel(winterLevel()).name : "";
     $("more-text").textContent = (tempNere ? "Temperatur, elavtal" : "Elavtal") + ", laddeffekt, klartid, avgifter";
   }
@@ -2142,7 +2152,7 @@
   }
   // Av, Mild, Kall och Sträng visar läget: Av när vintern inte räknas, inget av dem när temperaturen där man är används.
   function syncWinterPick() {
-    if (tempNere && !$("winter").checked) return; // dolt: valet finns kvar när reglaget slås på igen
+    if ((tempNere || tempFunnen()) && !$("winter").checked) return; // dolt: valet finns kvar när reglaget slås på igen
     var on = $("winter").checked, now = form.querySelector('input[name="winter-level"]:checked');
     var v = !on ? "off" : winterTemp != null ? "" : now && now.value !== "off" ? now.value : "mild";
     form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { i.checked = i.value === v; });
@@ -2159,12 +2169,15 @@
   // quiet: uppdatering utan tryck, som inte visar något om den misslyckas.
   function fetchTemp(quiet, klar) {
     var mine = ++tempNo, btn = $("winter-here"), status = $("winter-here-status");
-    var done = function (err) {
+    var done = function (err, nekad) {
       if (mine !== tempNo) return;
       btn.disabled = false;
-      status.textContent = quiet ? "" : err || "";
+      status.textContent = quiet && !nekad ? "" : err || "";
       status.classList.remove("visually-hidden");
+      if (!quiet || nekad) tempFel = true;
       renderWinterTemp();
+      placeraTemp();
+      syncWinterPick();
     };
     if (!navigator.geolocation) return done("Din webbläsare kan inte visa var du är. Välj under Vinter i stället.");
     if (!quiet) {
@@ -2190,6 +2203,7 @@
         });
         if (best == null) throw new Error("ingen temperatur");
         if (mine !== tempNo) return;
+        tempFel = false;
         setWinterTemp("t" + (Math.round(best) || 0), now);
         $("winter").checked = true;
         if (klar) klar(window.voltladdLevel(winterLevel()).name);
@@ -2202,7 +2216,7 @@
       }).then(function () { clearTimeout(stop); });
     }, function (err) {
       done(err.code === 1 ? "Du har inte gett sajten tillgång till din position. Tillåt det i webbläsaren, eller välj under Vinter."
-        : "Kunde inte hitta var du är just nu. Välj under Vinter i stället.");
+        : "Kunde inte hitta var du är just nu. Välj under Vinter i stället.", err.code === 1);
     }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
   }
 
@@ -2434,6 +2448,7 @@
         medTemp();
       }).catch(function () { done("Kunde inte hämta gränserna just nu. Försök igen, eller välj elområde i listan."); });
     }, function (err) {
+      if (err.code === 1) { tempFel = true; placeraTemp(); syncWinterPick(); }
       done(err.code === 1 ? "Du har inte gett sajten tillgång till din position. Tillåt det i webbläsaren, eller välj elområde i listan."
         : "Kunde inte hitta var du är just nu. Försök igen, eller välj elområde i listan.");
     }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
@@ -3869,8 +3884,12 @@
   });
   $("winter-here").addEventListener("click", function () { sharedView = false; fetchTemp(false); });
   // En temperatur från ett tidigare besök uppdateras av sig själv, men bara om platsåtkomst redan är tillåten.
-  if ($("winter").checked && winterTemp != null && winterTime && Date.now() - winterTime > 3600e3 && navigator.permissions && navigator.permissions.query) {
-    navigator.permissions.query({ name: "geolocation" }).then(function (p) { if (p.state === "granted") fetchTemp(true); }).catch(function () {});
+  // Är den nekad sedan dess visas vinterrutan i stället.
+  if (winterTemp != null && winterTime && navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({ name: "geolocation" }).then(function (p) {
+      if (p.state === "granted" && $("winter").checked && Date.now() - winterTime > 3600e3) fetchTemp(true);
+      if (p.state === "denied") { tempFel = true; placeraTemp(); syncWinterPick(); }
+    }).catch(function () {});
   }
   // Räkna med den lägre laddeffekt som ger lägst total kostnad.
   $("effekt-byt").addEventListener("click", function () {
@@ -3961,7 +3980,7 @@
     lanadeNivaer = carYear = null;
     car2 = "";
     setWinterTemp("");
-    tempNere = false;
+    tempNere = tempFel = false;
     omrLast = "";
     areaNo++; // ett svar som är på väg gäller inte längre
     $("area-here").disabled = false;
