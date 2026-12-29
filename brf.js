@@ -28,13 +28,7 @@
     var saved = JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {};
     sel.value = saved.car && CARS.some(function (c) { return c.id === saved.car; }) ? saved.car : "";
   } catch (e) { sel.value = ""; }
-  sel.addEventListener("change", function () {
-    try {
-      var s = JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {};
-      s.car = sel.value;
-      localStorage.setItem("voltladd-settings-v1", JSON.stringify(s));
-    } catch (e) { /* privat läge */ }
-  });
+  sel.addEventListener("change", function () { window.voltladdSparaBil(sel); });
   // Sökruta i stället för rullista (bilsok.js).
   if (window.voltladdCarSearch) window.voltladdCarSearch("brf-car");
   // Visar "Välj din bil" eller resultatet. Returnerar true när en bil är vald.
@@ -55,6 +49,11 @@
   function render() {
     if (!hasCar("brf-pick")) return;
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
+    if (!window.voltladdGiltiga($("brf-form"))) {
+      $("brf-rows").textContent = "";
+      $("brf-note").textContent = "Rätta fältet som är markerat, så räknar vi ut kostnaden.";
+      return;
+    }
     var mil = num("brf-mil", 125);
     // Vinterläget från startsidan gäller per månad; årsbeloppet räknas utan.
     var w = window.voltladdWinter();

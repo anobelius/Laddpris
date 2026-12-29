@@ -228,6 +228,8 @@
       status.textContent = !q ? "" : nara ? "Ingen exakt träff. " + list.length + " förslag för " + nara.q + "." : list.length ? list.length + " förslag. Använd pil upp och ner." : "Ingen bil hittades.";
     }
     function pick(carId) {
+      var ar = (input.value.match(/\b20(1\d|2\d)\b/g) || []).slice(-1)[0];
+      if (ar && input.value.trim() !== label(sel.value)) sel.setAttribute("data-ar", ar); else sel.removeAttribute("data-ar"); // året man sökte på
       sel.value = carId;
       input.value = label(carId);
       close();
@@ -269,6 +271,40 @@
   };
 })();
 
+/* Sparar bilen som valts i en räknare, så att den gäller på alla sidor. Årsmodellen hör ihop med bilen:
+ * den förra bilens år och version tas bort, annars får den nya bilen fel bild. */
+window.voltladdSparaBil = function (sel) {
+  try {
+    var KEY = "voltladd-settings-v1", s = JSON.parse(localStorage.getItem(KEY) || "{}") || {}, ar = +sel.getAttribute("data-ar") || null;
+    if (s.car !== sel.value) { s.powerVer = ""; s.carYear = null; }
+    if (ar) s.carYear = ar;
+    s.car = sel.value;
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch (e) { /* privat läge */ }
+};
+
+/* Säger till under fältet när ett värde inte går att räkna på, i stället för att räkna med ett annat värde.
+ * Returnerar true när alla fält i formuläret duger. */
+window.voltladdGiltiga = function (form) {
+  var ok = true;
+  Array.prototype.forEach.call(form.querySelectorAll('input[type="number"]'), function (el) {
+    var v = parseFloat(String(el.value).replace(",", ".")), min = +el.min, max = +el.max, id = el.id + "-fel", fel = document.getElementById(id);
+    var tal = function (x) { return x.toLocaleString("sv-SE"); };
+    var text = el.disabled ? "" : !isFinite(v) ? "Fyll i ett tal." : v < min || v > max ? "Fyll i ett tal mellan " + tal(min) + " och " + tal(max) + "." : "";
+    if (text) ok = false;
+    if (text && !fel) {
+      fel = document.createElement("small");
+      fel.className = "falt-fel"; fel.id = id;
+      fel.setAttribute("role", "status");
+      el.closest(".input-unit").insertAdjacentElement("afterend", fel);
+    }
+    if (fel) { if (text) { if (fel.textContent !== text) fel.textContent = text; } else fel.remove(); }
+    if (text) { el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", id); }
+    else { el.removeAttribute("aria-invalid"); if (el.getAttribute("aria-describedby") === id) el.removeAttribute("aria-describedby"); }
+  });
+  return ok;
+};
+
 /* Körsträckan (mil/månad) delas mellan alla räknare: fält med data-mil fylls i med det
  * sparade värdet, och en ändring sparas i samma inställningar som kalkylatorn använder. */
 (function () {
@@ -277,7 +313,7 @@
   if (!els.length) return;
   var s = {};
   try { s = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { /* privat läge */ }
-  if (typeof s.milPerMonth === "number" && s.milPerMonth > 0) {
+  if (typeof s.milPerMonth === "number" && s.milPerMonth >= 0) { // noll är ett eget val
     Array.prototype.forEach.call(els, function (el) { el.value = s.milPerMonth; });
   }
   Array.prototype.forEach.call(els, function (el) {

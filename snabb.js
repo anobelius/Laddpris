@@ -29,13 +29,7 @@
     var saved = JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {};
     sel.value = saved.car && CARS.some(function (c) { return c.id === saved.car; }) ? saved.car : "";
   } catch (e) { sel.value = ""; }
-  sel.addEventListener("change", function () {
-    try {
-      var s = JSON.parse(localStorage.getItem("voltladd-settings-v1") || "{}") || {};
-      s.car = sel.value;
-      localStorage.setItem("voltladd-settings-v1", JSON.stringify(s));
-    } catch (e) { /* privat läge */ }
-  });
+  sel.addEventListener("change", function () { window.voltladdSparaBil(sel); });
   // Sökruta i stället för rullista (bilsok.js).
   if (window.voltladdCarSearch) window.voltladdCarSearch("sn-car");
   // Visar "Välj din bil" eller resultatet. Returnerar true när en bil är vald.
@@ -56,10 +50,15 @@
   function render() {
     if (!hasCar("sn-pick")) return;
     var car = CARS.filter(function (c) { return c.id === sel.value; })[0];
-    var mil = num("sn-mil", 125);
     window.voltladdLas($("sn-share"), !car.dc);
-    var share = car.dc ? num("sn-share", 20, 100) / 100 : 0;
     ["sn-share", "sn-drop", "sn-sub", "sn-fee"].forEach(function (id) { $(id).disabled = !car.dc; });
+    if (!window.voltladdGiltiga($("sn-form"))) {
+      $("sn-rows").textContent = "";
+      $("sn-note").textContent = "Rätta fältet som är markerat, så räknar vi ut kostnaden.";
+      return;
+    }
+    var mil = num("sn-mil", 125);
+    var share = car.dc ? num("sn-share", 20, 100) / 100 : 0;
     var home = num("sn-home", 2);
     var drop = num("sn-drop", 6.5);
     var sub = num("sn-sub", 3.9);
@@ -116,7 +115,7 @@
       kr(e1080 * sub) + " med abonnemang. Samma mängd hemma kostar ca " + kr(car.kwh * 0.7 / (w && !utanForlust ? w.loss : LOSS_HOME) * home) + "." +
       (isFinite(even) ? " Abonnemanget lönar sig om du snabbladdar mer än ca " + Math.round(even) + " kWh i månaden." :
         fee > 0 ? " Med de här priserna lönar sig abonnemanget aldrig, eftersom priset per kWh inte blir lägre." : "") +
-      (car.dcVal ? " Räkna bara med snabbladdning om din bil har CCS-uttag, som var tillval. Utan det ger ett abonnemang ingenting." : "") +
+      (car.dcVal ? " Räkna bara med snabbladdning om din bil har uttag för snabbladdning (" + (car.uttag || "CCS") + "), som är tillval. Utan det ger ett abonnemang ingenting." : "") +
       winterTxt;
   }
   sel.addEventListener("change", render);

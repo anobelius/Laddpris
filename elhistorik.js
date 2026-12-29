@@ -221,15 +221,17 @@
 
     // Senaste 30 dagarna
     // 30 dagar till och med idag; morgondagen visas streckad i diagrammet men räknas inte in i snittet.
-    var future = data.end > today();
-    var arr = data[area], n = arr.length, days = [];
-    for (var i = Math.max(0, n - (future ? 31 : 30)); i < n; i++) if (arr[i] != null) days.push({ k: isoAt(i), v: arr[i] * f });
+    // Per område: morgondagen kan saknas i ett av dem.
+    var arr = data[area], n = arr.length, days = [], idag = today();
+    var sist = Math.min(n - 1, Math.round((Date.parse(idag) - Date.parse(data.start)) / 864e5));
+    for (var i = Math.max(0, sist - 29); i < Math.min(n, sist + 2); i++) if (arr[i] != null) days.push({ k: isoAt(i), v: arr[i] * f });
+    var future = days.length > 1 && days[days.length - 1].k > idag;
     days.forEach(function (d) {
       var p = d.k.split("-");
       d.title = Number(p[2]) + " " + MONTHS[Number(p[1]) - 1];
     });
     $("days-title").textContent = "Senaste 30 dagarna – " + area;
-    var past = future && days.length > 1 ? days.slice(0, -1) : days;
+    var past = future ? days.slice(0, -1) : days;
     var sum = past.reduce(function (s, d) { return s + d.v; }, 0);
     var dmin = past.reduce(function (b, d) { return d.v < b.v ? d : b; }, past[0]);
     var dmax = past.reduce(function (b, d) { return d.v > b.v ? d : b; }, past[0]);
@@ -329,9 +331,24 @@
   $("hist-form").addEventListener("change", render);
   $("hist-form").addEventListener("submit", function (e) { e.preventDefault(); });
 
-  fetch("data/elpris.json", { cache: "no-cache" })
-    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
-    .then(function (d) { data = d; render(); return fillRecent(); })
-    .then(render)
-    .catch(function () { /* tabellerna i sidan visas ändå */ });
+  // Utan prisfilen finns bara tabellerna som ligger i sidan: säg det, och lås det som då inte går att ändra.
+  function fel(pa) {
+    $("vat").disabled = pa;
+    document.querySelectorAll('input[name="area"]').forEach(function (i) { i.disabled = pa; });
+    if (!pa) return;
+    var not = $("days-note"), igen = document.createElement("button");
+    $("days-title").textContent = "Senaste 30 dagarna";
+    $("months-title").textContent = "Snittpris per månad";
+    not.textContent = "Elpriserna kunde inte hämtas just nu, så graferna visas inte. Tabellerna längre ner visar priser inkl. moms till och med " + $("hist-end").textContent + ". ";
+    igen.type = "button"; igen.className = "link-btn"; igen.textContent = "Försök igen";
+    igen.addEventListener("click", hamta);
+    not.append(igen);
+  }
+  function hamta() {
+    fetch("data/elpris.json", { cache: "no-cache" })
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+      .then(function (d) { data = d; fel(false); render(); return fillRecent().then(render); })
+      .catch(function () { if (!data) fel(true); });
+  }
+  hamta();
 })();
