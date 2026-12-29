@@ -1024,9 +1024,13 @@
       s.varme === "fjarr" ? "Drar nästan ingen el, så den påverkar inte laddningen." :
       varmeText(s) + (kvar < 4.14 ? " Då räcker säkringen inte till trefasladdning hela natten." : " På natten räcker säkringen till ca " + num(kvar) + "\u00a0kW för bilen.") +
       (s.winter || s.varmeKw ? "" : (tempNere ? " Slå på Räkna med temperatur om det är kallare." : " Välj temperatur under Temperatur om det är kallare."));
+    // Det tomma fältet visar värdet som gäller, med uppvärmningen inräknad.
+    var tomt = husProfil(Object.assign({}, s, { effektHus: null })).hus, v = varmeEffekt(s);
+    $("effekt-hus").placeholder = num(tomt);
     var hus = $("effekt-hus-hint");
     if (!hus.hasAttribute("data-text")) hus.setAttribute("data-text", hus.textContent);
-    hus.textContent = profil.hojd ? "Det är mindre än värmen på " + num(s.varmeKw) + "\u00a0kW och de " + num(HUS_NATT) + "\u00a0kW som huset drar på natten. Vi räknar därför med " + num(profil.hus) + "\u00a0kW. Kontrollera båda värdena." : hus.getAttribute("data-text");
+    hus.textContent = profil.hojd ? "Det är mindre än värmen på " + num(s.varmeKw) + "\u00a0kW och de " + num(HUS_NATT) + "\u00a0kW som huset drar på natten. Vi räknar därför med " + num(profil.hus) + "\u00a0kW. Kontrollera båda värdena." :
+      hus.getAttribute("data-text") + num(tomt) + "\u00a0kW" + (v ? ": " + num(HUS_TOPP) + "\u00a0kW för huset och " + num(v) + "\u00a0kW för uppvärmningen." : ".");
     sortEffekt(s.area);
     var hint = $("effekt-hint"), fel = felOmrade(s);
     if (!hint.hasAttribute("data-text")) hint.setAttribute("data-text", hint.textContent);
@@ -1565,10 +1569,11 @@
   // Elen som uppvärmningen drar i snitt, i kW: det egna värdet eller en grov uppskattning i halva kW. Huset antas tappa
   // 0,2 kW per grad under 17 °C (ca 20 000 kWh om året). Värmefaktorer: bergvärme 3,3 året om (Energimyndighetens test
   // 2012: 2,8–4,9), luftvärmepumpar ca 3 vid 0 °C och 2 vid −15 °C. En luft-luftvärmepump antas klara 60 % av värmen och
-  // elementen resten. En frånluftsvärmepump ger högst ca 2,5 kW värme (NIBE F370 ca 2, nyare mer) och elpatronen resten.
+  // elementen resten. En frånluftsvärmepump ger högst ca 1,9 kW värme med faktor 2,7
+  // (NIBE F370 vid 150 m³ frånluft i timmen, nyare med inverter mer) och elpatronen resten.
   function varmeEffekt(s) {
-    var t = varmeTemp(s), behov = .2 * Math.max(0, 17 - t), luft = Math.max(1.8, Math.min(4.5, 3 + .07 * t)), fran = Math.min(behov, 2.5);
-    var kw = { pump: behov / luft, berg: behov / 3.3, luft: .6 * behov / luft + .4 * behov, franluft: fran / 3 + behov - fran, panna: behov }[s.varme];
+    var t = varmeTemp(s), behov = .2 * Math.max(0, 17 - t), luft = Math.max(1.8, Math.min(4.5, 3 + .07 * t)), fran = Math.min(behov, 1.9);
+    var kw = { pump: behov / luft, berg: behov / 3.3, luft: .6 * behov / luft + .4 * behov, franluft: fran / 2.7 + behov - fran, panna: behov }[s.varme];
     return kw == null ? 0 : s.varmeKw > 0 ? s.varmeKw : Math.round(kw * 2) / 2;
   }
   // Det bilen får när huset, med nattens last och uppvärmningen jämnt på tre faser, delar huvudsäkringen med den.

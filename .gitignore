@@ -1,2 +1,9 @@
 lighthouse-rapporter/
 .lighthouseci/
+
+# Skärmbilder från testkörningar: bara sajtens egna bilder i roten sparas
+/*.png
+!/apple-touch-icon.png
+!/favicon-96.png
+!/icon-*.png
+!/og.png
