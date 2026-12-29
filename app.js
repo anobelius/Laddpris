@@ -1011,7 +1011,7 @@
     return p;
   }
   // Valen under Uppvärmning, som de kallas i texterna. pump är luft-vatten, som hette Värmepump först.
-  var VARME = { berg: "Bergvärmen", pump: "Luft-vattenvärmepumpen", luft: "Luft-luftvärmepumpen och elementen", franluft: "Frånluftsvärmepumpen och elpatronen", panna: "Elvärmen" };
+  var VARME = { fjarr: "Värmen", berg: "Värmepumpen", pump: "Luft-vattenvärmepumpen", luft: "Luft-luftvärmepumpen och elelementen", franluft: "Frånluftsvärmepumpen och elpatronen", panna: "Elvärmen" };
   function varmeText(s) {
     var t = varmeTemp(s), kw = varmeEffekt(s);
     return VARME[s.varme] + " räknas till " + (s.varmeKw ? num(kw) + "\u00a0kW." : kw ? "ca " + num(kw) + "\u00a0kW vid " + String(t).replace("-", "\u2212") + "\u00a0°C." : "0\u00a0kW vid " + t + "\u00a0°C.");
@@ -1023,9 +1023,10 @@
     $("effekt-hus-field").hidden = !EFFEKT[s.effektBolag] && s.effektBolag !== "annat"; // spelar bara roll när det finns en avgift
     var sakr = s.effektSakring, kvar = sakr ? Math.max(0, sakr * .69 - HUS_NATT - varmeEffekt(s)) : 0;
     $("varme-field").hidden = !sakr; // uppvärmningen spelar bara roll när den delar säkringen med bilen
-    $("varme-kw-field").hidden = !sakr || !s.varme;
+    $("varme-kw-field").hidden = !sakr || !s.varme || s.varme === "fjarr"; // fjärrvärme, ved och pellets drar nästan ingen el
     $("varme-kw").placeholder = num(varmeEffekt(Object.assign({}, s, { varmeKw: null }))); // uppskattningen, som gäller när fältet är tomt
-    $("varme-hint").textContent = !s.varme ? "Drar värmen mycket el blir det mindre över till bilen." :
+    $("varme-hint").textContent = !s.varme ? "Välj husets huvudsakliga uppvärmning. Ju mer el den drar, desto mindre blir över till bilen. Tills du valt räknar vi utan värmen, och då kan laddeffekten bli för hög." :
+      s.varme === "fjarr" ? "Drar nästan ingen el, så den påverkar inte laddningen." :
       varmeText(s) + (kvar < 4.14 ? " Då räcker säkringen inte till trefasladdning hela natten." : " På natten räcker säkringen till ca " + num(kvar) + "\u00a0kW för bilen.") +
       (s.winter || s.varmeKw ? "" : (tempNere ? " Slå på Räkna med temperatur om det är kallare." : " Välj temperatur under Temperatur om det är kallare."));
     sortEffekt(s.area);
@@ -1601,7 +1602,7 @@
       effektEgenRaw: $("effekt-egen").value,
       effektSakring: Number($("effekt-sakring").value) || null, // A, null = vet inte
       effektHus: Math.min(50, numOrNull("effekt-hus") || 0) || null, // kW, null = 5 kW
-      varme: $("varme").value, // "" eller en av VARME
+      varme: $("varme").value, // "" (inte vald) eller en av VARME
       varmeKw: Math.min(30, numOrNull("varme-kw") || 0) || null, // kW, null = uppskattas från temperaturen
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
       kwhPerMil: carObj ? carObj.mil : DEFAULT_KWH_PER_MIL,
@@ -2417,7 +2418,7 @@
         capS.textContent = "Huvudsäkringen på " + s.effektSakring + "\u00a0A räcker till ca " + num(s.power) + "\u00a0kW.";
         capEl.hidden = false;
         capEl.append(capS, " Vi räknar med att bilen laddar på " + ["en fas", "två faser", "tre faser"][fas - 1] + " och att huset drar ca " + HUS_NATT +
-          "\u00a0kW samtidigt" + (s.varme ? ", utöver värmen. " + varmeText(s) : ".") + (s.power < fas * 1.38 - .01 ? " Laddboxar behöver minst 6\u00a0A per fas, så laddningen pausas när värmen går för fullt." : "") +
+          "\u00a0kW samtidigt" + (s.varme && s.varme !== "fjarr" ? ", utöver värmen. " + varmeText(s) : ".") + (s.power < fas * 1.38 - .01 ? " Laddboxar behöver minst 6\u00a0A per fas, så laddningen pausas när värmen går för fullt." : "") +
           " Laddboxen behöver lastbalansering, och drar huset mer tar laddningen längre tid.");
       }
       if (s.powerSel === "2.3") {
@@ -2906,7 +2907,7 @@
     var skip = { ar: !s.carYear, kwh: s.car !== "custom", egen: s.powerSel !== "custom", ver: !s.powerVer, dc: s.powerSel !== "custom", fast: s.contract !== "fixed", niva: !s.winter, klar: !s.ready };
     // Effektavgiften, huvudsäkringen och körsträckan (som avgiften delas på) följer med när de påverkar resultatet.
     var egen = s.effektBolag === "annat", med = s.effekt && (EFFEKT[s.effektBolag] || egen);
-    skip.nat = !med; skip.kwpris = !med || !egen || s.effektEgen == null; skip.sakr = !s.effektSakring; skip.hus = !med || !s.effektHus; skip.varme = skip.sakr || !s.varme; skip.varmekw = skip.varme || !s.varmeKw; skip.mil = !med;
+    skip.nat = !med; skip.kwpris = !med || !egen || s.effektEgen == null; skip.sakr = !s.effektSakring; skip.hus = !med || !s.effektHus; skip.varme = skip.sakr || !s.varme; skip.varmekw = skip.varme || s.varme === "fjarr" || !s.varmeKw; skip.mil = !med;
     return "https://www.elladda.nu/#dela&" + Object.keys(SHARE_KEYS).filter(function (k) { return !skip[k]; }).map(function (k) {
       var v = s[SHARE_KEYS[k]];
       return k + "=" + encodeURIComponent(typeof v === "boolean" ? Number(v) : v);
