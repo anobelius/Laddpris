@@ -47,7 +47,7 @@
       car: c, i: i,
       brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
       modelWords: words(c.model).concat(modelAlias(c), words(c.sok || "")),
-      kwh: String(Math.round(c.kwh)), all: norm(c.brand + c.model),
+      kwh: String(Math.round(c.kwh)), kwhNamn: (/(\d+) kWh/.exec(c.model) || [])[1], all: norm(c.brand + c.model),
       model: norm(c.model), namn: namn(c), years: years(c), senast: window.voltladdSenast(c)
     };
   });
@@ -66,7 +66,7 @@
     SEARCH.forEach(function (s) {
       var score = 0;
       var tokens = s.brandWords.concat(s.modelWords);
-      if (kap && s.kwh !== kap && s.modelWords.indexOf(kap) < 0) return;
+      if (kap && s.kwh !== kap && s.kwhNamn !== kap) return;
       if (qy.length) {
         if (!s.years || !qy.every(function (y) { return s.years[0] <= +y && +y <= s.years[1]; })) return;
         var oj = qo.join("");
@@ -87,7 +87,7 @@
       var hela = s.namn.indexOf(qj) >= 0;
       if (hela) score += 4;
       var ord = hela || qw.every(function (w) { return tokens.indexOf(w) >= 0; });
-      if (kap && s.modelWords.indexOf(kap) >= 0) score += 1; // "51 kWh" i själva namnet går före samma kapacitet
+      if (kap && s.kwhNamn === kap) score += 1; // "51 kWh" i själva namnet går före samma kapacitet
       hits.push({ senast: s.senast, hela: hela, ord: ord, car: s.car, score: score, i: s.i, start: borjar, inuti: inuti });
     });
     // "NIO" ska inte ge Junior: träffar mitt i ett ord visas bara när inget annat passar.
@@ -111,6 +111,7 @@
     return { q: w.join(" "), hits: hits };
   }
   window.voltladdNearCars = narmast;
+  window.voltladdForslag = suggest;
   window.voltladdFindCars = function (q) { return words(q).length ? suggest(q) : null; };
   function label(id) {
     for (var i = 0; i < CARS.length; i++) if (CARS[i].id === id) return window.voltladdName(CARS[i]);
