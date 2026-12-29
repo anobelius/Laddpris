@@ -1273,6 +1273,13 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .effekt-cols small { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 400; letter-spacing: 0; }
 #effekt-card .two-low { margin-bottom: 10px; }
 #effekt-title:focus { outline: none; }
+.effekt-cols { touch-action: pan-y; overflow: hidden; }
+.effekt-nav:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 4px 0 -4px; }
+.effekt-nav + .two-low { margin-top: 0; }
+.effekt-nav button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.effekt-prickar { display: flex; gap: 7px; }
+.effekt-prickar i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: .35; }
+.effekt-prickar i.on { opacity: 1; background: var(--text); }
 .effekt-byt { margin: 4px 0 14px; }
 #effekt-card .hint + .hint { margin-top: 8px; }
 .contract-fixed { margin-top: 10px; }
