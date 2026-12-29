@@ -417,7 +417,13 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
 </head>`;
 }
 
-function header(active, abs) {
+// Kugghjul med åtta kuggar, i rutan 24 × 24.
+const KUGG = Array.from({ length: 8 }, (_, i) => [[7.4, -.3], [10, -.19], [10, .19], [7.4, .3]].map(([radie, v]) => {
+  const a = i * Math.PI / 4 + v;
+  return `${(12 + radie * Math.sin(a)).toFixed(2)} ${(12 - radie * Math.cos(a)).toFixed(2)}`;
+}).join("L")).join("L").replace(/^/, "M") + "Z";
+// kugg: kugghjulet till inställningarna, på sidorna med kalkylatorn.
+function header(active, abs, kugg) {
   const p = abs ? "/" : "";
   // Startsidan länkas som ./ (eller /) så att adressfältet visar www.elladda.nu/ utan index.html.
   const link = (href, label, key) =>
@@ -429,7 +435,10 @@ function header(active, abs) {
       <nav>
         ${link("index.html", "Kalkylator", "start")}
         ${link("laddstationer.html", "Karta", "karta")}
-      </nav>
+      </nav>${kugg ? `
+      <button class="kugg" id="kugg" type="button" aria-label="Inställningar" aria-expanded="false">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${KUGG}"/><circle cx="12" cy="12" r="3.2"/></svg>
+      </button>` : ""}
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
         <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
       </button>
@@ -507,7 +516,7 @@ function page({ file, title, description, active, body, scripts = "", abs = fals
   const ld = lds.map((j) => `\n  <script type="application/ld+json">${JSON.stringify(j)}</script>`).join("");
   const html = `${head({ title, description, file, abs, ogImage, css })}
 <body>
-  ${header(active, abs)}
+  ${header(active, abs, body.includes('id="settings-summary"'))}
 
 ${body}
 
@@ -719,6 +728,7 @@ function calculator(area) {
           <label class="label" for="ready">Klar senast (valfritt)</label>
           <div class="ready-wrap is-empty"><input id="ready" name="ready" type="time" aria-describedby="ready-hint"><span class="ready-ph" aria-hidden="true">Välj tid</span><svg class="ready-arrow" aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg><button type="button" class="ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden>×</button></div>
           <small class="hint" id="ready-hint">Tiden på dygnet då bilen behöver vara färdigladdad. Lämna tomt för den billigaste tiden.</small>
+          <p class="power-cap" id="ready-varning" role="status" hidden></p>
         </div>
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>

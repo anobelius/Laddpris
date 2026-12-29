@@ -193,7 +193,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=6104a661">
+  <link rel="stylesheet" href="style.css?v=f71b0ce1">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -210,6 +210,9 @@
         <a href="./" aria-current="page">Kalkylator</a>
         <a href="laddstationer">Karta</a>
       </nav>
+      <button class="kugg" id="kugg" type="button" aria-label="Inställningar" aria-expanded="false">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M9.81 4.93L10.11 2.18L13.89 2.18L14.19 4.93L15.45 5.45L17.61 3.72L20.28 6.39L18.55 8.55L19.07 9.81L21.82 10.11L21.82 13.89L19.07 14.19L18.55 15.45L20.28 17.61L17.61 20.28L15.45 18.55L14.19 19.07L13.89 21.82L10.11 21.82L9.81 19.07L8.55 18.55L6.39 20.28L3.72 17.61L5.45 15.45L4.93 14.19L2.18 13.89L2.18 10.11L4.93 9.81L5.45 8.55L3.72 6.39L6.39 3.72L8.55 5.45Z"/><circle cx="12" cy="12" r="3.2"/></svg>
+      </button>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
         <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
       </button>
@@ -454,6 +457,7 @@
           <label class="label" for="ready">Klar senast (valfritt)</label>
           <div class="ready-wrap is-empty"><input id="ready" name="ready" type="time" aria-describedby="ready-hint"><span class="ready-ph" aria-hidden="true">Välj tid</span><svg class="ready-arrow" aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg><button type="button" class="ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden>×</button></div>
           <small class="hint" id="ready-hint">Tiden på dygnet då bilen behöver vara färdigladdad. Lämna tomt för den billigaste tiden.</small>
+          <p class="power-cap" id="ready-varning" role="status" hidden></p>
         </div>
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
@@ -721,7 +725,7 @@
   <script src="cars.js?v=a8970e0e"></script>
   <script src="bilsok.js?v=3d6c5627"></script>
   <script src="prisgraf.js?v=905bbf90"></script>
-  <script src="app.js?v=09354d3c"></script>
+  <script src="app.js?v=e42ccb46"></script>
   <script src="omrade.js?v=6a834068"></script>
   <script src="siffror.js?v=5af38696"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladda.nu/#webbplats","name":"Elladda.nu","alternateName":["Elladda","elladda.nu","Elladd"],"url":"https://www.elladda.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladda.nu/#org"}},{"@type":"Organization","@id":"https://www.elladda.nu/#org","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vilken tid på dygnet är det billigast att ladda?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladda.nu även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning."}}]}]}</script>
