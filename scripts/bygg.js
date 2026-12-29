@@ -629,6 +629,7 @@ function calculator(area) {
 
         <div class="card settings-card settings-panel collapsible temp-card" id="vinter">
           <h3 class="panel-title">Temperatur</h3>
+          <div id="temp-val">
           <div class="field">
             <button type="button" class="here-btn" id="winter-here" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 13.8V5a2.5 2.5 0 0 1 5 0v8.8a4.5 4.5 0 1 1-5 0zM12 8v9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Använd temperaturen där jag är</b><small></small></span><svg class="here-ok" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <small class="hint here-msg" id="winter-here-status" role="status"></small>
@@ -637,19 +638,19 @@ function calculator(area) {
           <div class="field winter-field">
             <span class="label" id="winter-label">Vinter</span>
             <div class="segmented winter-seg" role="radiogroup" aria-labelledby="winter-label">
-              <label><input type="radio" name="winter-level" value="off" checked><span>Av<small>Årssnitt</small></span></label>
+              <label id="winter-av"><input type="radio" name="winter-level" value="off" checked><span>Av<small>Årssnitt</small></span></label>
               <label><input type="radio" name="winter-level" value="mild"><span>Mild<small>runt 0 °C</small></span></label>
               <label><input type="radio" name="winter-level" value="cold"><span>Kall<small>−10 °C</small></span></label>
               <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>−20 °C</small></span></label>
             </div>
-            <input type="checkbox" id="winter" name="winter" hidden aria-hidden="true" tabindex="-1">
             <small class="hint" id="winter-note"></small>
+          </div>
           </div>
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="more-card">
         <details class="more-set" id="more-set">
-        <summary><span>Fler inställningar<small>Elavtal, laddeffekt, klartid, avgifter</small></span></summary>
+        <summary><span>Fler inställningar<small id="more-text">Elavtal, laddeffekt, klartid, avgifter</small></span></summary>
         <div class="more-set-body">
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
@@ -710,6 +711,8 @@ function calculator(area) {
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, upp till 18 % på vintern</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+          <label class="toggle" id="temp-rad" hidden><span>Räkna med temperatur <small id="temp-nu"></small></span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="temp-falt"></label>
+          <div class="field temp-falt" id="temp-falt" hidden></div>
           <label class="toggle"><span>Räkna med effektavgift</span><input type="checkbox" role="switch" id="effekt" name="effekt" aria-controls="effekt-field"></label>
           <div class="field effekt-field" id="effekt-field" hidden>
             <label class="label" for="effekt-bolag">Elnätsbolag</label>

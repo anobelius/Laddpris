@@ -1024,7 +1024,7 @@
     $("varme-kw").placeholder = num(varmeEffekt(Object.assign({}, s, { varmeKw: null }))); // uppskattningen, som gäller när fältet är tomt
     $("varme-hint").textContent = !s.varme ? "Drar värmen mycket el blir det mindre över till bilen." :
       varmeText(s) + (kvar < 4.14 ? " Då räcker säkringen inte till trefasladdning hela natten." : " På natten räcker säkringen till ca " + num(kvar) + "\u00a0kW för bilen.") +
-      (s.winter || s.varmeKw ? "" : " Välj temperatur under Temperatur om det är kallare.");
+      (s.winter || s.varmeKw ? "" : (tempNere ? " Slå på Räkna med temperatur om det är kallare." : " Välj temperatur under Temperatur om det är kallare."));
     sortEffekt(s.area);
     var hint = $("effekt-hint"), fel = felOmrade(s);
     if (!hint.hasAttribute("data-text")) hint.setAttribute("data-text", hint.textContent);
@@ -1553,6 +1553,7 @@
       winter: $("winter").checked,
       winterLevel: winterLevel(),
       winterTime: winterTemp == null ? 0 : winterTime, // när temperaturen hämtades
+      tempNere: tempNere,
       effekt: $("effekt").checked,
       effektBolag: $("effekt-bolag").value,
       effektEgen: numOrNull("effekt-egen"),
@@ -1651,6 +1652,7 @@
     if (typeof s.winter === "boolean") $("winter").checked = s.winter;
     form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { if (i.value === s.winterLevel) i.checked = true; });
     setWinterTemp(s.winterLevel, s.winterTime);
+    tempNere = s.tempNere === true || s.tempNere == null && s.winterTime > 0; // hämtad vid ett besök innan valet flyttades
     if (typeof s.effekt === "boolean") $("effekt").checked = s.effekt;
     if (s.effektBolag === "annat" || EFFEKT[s.effektBolag] || EFFEKT_INGEN[s.effektBolag]) $("effekt-bolag").value = s.effektBolag;
     if (s.effektEgenRaw) $("effekt-egen").value = s.effektEgenRaw;
@@ -1927,6 +1929,18 @@
 
   // Temperaturen där besökaren är, i hela grader, i stället för mild, kall eller sträng vinter. null = inte vald.
   var winterTemp = null, winterTime = 0, tempNo = 0;
+  // Har temperaturen kommit med elområdet behövs ingen egen ruta: då ligger valen under Räkna med temperatur i Fler inställningar.
+  var tempNere = false;
+  function placeraTemp() {
+    var hem = tempNere ? $("temp-falt") : $("vinter");
+    if ($("temp-val").parentNode !== hem) hem.append($("temp-val"));
+    $("vinter").hidden = tempNere;
+    $("temp-rad").hidden = !tempNere;
+    $("winter-av").hidden = tempNere;
+    $("temp-falt").hidden = !tempNere || !$("winter").checked;
+    $("temp-nu").textContent = $("winter").checked && winterTemp != null ? window.voltladdLevel(winterLevel()).name : "";
+    $("more-text").textContent = (tempNere ? "Temperatur, elavtal" : "Elavtal") + ", laddeffekt, klartid, avgifter";
+  }
   function winterLevel() {
     if (winterTemp != null) return "t" + winterTemp;
     var v = (form.querySelector('input[name="winter-level"]:checked') || {}).value;
@@ -1943,6 +1957,7 @@
   }
   // Av, Mild, Kall och Sträng visar läget: Av när vintern inte räknas, inget av dem när temperaturen där man är används.
   function syncWinterPick() {
+    if (tempNere && !$("winter").checked) return; // dolt: valet finns kvar när reglaget slås på igen
     var on = $("winter").checked, now = form.querySelector('input[name="winter-level"]:checked');
     var v = !on ? "off" : winterTemp != null ? "" : now && now.value !== "off" ? now.value : "mild";
     form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { i.checked = i.value === v; });
@@ -1992,9 +2007,9 @@
         if (mine !== tempNo) return;
         setWinterTemp("t" + (Math.round(best) || 0), now);
         $("winter").checked = true;
+        if (klar) klar(window.voltladdLevel(winterLevel()).name);
         render();
         status.classList.add("visually-hidden"); // knappen visar det redan, men skärmläsare ska få höra det
-        if (klar) klar(window.voltladdLevel(winterLevel()).name);
         if (!quiet) status.textContent = "Räknar med " + window.voltladdLevel(winterLevel()).name + ".";
       }).catch(function (e) {
         done(e.message === "utanför" ? "SMHI har ingen prognos där du är. Välj under Vinter i stället."
@@ -2008,6 +2023,7 @@
 
   function renderWinterNote(s) {
     syncWinterPick();
+    placeraTemp();
     renderWinterTemp();
     var w = winterOf(s);
     if (!w) { $("winter-note").textContent = "I kyla drar bilen mer, och mer av elen går förlorad i laddningen."; return; }
@@ -2215,7 +2231,10 @@
         done("Du är i " + a + "." + (n[1].km < 30 ? " Det är nära gränsen till " + n[1].area + ", så kontrollera på elräkningen." : ""));
         // Temperaturen hämtas också, som knappen säger.
         var medTemp = function () {
-          fetchTemp(true, function (namn) { if (mine === areaNo) status.textContent += " Räknar med " + namn + " där du är."; });
+          fetchTemp(true, function (namn) {
+            tempNere = true;
+            if (mine === areaNo) status.textContent += " Räknar med " + namn + " där du är. Det ändrar du under Fler inställningar.";
+          });
         };
         if (radio.checked) return medTemp();
         sharedView = false;
@@ -3467,12 +3486,13 @@
   if (askWinter) { $("winter").checked = true; startCollapsed = false; }
   // Fler inställningar är hopfällda, utom när något där är ändrat: då ska det synas.
   $("more-set").open = Array.prototype.some.call($("more-set").querySelectorAll("input"), function (i) {
+    if (i.id === "winter" || i.name === "winter-level") return false; // hämtas med elområdet, så det är inget eget val
     return i.type === "radio" || i.type === "checkbox" ? i.checked !== i.defaultChecked : i.value !== i.defaultValue;
   });
   setCollapsed(startCollapsed);
   document.documentElement.classList.add("klar"); // visar sidan för den som har sparade val, se .ater i style.css
   if (askWinter) addEventListener("load", function () {
-    setTimeout(function () { $("vinter").scrollIntoView({ block: "center" }); }, 50);
+    setTimeout(function () { if (tempNere) $("more-set").open = true; $(tempNere ? "temp-rad" : "vinter").scrollIntoView({ block: "center" }); }, 50);
     // Ta bort #vinter ur adressen så att en omladdning inte slår på vintern igen.
     if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
   });
@@ -3520,6 +3540,7 @@
   $("power-custom").addEventListener("blur", function () { setTimeout(render, 0); });
   form.addEventListener("input", function (e) {
     if (e.target.id === "car-search") { openSuggest(); return; }
+    if (e.target.id === "winter" && e.isTrusted && e.target.checked && winterTime && Date.now() - winterTime > 3600e3) fetchTemp(true); // gammal temperatur
     if (e.target.name === "winter-level") { setWinterTemp(""); $("winter").checked = e.target.value !== "off"; }
     if (e.target.name === "area" && !areaFound) { areaNo++; $("area-here").disabled = false; $("area-here").querySelector("b").textContent = "Hitta mitt elområde"; $("area-here-status").textContent = ""; }
     // På en elområdessida öppnar ett annat elområde det områdets sida.
@@ -3625,6 +3646,7 @@
     lanadeNivaer = carYear = null;
     car2 = "";
     setWinterTemp("");
+    tempNere = false;
     if (fromStorage) restoreSettings();
     if (pageArea) {
       var pr = form.querySelector('input[name="area"][value="' + pageArea.getAttribute("data-area") + '"]');
