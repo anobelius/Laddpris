@@ -722,7 +722,7 @@ function calculator(area) {
         <div class="field" id="varme-kw-field" hidden>
           <label class="label" for="varme-kw">Uppvärmningens effekt (valfritt)</label>
           <div class="input-unit"><input id="varme-kw" name="varme-kw" type="number" min="0.1" max="30" step="0.1" inputmode="decimal" aria-describedby="varme-kw-hint"><span aria-hidden="true">kW</span></div>
-          <small class="hint" id="varme-kw-hint">Elen som värmen drar en kall natt. Lämnar du tomt gör vi en grov uppskattning från temperaturen för en vanlig villa.</small>
+          <small class="hint" id="varme-kw-hint">Elen som uppvärmningen drar i snitt under en timme, med elpatronen inräknad, vid temperaturen du räknar med. Lämnar du tomt gör vi en grov uppskattning från temperaturen för en vanlig villa.</small>
         </div>
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
@@ -742,7 +742,7 @@ function calculator(area) {
             <div class="field effekt-sakring" id="effekt-hus-field" hidden>
               <label class="label" for="effekt-hus">Husets högsta effekt utan elbil (valfritt)</label>
               <div class="input-unit"><input id="effekt-hus" name="effekt-hus" type="number" min="0.5" max="50" step="0.1" placeholder="5" inputmode="decimal" aria-describedby="effekt-hus-hint"><span aria-hidden="true">kW</span></div>
-              <small class="hint" id="effekt-hus-hint">Med uppvärmningen inräknad. Finns ofta på nätbolagets Mina sidor eller på fakturan. Lämnar du tomt räknar vi med 5&nbsp;kW, plus uppvärmningen.</small>
+              <small class="hint" id="effekt-hus-hint">Med uppvärmningen inräknad. Finns ofta på nätbolagets Mina sidor eller på fakturan. Lämnar du tomt räknar vi med </small>
             </div>
             <div class="effekt-bast" id="effekt-bast" hidden>
               <p><span>Högsta möjliga laddeffekt</span><b id="effekt-hogst"></b></p>
