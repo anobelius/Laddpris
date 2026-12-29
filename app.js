@@ -1009,9 +1009,11 @@
     s.avgift = function (delar) { return passOkning(p, delar, s.pass); };
     return p;
   }
+  // Valen under Uppvärmning, som de kallas i texterna. pump är luft-vatten, som hette Värmepump först.
+  var VARME = { berg: "Bergvärmen", pump: "Luft-vattenvärmepumpen", luft: "Luft-luftvärmepumpen och elementen", franluft: "Frånluftsvärmepumpen och elpatronen", panna: "Elvärmen" };
   function varmeText(s) {
     var t = varmeTemp(s), kw = varmeEffekt(s);
-    return (s.varme === "pump" ? "Värmepumpen" : "Elpannan") + " räknas till " + (s.varmeKw ? num(kw) + "\u00a0kW." : kw ? "ca " + num(kw) + "\u00a0kW vid " + String(t).replace("-", "\u2212") + "\u00a0°C." : "0\u00a0kW vid " + t + "\u00a0°C.");
+    return VARME[s.varme] + " räknas till " + (s.varmeKw ? num(kw) + "\u00a0kW." : kw ? "ca " + num(kw) + "\u00a0kW vid " + String(t).replace("-", "\u2212") + "\u00a0°C." : "0\u00a0kW vid " + t + "\u00a0°C.");
   }
   function renderEffektNote(s) {
     $("effekt-bast").hidden = true; // fylls i av renderEffekt när det finns en bil och priser
@@ -1472,13 +1474,13 @@
     return !w ? 7 : w.temp != null ? w.temp : { cold: -10, harsh: -20 }[s.winterLevel] || 0;
   }
   // Elen som uppvärmningen drar i snitt, i kW: det egna värdet eller en grov uppskattning i halva kW. Huset antas tappa
-  // 0,2 kW per grad under 17 °C (ca 20 000 kWh om året). En elpanna drar lika mycket el, en värmepump delat med
-  // värmefaktorn, som är ca 3 vid 0 °C och 2 vid −15 °C.
+  // 0,2 kW per grad under 17 °C (ca 20 000 kWh om året). Värmefaktorer: bergvärme 3,3 året om (Energimyndighetens test
+  // 2012: 2,8–4,9), luftvärmepumpar ca 3 vid 0 °C och 2 vid −15 °C. En luft-luftvärmepump antas klara 60 % av värmen och
+  // elementen resten. En frånluftsvärmepump ger högst ca 2,5 kW värme (NIBE F370 ca 2, nyare mer) och elpatronen resten.
   function varmeEffekt(s) {
-    if (s.varme !== "pump" && s.varme !== "panna") return 0;
-    if (s.varmeKw > 0) return s.varmeKw;
-    var t = varmeTemp(s), behov = .2 * Math.max(0, 17 - t);
-    return Math.round(behov / (s.varme === "pump" ? Math.max(1.8, Math.min(4.5, 3 + .07 * t)) : 1) * 2) / 2;
+    var t = varmeTemp(s), behov = .2 * Math.max(0, 17 - t), luft = Math.max(1.8, Math.min(4.5, 3 + .07 * t)), fran = Math.min(behov, 2.5);
+    var kw = { pump: behov / luft, berg: behov / 3.3, luft: .6 * behov / luft + .4 * behov, franluft: fran / 3 + behov - fran, panna: behov }[s.varme];
+    return kw == null ? 0 : s.varmeKw > 0 ? s.varmeKw : Math.round(kw * 2) / 2;
   }
   // Det bilen får när huset, med nattens last och uppvärmningen jämnt på tre faser, delar huvudsäkringen med den.
   // Minst 1 A per fas, så att laddtiden går att räkna ut även när nästan inget blir över.
@@ -1560,7 +1562,7 @@
       effektEgenRaw: $("effekt-egen").value,
       effektSakring: Number($("effekt-sakring").value) || null, // A, null = vet inte
       effektHus: Math.min(50, numOrNull("effekt-hus") || 0) || null, // kW, null = 5 kW
-      varme: $("varme").value, // "", "pump" eller "panna"
+      varme: $("varme").value, // "" eller en av VARME
       varmeKw: Math.min(30, numOrNull("varme-kw") || 0) || null, // kW, null = uppskattas från temperaturen
       milPerMonth: Math.max(0, parseFloat(String($("cmp-mil").value).replace(",", ".")) || 0),
       kwhPerMil: carObj ? carObj.mil : DEFAULT_KWH_PER_MIL,
@@ -1658,7 +1660,7 @@
     if (s.effektEgenRaw) $("effekt-egen").value = s.effektEgenRaw;
     if (SAKRINGAR.indexOf(s.effektSakring) >= 0) $("effekt-sakring").value = s.effektSakring;
     if (s.effektHus > 0) $("effekt-hus").value = s.effektHus;
-    if (s.varme === "pump" || s.varme === "panna") $("varme").value = s.varme;
+    if (VARME.hasOwnProperty(s.varme)) $("varme").value = s.varme;
     if (s.varmeKw > 0) $("varme-kw").value = s.varmeKw;
     var ct = form.querySelector('input[name="contract"][value="' + s.contract + '"]');
     if (ct) ct.checked = true;
@@ -2866,7 +2868,7 @@
       $("effekt-egen").value = tal(s.effektEgenRaw, 0, 1000) || "";
       $("effekt-sakring").value = SAKRINGAR.indexOf(Number(s.effektSakring)) >= 0 ? s.effektSakring : "";
       $("effekt-hus").value = tal(s.effektHus, 0.5, 50) || "";
-      $("varme").value = s.varme === "pump" || s.varme === "panna" ? s.varme : "";
+      $("varme").value = VARME.hasOwnProperty(s.varme) ? s.varme : "";
       $("varme-kw").value = tal(s.varmeKw, 0.1, 30) || "";
       set("cmp-mil", tal(s.milPerMonth, 0, 2000));
     }
