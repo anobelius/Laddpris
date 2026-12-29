@@ -807,6 +807,7 @@ function calculator(area) {
           <h2>Elpriset idag och imorgon</h2>
         </div>
         <div class="pgraf" id="chart"></div>
+        <ul class="chart-key" id="chart-key" hidden></ul>
         <p class="summary chart-best" id="chart-best" hidden></p>
         <p class="hint" id="chart-note"></p>
         <p class="hint price-stamp" id="price-stamp"></p>

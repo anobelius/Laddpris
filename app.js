@@ -2997,6 +2997,41 @@
     el.hidden = false;
   }
 
+  // Effektavgiften i kr/kW för varje timme i diagrammet, i sammanhängande delar. Samma regler som i toppOkning.
+  function avgiftTider(slots, p) {
+    var ut = [], max = 0;
+    slots.forEach(function (sl) {
+      var h = stockholmHour(sl.start), dag = stockholmDate(sl.start), q = p.nasta && dag.slice(0, 7) !== p.manad ? p.nasta : p;
+      var pris = q.delar.reduce(function (sum, d) {
+        var tider = q.helaDygnet ? [] : d.slice(2);
+        var med = !tider.length || !(q.vardag && ledigDag(dag, q.skar)) && tider.some(function (t) { return t[0] < t[1] ? h >= t[0] && h < t[1] : h >= t[0] || h < t[1]; });
+        return sum + (med ? d[q.vinter ? 0 : 1] : 0);
+      }, 0);
+      var sist = ut[ut.length - 1];
+      max = Math.max(max, pris);
+      if (sist && sist.pris === pris && sist.end.getTime() === sl.start.getTime()) sist.end = sl.end;
+      else ut.push({ start: sl.start, end: sl.end, pris: pris });
+    });
+    return ut.filter(function (x) { return x.pris > 0; }).map(function (x) { return { start: x.start, end: x.end, level: x.pris < max ? .4 : 1 }; });
+  }
+  // Förklaringen under diagrammet: vad varje färg betyder. Visas när det finns mer än den billigaste tiden att förklara.
+  function renderKey(s, best, span, p, fee) {
+    var box = $("chart-key"), rader = [];
+    var tid = function (x, y) { return "kl.\u00a0" + hm(x) + "–" + hm(y); };
+    if (best) rader.push(["best", s.avgift ? "Billigast, med effektavgiften inräknad" : "Billigast", tid(best.start, shownEnd(best.end, best.start))]);
+    if (best && span) rader.push(["span", "Nästan lika billigt", tid(span.start, span.end)]);
+    if (p) rader.push(["fee", "Effektavgift", fee.length ? p.text.replace(/ \([^()]*\)$/, "") + (fee.some(function (f) { return f.level < 1; }) ? ". Starkare färg är högre avgift" : "") : "ingen de här dagarna"]);
+    box.textContent = "";
+    box.hidden = rader.length < 2;
+    if (!box.hidden) rader.forEach(function (x) {
+      var li = document.createElement("li"), i = document.createElement("i"), t = document.createElement("span"), b = document.createElement("b");
+      i.className = "key-" + x[0];
+      b.textContent = x[1];
+      t.append(b, " " + x[2]);
+      li.append(i, t);
+      box.append(li);
+    });
+  }
   function renderChart(slots, s, now, best, data, span) {
     var chart = $("chart");
     var sp = spotOnly(s);
@@ -3005,18 +3040,20 @@
     if (!pts.length || !window.Prisgraf) { chart.textContent = ""; return; }
     var prices = pts.filter(function (p) { return p.end.getTime() > now; }).map(function (p) { return p.price; });
     var min = Math.min.apply(null, prices), max = Math.max.apply(null, prices);
-    var area = s.area;
+    var area = s.area, p = effektPris(s, data.today), fee = p ? avgiftTider(slots, p) : [];
+    renderKey(s, best, span, p, fee);
     window.Prisgraf(chart, pts, {
+      fee: fee,
       now: now,
       best: best && { start: best.start, end: shownEnd(best.end, best.start) }, // samma tider som i resultatet
       span: span, // hela tiden då det är nästan lika billigt, i ljusare grönt
       animate: chart._area !== area,
       label: "Linjediagram med elpris" + (s.vat ? " inkl. moms" : " exkl. moms") + " idag" + (data.hasTomorrow ? " och imorgon" : "") +
-        ", från " + ore(min) + " till " + ore(max) + " per kWh resten av perioden." + (best ? " Tiden då det är billigast att ladda är markerad." : "")
+        ", från " + ore(min) + " till " + ore(max) + " per kWh resten av perioden." + (best ? " Tiden då det är billigast att ladda är markerad." : "") + (fee.length ? " Timmarna med effektavgift är markerade under tidsaxeln." : "")
     });
     chart._area = area;
 
-    $("chart-note").textContent = "Öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") + ", utan nätavgift, skatt och påslag. " + (s.avgift ? "Den gröna tiden tar hänsyn till effektavgiften. " : "") + (span ? "Mörkare grönt är billigast, ljusare grönt nästan lika billigt. " : "") + "Dra i grafen för att se priset.";
+    $("chart-note").textContent = "Öre/kWh" + (s.vat ? " inkl. moms" : " exkl. moms") + ", utan nätavgift, skatt och påslag. " + "Dra i grafen för att se priset.";
     renderStamp(data);
     renderCheapAlert(slots, now, data, s.contract, s.fees);
   }
