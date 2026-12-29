@@ -214,12 +214,6 @@
   // "me" ger Mercedes-Benz (och Mégane), "id4"/"ID.4"/"id 4" ger ID.4.
   // Vanliga bilar (popular i cars.js) kommer först.
 
-  function norm(t) {
-    return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "");
-  }
-  function words(t) {
-    return String(t).replace(/(\d)\s*kwh\b/gi, "$1").split(/[\s\/\u2013-]+/).map(norm).filter(Boolean);
-  }
   // Årtal i modellnamnet: "(2021–2025)", "(2026)" eller "(från 2025)". null om året inte framgår.
   // Bilar som fortfarande säljs räknas till och med i år: vad som går att köpa senare vet ingen.
   var NOW_YEAR = new Date().getFullYear();
@@ -230,89 +224,15 @@
   }
   var MONO = {Cadillac: 1, Cupra: 1, Dacia: 1, Ferrari: 1, Genesis: 1, Jaecoo: 1, Jaguar: 1, Jeep: 1, Kia: 1, Leapmotor: 1, Lotus: 1, "Lynk & Co": 1, Maserati: 1, Mini: 1, NIO: 1, Nissan: 1, Omoda: 1, Opel: 1, Polestar: 1, Smart: 1, Volkswagen: 1, Volvo: 1, XPeng: 1, Zeekr: 1}; // mörka loggor som ljusas upp i mörkt läge – samma som MONO i scripts/bygg.js
   var LOGOS = {"abarth": 1, "alfa-romeo": 1, "alpine": 1, "audi": 1, "bentley": 1, "bmw": 1, "byd": 1, "cadillac": 1, "citroen": 1, "cupra": 1, "dacia": 1, "denza": 1, "ferrari": 1, "fiat": 1, "ford": 1, "genesis": 1, "hyundai": 1, "jaecoo": 1, "jaguar": 1, "jeep": 1, "kia": 1, "land-rover": 1, "leapmotor": 1, "lexus": 1, "lotus": 1, "lynk-co": 1, "maserati": 1, "maxus": 1, "mazda": 1, "mercedes-benz": 1, "mg": 1, "mini": 1, "mitsubishi": 1, "nio": 1, "nissan": 1, "omoda": 1, "opel": 1, "peugeot": 1, "polestar": 1, "porsche": 1, "renault": 1, "rolls-royce": 1, "skoda": 1, "smart": 1, "subaru": 1, "suzuki": 1, "tesla": 1, "toyota": 1, "volkswagen": 1, "volvo": 1, "xpeng": 1, "zeekr": 1}; // märken med logga i marken/ – skrivs av scripts/bygg.js
-  // Smeknamn och förkortningar som folk skriver.
-  var BRAND_ALIAS = { "Volkswagen": ["vw", "folkvagn"], "Mercedes-Benz": ["mb", "merca", "mercedes"], "Škoda": ["skoda"], "BMW": [] };
-  // Modellnamnet ord för ord: "e", "ec4", "ec454"… för att känna igen när hela namnet är skrivet.
-  function namn(c) {
-    var t = "";
-    return words(c.model).map(function (w) { return t += w; }).filter(function (w) { return w.length > 1; });
-  }
-  function modelAlias(c) {
-    var a = [];
-    var m = /^Model ([3YSX])\b/.exec(c.model);
-    if (c.brand === "Tesla" && m) a.push("m" + m[1].toLowerCase(), "model" + m[1].toLowerCase());
-    if (/e-tron/i.test(c.model)) a.push("etron");
-    // "iX 40" är iX xDrive40: siffran efter xDrive och eDrive räcker.
-    if ((m = /\b[xe]Drive(\d+)/.exec(c.model))) a.push(m[1]);
-    if (/ID\.\d/.test(c.model)) a.push(norm(c.model.match(/ID\.\d/)[0]));
-    return a;
-  }
   // Det som inte står i rubriken: "från 2026", "2021–2024" eller "från 2025 · 95 hk".
   function extraText(c) { return [window.voltladdExtra(c), yearText(c)].filter(Boolean).join(" · "); }
   // "från 2026" eller "2019–2024" för bilar utan årtal i namnet.
   function yearText(c) {
     return !c.fran ? "" : c.fran > NOW_YEAR ? "väntas " + c.fran : !c.till ? window.voltladdOppet("från " + c.fran) : c.till === c.fran ? String(c.fran) : c.fran + "\u2013" + c.till;
   }
-  var SEARCH = CARS.map(function (c, i) {
-    return {
-      car: c, i: i,
-      brandWords: words(c.brand).concat(BRAND_ALIAS[c.brand] || []),
-      modelWords: words(c.model).concat(modelAlias(c), words(c.sok || "")),
-      kwh: String(Math.round(c.kwh)), all: norm(c.brand + c.model),
-      model: norm(c.model), namn: namn(c), years: years(c), senast: window.voltladdSenast(c)
-    };
-  });
 
-  function suggest(q) {
-    var qw = words(q);
-    if (!qw.length) {
-      return SEARCH.filter(function (s) { return s.car.popular; }).map(function (s) { return s.car; });
-    }
-    var qj = qw.join("");
-    // Ett sökt årtal (2010 och framåt) träffar bilar som såldes det året. e-2008 är ett modellnamn.
-    var qy = qw.filter(function (w) { return /^20(1\d|[2-9]\d)$/.test(w); });
-    var qo = qw.filter(function (w) { return qy.indexOf(w) < 0; });
-    var hits = [];
-    SEARCH.forEach(function (s) {
-      var score = 0;
-      var tokens = s.brandWords.concat(s.modelWords);
-      if (qy.length) {
-        if (!s.years || !qy.every(function (y) { return s.years[0] <= +y && +y <= s.years[1]; })) return;
-        var oj = qo.join("");
-        if (!qo.every(function (w) { return tokens.some(function (t) { return t.indexOf(w) === 0; }); }) &&
-          s.model.indexOf(oj) !== 0 && s.all.indexOf(oj) !== 0) return;
-        hits.push({ car: s.car, score: 2, i: s.i, senast: s.senast });
-        return;
-      }
-      var allWords = qw.every(function (w) {
-        return tokens.some(function (t) { return t.indexOf(w) === 0; });
-      });
-      if (allWords) score = 2;
-      if (s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0) score = Math.max(score, 2);
-      var inuti = !score;
-      if (!score && qj.length >= 3 && s.all.indexOf(qj) !== -1) score = 1;
-      if (!score) return;
-      if (s.brandWords.some(function (t) { return t.indexOf(qw[0]) === 0; })) score += 2;
-      // Hela modellnamnet före början av ett annat: "e-C4" ger ë-C4 före EC40.
-      var hela = s.namn.indexOf(qj) >= 0;
-      if (hela) score += 4;
-      var ord = hela || qw.every(function (w) { return tokens.indexOf(w) >= 0; });
-      if (kap && s.modelWords.indexOf(kap) >= 0) score += 1; // "51 kWh" i själva namnet går före samma kapacitet
-      hits.push({ senast: s.senast, hela: hela, ord: ord, car: s.car, score: score, i: s.i, start: s.model.indexOf(qj) === 0 || s.all.indexOf(qj) === 0, inuti: inuti });
-    });
-    // "NIO" ska inte ge Junior: träffar mitt i ett ord visas bara när inget annat passar.
-    if (hits.some(function (h) { return !h.inuti; })) hits = hits.filter(function (h) { return !h.inuti; });
-    // Och i listan över alla bilar, som står i märkesordning, ska andra märken inte komma med för att ord börjar likadant.
-    if (qw.length > 1 && hits.some(function (h) { return h.hela; })) {
-      var marken = hits.filter(function (h) { return h.hela; }).map(function (h) { return h.car.brand; });
-      hits = hits.filter(function (h) { return h.ord || marken.indexOf(h.car.brand) >= 0; });
-    }
-    // "EV 6" ska inte ge EV2 61 kWh: slutar sökningen på en siffra går modellnamnet före.
-    if (qw.length > 1 && /^\d/.test(qw[qw.length - 1]) && hits.some(function (h) { return h.start; })) hits = hits.filter(function (h) { return h.start; });
-    // Lika bra träffar: bilar som säljs nu först, den senaste överst.
-    hits.sort(function (a, b) { return b.score - a.score || b.senast - a.senast || !!b.car.popular - !!a.car.popular || a.i - b.i; });
-    return hits.map(function (h) { return h.car; });
-  }
+  // Samma sökning som på resten av sajten (bilsok.js).
+  function suggest(q) { return window.voltladdForslag(q); }
 
   // Ger hela sökningen ingen träff visas de närmaste: samma sökning utan sista ordet, tills något hittas.
   function narmast(q) {
@@ -428,7 +348,7 @@
     var sel = $("car");
     var input = $("car-search");
     sel.value = id;
-    setYear((input.value.match(/\b20(1[1-9]|2\d)\b/g) || []).slice(-1)[0]);
+    setYear((input.value.match(/\b20(1\d|2\d)\b/g) || []).slice(-1)[0]);
     input.value = carLabel(id);
     closeSuggest();
     $("car-search-status").textContent = "";
