@@ -890,6 +890,15 @@ html[data-theme="dark"] :is(.calc-photo, .brand) .ai-note { color: #86868b; }
   transition: background .2s;
 }
 .menu-toggle:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+/* Kugghjulet till inställningarna (kalkylatorn och elområdessidorna) */
+.kugg { flex: none; display: grid; place-items: center; width: 40px; height: 44px; margin: 0 -8px 0 0; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--muted); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.kugg[aria-expanded="true"] { color: var(--text); }
+.kugg svg { transition: transform .45s cubic-bezier(.3, .7, .2, 1); }
+.kugg[aria-expanded="true"] svg { transform: rotate(45deg); }
+.kugg:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+@media (hover: hover) { .kugg:hover { color: var(--text); } }
+@media (max-width: 350px) { .kugg { width: 32px; } .kugg ~ .menu-toggle { width: 38px; } .header-inner > nav:has(+ .kugg) { gap: 0; } .header-inner > nav:has(+ .kugg) a { padding: 0 5px; } }
+@media (prefers-reduced-motion: reduce) { .kugg svg { transition: none; } }
 /* Två tunna streck som blir ett kryss */
 .menu-bars { position: relative; display: block; width: 18px; height: 8px; }
 .menu-bars span { position: absolute; left: 0; right: 0; height: 1.5px; border-radius: 1px; background: currentColor; transition: transform .3s cubic-bezier(.3, .7, .2, 1), top .3s cubic-bezier(.3, .7, .2, 1); }

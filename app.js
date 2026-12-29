@@ -2194,6 +2194,7 @@
     // Elområdet fälls ihop tillsammans med bilen – utom på elområdessidorna, som handlar om området.
     $("area-card").hidden = c && !document.querySelector("[data-area]");
     $("settings-edit").setAttribute("aria-expanded", String(!c));
+    if ($("kugg")) $("kugg").setAttribute("aria-expanded", String(!c));
     renderHero();
     if (currentSlots) render();
   }
@@ -3633,6 +3634,24 @@
     var rubrik = box.querySelector(".step-n"); // rubriken står ovanför rutan
     var top = (rubrik && rubrik.getClientRects().length ? rubrik : box).getBoundingClientRect().top;
     if (top < hh + 8) scrollBy({ top: top - hh - 12, behavior: smooth() });
+  });
+  // Kugghjulet i toppen: öppnar inställningarna varifrån som helst på sidan. Ett tryck till stänger dem och går tillbaka dit man var.
+  var kuggY = null;
+  if ($("kugg")) $("kugg").addEventListener("click", function () {
+    var box = $("area-card"), topp = document.querySelector(".site-header").offsetHeight, r = form.getBoundingClientRect();
+    var syns = r.top < innerHeight * .6 && r.bottom > topp + 80;
+    if (!form.classList.contains("collapsed") && syns && $("car").value) {
+      applyCollapsed(true);
+      if (kuggY !== null) scrollTo(0, kuggY);
+      kuggY = null;
+      return;
+    }
+    kuggY = form.classList.contains("collapsed") ? scrollY : null;
+    if (form.classList.contains("collapsed")) applyCollapsed(false);
+    if (box.hidden) box = $("car-card");
+    var rubrik = box.querySelector(".step-n");
+    scrollBy(0, (rubrik && rubrik.getClientRects().length ? rubrik : box).getBoundingClientRect().top - topp - 12);
+    $("car-card").focus({ preventScroll: true });
   });
   // En genväg längre ner (t.ex. till körsträckan) öppnar inställningarna vid just det valet.
   document.addEventListener("click", function (e) {
