@@ -771,6 +771,11 @@ function calculator(area) {
           <div><h3 id="effekt-h1"></h3><p class="two-cost" id="effekt-v1"></p></div>
           <div><h3 id="effekt-h2"></h3><p class="two-cost" id="effekt-v2"></p></div>
         </div>
+        <div class="effekt-nav" id="effekt-nav" hidden>
+          <button type="button" id="effekt-hogre"><svg aria-hidden="true" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1 1 8l7 7"/></svg></button>
+          <span class="effekt-prickar" id="effekt-prickar" aria-hidden="true"></span>
+          <button type="button" id="effekt-lagre"><svg aria-hidden="true" width="9" height="16" viewBox="0 0 9 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m1 1 7 7-7 7"/></svg></button>
+        </div>
         <p class="two-low" id="effekt-rad"></p>
         <button type="button" class="btn btn-secondary effekt-byt" id="effekt-byt" hidden></button>
         <p class="hint" id="effekt-info"></p>
