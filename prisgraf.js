@@ -4,7 +4,8 @@
  *
  * Prisgraf(el, punkter, val)
  *   punkter: [{ start: Date, end: Date, price: SEK/kWh }]
- *   val: { now: ms, best: { start, end }, span: { start, end } (ljusare grönt runt best), label: "beskrivning", animate: bool }
+ *   val: { now: ms, best: { start, end }, span: { start, end } (ljusare grönt runt best),
+ *          fee: [{ start, end, level 0–1 }] (orange rand under tidsaxeln där effektavgiften tas ut), label: "beskrivning", animate: bool }
  */
 (function () {
   "use strict";
@@ -71,7 +72,7 @@
         dl.textContent = dayFmt.format(p.start) === firstDay ? "" : "Imorgon";
       }
       if (h % every === 0 && px - L > 8 && W - R - px > 8) {
-        var at = el("text", { x: px, y: H - 6, "text-anchor": "middle" }, axis);
+        var at = el("text", { x: px, y: H - (opt.fee && opt.fee.length ? 2 : 6), "text-anchor": "middle" }, axis);
         at.textContent = s.slice(0, 2);
       }
     });
@@ -156,6 +157,12 @@
       el("rect", { x: bx0, y: T + ph - 1.5, width: Math.max(3, bx1 - bx0), height: 3, rx: 1.5, "class": "pg-best-edge" }, plot);
       el("text", { x: bm, y: T - 10, "text-anchor": "middle", "class": "pg-best-t" }, svg).textContent = bt;
     }
+
+    // Timmarna då effektavgiften tas ut: en rand strax under tidsaxeln, starkare ju högre avgiften är.
+    (opt.fee || []).forEach(function (f) {
+      var a = Math.max(L, x(f.start.getTime())), b = Math.min(W - R, x(f.end.getTime()));
+      if (b > a) el("rect", { x: a, y: T + ph + 3.5, width: b - a, height: 4, "class": "pg-fee", "fill-opacity": f.level }, plot);
+    });
 
     // Visare som följer fingret/musen
     var guide = el("line", { y1: T, y2: T + ph, "class": "pg-guide", visibility: "hidden" }, svg);

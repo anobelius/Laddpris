@@ -1155,9 +1155,18 @@ html[data-theme="dark"] .area-list input:checked + span :is(.area-city, .area-un
 .pg-head { margin: 0 0 4px; line-height: 1.2; }
 .pg-head span { display: block; color: var(--muted); font-size: .88rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pg-head strong { font-size: 1.75rem; font-weight: 700; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.pg-best { fill: color-mix(in srgb, var(--brand) 18%, transparent); }
+.pg-best { fill: color-mix(in srgb, var(--brand) 26%, transparent); }
 .pg-span { fill: color-mix(in srgb, var(--brand) 10%, transparent); }
 .pg-best-edge { fill: var(--brand); }
+.pg-fee { fill: #ff9500; }
+/* Förklaringen till färgerna i diagrammet */
+.chart-key { display: grid; gap: 6px; margin: 10px 0 12px; padding: 0; list-style: none; font-size: .9rem; line-height: 1.4; color: var(--muted); }
+.chart-key li { display: flex; align-items: flex-start; gap: 10px; }
+.chart-key b { color: var(--text); font-weight: 600; }
+.chart-key i { flex: none; width: 16px; height: 16px; margin-top: .12em; border-radius: 4px; }
+.key-best { background: color-mix(in srgb, var(--brand) 36%, transparent); border-bottom: 3px solid var(--brand); }
+.key-span { background: color-mix(in srgb, var(--brand) 14%, transparent); }
+.chart-key .key-fee { height: 4px; margin-top: .6em; border-radius: 1px; background: #ff9500; }
 .pg-line-grey { stroke: color-mix(in srgb, var(--muted) 60%, var(--card)); }
 .pg-dash { stroke-dasharray: 1 7; }
 .pg-mm-dot { fill: var(--text); stroke: var(--card); stroke-width: 2; }
