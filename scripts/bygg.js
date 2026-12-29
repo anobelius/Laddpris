@@ -716,7 +716,7 @@ function calculator(area) {
         </div>
         <div class="field" id="varme-field" hidden>
           <label class="label" for="varme">Uppvärmning</label>
-          <select id="varme" name="varme" aria-describedby="varme-hint"><option value="">Ingen el (fjärrvärme, ved, pellets)</option><option value="berg">Bergvärme</option><option value="pump">Luft-vattenvärmepump</option><option value="luft">Luft-luftvärmepump och element</option><option value="franluft">Frånluftsvärmepump</option><option value="panna">Elpanna eller elelement</option></select>
+          <select id="varme" name="varme" aria-describedby="varme-hint"><option value="">Välj uppvärmning</option><option value="fjarr">Fjärrvärme, ved eller pellets</option><option value="berg">Berg-, jord- eller sjövärme</option><option value="pump">Luft-vattenvärmepump</option><option value="luft">Luft-luftvärmepump och elelement</option><option value="franluft">Frånluftsvärmepump</option><option value="panna">Elpanna eller direktverkande el</option></select>
           <small class="hint" id="varme-hint"></small>
         </div>
         <div class="field" id="varme-kw-field" hidden>
