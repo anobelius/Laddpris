@@ -193,7 +193,7 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=bb7611a6">
+  <link rel="stylesheet" href="style.css?v=3f5b8fdf">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -364,6 +364,7 @@
 
         <div class="card settings-card settings-panel collapsible temp-card" id="vinter">
           <h3 class="panel-title">Temperatur</h3>
+          <div id="temp-val">
           <div class="field">
             <button type="button" class="here-btn" id="winter-here" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 13.8V5a2.5 2.5 0 0 1 5 0v8.8a4.5 4.5 0 1 1-5 0zM12 8v9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Använd temperaturen där jag är</b><small></small></span><svg class="here-ok" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <small class="hint here-msg" id="winter-here-status" role="status"></small>
@@ -372,19 +373,19 @@
           <div class="field winter-field">
             <span class="label" id="winter-label">Vinter</span>
             <div class="segmented winter-seg" role="radiogroup" aria-labelledby="winter-label">
-              <label><input type="radio" name="winter-level" value="off" checked><span>Av<small>Årssnitt</small></span></label>
+              <label id="winter-av"><input type="radio" name="winter-level" value="off" checked><span>Av<small>Årssnitt</small></span></label>
               <label><input type="radio" name="winter-level" value="mild"><span>Mild<small>runt 0 °C</small></span></label>
               <label><input type="radio" name="winter-level" value="cold"><span>Kall<small>−10 °C</small></span></label>
               <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>−20 °C</small></span></label>
             </div>
-            <input type="checkbox" id="winter" name="winter" hidden aria-hidden="true" tabindex="-1">
             <small class="hint" id="winter-note"></small>
+          </div>
           </div>
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="more-card">
         <details class="more-set" id="more-set">
-        <summary><span>Fler inställningar<small>Elavtal, laddeffekt, klartid, avgifter</small></span></summary>
+        <summary><span>Fler inställningar<small id="more-text">Elavtal, laddeffekt, klartid, avgifter</small></span></summary>
         <div class="more-set-body">
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
@@ -445,6 +446,8 @@
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, upp till 18 % på vintern</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
+          <label class="toggle" id="temp-rad" hidden><span>Räkna med temperatur <small id="temp-nu"></small></span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="temp-falt"></label>
+          <div class="field temp-falt" id="temp-falt" hidden></div>
           <label class="toggle"><span>Räkna med effektavgift</span><input type="checkbox" role="switch" id="effekt" name="effekt" aria-controls="effekt-field"></label>
           <div class="field effekt-field" id="effekt-field" hidden>
             <label class="label" for="effekt-bolag">Elnätsbolag</label>
@@ -716,7 +719,7 @@
   <script src="cars.js?v=029a0f04"></script>
   <script src="bilsok.js?v=3d6c5627"></script>
   <script src="prisgraf.js?v=096ed5e3"></script>
-  <script src="app.js?v=5b22acbd"></script>
+  <script src="app.js?v=0a227ce1"></script>
   <script src="omrade.js?v=49823044"></script>
   <script src="siffror.js?v=5af38696"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladda.nu/#webbplats","name":"Elladda.nu","alternateName":["Elladda","elladda.nu","Elladd"],"url":"https://www.elladda.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladda.nu/#org"}},{"@type":"Organization","@id":"https://www.elladda.nu/#org","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vilken tid på dygnet är det billigast att ladda?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladda.nu även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning."}}]}]}</script>
