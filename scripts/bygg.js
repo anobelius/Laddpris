@@ -808,6 +808,7 @@ function calculator(area) {
         </div>
         <p class="two-low" id="effekt-rad"></p>
         <button type="button" class="btn btn-secondary effekt-byt" id="effekt-byt" hidden></button>
+        <p class="hint effekt-ver" id="effekt-ver" hidden></p>
         <p class="hint" id="effekt-info"></p>
         <details class="calc-info" id="effekt-mer"><summary>Så räknar vi</summary><p class="hint" id="effekt-hur"></p></details>
         <p class="hint" id="effekt-lank" hidden>Priserna kontrollerades i december 2026. <a href="" rel="noopener" target="_blank">Se nätbolagets prislista</a></p>
@@ -1130,7 +1131,7 @@ for (const c of CARS) {
   const dcKw = c.dc ? c.kwh * 0.7 / (c.dc / 60) : 0;
   const dcTxt = (c.dcNot ? ` ${c.dcNot}` : "") + (c.dcVal ? ` Det gäller bara bilar med uttag för snabbladdning (${c.uttag || "CCS"}), som är tillval.` : "") +
     (dcKw >= 250 ? ` Så kort tid kräver en laddare som klarar minst ${fmt(Math.ceil(dcKw / 10) * 10)} kW i snitt.` : "");
-  const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, ${c.acNar || "beroende på årsmodell och utrustning"} – kontrollera vilken din har. I kalkylatorn räknar du med den versionen genom att välja Egen laddeffekt och skriva ${fmt(c.acAlt, c.acAlt % 1 ? 1 : 0)}.` : "";
+  const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, ${c.acNar || "beroende på årsmodell och utrustning"} – kontrollera vilken din har. I kalkylatorn byter du laddare under Laddeffekt i inställningarna.` : "";
   const faq = [
     [`Vad kostar det att ladda en ${kort}?`,
       `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris. Det är räknat utan vinterpåslag. Vad det kostar med dagens elpris och dina egna val ser du i rutan överst på sidan.`],
@@ -1256,7 +1257,7 @@ written.push(page({
       }).join("\n      ")}
     </div>
     </section>`).join("\n    ")}
-    <p class="hint">Populärast är de sex märken som det registrerades flest nya elbilar av i Sverige 2025. Batteristorleken är den del som går att använda. I modellnamnet står ofta hela batteriet, så siffrorna kan skilja sig. Åren är när bilen gick att beställa i Europa, och ett streck efter året betyder att den fortfarande säljs. De senaste bilarna står överst. Allt är ungefärligt och varierar mellan versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
+    <p class="hint">Populärast är de sex märken som det registrerades flest nya elbilar av i Sverige 2025. Batteristorleken är den del som går att använda. I modellnamnet står ofta hela batteriet, så siffrorna kan skilja sig. Åren är ungefär när bilen gick att köpa i Europa, och ett streck efter året betyder att den fortfarande säljs. Tidiga förbokningar räknas inte, och årsmodellen kan vara en annan. De senaste bilarna står överst. Allt är ungefärligt och varierar mellan versioner. Räkna med dagens elpris i <a href="./">kalkylatorn</a>.</p>
 
   </main>`,
   scripts: `
