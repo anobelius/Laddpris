@@ -2109,6 +2109,7 @@
   var tempNere = false;
   // Nekad eller misslyckad position: då visas Mild, Kall och Sträng igen, även om det finns en äldre temperatur.
   var tempFel = false;
+  var TEMP_ALDER = 600e3; // efter tio minuter hämtas temperaturen på nytt när sidan laddas
   // Temperaturen kommer från besökarens plats. Då behövs inget vinterval, bara reglaget som slår av och på.
   function tempFunnen() { return winterTemp != null && winterTime > 0 && !tempFel; }
   // Elområdet som hittades med platsen. Då är de andra låsta, tills besökaren trycker på Välj själv eller letar igen.
@@ -2202,7 +2203,7 @@
           if (g < gap && typeof v === "number" && v > -60 && v < 50) { gap = g; best = v; }
         });
         if (best == null) throw new Error("ingen temperatur");
-        if (mine !== tempNo) return;
+        if (mine !== tempNo || quiet && !klar && !$("winter").checked) return;
         tempFel = false;
         setWinterTemp("t" + (Math.round(best) || 0), now);
         $("winter").checked = true;
@@ -2217,7 +2218,7 @@
     }, function (err) {
       done(err.code === 1 ? "Du har inte gett sajten tillgång till din position. Tillåt det i webbläsaren, eller välj under Vinter."
         : "Kunde inte hitta var du är just nu. Välj under Vinter i stället.", err.code === 1);
-    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: quiet ? 60000 : 0 });
   }
 
   function renderWinterNote(s) {
@@ -2411,7 +2412,8 @@
       return { area: a, km: inne ? 0 : km };
     }).sort(function (x, y) { return x.km - y.km; });
   }
-  function findArea() {
+  // quiet: uppdatering utan tryck, som inte visar något om den misslyckas eller om området är detsamma.
+  function findArea(quiet) {
     var mine = ++areaNo, btn = $("area-here"), status = $("area-here-status"), namn = btn.querySelector("b");
     var done = function (text) {
       if (mine !== areaNo) return;
@@ -2420,9 +2422,12 @@
       status.textContent = text;
     };
     if (!navigator.geolocation) return done("Din webbläsare kan inte visa var du är. Välj elområde i listan i stället.");
-    btn.disabled = true;
-    namn.textContent = "Letar …";
-    status.textContent = "";
+    if (quiet) done = function () {};
+    else {
+      btn.disabled = true;
+      namn.textContent = "Letar …";
+      status.textContent = "";
+    }
     var granser = fetch("data/elomraden.json").then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
     granser.catch(function () { /* visas nedan */ });
     navigator.geolocation.getCurrentPosition(function (p) {
@@ -2431,9 +2436,11 @@
         var n = areaAt(p.coords.longitude, p.coords.latitude, d);
         if (n[0].km > 10) return done("Du verkar vara utanför Sverige. Välj elområde i listan i stället.");
         var a = n[0].area, radio = form.querySelector('input[name="area"][value="' + a + '"]');
+        if (quiet && (sharedView || !omrLast || a === omrLast)) return;
         done("Du är i " + a + "." + (n[1].km < 30 ? " Det är nära gränsen till " + n[1].area + ", så kontrollera på elräkningen." : ""));
         // Temperaturen hämtas också, som knappen säger.
         var medTemp = function () {
+          if (quiet) return; // hämtas för sig
           fetchTemp(true, function (namn) {
             tempNere = true;
             if (mine === areaNo) status.textContent += " Räknar med " + namn + " där du är. Det ändrar du under Fler inställningar.";
@@ -2447,13 +2454,14 @@
         areaFound = true;
         radio.dispatchEvent(new Event("input", { bubbles: true }));
         areaFound = false;
+        render(); // låser det nya området
         medTemp();
       }).catch(function () { done("Kunde inte hämta gränserna just nu. Försök igen, eller välj elområde i listan."); });
     }, function (err) {
       if (err.code === 1) { tempFel = true; placeraTemp(); syncWinterPick(); }
       done(err.code === 1 ? "Du har inte gett sajten tillgång till din position. Tillåt det i webbläsaren, eller välj elområde i listan."
         : "Kunde inte hitta var du är just nu. Försök igen, eller välj elområde i listan.");
-    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: 600000 });
+    }, { enableHighAccuracy: false, timeout: 12000, maximumAge: quiet ? 60000 : 0 });
   }
   var areaFound = false;
 
@@ -3857,7 +3865,7 @@
   $("power-custom").addEventListener("blur", function () { setTimeout(render, 0); });
   form.addEventListener("input", function (e) {
     if (e.target.id === "car-search") { openSuggest(); return; }
-    if (e.target.id === "winter" && e.isTrusted && e.target.checked && winterTime && Date.now() - winterTime > 3600e3) fetchTemp(true); // gammal temperatur
+    if (e.target.id === "winter" && e.isTrusted && e.target.checked && winterTime && Date.now() - winterTime > TEMP_ALDER) fetchTemp(true); // gammal temperatur
     if (e.target.name === "winter-level") { setWinterTemp(""); $("winter").checked = e.target.value !== "off"; }
     if (e.target.name === "area") lanatOmr = false;
     if (e.target.name === "area" && !areaFound) { areaNo++; $("area-here").disabled = false; $("area-here").querySelector("b").textContent = "Hitta mitt elområde"; $("area-here-status").textContent = ""; }
@@ -3876,7 +3884,7 @@
   });
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   startBatt();
-  $("area-here").addEventListener("click", findArea);
+  $("area-here").addEventListener("click", function () { findArea(); });
   $("area-las").querySelector("button").addEventListener("click", function () {
     sharedView = false;
     omrLast = "";
@@ -3885,12 +3893,15 @@
     (form.querySelector('input[name="area"]:checked') || $("area-here")).focus({ preventScroll: true });
   });
   $("winter-here").addEventListener("click", function () { sharedView = false; fetchTemp(false); });
-  // En temperatur från ett tidigare besök uppdateras av sig själv, men bara om platsåtkomst redan är tillåten.
-  // Är den nekad sedan dess visas vinterrutan i stället.
-  if (winterTemp != null && winterTime && navigator.permissions && navigator.permissions.query) {
+  // Elområdet som kom från platsen uppdateras varje gång sidan laddas, och temperaturen när den är äldre än tio minuter,
+  // men bara om platsåtkomst redan är tillåten, så att ingen fråga dyker upp av sig själv. Är den nekad sedan dess visas vinterrutan i stället.
+  if (!sharedView && (omrLast && !pageArea || winterTemp != null && winterTime) && navigator.permissions && navigator.permissions.query) {
     navigator.permissions.query({ name: "geolocation" }).then(function (p) {
-      if (p.state === "granted" && $("winter").checked && Date.now() - winterTime > 3600e3) fetchTemp(true);
-      if (p.state === "denied") { tempFel = true; placeraTemp(); syncWinterPick(); }
+      if (p.state === "granted") {
+        if (omrLast && !pageArea && $("area-here")) findArea(true);
+        if ($("winter").checked && winterTemp != null && winterTime && Date.now() - winterTime > TEMP_ALDER) fetchTemp(true);
+      }
+      if (p.state === "denied" && winterTime) { tempFel = true; placeraTemp(); syncWinterPick(); }
     }).catch(function () {});
   }
   // Räkna med den lägre laddeffekt som ger lägst total kostnad.
