@@ -46,6 +46,8 @@
  * 800 V, Renault 5 37 kWh och X9 Standard Range), med värden från ev-database.org.
  * Samma dag, efter en granskning till: 7 poster (Enyaq och Elroq 85x, Model Y Long Range RWD, EX40/EC40 Twin Motor), EX40/EC40 med
  * 79 kWh preciserade till Single Motor Extended Range, och acAlt 22 för de bilar i listan där ev-database.org anger 22 kW som tillval, bland annat BMW, Audi, Porsche, Mercedes och Renault Scenic.
+ * 2026-12-29, efter ännu en granskning: Elroq 60 och Enyaq 60 delades upp när batteriet byttes våren 2026 (59 till 58 kWh),
+ * och iX3 börjar 2020, då den gick att beställa.
  * prel: true visar en rad på bilens sida om att uppgifterna är preliminära.
  * sok: fler ord som sökningen hittar bilen på, t.ex. ett nyare namn.
  * dcNot: villkoret för dc när tiden bara gäller med en viss laddare.
@@ -104,7 +106,7 @@ window.VOLTLADD_CARS = [
   { id: "bmw-ix1-edrive20", brand: "BMW", model: "iX1 eDrive20", fran: 2023, kwh: 65, mil: 1.65, ac: 11, acAlt: 22, dc: 30, bild: "bmw-ix1" },
   { id: "bmw-ix1-xdrive30", brand: "BMW", model: "iX1 xDrive30", fran: 2022, kwh: 65, mil: 1.7, ac: 11, acAlt: 22, dc: 30, popular: true, bild: "bmw-ix1" },
   { id: "bmw-ix2-edrive20", brand: "BMW", model: "iX2 eDrive20", fran: 2024, kwh: 65, mil: 1.6, ac: 11, acAlt: 22, dc: 30, bild: "bmw-ix2" },
-  { id: "bmw-ix3", brand: "BMW", model: "iX3 (2021–2024)", kwh: 74, mil: 1.9, ac: 11, dc: 35, bild: "bmw-ix3" },
+  { id: "bmw-ix3", brand: "BMW", model: "iX3 (2020–2024)", kwh: 74, mil: 1.9, ac: 11, dc: 35, bild: "bmw-ix3" },
   { id: "bmw-ix3-40", brand: "BMW", model: "iX3 40", fran: 2026, kwh: 83, mil: 1.6, ac: 11, acAlt: 22, dc: 20, bild: "bmw-ix3-neue-klasse" },
   { id: "bmw-ix3-50-xdrive", brand: "BMW", model: "iX3 50 xDrive", fran: 2025, kwh: 109, mil: 1.7, ac: 11, acAlt: 22, dc: 20, bild: "bmw-ix3-neue-klasse" },
   { id: "bmw-ix4-40-xdrive", brand: "BMW", model: "iX4 40 xDrive", fran: 2026, kwh: 83, mil: 1.6, ac: 11, acAlt: 22, dc: 20, bild: "bmw-ix4" },
@@ -206,7 +208,7 @@ window.VOLTLADD_CARS = [
   { id: "hyundai-kona-electric-64-kwh", brand: "Hyundai", model: "Kona Electric 64 kWh (2018–2023)", kwh: 64, mil: 1.65, ac: 7.2, acAlt: 10.5, fas: 1, dc: 45, bildAr: "modellen före 2021", bild: "hyundai-kona-electric-utf-1", andra: [["Från 2021", "hyundai-kona-electric-2021"]] },
   { id: "hyundai-kona-electric-65-kwh", brand: "Hyundai", model: "Kona Electric 65 kWh", fran: 2023, kwh: 65, mil: 1.7, ac: 11, dc: 40, bild: "hyundai-kona-electric-utf-2" },
   { id: "jaecoo-5-ev", brand: "Jaecoo", model: "5 EV", fran: 2025, kwh: 59, mil: 1.8, ac: 11, dc: 35, bild: "jaecoo-5-ev" },
-  { id: "jaguar-i-pace", brand: "Jaguar", model: "I-Pace (2018–2025)", kwh: 85, mil: 2.25, ac: 7.4, acAlt: 11, fas: 1, dc: 45, bild: "jaguar-i-pace" },
+  { id: "jaguar-i-pace", brand: "Jaguar", model: "I-Pace (2018–2025)", kwh: 85, mil: 2.25, ac: 7.4, acAlt: 11, fas: 1, dc: 45, bildAr: "modellen före 2023", bild: "jaguar-i-pace" },
   { id: "jaguar-type-01", brand: "Jaguar", model: "Type 01", fran: 2027, kwh: 118, mil: 2.05, ac: 22, dc: 22, prel: true, bild: "jaguar-type-01" },
   { id: "jeep-avenger-electric", brand: "Jeep", model: "Avenger Electric", fran: 2022, kwh: 51, mil: 1.65, ac: 11, dc: 30, bild: "jeep-avenger-electric" },
   { id: "jeep-compass-electric-74-kwh", brand: "Jeep", model: "Compass Electric 74 kWh", fran: 2025, kwh: 74, mil: 2.0, ac: 11, dc: 35, bild: "jeep-compass-electric" },
@@ -403,10 +405,12 @@ window.VOLTLADD_CARS = [
   { id: "rolls-royce-spectre-2023", brand: "Rolls-Royce", model: "Spectre (2023–2026)", kwh: 102, mil: 2.2, ac: 22, dc: 35, bild: "rolls-royce-spectre" },
   { id: "skoda-citigo-e-iv", brand: "Škoda", model: "Citigo e iV", fran: 2019, till: 2020, kwh: 32, mil: 1.6, ac: 7.2, fas: 2, dc: 50, vp: 0, bild: "skoda-citigo-e-iv" },
   { id: "skoda-elroq-50", brand: "Škoda", model: "Elroq 50", fran: 2024, till: 2026, kwh: 52, mil: 1.7, ac: 11, dc: 25, bild: "skoda-elroq" },
-  { id: "skoda-elroq-60", brand: "Škoda", model: "Elroq 60", fran: 2024, kwh: 58, mil: 1.7, ac: 11, dc: 25, bild: "skoda-elroq" },
+  { id: "skoda-elroq-60-2024", brand: "Škoda", model: "Elroq 60 (2024–2026)", kwh: 59, mil: 1.7, ac: 11, dc: 25, bild: "skoda-elroq" },
+  { id: "skoda-elroq-60", brand: "Škoda", model: "Elroq 60", fran: 2026, kwh: 58, mil: 1.7, ac: 11, dc: 25, bild: "skoda-elroq" },
   { id: "skoda-elroq-85", brand: "Škoda", model: "Elroq 85", fran: 2024, kwh: 77, mil: 1.7, ac: 11, dc: 30, bild: "skoda-elroq" },
   { id: "skoda-elroq-85x", brand: "Škoda", model: "Elroq 85x", drift: "Fyrhjulsdrift", fran: 2025, kwh: 77, mil: 1.75, ac: 11, dc: 30, bild: "skoda-elroq" },
-  { id: "skoda-enyaq-60", brand: "Škoda", model: "Enyaq 60", fran: 2025, kwh: 59, mil: 1.65, ac: 11, dc: 25, bild: "skoda-enyaq" },
+  { id: "skoda-enyaq-60-2026", brand: "Škoda", model: "Enyaq 60", fran: 2026, kwh: 58, mil: 1.65, ac: 11, dc: 25, bild: "skoda-enyaq" },
+  { id: "skoda-enyaq-60", brand: "Škoda", model: "Enyaq 60 (2025–2026)", kwh: 59, mil: 1.65, ac: 11, dc: 25, bild: "skoda-enyaq" },
   { id: "skoda-enyaq-60-2023", brand: "Škoda", model: "Enyaq 60 (2023–2024)", kwh: 58, mil: 1.7, ac: 11, dc: 35, bild: "skoda-enyaq-iv-suv" },
   { id: "skoda-enyaq-iv-60", brand: "Škoda", model: "Enyaq iV 60 (2020–2023)", kwh: 58, mil: 1.7, ac: 11, dc: 35, bild: "skoda-enyaq-iv-suv" },
   { id: "skoda-enyaq-iv-80", brand: "Škoda", model: "Enyaq iV 80 (2020–2023)", kwh: 77, mil: 1.75, ac: 11, dc: 30, bild: "skoda-enyaq-iv-suv" },

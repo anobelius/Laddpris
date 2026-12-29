@@ -1,22 +1,22 @@
 {
  "index.html": {
-  "hash": "3b83ebc35d4c51d1fa188655079e74c4",
+  "hash": "bdd90b13c71bc11eb93fad439a637940",
   "date": "2026-12-29"
  },
  "elpris-se1.html": {
-  "hash": "0f1d2db1a8ad322adf274cac2f5af455",
+  "hash": "9f64c972c69b9edcae8ae89a7ba1c940",
   "date": "2026-12-29"
  },
  "elpris-se2.html": {
-  "hash": "a217711ff5023455b417b58d00a4d272",
+  "hash": "38355ef72c29e6e48d03595fe6ce38ae",
   "date": "2026-12-29"
  },
  "elpris-se3.html": {
-  "hash": "7782472fa4f754a279bf97f67f606263",
+  "hash": "f18c37a96943fb1b2bf17414ec92da18",
   "date": "2026-12-29"
  },
  "elpris-se4.html": {
-  "hash": "ebd22821c64f3367c3d89251efdfcc1a",
+  "hash": "5de753e2920fc740fde19d650e6cf448",
   "date": "2026-12-29"
  },
  "ladda-abarth-500e.html": {
@@ -160,8 +160,8 @@
   "date": "2026-12-28"
  },
  "ladda-bmw-i3-120-ah.html": {
-  "hash": "af869c6784b0dc31bce120d086e6540a",
-  "date": "2026-12-28"
+  "hash": "e30ab2c3b693defb759d101474bd94ed",
+  "date": "2026-12-29"
  },
  "ladda-bmw-i3-40-xdrive.html": {
   "hash": "35d60611aaba8cc6222988594c5f8ace",
@@ -216,8 +216,8 @@
   "date": "2026-12-28"
  },
  "ladda-bmw-ix-xdrive50.html": {
-  "hash": "d56b22ceddbbbb26d32392fee03db6e9",
-  "date": "2026-12-28"
+  "hash": "4541ca752f9ba88a6e6599208a8d20a4",
+  "date": "2026-12-29"
  },
  "ladda-bmw-ix1-edrive20.html": {
   "hash": "aea3167c092d04f0733692397f033523",
@@ -232,8 +232,8 @@
   "date": "2026-12-28"
  },
  "ladda-bmw-ix3.html": {
-  "hash": "710c843b5168d4ef2da79a7fe723a1b8",
-  "date": "2026-12-28"
+  "hash": "7f922f12e40237bddc58ed07d9558cc9",
+  "date": "2026-12-29"
  },
  "ladda-bmw-ix3-40.html": {
   "hash": "2a9af892a6a19f7d84ecc6db0040d5c9",
@@ -636,8 +636,8 @@
   "date": "2026-12-28"
  },
  "ladda-jaguar-i-pace.html": {
-  "hash": "a2e6094d2bc1866ab2f6dee859c559bc",
-  "date": "2026-12-28"
+  "hash": "38424ed1a09b1731c5fafc83ad6a012e",
+  "date": "2026-12-29"
  },
  "ladda-jaguar-type-01.html": {
   "hash": "50d5a0ade8152cc2623252c2daf4ace7",
@@ -1412,80 +1412,88 @@
   "date": "2026-12-28"
  },
  "ladda-rolls-royce-spectre-2023.html": {
-  "hash": "6621060d7ca5e0365ab21103f4408a9b",
-  "date": "2026-12-28"
+  "hash": "e3ce8edd35d4d660129e001876274f17",
+  "date": "2026-12-29"
  },
  "ladda-skoda-citigo-e-iv.html": {
-  "hash": "111e989a2077e0325b9b110ed22d0e50",
-  "date": "2026-12-28"
+  "hash": "75f7c3288822ecd7468d71770f412f2c",
+  "date": "2026-12-29"
  },
  "ladda-skoda-elroq-50.html": {
-  "hash": "c98f8f3277c4fd252949f8fccb04870b",
-  "date": "2026-12-28"
+  "hash": "40a127b34762387bd2636ebb32097ac9",
+  "date": "2026-12-29"
+ },
+ "ladda-skoda-elroq-60-2024.html": {
+  "hash": "7231206c24b72ce143e44df1238fa200",
+  "date": "2026-12-29"
  },
  "ladda-skoda-elroq-60.html": {
-  "hash": "8068835f3cb35ae49b8992cfa7d8a26c",
-  "date": "2026-12-28"
+  "hash": "3272af2119fab639e94607502245b5d5",
+  "date": "2026-12-29"
  },
  "ladda-skoda-elroq-85.html": {
-  "hash": "8acbf82a470645976fffc519a66bd5b9",
-  "date": "2026-12-28"
+  "hash": "08ab716106d302ffcacdf4210b5144fe",
+  "date": "2026-12-29"
  },
  "ladda-skoda-elroq-85x.html": {
-  "hash": "15b292354d65ce789e7d81b1d2d43bea",
-  "date": "2026-12-28"
+  "hash": "8526dbc8b71acfd1a9a734908e137193",
+  "date": "2026-12-29"
+ },
+ "ladda-skoda-enyaq-60-2026.html": {
+  "hash": "06a47027ca816a293100a8059bfb13ec",
+  "date": "2026-12-29"
  },
  "ladda-skoda-enyaq-60.html": {
-  "hash": "d125d990b9b38a92180852c214ff51c3",
-  "date": "2026-12-28"
+  "hash": "134d161384d60e699d8438726db1cfbb",
+  "date": "2026-12-29"
  },
  "ladda-skoda-enyaq-60-2023.html": {
-  "hash": "47dc98af592715ccaa75f41a3c19944c",
-  "date": "2026-12-28"
+  "hash": "395eccc8d8c14867f64bd4c46503ef3c",
+  "date": "2026-12-29"
  },
  "ladda-skoda-enyaq-iv-60.html": {
-  "hash": "af6c2b9b185f5a02e434869c64dad0e5",
-  "date": "2026-12-28"
+  "hash": "304441b7c9521e12eae079cb7f6215fd",
+  "date": "2026-12-29"
  },
  "ladda-skoda-enyaq-iv-80.html": {
-  "hash": "4ac54850178ad4e0bfd25bc3b1b86069",
-  "date": "2026-12-28"
+  "hash": "493e4e8419e1a70c106b42d0c1758d65",
+  "date": "2026-12-29"
  },
  "ladda-skoda-enyaq-iv-80x.html": {
-  "hash": "3da36aafc148bd6003235802f90a8657",
-  "date": "2026-12-28"
+  "hash": "9e245be764cfe71c13b06b25b157a844",
+  "date": "2026-12-29"
  },
  "ladda-skoda-enyaq-85.html": {
-  "hash": "4f740982dda2b0c56d6194cea8966f74",
-  "date": "2026-12-28"
+  "hash": "56896b4cfb7440859e43090f6fa00388",
+  "date": "2026-12-29"
  },
  "ladda-skoda-enyaq-85x.html": {
-  "hash": "169f179a3e2b48a44487e0493a64e93f",
-  "date": "2026-12-28"
+  "hash": "1524e6f08a44d8cade01184c48a1a716",
+  "date": "2026-12-29"
  },
  "ladda-skoda-enyaq-coupe-85.html": {
-  "hash": "fd6321ecfeadb7b54b2759ad63737401",
-  "date": "2026-12-28"
+  "hash": "5a73b87b78eed2bf699e2d6bdc65be60",
+  "date": "2026-12-29"
  },
  "ladda-skoda-enyaq-coupe-85x.html": {
-  "hash": "d40db9f66b01ba837ca78c5dba36e4b7",
-  "date": "2026-12-28"
+  "hash": "69beb170b276f657d38701aaa5aa8cfb",
+  "date": "2026-12-29"
  },
  "ladda-skoda-epiq-40.html": {
-  "hash": "096f261cfb6d98917ebcc429fe6652f7",
-  "date": "2026-12-28"
+  "hash": "12adff634cff5bc50d7c93eb3caeeeca",
+  "date": "2026-12-29"
  },
  "ladda-skoda-epiq-55.html": {
-  "hash": "7ab2a5f48c6e6c2514b7316b337541fb",
-  "date": "2026-12-28"
+  "hash": "3f47828abf91ccfbe0e8266e3b66e0d0",
+  "date": "2026-12-29"
  },
  "ladda-skoda-peaq-60.html": {
-  "hash": "988c0d2f2e951906aeaf837b639908cd",
-  "date": "2026-12-28"
+  "hash": "0b270f9657e290a847463cfc10063b59",
+  "date": "2026-12-29"
  },
  "ladda-skoda-peaq-90.html": {
-  "hash": "2415f0a5916e4509554a0dcbdf63324c",
-  "date": "2026-12-28"
+  "hash": "a7e4bd0f0f7c28d5754348e5d60e159d",
+  "date": "2026-12-29"
  },
  "ladda-smart-1-premium.html": {
   "hash": "2cabc1782a065372b2f851c1c657ddde",
@@ -2052,16 +2060,16 @@
   "date": "2026-12-28"
  },
  "bilar.html": {
-  "hash": "e6faec306ef4f276dcf806d8b7d333ac",
-  "date": "2026-12-28"
+  "hash": "ec947cbe1c5ca0cb7f95a7a2b91661bf",
+  "date": "2026-12-29"
  },
  "elpris-imorgon.html": {
   "hash": "75a4d95d26dcc436116bf4cac6a38b95",
   "date": "2026-12-28"
  },
  "ladda-bostadsratt.html": {
-  "hash": "92bcf3c7043d1446797da840db84e5e9",
-  "date": "2026-12-28"
+  "hash": "c0e89ab8ab50d808655fbe39ae004158",
+  "date": "2026-12-29"
  },
  "elpris-historik.html": {
   "hash": "cf4da0c85282bec3d53012786e66eda9",
