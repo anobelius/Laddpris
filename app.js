@@ -1556,6 +1556,7 @@
       winterLevel: winterLevel(),
       winterTime: winterTemp == null ? 0 : winterTime, // när temperaturen hämtades
       tempNere: tempNere,
+      omrLast: omrLast,
       effekt: $("effekt").checked,
       effektBolag: $("effekt-bolag").value,
       effektEgen: numOrNull("effekt-egen"),
@@ -1635,6 +1636,11 @@
     if (!s) return;
     var radio = form.querySelector('input[name="area"][value="' + s.area + '"]');
     if (radio) radio.checked = true;
+    omrLast = "";
+    if (/^SE[1-4]$/.test(s.omrLast || "")) {
+      omrLast = s.omrLast;
+      form.querySelector('input[name="area"][value="' + omrLast + '"]').checked = true; // en elområdessida kan ha sparat ett annat
+    }
     if (s.car === "custom" || findCar(s.car)) $("car").value = s.car;
     if (findCar(s.car2)) car2 = s.car2;
     if (s.customBattery) $("battery").value = s.customBattery;
@@ -1933,6 +1939,15 @@
   var winterTemp = null, winterTime = 0, tempNo = 0;
   // Har temperaturen kommit med elområdet behövs ingen egen ruta: då ligger valen under Räkna med temperatur i Fler inställningar.
   var tempNere = false;
+  // Elområdet som hittades med platsen. Då är de andra låsta, tills besökaren trycker på Välj själv eller letar igen.
+  // På sidorna för ett elområde (elpris-se3 m.fl.) byter rutorna sida, så där låses inget.
+  var omrLast = "";
+  function placeraLas() {
+    var last = !!omrLast && !pageArea;
+    form.querySelectorAll('input[name="area"]').forEach(function (i) { i.disabled = last; });
+    document.querySelector(".area-pick").classList.toggle("last", last);
+    $("area-las").hidden = !last;
+  }
   function placeraTemp() {
     var hem = tempNere ? $("temp-falt") : $("vinter");
     if ($("temp-val").parentNode !== hem) hem.append($("temp-val"));
@@ -2026,6 +2041,7 @@
   function renderWinterNote(s) {
     syncWinterPick();
     placeraTemp();
+    placeraLas();
     renderWinterTemp();
     var w = winterOf(s);
     if (!w) { $("winter-note").textContent = "I kyla drar bilen mer, och mer av elen går förlorad i laddningen."; return; }
@@ -2238,8 +2254,10 @@
             if (mine === areaNo) status.textContent += " Räknar med " + namn + " där du är. Det ändrar du under Fler inställningar.";
           });
         };
-        if (radio.checked) return medTemp();
         sharedView = false;
+        omrLast = a;
+        if (radio.checked) { render(); return medTemp(); }
+        form.querySelectorAll('input[name="area"]').forEach(function (i) { i.disabled = false; });
         radio.checked = true;
         areaFound = true;
         radio.dispatchEvent(new Event("input", { bubbles: true }));
@@ -2842,6 +2860,7 @@
     var pick = function (name, v) {
       Array.prototype.forEach.call(form.querySelectorAll('input[name="' + name + '"]'), function (i) { if (i.value === v) i.checked = true; });
     };
+    omrLast = "";
     pick("area", s.area);
     if (s.car === "custom" || findCar(s.car)) $("car").value = s.car;
     setYear(s.carYear);
@@ -3561,6 +3580,13 @@
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   startBatt();
   $("area-here").addEventListener("click", findArea);
+  $("area-las").querySelector("button").addEventListener("click", function () {
+    sharedView = false;
+    omrLast = "";
+    $("area-here-status").textContent = "";
+    render();
+    (form.querySelector('input[name="area"]:checked') || $("area-here")).focus({ preventScroll: true });
+  });
   $("winter-here").addEventListener("click", function () { sharedView = false; fetchTemp(false); });
   // En temperatur från ett tidigare besök uppdateras av sig själv, men bara om platsåtkomst redan är tillåten.
   if ($("winter").checked && winterTemp != null && winterTime && Date.now() - winterTime > 3600e3 && navigator.permissions && navigator.permissions.query) {
@@ -3649,6 +3675,11 @@
     car2 = "";
     setWinterTemp("");
     tempNere = false;
+    omrLast = "";
+    areaNo++; // ett svar som är på väg gäller inte längre
+    $("area-here").disabled = false;
+    $("area-here").querySelector("b").textContent = "Hitta mitt elområde";
+    $("area-here-status").textContent = "";
     if (fromStorage) restoreSettings();
     if (pageArea) {
       var pr = form.querySelector('input[name="area"][value="' + pageArea.getAttribute("data-area") + '"]');

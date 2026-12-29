@@ -37,7 +37,7 @@
     var path = e.target.closest("[data-area-map]");
     if (!path) return;
     var radio = pick.querySelector('input[name="area"][value="' + path.getAttribute("data-area-map") + '"]');
-    if (!radio) return;
+    if (!radio || radio.disabled) return; // låst till platsen
     if (radio.checked) {
       if (canToggle) { radio.checked = false; fire(radio); }
       return;
