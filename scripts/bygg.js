@@ -558,7 +558,8 @@ function areaPicker(selected, ownVat, day) {
             <svg class="area-map" viewBox="0 0 ${AREA_MAP.w} ${AREA_MAP.h}" aria-hidden="true" focusable="false">${paths}</svg>
           </div>
           ${ownVat ? "" : `<button type="button" class="here-btn" id="area-here"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20.5 3.5 3.8 10.4l7 2.8 2.8 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Hitta mitt elområde</b><small>Hämtar också temperaturen. Din plats skickas avrundad till SMHI och sparas inte.</small></span></button>
-          <p class="hint here-msg" id="area-here-status" role="status"></p>`}
+          <p class="hint here-msg" id="area-here-status" role="status"></p>
+          <p class="hint area-las" id="area-las" hidden>Elområdet är låst till din plats. <button type="button">Välj själv</button></p>`}
           ${ownVat ? "" : `<label class="toggle check area-vat" hidden><span>Visa elområdenas priser inkl. moms</span><input type="checkbox" role="switch" id="area-vat" checked></label>`}
           <p class="area-note" hidden>Spotpris just nu, inkl. moms.</p>`;
 }

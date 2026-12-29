@@ -1261,6 +1261,11 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .here-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 #area-here { margin-top: 12px; }
 .here-msg { margin: 8px 0 0; }
+/* Elområdet är hittat med platsen: de andra går inte att välja. Priserna ska fortfarande gå att läsa. */
+.area-pick.last .area-list input, .area-pick.last .area-map path { cursor: default; pointer-events: none; }
+.area-pick.last .area-list input:not(:checked) + span { opacity: .5; }
+.area-las { margin: 4px 0 0; }
+.area-las button { padding: 10px 2px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 .temp-card { scroll-margin-top: 72px; }
 .temp-card .field > .hint:not(:empty) { display: block; margin-top: 8px; }
 .temp-card .winter-field, .temp-falt .winter-field { padding-top: 14px; border-top: 1px solid var(--line); }
