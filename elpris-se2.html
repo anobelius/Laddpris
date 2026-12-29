@@ -437,12 +437,6 @@
           <small class="hint" id="varme-kw-hint">Elen som värmen drar en kall natt. Lämnar du tomt gör vi en grov uppskattning från temperaturen för en vanlig villa.</small>
         </div>
         <div class="field">
-          <label class="label" for="ready">Klar senast (valfritt)</label>
-          <div class="ready-wrap is-empty"><input id="ready" name="ready" type="time" aria-describedby="ready-hint"><span class="ready-ph" aria-hidden="true">Välj tid</span><svg class="ready-arrow" aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg><button type="button" class="ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden>×</button></div>
-          <small class="hint" id="ready-hint">Tiden på dygnet då bilen behöver vara färdigladdad. Lämna tomt för den billigaste tiden.</small>
-          <p class="power-cap" id="ready-varning" role="status" hidden></p>
-        </div>
-        <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
           <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="0.1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
           <small class="hint" id="fees-hint">Uppskattat för 2026: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Lägg ihop dina egna belopp från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
@@ -468,6 +462,12 @@
               <small class="hint" id="effekt-bast-hint"></small>
             </div>
           </div>
+        </div>
+        <div class="field">
+          <label class="label" for="ready">Klar senast (valfritt)</label>
+          <div class="ready-wrap is-empty"><input id="ready" name="ready" type="time" aria-describedby="ready-hint"><span class="ready-ph" aria-hidden="true">Välj tid</span><svg class="ready-arrow" aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg><button type="button" class="ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden>×</button></div>
+          <small class="hint" id="ready-hint">Tiden på dygnet då bilen behöver vara färdigladdad. Lämna tomt för den billigaste tiden.</small>
+          <p class="power-cap" id="ready-varning" role="status" hidden></p>
         </div>
         </div>
         </details>
