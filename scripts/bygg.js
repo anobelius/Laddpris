@@ -700,6 +700,21 @@ function calculator(area) {
           </div>
           <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning.html">Räkna på snabbladdning →</a></small>
         </div>
+        <div class="field" id="effekt-sakring-field">
+          <label class="label" for="effekt-sakring">Huvudsäkring</label>
+          <select id="effekt-sakring" name="effekt-sakring" aria-describedby="effekt-sakring-hint"><option value="">Vet inte</option><option value="16">16 A</option><option value="20">20 A</option><option value="25">25 A</option><option value="35">35 A</option></select>
+          <small class="hint" id="effekt-sakring-hint">Står på fakturan för elnätet. Huset och bilen kan inte dra mer än säkringen klarar.</small>
+        </div>
+        <div class="field" id="varme-field" hidden>
+          <label class="label" for="varme">Uppvärmning</label>
+          <select id="varme" name="varme" aria-describedby="varme-hint"><option value="">Ingen el (fjärrvärme, ved, pellets)</option><option value="berg">Bergvärme</option><option value="pump">Luft-vattenvärmepump</option><option value="luft">Luft-luftvärmepump och element</option><option value="franluft">Frånluftsvärmepump</option><option value="panna">Elpanna eller elelement</option></select>
+          <small class="hint" id="varme-hint"></small>
+        </div>
+        <div class="field" id="varme-kw-field" hidden>
+          <label class="label" for="varme-kw">Uppvärmningens effekt (valfritt)</label>
+          <div class="input-unit"><input id="varme-kw" name="varme-kw" type="number" min="0.1" max="30" step="0.1" inputmode="decimal" aria-describedby="varme-kw-hint"><span aria-hidden="true">kW</span></div>
+          <small class="hint" id="varme-kw-hint">Elen som värmen drar en kall natt. Lämnar du tomt gör vi en grov uppskattning från temperaturen för en vanlig villa.</small>
+        </div>
         <div class="field">
           <label class="label" for="ready">Klar senast (valfritt)</label>
           <div class="ready-wrap is-empty"><input id="ready" name="ready" type="time" aria-describedby="ready-hint"><span class="ready-ph" aria-hidden="true">Välj tid</span><svg class="ready-arrow" aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg><button type="button" class="ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden>×</button></div>
@@ -720,21 +735,6 @@ function calculator(area) {
             <select id="effekt-bolag" name="effekt-bolag" aria-describedby="effekt-hint"><option value="">Välj ditt nätbolag</option></select>
             <div class="input-unit" id="effekt-egen-field" hidden><input id="effekt-egen" name="effekt-egen" type="number" min="0" max="500" step="0.01" placeholder="t.ex. 50" inputmode="decimal" aria-label="Effektavgift i kronor per kW och månad, inkl. moms"><span aria-hidden="true">kr/kW</span></div>
             <small class="hint" id="effekt-hint">Nätbolaget äger elnätet där du bor och står på fakturan för elnätet. Det är ofta ett annat bolag än det du köper el av.</small>
-            <div class="field effekt-sakring" id="effekt-sakring-field" hidden>
-              <label class="label" for="effekt-sakring">Huvudsäkring</label>
-              <select id="effekt-sakring" name="effekt-sakring" aria-describedby="effekt-sakring-hint"><option value="">Vet inte</option><option value="16">16 A</option><option value="20">20 A</option><option value="25">25 A</option><option value="35">35 A</option></select>
-              <small class="hint" id="effekt-sakring-hint">Står på fakturan för elnätet. Huset och bilen kan inte dra mer än säkringen klarar.</small>
-            </div>
-            <div class="field effekt-sakring" id="varme-field" hidden>
-              <label class="label" for="varme">Uppvärmning</label>
-              <select id="varme" name="varme" aria-describedby="varme-hint"><option value="">Ingen el (fjärrvärme, ved, pellets)</option><option value="berg">Bergvärme</option><option value="pump">Luft-vattenvärmepump</option><option value="luft">Luft-luftvärmepump och element</option><option value="franluft">Frånluftsvärmepump</option><option value="panna">Elpanna eller elelement</option></select>
-              <small class="hint" id="varme-hint"></small>
-            </div>
-            <div class="field effekt-sakring" id="varme-kw-field" hidden>
-              <label class="label" for="varme-kw">Uppvärmningens effekt (valfritt)</label>
-              <div class="input-unit"><input id="varme-kw" name="varme-kw" type="number" min="0.1" max="30" step="0.1" inputmode="decimal" aria-describedby="varme-kw-hint"><span aria-hidden="true">kW</span></div>
-              <small class="hint" id="varme-kw-hint">Elen som värmen drar en kall natt. Lämnar du tomt gör vi en grov uppskattning från temperaturen för en vanlig villa.</small>
-            </div>
             <div class="field effekt-sakring" id="effekt-hus-field" hidden>
               <label class="label" for="effekt-hus">Husets högsta effekt utan elbil (valfritt)</label>
               <div class="input-unit"><input id="effekt-hus" name="effekt-hus" type="number" min="0.5" max="50" step="0.1" placeholder="5" inputmode="decimal" aria-describedby="effekt-hus-hint"><span aria-hidden="true">kW</span></div>
@@ -1479,7 +1479,7 @@ written.push(page({
     </ol>
 
     <h2 id="bidrag">Bidrag och skattereduktion</h2>
-    <p><strong>Ladda bilen (för föreningen):</strong> Bostadsrättsföreningar kan söka bidraget <a href="https://www.naturvardsverket.se/bidrag/ladda-bilen/" rel="noopener" target="_blank">Ladda bilen</a> från Naturvårdsverket för laddstationer som föreningen äger och som används av boende, medlemmar och besökare. Bidraget kan täcka en del av kostnaden för laddbox, elarbete och ökad kapacitet. Ansökan görs löpande. Har föreningen redan byggt går det också att söka, senast sex månader efter att laddstationerna blev klara. Har föreningen näringsverksamhet kan andra regler gälla, så läs <a href="https://www.naturvardsverket.se/amnesomraden/klimatomstallningen/ladda-bilen/ladda-bilen-for-foreningar-och-boendeorganisationer/" rel="noopener" target="_blank">villkoren för föreningar</a> först.</p>
+    <p><strong>Ladda bilen (för föreningen):</strong> Bostadsrättsföreningar kan söka bidraget <a href="https://www.naturvardsverket.se/bidrag/ladda-bilen/" rel="noopener" target="_blank">Ladda bilen</a> från Naturvårdsverket för laddstationer som föreningen äger och som används av boende, medlemmar och besökare. Bidraget kan täcka en del av kostnaden för laddbox, elarbete och ökad kapacitet. Ansökan görs löpande. Har föreningen redan byggt går det också att söka, senast sex månader efter att laddstationerna blev klara. Det gäller boendes laddning. Har föreningen näringsverksamhet, till exempel laddplatser för en extern hyresgäst, ska ansökan normalt göras innan arbetet börjar. Läs <a href="https://www.naturvardsverket.se/amnesomraden/klimatomstallningen/ladda-bilen/ladda-bilen-for-foreningar-och-boendeorganisationer/" rel="noopener" target="_blank">villkoren för föreningar</a> först.</p>
     <p><strong>Grön teknik (för dig):</strong> Beställer och betalar du själv en laddbox som hör till din bostadsrätt kan du ha rätt till skattereduktion för grön teknik. Föreningen kan inte få skattereduktionen. Om en laddbox på en parkeringsplats räknas kan bero på omständigheterna – kontrollera med <a href="https://www.skatteverket.se/gronteknik" rel="noopener" target="_blank">Skatteverket</a> innan du beställer.</p>
 
     <h2 id="kostnad">Vad kostar laddningen?</h2>

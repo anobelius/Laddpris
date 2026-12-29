@@ -37,11 +37,11 @@ fs.writeFileSync(I + "Shared/natbolag.json", "[\n" + natbolag.map((b) => JSON.st
 
 const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "sakringKw", "husLast", "snittOkning", "toppOkning", "effektOkning", "felOmrade", "effektPris", "harPris", "ledigDag", "passTimmar", "passOkning", "medEffekt",
   "monthAvgSpot", "contractStats", "contractPrice", "addDays", "hm", "hourOf", "shownEnd", "endAt", "clockAt", "kr", "krHel", "wholeMinutes", "duration", "num",
-  "carPower", "faser", "varmeTemp", "varmeEffekt", "sakradEffekt", "effectivePrice", "simulate", "cheapestRun", "cheapSpan", "extraKr", "spanText"];
+  "version", "carPower", "faser", "varmeTemp", "varmeEffekt", "sakradEffekt", "effectivePrice", "simulate", "cheapestRun", "cheapSpan", "extraKr", "spanText"];
 const NOW = { t: 0 };
 const FakeDate = class extends Date { constructor(...a) { a.length ? super(...a) : super(NOW.t); } static now() { return NOW.t; } };
 const ctx = { Date: FakeDate, Intl, Math, Number, String, Object, isFinite, out: {}, window: win };
-vm.runInNewContext('var TZ = "Europe/Stockholm", SPAN_ORE = 3, HUS_TOPP = 5, HUS_NATT = 1, LOSS_FACTOR = .9, timInfo = {}, monthFile = null;\n' +
+vm.runInNewContext('var TZ = "Europe/Stockholm", SPAN_ORE = 3, HUS_TOPP = 5, HUS_NATT = 1, LOSS_FACTOR = .9, timInfo = {}, monthFile = null, bilVer = "";\n' +
   ta("EFFEKT", "var HUS_TOPP") + "\nfunction findCar(id) { return window.VOLTLADD_CARS.filter(function (c) { return c.id === id; })[0] || null; }\nout.manad = function (f) { monthFile = f; };\n" + names.concat("dayWord").map(fn).join("\n") +
   "\n" + names.map((n) => `out.${n} = ${n};`).join(""), ctx);
 const F = ctx.out;
