@@ -594,7 +594,7 @@ function calculator(area) {
             <p class="ss-title">Inställningar</p>
             <p class="ss-line" id="settings-summary-text"></p>
           </div>
-          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-label="Ändra inställningar" aria-expanded="false" aria-controls="area-card car-card vinter more-card" aria-describedby="settings-summary-text">Ändra</button>
+          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-label="Ändra inställningar" aria-expanded="false" aria-controls="area-card car-card vinter more-card" aria-describedby="settings-summary-text"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${KUGG}"/><circle cx="12" cy="12" r="3.2"/></svg>Ändra</button>
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">

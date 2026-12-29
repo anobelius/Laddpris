@@ -1195,11 +1195,12 @@ html[data-theme="dark"] .area-list input:checked + span :is(.area-city, .area-un
 /* Märke vid "Ladda nu": billigt / medel / dyrt just nu */
 .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
 .stat-head h2 { margin-bottom: 0; }
-/* Bara ordet i färg, som på iPhone: ingen bricka och ingen prick. Medelpris är grått, inget att reagera på. */
+/* Bara ordet i färg, som på iPhone: ingen bricka och ingen prick. Billigt är grönt, medelpris orange och dyrt rött. */
 .level { flex: none; color: #1d7a36; font-size: .88rem; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
-.level-mid { color: var(--muted); }
+.level-mid { color: #b85600; } /* mörkare orange i ljust läge, så att texten går att läsa */
 .level-high { color: #d70015; }
 html[data-theme="dark"] .level-low { color: #30d158; }
+html[data-theme="dark"] .level-mid { color: #ff9f0a; }
 html[data-theme="dark"] .level-high { color: #ff453a; }
 /* Egen laddeffekt */
 .custom-power { margin-top: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--fill); }
@@ -1295,6 +1296,9 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .temp-falt { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
 .temp-falt .field > .hint:not(:empty) { display: block; margin-top: 8px; }
 .temp-falt .winter-field { margin-top: 16px; }
+/* Temperaturen från platsen: vinterrutan är dold och bara förklaringen är kvar. */
+.temp-falt .winter-field:has(.winter-seg[hidden]) { padding-top: 0; border-top: 0; }
+.temp-card > .temp-falt { padding-bottom: 0; border-bottom: 0; }
 .temp-falt .winter-seg { --n: 3; }
 .temp-falt .winter-seg:has(label:nth-child(2) input:checked) { --idx: 0; }
 .temp-falt .winter-seg:has(label:nth-child(3) input:checked) { --idx: 1; }
@@ -1336,7 +1340,8 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .ss-title { margin: 0 0 2px; font-size: .82rem; font-weight: 500; letter-spacing: 0; line-height: 1.35; color: var(--muted); }
 .ss-line { min-width: 0; margin: 0; font-size: .92rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.4; }
 .ss-line span { display: inline-block; max-width: 100%; }
-.settings-summary .ss-edit { flex: 0 0 auto; width: auto; min-height: 40px; padding: 0 18px; background: var(--brand-soft); border-color: transparent !important; }
+.settings-summary .ss-edit { flex: 0 0 auto; width: auto; min-height: 40px; display: inline-flex; align-items: center; gap: 6px; padding: 0 16px 0 13px; background: var(--brand-soft); border-color: transparent !important; }
+.settings-summary .ss-edit svg { flex: none; }
 .settings-summary .ss-edit::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); } /* hela raden går att trycka på */
 #car-card { scroll-margin-top: 72px; }
 #car-card:focus { outline: none; }
