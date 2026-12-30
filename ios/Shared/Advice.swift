@@ -15,12 +15,12 @@ enum Advice: Equatable {
             else { self = .missing(s.contract == .fixed ? "Fyll i ditt elpris i appen." : "Månadens snittpris kunde inte hämtas.") }
             return
         }
-        let slots = prices.slots.filter { $0.end > now }
-        guard let best = c.cheapest(slots, now: now) else {
+        let plan = Plan(car: car, settings: s, prices: prices, now: now)
+        guard let best = plan.best else {
             self = .missing(prices.hasTomorrow ? "Elpriserna räcker inte hela laddningen." : "Nya priser kommer runt kl. 13.")
             return
         }
-        self = .timed(when: c.span(slots, now: now, best: best).map { Fmt.span($0, now: now) } ?? Fmt.run(best, now: now), cost: best.cost)
+        self = .timed(when: plan.span.map { Fmt.span($0, now: now) } ?? Fmt.run(best, now: now), cost: best.cost)
     }
 
     func spoken(car: Car) -> String {

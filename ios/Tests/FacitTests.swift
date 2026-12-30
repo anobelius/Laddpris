@@ -15,10 +15,12 @@ final class FacitTests: XCTestCase {
         struct Extra: Decodable {
             let omr: Area; let forluster: Bool; let mil: Double; let serie: Int; let now: Double; let bil: String; let batteri, box: Double; let egen: Bool; let fees: Double; let vinter: Winter
             let from, to: Double; let avtal: Contract; let fast: Double; let bolag: String; let sakring: Double?; let egenAvgift, power, energy: Double
-            let best: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
+            let best, lika: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
+            let varme: Heating?; let varmeKw, hus: Double?; let klar: String?; let sen, ver, forHogt: Bool; let frist: Double?; let tider: [Avgiftstid]
         }
         struct Smart: Decodable { let kwh, power, pris: Double }
         struct Plats: Decodable { let lat, lon: Double; let omr: Area; let km, nara: Double }
+        struct Avgiftstid: Decodable { let start, end, level: Double }
         struct Kort: Decodable { let start, end: Double }
         let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]; let smart: [Smart]; let platser: [Plats]
     }
@@ -35,15 +37,32 @@ final class FacitTests: XCTestCase {
             let serie = facit.serier[f.serie], now = date(f.now), id = "\(i) \(f.bil) \(f.bolag) \(serie.today)"
             let slots = zip(serie.start, serie.spot).map { Slot(start: date($0), end: date($0 + 9e5), spot: $1) }
             var s = Settings()
-            s.area = f.omr; s.car = f.bil; s.battery = f.batteri; s.fees = f.fees; s.losses = f.forluster; s.winter = f.vinter; s.from = f.from; s.to = f.to
+            s.area = f.omr; s.car = f.bil; s.battery = f.batteri; s.fees = f.fees; s.losses = f.forluster; s.winter = f.vinter; s.foundTemp = f.vinter.temperature; s.from = f.from; s.to = f.to
             if f.egen { s.ownPower = true; s.ownKw = f.box } else { s.box = f.box }
             s.contract = f.avtal; s.fixedPrice = f.fast; s.powerFee = true; s.network = f.bolag; s.ownFee = f.egenAvgift; s.fuse = f.sakring; s.mil = f.mil
+            s.heating = f.varme; s.heatKw = f.varmeKw; s.houseKw = f.hus; s.altCharger = f.ver ? f.bil : nil
+            s.ready = f.klar.map { let p = $0.split(separator: ":").compactMap { Int($0) }; return p[0] * 60 + p[1] }
             // Valen ska överleva att sparas och läsas igen.
             XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s)), s, id)
             let c = Charge(car: try XCTUnwrap(s.chosenCar), settings: s, now: now), left = slots.filter { $0.end > now }
             XCTAssertEqual(c.power, f.power, accuracy: 1e-9, id)
             XCTAssertEqual(c.energy, f.energy, accuracy: 1e-9, id)
-            let best = c.cheapest(left, now: now), span = c.span(left, now: now, best: best)
+            let ready = Ready(s.ready, charge: c, now: now), end = ready?.late == true ? nil : ready?.at
+            XCTAssertEqual(ready?.at, f.frist.map(date), id)
+            XCTAssertEqual(ready?.late ?? false, f.sen, id)
+            if s.feeNetwork { XCTAssertEqual(s.houseTooHigh != nil, f.forHogt, id) }
+            let best = c.cheapest(left, now: now, deadline: end, onlyNow: f.sen), span = f.sen ? nil : c.span(left, now: now, best: best, deadline: end)
+            // Fast pris och månadspris: bara nätavgiften skiljer tiderna åt.
+            if f.avtal != .hour {
+                var even = c
+                even.flat = true
+                let run = even.cheapest(left, now: now, deadline: end, onlyNow: f.sen)
+                XCTAssertEqual(run == nil, f.lika == nil, id)
+                if let run, let l = f.lika { XCTAssertEqual(run.start.timeIntervalSince(date(l.start)), 0, accuracy: 0.01, id) }
+            }
+            let times = PowerFee(s, now: now)?.times(left) ?? []
+            XCTAssertEqual(times.count, f.tider.count, id)
+            for (a, b) in zip(times, f.tider) { XCTAssertTrue(a.start == date(b.start) && a.end == date(b.end) && a.strong == (b.level == 1), id) }
             XCTAssertEqual(best == nil, f.best == nil, id)
             if let best, let b = f.best {
                 XCTAssertEqual(best.cost, b.cost, accuracy: 1e-6, id)
@@ -51,8 +70,8 @@ final class FacitTests: XCTestCase {
                 XCTAssertEqual(best.fee, f.avgift, accuracy: 1e-6, id)
             }
             XCTAssertEqual(c.run(left, at: now)?.fee ?? 0, f.avgiftNu, accuracy: 1e-6, id)
-            XCTAssertEqual(c.fee?.increase(startingAt: 17, hours: c.hours, power: c.power) ?? 0, f.fran17, accuracy: 1e-6, id)
-            XCTAssertEqual(c.fee?.increase(startingAt: 22, hours: c.hours, power: c.power) ?? 0, f.fran22, accuracy: 1e-6, id)
+            XCTAssertEqual(c.fee?.increase(startingAt: 17, energy: c.energy, c.draw) ?? 0, f.fran17, accuracy: 1e-6, id)
+            XCTAssertEqual(c.fee?.increase(startingAt: 22, energy: c.energy, c.draw) ?? 0, f.fran22, accuracy: 1e-6, id)
             XCTAssertEqual(span == nil, f.span == nil, id)
             if let span, let t = f.span {
                 XCTAssertEqual(span.start.timeIntervalSince(date(t.start)), 0, accuracy: 0.01, id)
@@ -286,6 +305,56 @@ final class FacitTests: XCTestCase {
     }
 
     /// Laddeffekten kan inte vara högre än huvudsäkringen klarar.
+    /// Klar senast, den hämtade temperaturen, laddaren som är vald och äldre sparade val.
+    func testNyaVal() throws {
+        var s = try JSONDecoder().decode(Settings.self, from: Data(#"{"area":"SE3","winter":"t-6","box":11}"#.utf8))
+        XCTAssertEqual(s.foundTemp, -6)
+        XCTAssertNil(s.ready)
+        s.found(3, use: false)
+        XCTAssertEqual(s.winter.temperature, 3)
+        s.winter = .off
+        s.found(5, use: false)
+        XCTAssertEqual(s.winter, .off)
+        XCTAssertEqual(s.foundTemp, 5)
+        s.ready = 420; s.heating = .berg; s.houseKw = 8; s.fuse = 16
+        XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s)), s)
+        XCTAssertEqual(Ready.text(425), "07:05")
+        // Bilen med två laddare: bytet går fram och tillbaka och följer inte med till nästa bil.
+        let car = try XCTUnwrap(Car.all.first { $0.ac == 11 && $0.acAlt == 22 })
+        s.fuse = 35; s.box = 22
+        s.choose(car.id)
+        s.useAltCharger(true, car: car); s.holdPower()
+        XCTAssertEqual(s.version(car).ac, 22)
+        XCTAssertEqual(Charge(car: car, settings: s, now: .now).unfused, 22)
+        s.useAltCharger(false, car: car); s.holdPower()
+        XCTAssertEqual(s.version(car), car)
+        XCTAssertEqual(s.box, 22)
+        s.useAltCharger(true, car: car)
+        s.choose(try XCTUnwrap(Car.all.first { $0.acAlt == nil }).id); s.holdPower()
+        XCTAssertNil(s.altCharger)
+    }
+
+    /// Kortet om effektavgift: den billigaste effekten är med bland sidorna och är aldrig dyrare än den valda.
+    func testLaddeffekter() throws {
+        let start = Day.start(ISO8601DateFormatter().date(from: "2027-01-12T12:00:00+01:00")!)
+        let slots = (0..<192).map { i in Slot(start: start.addingTimeInterval(Double(i) * 900), end: start.addingTimeInterval(Double(i + 1) * 900), spot: 0.4 + 0.3 * sin(Double(i) / 15)) }
+        let prices = Prices(area: .SE3, slots: slots, day: start, hasTomorrow: true, fetched: start), now = start.addingTimeInterval(17 * 3600)
+        var s = Settings()
+        s.area = .SE3; s.powerFee = true; s.fuse = 20; s.heating = .berg
+        for network in ["goteborg", "goteborgtid", "nacka", Network.other] {
+            s.network = network; s.ownFee = 60
+            for car in Car.all.enumerated().filter({ $0.offset % 40 == 0 }).map(\.element) {
+                s.choose(car.id); s.holdPower()
+                let c = try XCTUnwrap(PowerChoice(s, car: car, plan: Plan(car: car, settings: s, prices: prices, now: now), prices: prices, price: nil, now: now), car.id)
+                let save = c.saving(c.best)
+                XCTAssertTrue(c.best == c.chosen || save.fee + save.power > 8, car.id)
+                XCTAssertGreaterThanOrEqual(c.highest, c.best.power - 0.05, car.id)
+                XCTAssertTrue(c.pages.isEmpty || c.pages.indices.contains(c.first), car.id)
+                XCTAssertEqual(c.pages.map(\.power), c.pages.map(\.power).sorted(by: >), car.id)
+            }
+        }
+    }
+
     func testHuvudsakring() {
         var s = Settings()
         s.box = 22; s.powerFee = true; s.network = Network.other; s.fuse = 35
@@ -299,7 +368,10 @@ final class FacitTests: XCTestCase {
         s.box = 7.4
         s.holdPower()
         XCTAssertEqual(s.box, 3.7)
+        // Säkringen gäller även utan effektavgift.
         s.powerFee = false
+        XCTAssertEqual(s.allowedBoxes, [2.3, 3.7, 11])
+        s.fuse = nil
         XCTAssertEqual(s.allowedBoxes, Settings.boxes)
         XCTAssertEqual(s.maxOwnKw, 400)
     }
@@ -313,5 +385,9 @@ final class FacitTests: XCTestCase {
         XCTAssertTrue(first("ev 6").allSatisfy { $0.contains("EV6") })
         XCTAssertTrue(first("model y").allSatisfy { $0.contains("Model Y") })
         XCTAssertTrue(first("xyzxyz").isEmpty)
+        XCTAssertTrue(first("ix 45").contains("BMW iX xDrive45"))
+        let size = Car.search("77 kWh", in: Car.all)
+        XCTAssertTrue(!size.isEmpty && size.allSatisfy { $0.kwh.rounded() == 77 || $0.name.contains("77 kWh") })
+        XCTAssertTrue(first("ioniq 5 77 kwh").allSatisfy { $0.contains("Ioniq 5") })
     }
 }

@@ -37,8 +37,14 @@ final class AppModel {
     var welcome: Bool
     let reminder = Reminder()
     let charging = Charging()
-    let weather = Locator(instead: "välj vinterläge själv")
-    let place = Locator(instead: "välj elområde själv")
+    let place = Locator()
+    /// När platsen senast frågades efter.
+    @ObservationIgnored private var located = Date.distantPast
+    /// Effekten som var vald innan man bytte i kortet om effektavgift, så att den går att välja igen.
+    private(set) var previous: (power: Double, settings: Settings, key: String)?
+    var previousPower: Double? { previous.flatMap { $0.key == Self.key(settings) ? $0.power : nil } }
+    func remember(_ power: Double, _ old: Settings) { previous = (power, old, Self.key(settings)) }
+    private static func key(_ s: Settings) -> String { "\(s.car ?? "") \(s.kw) \(s.ownPower) \(s.altCharger ?? "")" }
     @ObservationIgnored private var opened = Date.distantPast
     let map = MapModel()
     /// De senaste 30 dygnens priser, för kostnaden per månad med kvartspris.
@@ -60,7 +66,9 @@ final class AppModel {
         if let c = args.string(forKey: "bil2") { s.add(c) }
         if let n = args.string(forKey: "natbolag") { s.powerFee = true; s.network = n }
         if let a = args.string(forKey: "avtal").flatMap(Contract.init) { s.contract = a; s.fixedPrice = 90 }
-        if args.bool(forKey: "temp") { s.winter = Winter(temperature: 0) }
+        if args.bool(forKey: "temp") { s.winter = Winter(temperature: 0); s.foundTemp = 0; s.tempTime = .now }
+        if let h = args.string(forKey: "varme").flatMap(Heating.init) { s.fuse = 16; s.heating = h }
+        if args.integer(forKey: "klar") > 0 { s.ready = args.integer(forKey: "klar") }
         if args.bool(forKey: "omrade") { s.autoArea = true }
         if args.integer(forKey: "valkomst") > 0 { s.area = nil }
         #endif
@@ -78,21 +86,15 @@ final class AppModel {
     /// Dygnens snittpriser, som bara hämtas när elavtalet är månadspris.
     var month: MonthFile?
 
-    func fetchTemperature(quiet: Bool = false) {
-        weather.temperature(quiet: quiet) { t in
+    /// Hittar elområdet och temperaturen där man är. Elområdet följer sedan med tills man väljer ett själv.
+    /// quiet: uppdatering utan tryck, av det som man redan har valt att följa.
+    func locate(quiet: Bool = false) {
+        guard !quiet || settings.autoArea || settings.foundTemp != nil else { return }
+        located = .now
+        place.find(quiet: quiet) { area, temperature in
             var s = self.settings
-            s.winter = Winter(temperature: t)
-            s.tempTime = .now
-            self.settings = s
-        }
-    }
-
-    /// Väljer elområdet där man är och följer med det tills man väljer ett själv.
-    func findArea(quiet: Bool = false) {
-        place.findArea(quiet: quiet) { area in
-            var s = self.settings
-            s.area = area
-            s.autoArea = true
+            if !quiet || s.autoArea { s.area = area; s.autoArea = true }
+            s.found(temperature, use: !quiet)
             self.settings = s
         }
     }
@@ -108,8 +110,7 @@ final class AppModel {
     func open() {
         guard -opened.timeIntervalSinceNow > 60 else { return }
         opened = .now
-        if settings.autoArea { findArea(quiet: true) }
-        if settings.winter.temperature != nil { fetchTemperature(quiet: true) }
+        locate(quiet: true)
     }
 
     func price(_ a: Area, at now: Date) -> Double? { (a == settings.area ? prices : others[a])?.slot(at: now)?.ore }
@@ -129,8 +130,8 @@ final class AppModel {
     }
 
     func refresh() async {
-        // Är appen framme länge hämtas temperaturen om varje timme, om man redan har tillåtit platsen.
-        if settings.winter.temperature != nil, -(settings.tempTime ?? .distantPast).timeIntervalSinceNow > 3600 { fetchTemperature(quiet: true) }
+        // Är appen framme länge hämtas elområdet och temperaturen om var tionde minut.
+        if -located.timeIntervalSinceNow > 600 { locate(quiet: true) }
         guard let area = settings.area else { return }
         defer { Task { await charging.tick(prices) } }
         if settings.contract == .month, let m = await MonthFile.load(), m != month { month = m }
@@ -186,10 +187,11 @@ struct RootView: View {
 #if DEBUG
 /// Batteriet i alla lägen där siffrorna kan få ont om plats.
 private struct BatteryGallery: View {
-    private let cases: [(Double, Double)] = [(0, 100), (1, 6), (5, 20), (10, 80), (15, 45), (20, 25), (40, 60), (50, 90), (70, 100), (80, 85), (95, 100)]
+    /// Bredden på en vanlig iPhone, på den minsta (375 punkter) och med förstorad skärm (320 punkter).
+    private let cases: [(Double, Double, CGFloat)] = [(0, 100, 326), (5, 20, 326), (10, 80, 326), (40, 60, 326), (20, 70, 303), (10, 60, 303), (80, 90, 303), (20, 80, 248), (30, 70, 248), (0, 50, 248), (40, 75, 248)]
     var body: some View {
-        VStack(spacing: 3) { ForEach(cases, id: \.0) { a, b in BatteryRange(from: .constant(a), to: .constant(b), live: .constant(nil)) } }
-            .padding(.horizontal, 32).frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(.secondarySystemGroupedBackground))
+        VStack(spacing: 3) { ForEach(cases.indices, id: \.self) { i in let (a, b, w) = cases[i]; BatteryRange(from: .constant(a), to: .constant(b), live: .constant(nil)).frame(width: w) } }
+            .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(.secondarySystemGroupedBackground))
     }
 }
 

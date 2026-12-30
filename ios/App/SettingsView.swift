@@ -10,9 +10,9 @@ struct SettingsView: View {
             ScrollViewReader { scroll in Form {
                 Section {
                     AreaPicker().listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
-                    AreaRow()
+                    PlaceRow()
                 } header: { Text("Elområde") } footer: {
-                    Text(model.settings.autoArea ? "Välj ett elområde ovanför om du hellre vill ha samma hela tiden. Din plats lämnar aldrig telefonen." : "Din plats lämnar aldrig telefonen när elområdet hittas.")
+                    Text((model.settings.autoArea ? "Välj ett elområde ovanför om du hellre vill ha samma hela tiden. " : "") + "Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.")
                 }
                 Section {
                     Picker("Elavtal", selection: $model.settings.contract) { ForEach(Contract.allCases) { Text($0.name).tag($0) } }.pickerStyle(.segmented)
@@ -43,10 +43,11 @@ struct SettingsView: View {
                     Toggle("Räkna med laddförluster", isOn: $model.settings.losses).tint(.green)
                 } header: { Text("Laddning hemma") } footer: {
                     Text((!model.settings.ownPower ? "" : model.settings.chosenCar?.fas == nil ? "Trefas: 6 A ger 4,1 kW, 8 A 5,5 kW, 10 A 6,9 kW, 13 A 9 kW och 16 A 11 kW. "
-                            : "En fas: 10 A ger 2,3 kW, 13 A 3 kW, 16 A 3,7 kW" + ((model.settings.activeFuse ?? 63) < 32 ? ". " : ", 20 A 4,6 kW, 25 A 5,8 kW och 32 A 7,4 kW. "))
-                         + (model.settings.activeFuse.map { "Med din huvudsäkring på \(Int($0)) A går det att välja högst \(model.settings.ownPower ? Fmt.num(model.settings.maxOwnKw) + " kW" : $0 < 32 ? "en laddbox på 16 A, så 7,4 och 22 kW går inte att välja" : "en laddbox på 32 A"). " } ?? "")
+                            : "En fas: 10 A ger 2,3 kW, 13 A 3 kW, 16 A 3,7 kW" + ((model.settings.fuse ?? 63) < 32 ? ". " : ", 20 A 4,6 kW, 25 A 5,8 kW och 32 A 7,4 kW. "))
+                         + (model.settings.fuse.map { "Med din huvudsäkring på \(Int($0)) A går det att välja högst \(model.settings.ownPower ? Fmt.num(model.settings.maxOwnKw) + " kW" : $0 < 32 ? "en laddbox på 16 A, så 7,4 och 22 kW går inte att välja" : "en laddbox på 32 A"). " } ?? "")
                          + "Avgifter är nätavgift, energiskatt och elbolagets påslag, med moms. 80 öre är ett ungefärligt snitt. Laddförluster är ca 10 procent av elen, upp till 18 procent i kyla.")
                 }
+                house
                 Section {
                     Toggle("Räkna med effektavgift", isOn: $model.settings.powerFee).tint(.green)
                     if model.settings.powerFee {
@@ -62,16 +63,14 @@ struct SettingsView: View {
                         if model.settings.network == Network.other {
                             NumberRow(title: "Avgift", unit: "kr/kW", hint: "t.ex. 50", limit: 0...500, value: $model.settings.ownFee, editing: $editing)
                         }
-                        if model.settings.network == Network.other || Network.find(model.settings.network)?.delar.isEmpty == false {
-                            Picker("Huvudsäkring", selection: $model.settings.fuse) {
-                                Text("Vet inte").tag(Double?.none)
-                                ForEach([16.0, 20, 25, 35], id: \.self) { Text("\(Int($0)) A").tag(Optional($0)) }
-                            }
+                        if model.settings.feeNetwork {
+                            NumberRow(title: "Husets högsta effekt", unit: "kW", hint: Fmt.num(5 + model.settings.heatPower), limit: 0.5...50, value: $model.settings.houseKw, editing: $editing)
+                            powers
                         }
                     }
                 } footer: {
                     if let wrong = model.settings.wrongNetwork { Text(wrong) }
-                    else { Text("Nätbolaget och huvudsäkringen står på fakturan för elnätet. Säkringen avgör också hur snabbt bilen kan ladda. Nätbolaget är ofta ett annat bolag än det du köper el av.") }
+                    else { Text("Nätbolaget står på fakturan för elnätet och är ofta ett annat bolag än det du köper el av." + houseNote) }
                 }
                 Section {
                     Toggle("Räkna med körsträcka", isOn: $model.settings.monthly).tint(.green)
@@ -83,23 +82,26 @@ struct SettingsView: View {
                     Text(model.settings.monthly ? "Används för kostnaden per månad och för effektavgiften. \(Fmt.num(model.settings.mil, 0)) mil i månaden är \(Fmt.num(model.settings.mil * 12, 0)) mil om året."
                          : "Kostnaden per månad visas inte. Effektavgiften räknas på 125 mil i månaden.")
                 }
-                Section { TemperatureRow() } header: { Text("Temperatur") } footer: {
-                    Text("Räknar med hur kallt det är där du är, och uppdateras när du öppnar appen. Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.")
-                }
+                Section { ColdRows() } header: { Text("Temperatur") } footer: { Text(coldNote) }.id("vinter")
                 Section {
-                    Picker("Vinter", selection: Binding(get: { model.settings.winter }, set: { model.weather.cancel(); model.settings.winter = $0 })) {
-                        ForEach(Winter.allCases) { Text($0.name).tag($0) }
+                    Toggle("Bilen ska vara klar en viss tid", isOn: Binding { model.settings.ready != nil } set: { model.settings.ready = $0 ? 420 : nil }).tint(.green)
+                    if model.settings.ready != nil {
+                        DatePicker("Klar senast", selection: Binding {
+                            Ready.time(model.settings.ready ?? 420, on: .now)
+                        } set: { t in
+                            let c = Day.calendar.dateComponents([.hour, .minute], from: t)
+                            model.settings.ready = c.hour! * 60 + c.minute!
+                        }, displayedComponents: .hourAndMinute)
+                        .environment(\.timeZone, Day.calendar.timeZone).environment(\.locale, Locale(identifier: "sv_SE"))
                     }
-                    .pickerStyle(.segmented)
-                } header: { Text("Vinter") } footer: {
-                    Text((model.settings.winter.temperature == nil ? "" : "Temperaturen ovanför används just nu. Välj här om du hellre vill räkna på en viss kyla. ")
-                         + "I kyla drar bilen mer, och mer av elen går förlorad i laddningen.")
+                } header: { Text("Klar senast") } footer: {
+                    Text(model.settings.ready == nil ? "Av: då visas den billigaste tiden." : "Gäller varje dag tills du tar bort den. En orange triangel på fliken Ladda påminner dig.")
                 }
-                .id("vinter")
+                .id("klar")
                 Section { NavigationLink("Om appen") { AboutView() } }
             }
             #if DEBUG
-            .task { if UserDefaults.standard.bool(forKey: "ner") { try? await Task.sleep(for: .seconds(1)); scroll.scrollTo("vinter", anchor: .center) } }
+            .task { if UserDefaults.standard.bool(forKey: "ner") { try? await Task.sleep(for: .seconds(1)); scroll.scrollTo(UserDefaults.standard.string(forKey: "till") ?? "vinter", anchor: .center) } }
             #endif
             }
             .navigationTitle("Inställningar")
@@ -134,6 +136,69 @@ private struct AboutView: View {
 }
 
 private extension SettingsView {
+    /// Huvudsäkringen och uppvärmningen, som delar på elen med bilen. Gäller även utan effektavgift.
+    @ViewBuilder var house: some View {
+        @Bindable var model = model
+        Section {
+            Picker("Huvudsäkring", selection: $model.settings.fuse) {
+                Text("Vet inte").tag(Double?.none)
+                ForEach([16.0, 20, 25, 35], id: \.self) { Text("\(Int($0)) A").tag(Optional($0)) }
+            }
+            if model.settings.fuse != nil {
+                Picker("Uppvärmning", selection: $model.settings.heating) {
+                    Text("Inte vald").tag(Heating?.none)
+                    ForEach(Heating.allCases) { Text($0.name).tag(Optional($0)) }
+                }
+                .pickerStyle(.navigationLink)
+                if let heating = model.settings.heating, heating != .fjarr {
+                    NumberRow(title: "Uppvärmningens effekt", unit: "kW", hint: Fmt.num(heating.kw(at: model.settings.heatTemp)), limit: 0.1...30, value: $model.settings.heatKw, editing: $editing)
+                }
+            }
+        } header: { Text("Huset") } footer: { Text(heatNote) }
+        .id("huset")
+    }
+    var heatNote: String {
+        let s = model.settings
+        guard let fuse = s.fuse else { return "Säkringen står på fakturan för elnätet. Huset och bilen kan inte dra mer än den klarar." }
+        guard let heating = s.heating else { return "Välj husets huvudsakliga uppvärmning. Ju mer el den drar, desto mindre blir över till bilen. Tills du valt räknar vi utan värmen, och då kan laddeffekten bli för hög." }
+        if heating == .fjarr { return "Drar nästan ingen el, så den påverkar inte laddningen." }
+        let left = max(0, fuse * 0.69 - s.house.night), t = Winter(temperature: s.heatTemp).name
+        return "\(heating.noun) räknas till " + (s.heatKw != nil ? "\(Fmt.num(s.heatPower))\u{a0}kW." : "ca \(Fmt.num(s.heatPower))\u{a0}kW vid \(t). Lämna tomt för den uppskattningen, eller skriv en egen.")
+            + (left < 4.14 ? " Då räcker säkringen inte till trefasladdning hela natten." : " På natten räcker säkringen till ca \(Fmt.num(left))\u{a0}kW för bilen.")
+            + (s.winter != .off || s.heatKw != nil ? "" : s.foundTemp != nil ? " Slå på Räkna med temperatur om det är kallare." : " Välj temperatur längre ner om det är kallare.")
+    }
+    var houseNote: String {
+        let s = model.settings
+        guard s.powerFee, s.feeNetwork else { return "" }
+        if let high = s.houseTooHigh { return "\n\n" + high }
+        if s.house.raised { return "\n\nHusets högsta effekt är mindre än värmen på \(Fmt.num(s.heatPower))\u{a0}kW och 1\u{a0}kW som huset drar på natten. Vi räknar därför med \(Fmt.num(s.house.top))\u{a0}kW. Kontrollera båda värdena." }
+        let v = s.heatPower
+        return "\n\nHusets högsta effekt är utan elbilen, med uppvärmningen inräknad. Den finns ofta på nätbolagets Mina sidor. Lämnar du tomt räknar vi med \(Fmt.num(5 + v))\u{a0}kW"
+            + (v > 0 ? ": 5\u{a0}kW för huset och \(Fmt.num(v))\u{a0}kW för uppvärmningen." : ".")
+    }
+    var coldNote: String {
+        let s = model.settings, why = "I kyla drar bilen mer, och mer av elen går förlorad i laddningen."
+        if s.foundTemp != nil, model.place.allowed { return why }
+        return (s.winter.temperature == nil ? "Hittar du temperaturen med knappen under Elområde behöver du inte välja här. " : "Räknar med \(s.winter.name) från SMHI, men uppdateras inte eftersom appen inte får använda din plats. ") + why
+    }
+    /// Svaret från kortet om effektavgift, bredvid säkringen och huset.
+    @ViewBuilder var powers: some View {
+        let s = model.settings, now = Date()
+        if let car = model.car, let prices = model.prices {
+            let plan = Plan(car: car, settings: s, prices: prices, now: now)
+            if !plan.late, let c = PowerChoice(s, car: car, plan: plan, prices: prices, price: s.contract == .hour ? nil : s.contractPrice(model.month, prices: prices, now: now), now: now) {
+                let save = c.saving(c.best), pause = plan.charge.fuseLimits && plan.charge.power < Double(plan.charge.phases) * 1.38 - 0.01
+                LabeledContent("Högsta möjliga laddeffekt", value: "\(Fmt.num(c.highest))\u{a0}kW")
+                VStack(alignment: .leading, spacing: 2) {
+                    LabeledContent("Billigast för dig") { Text("\(Fmt.num(c.best.power))\u{a0}kW").fontWeight(.semibold).foregroundStyle(.primary) }
+                    Text(pause ? "I snitt. Laddboxar behöver minst 6\u{a0}A per fas, så laddningen pausas när värmen går för fullt."
+                         : c.best != c.chosen ? "Ca \(Fmt.num(save.fee + save.power, 0))\u{a0}kr billigare i månaden än \(Fmt.num(c.chosen.power))\u{a0}kW." : "Det är den effekt du har nu.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
     /// Nätbolagen med effektavgift, i det valda elområdet eller i de andra.
     func networks(here: Bool) -> [Network] {
         let area = model.settings.area?.rawValue

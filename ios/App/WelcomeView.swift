@@ -6,6 +6,7 @@ struct WelcomeView: View {
     @State private var step = 1
     @State private var area: Area?
     @State private var auto = false
+    @State private var temperature: Int?
     @State private var car: Car?
 
     var body: some View {
@@ -58,15 +59,15 @@ struct WelcomeView: View {
                     }
                     .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
                 }
-                Button { model.place.findArea { area = $0; auto = true } } label: {
+                Button { model.place.find { area = $0; temperature = $1; auto = true } } label: {
                     HStack(spacing: 8) {
                         if model.place.loading { ProgressView() } else { Image(systemName: auto ? "location.fill" : "location") }
-                        Text(auto ? "Följer var du är" : "Hitta mitt elområde").fontWeight(.semibold)
+                        Text(auto ? "Följer var du är" : "Hitta elområde och temperatur").fontWeight(.semibold)
                     }
                     .frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
                 }
                 .buttonStyle(.plain).foregroundStyle(Color.brand).disabled(model.place.loading)
-                Text(model.place.message ?? "Din plats lämnar aldrig telefonen.").font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity).multilineTextAlignment(.center)
+                Text(model.place.message ?? "Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.").font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity).multilineTextAlignment(.center)
             }
             .padding(.horizontal, 24).padding(.vertical, 16)
         }
@@ -89,6 +90,7 @@ struct WelcomeView: View {
         var s = model.settings
         s.area = area
         s.autoArea = auto
+        if auto { s.found(temperature, use: true) }
         s.car = car?.id
         model.settings = s
         model.tab = .charge

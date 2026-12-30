@@ -25,12 +25,12 @@ struct ChargeView: View {
                 .padding(.horizontal, 16).padding(.bottom, 24)
             }
             #if DEBUG
-            .task(id: model.month30.count) { if UserDefaults.standard.bool(forKey: "ner") { try? await Task.sleep(for: .seconds(1)); scroll.scrollTo("manad", anchor: .bottom) } }
+            .task(id: model.month30.count) { if UserDefaults.standard.bool(forKey: "ner") { try? await Task.sleep(for: .seconds(1)); scroll.scrollTo(UserDefaults.standard.string(forKey: "till") ?? "manad", anchor: .bottom) } }
             #endif
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Ladda billigast")
-            .refreshable { await model.refresh() }
+            .refreshable { model.locate(quiet: true); await model.refresh() }
             .sheet(item: $sheet) { kind in
                 NavigationStack {
                     CarList {
@@ -101,21 +101,21 @@ struct ChargeView: View {
 
     @ViewBuilder private func result(_ car: Car, _ prices: Prices, now: Date) -> some View {
         @Bindable var model = model
-        let c = Charge(car: car, settings: model.settings, now: now)
-        let slots = prices.slots.filter { $0.end > now }
-        let nowRun = c.run(slots, at: now), best = c.cheapest(slots, now: now), span = c.span(slots, now: now, best: best)
+        let plan = Plan(car: car, settings: model.settings, prices: prices, now: now)
+        let c = plan.charge, nowRun = plan.nowRun, best = plan.best, span = plan.span
         VStack(spacing: 14) {
             // Pågår en laddning visas den i stället för rådet.
             let active = model.charging.session
             if let active { ChargingCard(session: active) } else {
             // Först det man ställer in, sedan svaret.
-            BatteryCard(kwh: car.kwh, hours: c.hours / max(1, model.settings.to - model.settings.from), from: $model.settings.from, to: $model.settings.to)
+            BatteryCard(kwh: car.kwh, hours: plan.hours / max(1, model.settings.to - model.settings.from), from: $model.settings.from, to: $model.settings.to)
+            ReadyCard(plan: plan, now: now)
             if model.settings.contract != .hour {
-                contractCard(c, prices, now, best)
+                contractCard(plan, prices, now)
             } else { Card {
                 if let best {
                     let when = span.map { Fmt.span($0, now: now) } ?? Fmt.run(best, now: now)
-                    Text(when == "nu" ? "Billigast att ladda nu" : "Billigast " + when.replacingOccurrences(of: "kl. ", with: "kl.\u{a0}"))
+                    Text(plan.late ? "Börja ladda nu" : when == "nu" ? "Billigast att ladda nu" : "Billigast " + when.replacingOccurrences(of: "kl. ", with: "kl.\u{a0}"))
                         .font(.title3.weight(.semibold)).foregroundStyle(Color.cheapText)
                         .fixedSize(horizontal: false, vertical: true)
                     bigCost(best.cost, perMil: best.cost / c.energy * c.gridPerMil)
@@ -126,7 +126,7 @@ struct ChargeView: View {
                     StartRow(charge: c, prices: prices, best: best, now: now)
                 } else {
                     Text("Elpriserna räcker inte hela laddningen").font(.title3.weight(.semibold))
-                    Text("Den tar ca \(Fmt.duration(c.hours))." + (c.fuseLimits ? " Huvudsäkringen räcker bara till \(Fmt.num(c.power)) kW." : "") + (prices.hasTomorrow ? "" : " Morgondagens priser kommer vanligtvis runt kl. 13."))
+                    Text((c.full ? "Huset tar hela huvudsäkringen, även på natten. Kontrollera säkringen och uppvärmningen i inställningarna." : "Den tar ca \(Fmt.duration(c.hours))." + (c.fuseLimits ? " Huvudsäkringen räcker bara till \(Fmt.num(c.power)) kW." : "")) + (prices.hasTomorrow ? "" : " Morgondagens priser kommer vanligtvis runt kl. 13."))
                         .font(.subheadline).foregroundStyle(.secondary)
                     StartRow(charge: c, prices: prices, best: nil, now: now)
                 }
@@ -136,8 +136,10 @@ struct ChargeView: View {
             let hourly = model.settings.contract == .hour
             ChartCard(slots: prices.slots, now: now, best: active != nil ? active.flatMap { during($0, prices) } : hourly ? best.map { $0.start...$0.end } : nil,
                       span: hourly && active == nil ? span.map { $0.start...$0.end } : nil,
+                      fee: model.settings.houseTooHigh == nil ? c.fee?.times(prices.slots) ?? [] : [],
+                      key: active == nil ? key(c, best, span, now) : [],
                       note: active != nil ? "Med moms, utan nätavgift och skatt. Din laddning är grön." : chartNote(c, prices, now, best, span))
-            if model.settings.powerFee { feeCard(c, prices, now, best) }
+            if model.settings.powerFee { PowerCard(car: car, plan: plan, prices: prices, now: now).id("effekt") }
             if model.settings.monthly { monthCard(c, prices, now).id("manad") }
         }
     }
@@ -169,15 +171,15 @@ struct ChargeView: View {
     }
 
     /// Månadspris och fast pris: samma pris dygnet runt.
-    @ViewBuilder private func contractCard(_ c: Charge, _ prices: Prices, _ now: Date, _ best: Run?) -> some View {
-        let s = model.settings, name = s.contract == .fixed ? "Med ditt fasta pris" : "Med ditt månadspris"
+    @ViewBuilder private func contractCard(_ plan: Plan, _ prices: Prices, _ now: Date) -> some View {
+        let s = model.settings, c = plan.charge, name = s.contract == .fixed ? "Med ditt fasta pris" : "Med ditt månadspris"
         Card {
             Text(name).font(.title3.weight(.semibold)).foregroundStyle(Color.brand)
             if let price = s.contractPrice(model.month, prices: prices, now: now) {
                 let cost = c.energy * price
                 bigCost(cost, perMil: price * c.gridPerMil)
                 Text("Elen kostar lika mycket när du än laddar."
-                     + (s.contract == .month ? " Räknat på månadens snittpris hittills." : "") + (best.map { compare(cost - $0.cost) } ?? ""))
+                     + (s.contract == .month ? " Räknat på månadens snittpris hittills." : "") + (cheapest(plan, now).map { compare(cost - $0.cost) } ?? ""))
                     .font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 StartRow(charge: c, prices: prices, best: nil, now: now)
             } else if s.contract == .fixed {
@@ -187,6 +189,12 @@ struct ChargeView: View {
                 Text("Månadens snittpris kunde inte hämtas. Kontrollera att du har nät.").foregroundStyle(.secondary)
             }
         }
+    }
+    /// Samma laddning med kvartspris, på den billigaste tiden.
+    private func cheapest(_ plan: Plan, _ now: Date) -> Run? {
+        var c = plan.charge
+        c.flat = false
+        return c.cheapest(plan.slots, now: now, deadline: plan.deadline, onlyNow: plan.late)
     }
     private func compare(_ diff: Double) -> String {
         abs(diff) < 0.5 ? " Med kvartspris hade det kostat ungefär lika mycket."
@@ -216,59 +224,6 @@ struct ChargeView: View {
         return t
     }
 
-    /// Så mycket ökar laddningen månadens effektavgift.
-    @ViewBuilder private func feeCard(_ c: Charge, _ prices: Prices, _ now: Date, _ best: Run?) -> some View {
-        let s = model.settings
-        Card {
-            if let wrong = s.wrongNetwork {
-                Text("Effektavgift").font(.headline)
-                Text(wrong + " Så länge räknar vi utan effektavgift.").font(.subheadline).fixedSize(horizontal: false, vertical: true)
-                Button("Öppna inställningar") { model.tab = .settings }.font(.headline)
-            } else if let fee = c.fee ?? PowerFee(s, now: now) {
-                Text("Effektavgift" + (fee.name.isEmpty ? "" : " hos " + fee.name)).font(.headline)
-                if fee.applies && c.fee == nil {
-                    Text("Med 0 mil i månaden blir det ingen effektavgift för laddningen.").font(.subheadline).foregroundStyle(.secondary)
-                } else if fee.applies {
-                    let evening = fee.increase(startingAt: 17, hours: c.hours, power: c.power)
-                    // Innan nattens priser har kommit jämförs med kl. 22, som på sajten.
-                    let run = prices.hasTomorrow ? best : nil
-                    let good = run?.fee ?? fee.increase(startingAt: 22, hours: c.hours, power: c.power)
-                    HStack(alignment: .top) {
-                        feeColumn(fee.weekdays ? "Vardag från kl.\u{a0}17" : "Från kl.\u{a0}17", evening)
-                        feeColumn(run == nil ? "Från kl.\u{a0}22" : "Rekommenderad tid", good)
-                    }
-                    if let run {
-                        Text("Rekommenderad tid är \(Fmt.run(run, now: now).replacingOccurrences(of: "kl. ", with: "kl.\u{a0}")).").font(.subheadline).foregroundStyle(.secondary)
-                    }
-                    if fee.few {
-                        Text("Med din körsträcka blir det \(c.passes < 0.95 ? "mindre än en laddning" : "ca \(Fmt.num(c.passes, c.passes < 9.5 ? 1 : 0)) laddningar") i månaden, så bara en del av höjningen räknas. Laddar du oftare men kortare kan avgiften bli högre.\(fee.peaks > 1 && !fee.sameDay ? " Ett laddpass över midnatt kan höja toppen två dygn, och då räknas båda." : "")")
-                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    }
-                    Text("Avgiften tillkommer utöver laddkostnaden. Huset antas dra som mest 5 kW och på natten 1 kW.\(s.fuse.map { " Huvudsäkringen på \(Int($0)) A klarar ca \(Fmt.num(fee.cap)) kW till hus och bil." + (c.fuseLimits ? " Bilen får då högst \(Fmt.num(c.power)) kW, och laddboxen behöver lastbalansering." : "") } ?? "") Pris: \(fee.text).\(fee.next.first.map { $0.text == fee.text ? "" : " Nästa månad: \($0.text)." } ?? "")\(fee.sameDay ? " Prislistan säger inte att timmarna måste vara från olika dygn, så flera timmar från samma laddning räknas." : "")\(fee.name.isEmpty ? " Det är en förenklad uppskattning med samma pris hela dygnet och månadens högsta timme." : "")")
-                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text("Ingen effektavgift april–oktober.").font(.subheadline).foregroundStyle(.secondary)
-                }
-            } else {
-                Text("Effektavgift").font(.headline)
-                if let n = Network.find(s.network) {
-                    Text("\(n.namn) tar ingen effektavgift av villor med vanlig säkring, enligt uppgifter från december 2026.").font(.subheadline).foregroundStyle(.secondary)
-                } else {
-                    Text(s.network == Network.other ? "Fyll i priset per kW från elnätsfakturan." : "Välj ditt nätbolag, så räknar vi ut avgiften.").font(.subheadline).foregroundStyle(.secondary)
-                    Button("Öppna inställningar") { model.tab = .settings }.font(.headline)
-                }
-            }
-        }
-    }
-    private func feeColumn(_ title: String, _ kr: Double) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption).foregroundStyle(.secondary)
-            Text((kr >= 0.5 ? "+" : "") + Fmt.num(kr, 0) + "\u{a0}kr").font(.system(size: 32, weight: .bold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text("per månad").font(.caption2).foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
-    }
-
     /// Det viktigaste på korta rader. Kostnaden för att ladda nu visas bara när det blir märkbart dyrare.
     private func rows(_ c: Charge, _ best: Run, _ span: Span?, _ nowRun: Run?, _ now: Date) -> [(String, String)] {
         var out: [(String, String)] = []
@@ -279,19 +234,34 @@ struct ChargeView: View {
             out.append(("Allra billigast", day + from + (from == "nu" ? " till " : "–") + Fmt.last(best, now: now)))
             // Pågår den billiga tiden står senaste starten redan i rubriken.
             let started = span.start <= now.addingTimeInterval(1), last = Fmt.until(started ? span.end : span.latest, from: max(span.start, now), now: now)
-            out.append((started ? "Klar senast" : "Börja senast", last.replacingOccurrences(of: "kl. ", with: "")))
+            out.append((started ? "Billigt till" : "Börja senast", last.replacingOccurrences(of: "kl. ", with: "")))
         }
         if let nowRun, nowRun.cost - best.cost > (span.map { max(5, $0.extra) } ?? 1) { out.append(("Laddar du nu", Fmt.kr(nowRun.cost))) }
-        if c.fuseLimits { out.append(("Säkringen räcker till", "\(Fmt.num(c.power)) kW")) }
+        if c.fuseLimits { out.append(("Säkringen räcker till", "\(c.slowerByDay ? "högst " : "")\(Fmt.num(c.power)) kW")) }
+        return out
+    }
+
+    /// Förklaringen under grafen: vad de gröna fälten och den orange randen betyder, med tider.
+    private func key(_ c: Charge, _ best: Run?, _ span: Span?, _ now: Date) -> [ChartKey] {
+        var out: [ChartKey] = []
+        if let best, model.settings.contract == .hour {
+            let from = best.start <= now.addingTimeInterval(1) ? now : best.start
+            if span != nil || c.fee != nil { out.append(ChartKey(kind: .best, title: c.fee != nil ? "Billigast, med effektavgiften inräknad" : "Billigast", text: "kl.\u{a0}\(Day.clock(from))–\(Fmt.last(best, now: now))")) }
+            if let span { out.append(ChartKey(kind: .span, title: "Nästan lika billigt", text: "kl.\u{a0}\(Day.clock(span.start))–\(Day.clock(span.end))")) }
+        }
+        if let fee = c.fee, model.settings.houseTooHigh == nil {
+            let times = fee.times(model.prices?.slots ?? [])
+            let price = fee.text.replacingOccurrences(of: #" \([^()]*\)$"#, with: "", options: .regularExpression)
+            out.append(ChartKey(kind: .fee, title: "Effektavgift", text: times.isEmpty ? "ingen de här dagarna" : price + (times.contains { !$0.strong } ? ". Starkare färg är högre avgift" : "")))
+        }
         return out
     }
 
     private func chartNote(_ c: Charge, _ prices: Prices, _ now: Date, _ best: Run?, _ span: Span?) -> String {
         var t = "Med moms, utan nätavgift och skatt."
         if model.settings.contract != .hour { return t + " Med \(model.settings.contract.name.lowercased()) påverkar det inte din kostnad." }
-        if let span { t += " Laddar du när som helst under den gröna tiden blir det högst \(Fmt.extra(span.extra)) dyrare. Den allra billigaste har starkast grön bakgrund." }
-        else if best != nil { t += " Den billigaste laddtiden är grön." }
-        if best != nil, c.fee != nil { t += " Den tar hänsyn till effektavgiften." }
+        if let span { t += " Laddar du när som helst under den gröna tiden blir det högst \(Fmt.extra(span.extra)) dyrare." }
+        else if best != nil && c.fee == nil { t += " Den billigaste laddtiden är grön." }
         if best != nil, !prices.hasTomorrow { t += " Nästa dygns priser kommer \(Day.hour(now) < 13 ? "runt kl.\u{a0}13" : "snart")." }
         return t
     }

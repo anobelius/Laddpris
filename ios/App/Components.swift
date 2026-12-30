@@ -61,7 +61,7 @@ enum PriceLevel: CaseIterable {
         self = high - low < 0.5 || ore <= low + (high - low) / 3 ? .low : ore >= low + (high - low) * 2 / 3 ? .high : .mid
     }
     var name: String { self == .low ? "Billigt" : self == .mid ? "Medelpris" : "Dyrt" }
-    var color: Color { self == .low ? .cheap : self == .mid ? Color(.systemYellow) : Color(.systemOrange) }
+    var color: Color { self == .low ? .cheap : self == .mid ? Color(.systemOrange) : Color(.systemRed) }
 }
 
 /// Elpriset som en mjuk linje genom timmarnas snitt, som på sajten. I timmen som pågår går den genom kvarten just nu.
@@ -119,13 +119,15 @@ struct PriceChart: View {
     var span: ClosedRange<Date>?
     /// Visar dygnets billiga timmar i stället för en laddning.
     var levels = false
+    /// Tiderna då effektavgiften gäller, som en orange rand längst ner.
+    var fee: [PowerFee.Time] = []
     @Binding var selected: Date?
 
     var body: some View {
         let rows = HourPrice.all(slots), pick = selected.flatMap { d in slots.first { $0.start <= d && d < $0.end } }
         let current = slots.first { $0.start <= now && now < $0.end }
         let curve = PriceCurve(rows, current: current), points = curve.points
-        let scale = self.scale(points.map(\.ore)), start = rows.first?.id ?? now, end = rows.last?.end ?? now.addingTimeInterval(3600)
+        let scale = self.scale(points.map(\.ore), strip: !fee.isEmpty), start = rows.first?.id ?? now, end = rows.last?.end ?? now.addingTimeInterval(3600)
         let cheap = levels ? Self.cheapTimes(rows) : []
         let longest = cheap.max { $0.upperBound.timeIntervalSince($0.lowerBound) < $1.upperBound.timeIntervalSince($1.lowerBound) }
         let stops = self.stops(levels ? cheap : (span ?? best).map { [$0] } ?? [], start, end)
@@ -135,12 +137,17 @@ struct PriceChart: View {
                     if r == longest { label("Billigt", r.lowerBound, r.upperBound) }
                 }
             }
-            if let span { band(span, scale, 0.12) }
+            if let span { band(span, scale, 0.13) }
             if let best {
-                band(best, scale, 0.18)
+                band(best, scale, span == nil ? 0.18 : 0.3)
                     .annotation(position: .top, spacing: 4, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
                         label(span == nil ? "Ladda" : "Billigast", best.lowerBound, Fmt.end(best.upperBound, from: best.lowerBound))
                     }
+            }
+            ForEach(fee, id: \.start) { f in
+                RectangleMark(xStart: .value("Från", max(start, f.start)), xEnd: .value("Till", min(end, f.end)),
+                              yStart: .value("Lägst", scale.lowerBound), yEnd: .value("Högst", scale.lowerBound + (scale.upperBound - scale.lowerBound) * 0.035))
+                    .foregroundStyle(Color(.systemOrange).opacity(f.strong ? 1 : 0.45))
             }
             ForEach(points) { p in
                 LineMark(x: .value("Tid", p.id), y: .value("Pris", p.ore))
@@ -218,9 +225,10 @@ struct PriceChart: View {
     }
 
     /// Skalan följer priserna tätt: utan det här får små minuspriser lika mycket plats som höga priser.
-    private func scale(_ v: [Double]) -> ClosedRange<Double> {
+    private func scale(_ v: [Double], strip: Bool) -> ClosedRange<Double> {
         let low = min(0, v.min() ?? 0), high = max(low < 0 ? 0 : 10, v.max() ?? 10), air = (high - low) * 0.06
-        return (low < 0 ? low - air : 0)...(high + air)
+        // Randen för effektavgiften får en egen plats under kurvan.
+        return (low < 0 ? low - air : 0) - (strip ? (high - low) * 0.07 : 0)...(high + air)
     }
     /// Var tredje timme, eller var sjätte när morgondagen är med. Första midnatten behövs inte.
     private func ticks(_ starts: [Date]) -> [Date] {
@@ -229,11 +237,22 @@ struct PriceChart: View {
     }
 }
 
+/// En rad i förklaringen under grafen.
+struct ChartKey: Identifiable {
+    enum Kind { case best, span, fee }
+    let kind: Kind
+    let title, text: String
+    var id: Kind { kind }
+    var color: Color { kind == .fee ? Color(.systemOrange) : Color.cheap.opacity(kind == .best ? 0.55 : 0.2) }
+}
+
 /// Grafen på fliken Ladda. Har eget minne för fingret, så att resten av sidan inte räknas om när man drar.
 struct ChartCard: View {
     let slots: [Slot]
     let now: Date
     let best, span: ClosedRange<Date>?
+    let fee: [PowerFee.Time]
+    let key: [ChartKey]
     let note: String
     @State private var selected: Date?
 
@@ -250,7 +269,14 @@ struct ChartCard: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            PriceChart(slots: slots, now: now, best: best, span: span, selected: $selected).frame(height: 170)
+            PriceChart(slots: slots, now: now, best: best, span: span, fee: fee, selected: $selected).frame(height: 170)
+            ForEach(key) { k in
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    RoundedRectangle(cornerRadius: 3).fill(k.color).frame(width: 14, height: k.kind == .fee ? 5 : 12).alignmentGuide(.firstTextBaseline) { $0[.bottom] + (k.kind == .fee ? 2 : 0) }.accessibilityHidden(true)
+                    (Text(k.title).fontWeight(.semibold) + Text(" " + k.text).foregroundStyle(.secondary)).font(.caption).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+            }
             Text(note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -320,27 +346,32 @@ struct BatteryRange: View {
         let w = size.width, a = low == true ? raw : from, b = low == false ? raw : to
         let has = w * a / 100, new = max(0, w * (b - a) / 100), rest = max(0, w - has - new)
         let v0 = Int(live?.lowerBound ?? from), v1 = Int(live?.upperBound ?? to)
+        // Får de inte plats var för sig står de tillsammans där det är bredast.
         let first = "\(v0) %", last = "\(v1) %", both = "\(v0) till \(v1) %"
         // Siffrorna står där de får plats, så att de aldrig krockar.
         let inGrey = has >= 62, inGreen = new >= (inGrey ? 88 : 156), after = rest >= 70
+        let apart = inGreen || (inGrey && after), rooms = [has - 18, new - 38, rest - 16], room = rooms.max()!, place = apart ? -1 : rooms.firstIndex(of: room)!
         return ZStack(alignment: .leading) {
             Color(.tertiarySystemFill)
             Color(.systemGray3).frame(width: has)
             UnevenRoundedRectangle(bottomTrailingRadius: min(14, new / 2), topTrailingRadius: min(14, new / 2), style: .continuous)
                 .fill(Color.cheap).frame(width: new).offset(x: has)
             HStack(spacing: 0) {
-                number(inGrey ? (inGreen || after ? first : both) : "", .primary).padding(.leading, 12).frame(width: has, alignment: .leading)
+                Group { if place == 0 { fitted(both, .primary, room) } else { number(inGrey && apart ? first : "", .primary) } }
+                    .padding(.leading, 12).frame(width: has, alignment: .leading)
                 HStack(spacing: 8) {
                     grip
                     if new >= 28 {
                         if !inGrey && inGreen { number(first, .black) }
+                        if place == 1 { fitted(both, .black, room) }
                         Spacer(minLength: 0)
                         if inGreen { number(last, .black) }
                         grip
                     }
                 }
                 .padding(.horizontal, new >= 28 ? 7 : 0).frame(width: new)
-                number(inGreen ? "" : inGrey ? (after ? last : "") : both, .primary).padding(.leading, 10).frame(width: rest, alignment: .leading)
+                Group { if place == 2 { fitted(both, .primary, room) } else { number(!inGreen && apart ? last : "", .primary) } }
+                    .padding(.leading, 10).frame(width: rest, alignment: .leading)
             }
         }
         .frame(width: w, height: size.height)
@@ -367,6 +398,10 @@ struct BatteryRange: View {
 
     private func number(_ text: String, _ color: Color) -> some View {
         Text(text).font(.system(size: 20, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(color).fixedSize()
+    }
+    private func fitted(_ text: String, _ color: Color, _ width: CGFloat) -> some View {
+        Text(text).font(.system(size: 20, weight: .bold, design: .rounded)).monospacedDigit().foregroundStyle(color).lineLimit(1).minimumScaleFactor(0.5)
+            .frame(maxWidth: max(0, width), alignment: .leading).fixedSize(horizontal: false, vertical: true)
     }
     private var grip: some View { Capsule().fill(.black.opacity(0.35)).frame(width: 4, height: 26) }
 }

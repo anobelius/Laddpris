@@ -36,7 +36,7 @@ struct PriceView: View {
             #endif
             .background(Color(.systemGroupedBackground))
             .navigationTitle("Elpris")
-            .refreshable { await model.refresh(); await model.loadPriceTab() }
+            .refreshable { model.locate(quiet: true); await model.refresh(); await model.loadPriceTab() }
             .task(id: "\(model.tab) \(model.settings.area?.rawValue ?? "") \(model.prices?.fetched.timeIntervalSince1970 ?? 0)") {
                 if model.tab == .price { await model.loadPriceTab() }
             }

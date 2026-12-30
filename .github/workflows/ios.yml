@@ -43,7 +43,7 @@ jobs:
           xcrun simctl status_bar "$UDID" override --time 9:41 --batteryState charged --batteryLevel 100
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance $mode
-            for tab in ladda valkomst valkomst-vald ladda-manad batterier widgetar ladda-paminnelse ladda-effekt ladda-fast ladda-bilar ladda-pagar ladda-klar ladda-o elpris elpris-ner karta karta-nara bilar bilar-en installningar installningar-omrade installningar-temp; do
+            for tab in ladda valkomst valkomst-vald ladda-manad batterier widgetar ladda-paminnelse ladda-effekt ladda-effekt-ner ladda-effekt-panna ladda-tva ladda-uttag ladda-fast ladda-bilar ladda-pagar ladda-klar ladda-o elpris elpris-ner karta karta-nara bilar bilar-en installningar installningar-omrade installningar-temp installningar-huset installningar-klar; do
               mer=""
               case $tab in
                 karta-nara) mer="-ort 59.3326/18.0649" ;;
@@ -51,6 +51,10 @@ jobs:
                 valkomst-vald) mer="-valkomst 2" ;;
                 ladda-manad|elpris-ner) mer="-ner 1" ;;
                 ladda-effekt) mer="-natbolag goteborgtid" ;;
+                ladda-effekt-ner) mer="-natbolag goteborg -ner 1 -till effekt" ;;
+                ladda-effekt-panna) mer="-natbolag nacka -varme panna -temp 1 -ner 1 -till effekt" ;;
+                ladda-tva) mer="-bil audi-a6-avant-e-tron -natbolag goteborg -ner 1 -till effekt" ;;
+                ladda-uttag) mer="-klar 420" ;;
                 ladda-pagar|ladda-o) mer="-laddar 1" ;;
                 ladda-klar) mer="-laddar 2" ;;
                 ladda-bilar) mer="-bil2 volvo-ex90" ;;
@@ -59,6 +63,8 @@ jobs:
                 bilar-en) mer="-visa byd-seal-82-kwh" ;;
                 installningar-omrade) mer="-omrade 1 -ort 65.58/22.15" ;;
                 installningar-temp) mer="-temp 1 -ner 1 -ort 65.58/22.15" ;;
+                installningar-huset) mer="-natbolag goteborg -varme berg -temp 1 -ner 1 -till huset -ort 59.3326/18.0649" ;;
+                installningar-klar) mer="-klar 420 -ner 1 -till klar" ;;
                 installningar) mer="-natbolag goteborg" ;;
               esac
               xcrun simctl launch --terminate-running-process "$UDID" nu.elladda.app -flik ${tab%%-*} -bil volvo-ex30-extended-range $mer
