@@ -2579,6 +2579,7 @@
 
   var askWinter = false; // kom hit för att räkna med vinter: då visas alla inställningar direkt
   function render() {
+    document.documentElement.classList.toggle("har-bil", !!$("car").value); // kugghjulet visas när en bil är vald
     renderPhoto();
     renderHero();
     var s = readSettings();
