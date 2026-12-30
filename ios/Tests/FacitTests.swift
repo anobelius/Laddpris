@@ -424,8 +424,6 @@ final class FacitTests: XCTestCase {
     }
 
     func testBilar() {
-        // Alla bilar har en bild i appen, även de med andra utseenden.
-        for c in Car.all { for b in [c.bild].compactMap({ $0 }) + (c.andra ?? []).map({ $0[1] }) { XCTAssertNotNil(CarImage.url(b), "\(c.id) \(b)") } }
         XCTAssertGreaterThan(Car.all.count, 480)
         XCTAssertEqual(Set(Car.all.map(\.id)).count, Car.all.count)
         func first(_ q: String) -> [String] { Car.search(q, in: Car.all).map(\.name) }

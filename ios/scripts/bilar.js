@@ -6,7 +6,7 @@ const R = path.join(__dirname, "..", "..") + "/", I = R + "ios/";
 const src = fs.readFileSync(R + "cars.js", "utf8"), win = {};
 vm.runInNewContext(src, { window: win });
 const CARS = win.VOLTLADD_CARS;
-const falt = ["id", "brand", "fran", "till", "kwh", "mil", "ac", "acAlt", "fas", "enfas", "dc", "vp", "popular", "prel", "drift", "sok", "dcVal", "dcNot", "acKan", "bild", "bildAr", "andra"];
+const falt = ["id", "brand", "fran", "till", "kwh", "mil", "ac", "acAlt", "fas", "enfas", "dc", "vp", "popular", "prel", "drift", "sok", "dcVal", "dcNot", "acKan"];
 // Samma ordning som i sajtens listor inom varje märke: bilar som säljs nu först, den senaste överst.
 const rows = [...new Set(CARS.map((c) => c.brand))].flatMap((b) => win.voltladdOrdning(CARS.filter((c) => c.brand === b))).map((c) => {
   const o = { name: win.voltladdName(c, true), extra: win.voltladdExtra(c) };

@@ -129,7 +129,7 @@ struct ChargeView: View {
     }
 }
 
-/// Den valda bilen med bild. Ett tryck byter bil.
+/// Den valda bilen. Ett tryck byter bil.
 private struct CarHeader: View {
     @Environment(AppModel.self) private var model
     let change: () -> Void
@@ -141,35 +141,26 @@ private struct CarHeader: View {
                 Segments(label: "Dina bilar", items: cars.map { ($0, model.settings.find($0)?.model ?? "Okänd bil") }, value: Binding { model.settings.car ?? "" } set: { model.settings.choose($0) })
             }
             Button(action: change) {
-                HStack(spacing: 6) {
-                    VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
                         if let car = model.car {
-                            if !car.brand.isEmpty { Text(car.brand).font(.subheadline.weight(.medium)).foregroundStyle(Color.muted) }
-                            Text(car.model).rubrik(23, .title2).foregroundStyle(Color.ink).lineLimit(3).minimumScaleFactor(0.8)
-                            Text(["\(Fmt.num(car.kwh)) kWh", car.years()].filter { !$0.isEmpty }.joined(separator: " · ")).font(.footnote).foregroundStyle(Color.muted)
-                            action("Byt bil")
+                            Text(car.name).rubrik(24, .title2).foregroundStyle(Color.ink).lineLimit(3).minimumScaleFactor(0.8)
+                            Text(["\(Fmt.num(car.kwh)) kWh", car.years()].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(Color.muted)
                         } else {
-                            Text("Vilken bil kör du?").rubrik(23, .title2).foregroundStyle(Color.ink)
+                            Text("Vilken bil kör du?").rubrik(24, .title2).foregroundStyle(Color.ink)
                             Text("Välj bil, så räknar vi ut vad laddningen kostar.").font(.subheadline).foregroundStyle(Color.muted)
-                            action("Välj bil")
                         }
                     }
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-                    VStack(spacing: 2) {
-                        CarPicture(name: model.car?.bild).frame(width: UIScreen.main.bounds.width < 380 ? 140 : 178)
-                        if model.car?.bild != nil { Text("AI-genererad illustration").font(.system(size: 10)).foregroundStyle(Color.muted) }
-                    }
+                    Text(model.car == nil ? "Välj bil" : "Byt bil").font(.subheadline.weight(.semibold)).foregroundStyle(Color.brandDark).lineLimit(1).fixedSize()
+                        .padding(.horizontal, 14).frame(minHeight: 36).background(Color.brandSoft, in: .capsule)
                 }
-                .contentShape(.rect)
+                .padding(.vertical, 6).contentShape(.rect)
             }
             .buttonStyle(.plain).accessibilityHint("Byt bil eller lägg till en")
         }
         .padding(.horizontal, 4)
         .animation(.snappy, value: model.settings.car)
-    }
-    private func action(_ text: String) -> some View {
-        HStack(spacing: 4) { Text(text); Image(systemName: "chevron.right").font(.caption2.weight(.bold)) }
-            .font(.subheadline.weight(.semibold)).foregroundStyle(Color.brand).padding(.top, 3)
     }
 }
 
