@@ -259,7 +259,7 @@ final class FacitTests: XCTestCase {
         let terms = ChargeTerms(area: .SE3, fees: 80, extra: nil, flat: nil, perMil: 2)
         let night = Day.adding(1, to: day)
         // 40 kWh på fyra timmar kl. 01–05: 1,25 kr + 0,80 kr. Från kl. 17 hade det kostat 2,50 kr + 0,80 kr.
-        var e = ChargeEntry(car: "Bil", start: night.addingTimeInterval(3600), end: night.addingTimeInterval(5 * 3600), energy: 40, terms: terms, checked: true)
+        var e = ChargeInput(car: "Bil", start: night.addingTimeInterval(3600), end: night.addingTimeInterval(5 * 3600), energy: 40, terms: terms, checked: true)
         XCTAssertNil(e.problem(now: now)); XCTAssertEqual(e.days.count, 2)
         let r = try XCTUnwrap(e.record(slots))
         XCTAssertEqual(r.cost, 40 * 2.05, accuracy: 1e-6); XCTAssertEqual(try XCTUnwrap(r.saved), 40 * 1.25, accuracy: 1e-6); XCTAssertEqual(r.mil, 20)

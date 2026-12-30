@@ -24,7 +24,7 @@ struct ChargeTerms: Codable, Equatable {
 }
 
 /// En laddning att räkna på: tiden den pågick och hur många kWh det blev, jämnt fördelat över tiden.
-struct ChargeEntry: Equatable {
+struct ChargeInput: Equatable {
     var id = UUID()
     var car: String
     var start: Date

@@ -86,8 +86,8 @@ struct ChargeSession: Codable, Equatable, Identifiable {
     }
 
     /// Laddningen som den blev, för statistiken.
-    var entry: ChargeEntry {
-        ChargeEntry(id: id, car: car, start: start, end: end, energy: energy,
+    var entry: ChargeInput {
+        ChargeInput(id: id, car: car, start: start, end: end, energy: energy,
                     terms: ChargeTerms(area: area, fees: fees, extra: extra, flat: flat, perMil: perMil), checked: checked == true)
     }
     var evening: Date { entry.evening }

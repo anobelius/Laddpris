@@ -157,7 +157,7 @@ struct StatsView: View {
     private func edit(_ r: ChargeRecord) {
         let terms = r.terms ?? model.car.flatMap { ChargeTerms(model.settings, car: $0, at: r.start, month: model.month, prices: model.prices) }
         guard let terms else { return }
-        editing = Draft(entry: ChargeEntry(id: r.id, car: r.car, start: r.start, end: r.end, energy: r.energy, terms: terms, checked: r.checked == true), kind: .edit)
+        editing = Draft(entry: ChargeInput(id: r.id, car: r.car, start: r.start, end: r.end, energy: r.energy, terms: terms, checked: r.checked == true), kind: .edit)
     }
     /// Förslaget för en ny laddning: den senaste natten med dina val.
     private func draft(_ now: Date) -> Draft? {
@@ -165,7 +165,7 @@ struct StatsView: View {
         let c = Charge(car: car, settings: model.settings, now: now)
         let end = now.floored(to: 900), start = end.addingTimeInterval(-max(900, (c.hours * 4).rounded(.up) * 900))
         guard let terms = ChargeTerms(model.settings, car: car, at: start, month: model.month, prices: model.prices) else { return nil }
-        return Draft(entry: ChargeEntry(car: car.isCustom ? "Din bil" : car.name, start: start, end: end, energy: (c.energy * 10).rounded() / 10, terms: terms, checked: true), kind: .new)
+        return Draft(entry: ChargeInput(car: car.isCustom ? "Din bil" : car.name, start: start, end: end, energy: (c.energy * 10).rounded() / 10, terms: terms, checked: true), kind: .new)
     }
 }
 
@@ -222,7 +222,7 @@ private struct CostBars: View {
 /// En laddning som ska kontrolleras, ändras eller läggas till.
 struct Draft: Identifiable {
     enum Kind { case new, edit, check }
-    var entry: ChargeEntry
+    var entry: ChargeInput
     let kind: Kind
     var id: UUID { entry.id }
 }
@@ -232,7 +232,7 @@ struct ChargeEditor: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @FocusState private var field: String?
-    @State private var entry: ChargeEntry
+    @State private var entry: ChargeInput
     @State private var result: ChargeRecord?
     @State private var failed = false
     @State private var attempt = 0
@@ -243,7 +243,7 @@ struct ChargeEditor: View {
     private let kind: Draft.Kind
 
     init(draft: Draft) { _entry = State(initialValue: draft.entry); kind = draft.kind }
-    private struct Trigger: Equatable { let entry: ChargeEntry; let attempt: Int }
+    private struct Trigger: Equatable { let entry: ChargeInput; let attempt: Int }
 
     var body: some View {
         let now = Date(), problem = entry.problem(now: now)
