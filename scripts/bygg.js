@@ -139,6 +139,7 @@ const carAlt = (c) => esc(`${carName(c)}`) + (c.bildAr ? ` (bilden visar ${esc(c
 const period = (c) => !c.fran ? "" : c.fran > new Date().getFullYear() ? `väntas ${c.fran}` : !c.till ? carSandbox.window.voltladdOppet(`från ${c.fran}`) : c.till === c.fran ? `${c.fran}` : `${c.fran}–${c.till}`;
 // Åren varje annat utseende gäller: "Före 2023" → [0, 2022] och "Från 2021" → [2021, 9999].
 const lookYears = (when) => {
+  if (!when) return [9999, 0]; // beror inte på året
   const m = /^(Före|Från) (20\d\d)$/.exec(when);
   if (!m) throw new Error(`Okänt årtal för bilden: ${when}`);
   return m[1] === "Före" ? [0, m[2] - 1] : [+m[2], 9999];
@@ -170,10 +171,10 @@ const LOOK_SCRIPT = `
       </script>`.replace(/\\\\/g, "\\");
 // andra i cars.js: samma bil med ett annat utseende, som en liten bild med årtal under den stora.
 const otherLooks = (c) => !c.andra ? "" : `
-      <ul class="car-looks" aria-label="Andra utseenden">${c.andra.map(([when, bild]) => {
+      <ul class="car-looks" aria-label="Andra utseenden">${c.andra.map(([when, bild, text = when]) => {
   const f = `bilder/${bild}.webp`;
   if (!fs.existsSync(path.join(ROOT, f))) throw new Error(`Bilden ${f} saknas (${c.id})`);
-  return `<li data-fran="${lookYears(when)[0]}" data-till="${lookYears(when)[1]}"><img src="${f}" width="600" height="250" alt="${esc(`${carName(c)}, ${when.toLowerCase()}`)}" loading="lazy"><small>${when}</small></li>`;
+  return `<li data-fran="${lookYears(when)[0]}" data-till="${lookYears(when)[1]}"><img src="${f}" width="600" height="250" alt="${esc(`${carName(c)}, ${text.toLowerCase()}`)}" loading="lazy"><small>${text}</small></li>`;
 }).join("")}</ul>${LOOK_SCRIPT}`;
 const AI_NOTES = `<p class="ai-note">Illustrationerna är AI-genererade.</p>`;
 // Bilbilder i bilder/ (från användaren), angivna med "bild" i cars.js. Bygget stannar om en fil saknas.
@@ -1316,7 +1317,7 @@ written.push(page({
         <summary><span class="brand-mark">${brandTag(b)}</span><h3>${b}</h3><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
         ${AI_NOTES}` : ""}
         <ul>
-          ${cars.map((c) => `<li data-id="${c.id}"${c.andra ? ` data-looks="${esc(JSON.stringify(c.andra.map(([when, bild]) => [...lookYears(when), bild, "modellen " + when.toLowerCase()])))}"` : ""}><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${carSandbox.window.voltladdOppet(c.model).replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.se ? `${carSandbox.window.voltladdSe(c)}<br>` : ""}${c.bildAr ? `Bilden visar <span class="bild-ar">${esc(c.bildAr)}</span><br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
+          ${cars.map((c) => `<li data-id="${c.id}"${c.andra ? ` data-looks="${esc(JSON.stringify(c.andra.map(([when, bild, text = when]) => [...lookYears(when), bild, "modellen " + text.toLowerCase()])))}"` : ""}><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${carSandbox.window.voltladdOppet(c.model).replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.se ? `${carSandbox.window.voltladdSe(c)}<br>` : ""}${c.bildAr ? `Bilden visar <span class="bild-ar">${esc(c.bildAr)}</span><br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
         </ul>
       </details>`;
       }).join("\n      ")}

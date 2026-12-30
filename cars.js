@@ -19,7 +19,8 @@
  * dcVal: true betyder att snabbladdning (CCS-uttag) var tillval, så att alla exemplar inte kan snabbladda.
  * uttag: snabbladdningsuttaget när det inte är CCS.
  * bildAr: vad bilden visar, när posten täcker fler utseenden än bildens.
- * andra: samma bil med andra utseenden, som [när, bild]. Visas som små bilder på bilens sida.
+ * andra: samma bil med andra utseenden, som [när, bild] eller [när, bild, text]. Visas som små bilder på bilens sida.
+ *   När är "Före 2025" eller "Från 2025" och väljer bilden för en sökning med årtal. Tomt: bilden beror inte på året.
  * drift: drivning, effekt eller utseende som skiljer versionen från en annan med samma namn och batteri.
  * snabbAc: versionen som tar upp till 43 kW växelström på publika stolpar (Renault Zoe).
  * dc: ungefärlig tid i minuter för snabbladdning 10–80 % under goda förhållanden,
@@ -111,9 +112,9 @@ window.VOLTLADD_CARS = [
   { id: "bmw-i7-xdrive60-2022", brand: "BMW", model: "i7 xDrive60 (2022–2026)", kwh: 101.7, mil: 2.0, ac: 22, dc: 30, bild: "bmw-i7" },
   { id: "bmw-ix-xdrive40", brand: "BMW", model: "iX xDrive40", fran: 2021, till: 2025, kwh: 71, mil: 1.95, ac: 11, acAlt: 22, dc: 35, bild: "bmw-ix" },
   { id: "bmw-ix-xdrive50", brand: "BMW", model: "iX xDrive50", fran: 2021, till: 2025, kwh: 105, mil: 2.1, ac: 11, acAlt: 22, dc: 35, bild: "bmw-ix" },
-  { id: "bmw-ix-xdrive45", brand: "BMW", model: "iX xDrive45", fran: 2025, till: 2026, kwh: 94.8, mil: 2.0, ac: 11, acAlt: 22, dc: 35, bildAr: "modellen före 2025", bild: "bmw-ix" },
-  { id: "bmw-ix-xdrive60", brand: "BMW", model: "iX xDrive60", fran: 2025, till: 2026, kwh: 109, mil: 2.1, ac: 11, acAlt: 22, dc: 30, bildAr: "modellen före 2025", bild: "bmw-ix" },
-  { id: "bmw-ix-m70", brand: "BMW", model: "iX M70 xDrive", fran: 2025, till: 2026, kwh: 109, mil: 2.2, ac: 22, dc: 30, bildAr: "modellen före 2025", bild: "bmw-ix" },
+  { id: "bmw-ix-xdrive45", brand: "BMW", model: "iX xDrive45", fran: 2025, till: 2026, kwh: 94.8, mil: 2.0, ac: 11, acAlt: 22, dc: 35, bild: "bmw-ix-xdrive45-2025" },
+  { id: "bmw-ix-xdrive60", brand: "BMW", model: "iX xDrive60", fran: 2025, till: 2026, kwh: 109, mil: 2.1, ac: 11, acAlt: 22, dc: 30, bild: "bmw-ix-xdrive60-2025" },
+  { id: "bmw-ix-m70", brand: "BMW", model: "iX M70 xDrive", fran: 2025, till: 2026, kwh: 109, mil: 2.2, ac: 22, dc: 30, bild: "bmw-ix-m70-2025" },
   { id: "bmw-ix1-edrive20", brand: "BMW", model: "iX1 eDrive20", fran: 2023, kwh: 65, mil: 1.65, ac: 11, acAlt: 22, dc: 30, bild: "bmw-ix1" },
   { id: "bmw-ix1-xdrive30", brand: "BMW", model: "iX1 xDrive30", fran: 2022, kwh: 65, mil: 1.7, ac: 11, acAlt: 22, dc: 30, popular: true, bild: "bmw-ix1" },
   { id: "bmw-ix2-edrive20", brand: "BMW", model: "iX2 eDrive20", fran: 2024, kwh: 65, mil: 1.6, ac: 11, acAlt: 22, dc: 30, bild: "bmw-ix2" },
@@ -220,7 +221,7 @@ window.VOLTLADD_CARS = [
   { id: "hyundai-kona-electric-64-kwh", brand: "Hyundai", model: "Kona Electric 64 kWh (2018–2023)", kwh: 64, mil: 1.65, ac: 7.2, acAlt: 10.5, fas: 1, dc: 45, bildAr: "modellen före 2021", bild: "hyundai-kona-electric-utf-1", andra: [["Från 2021", "hyundai-kona-electric-2021"]] },
   { id: "hyundai-kona-electric-65-kwh", brand: "Hyundai", model: "Kona Electric 65 kWh", fran: 2023, kwh: 65, mil: 1.7, ac: 11, dc: 40, bild: "hyundai-kona-electric-utf-2" },
   { id: "jaecoo-5-ev", brand: "Jaecoo", model: "5 EV", fran: 2025, kwh: 59, mil: 1.8, ac: 11, dc: 35, bild: "jaecoo-5-ev" },
-  { id: "jaguar-i-pace", brand: "Jaguar", model: "I-Pace (2018–2025)", kwh: 85, mil: 2.25, ac: 7.4, acAlt: 11, fas: 1, dc: 45, bildAr: "modellen före 2023", bild: "jaguar-i-pace" },
+  { id: "jaguar-i-pace", brand: "Jaguar", model: "I-Pace (2018–2025)", kwh: 85, mil: 2.25, ac: 7.4, acAlt: 11, fas: 1, dc: 45, bildAr: "modellen före 2024", bild: "jaguar-i-pace", andra: [["Från 2024", "jaguar-i-pace-2024"]] },
   { id: "jaguar-type-01", brand: "Jaguar", model: "Type 01", fran: 2027, kwh: 118, mil: 2.05, ac: 22, dc: 22, prel: true, bild: "jaguar-type-01" },
   { id: "jeep-avenger-electric", brand: "Jeep", model: "Avenger Electric", fran: 2022, kwh: 51, mil: 1.65, ac: 11, dc: 30, bild: "jeep-avenger-electric" },
   { id: "jeep-compass-electric-74-kwh", brand: "Jeep", model: "Compass Electric 74 kWh", fran: 2025, kwh: 74, mil: 2.0, ac: 11, dc: 35, bild: "jeep-compass-electric" },
@@ -405,7 +406,7 @@ window.VOLTLADD_CARS = [
   { id: "renault-5-e-tech-52-kwh", brand: "Renault", model: "5 E-Tech 52 kWh", fran: 2024, kwh: 52, mil: 1.5, ac: 11, dc: 30, bild: "renault-5-e-tech" },
   { id: "renault-megane-e-tech", brand: "Renault", model: "Megane E-Tech 60 kWh", fran: 2022, till: 2026, kwh: 60, mil: 1.5, ac: 11, acAlt: 22, dc: 35, bild: "renault-megane-e-tech" },
   { id: "renault-megane-e-tech-40-kwh", brand: "Renault", model: "Megane E-Tech 40 kWh (2022–2025)", kwh: 40, mil: 1.5, ac: 22, acAlt: 7.4, acNar: "i utförandet Standard Charge", dc: 35, dcVal: true, bild: "renault-megane-e-tech" },
-  { id: "renault-megane-e-tech-67-kwh", brand: "Renault", model: "Megane E-Tech 67 kWh", fran: 2026, kwh: 67, mil: 1.6, ac: 11, acAlt: 22, dc: 25, bildAr: "modellen före 2026", bild: "renault-megane-e-tech" },
+  { id: "renault-megane-e-tech-67-kwh", brand: "Renault", model: "Megane E-Tech 67 kWh", fran: 2026, kwh: 67, mil: 1.6, ac: 11, acAlt: 22, dc: 25, bild: "renault-megane-e-tech-67-kwh-2026" },
   { id: "renault-scenic-e-tech-60-kwh", brand: "Renault", model: "Scenic E-Tech 60 kWh (2024–2026)", kwh: 60, mil: 1.75, ac: 11, acAlt: 22, dc: 35, bild: "renault-scenic-e-tech" },
   { id: "renault-scenic-e-tech-67-kwh", brand: "Renault", model: "Scenic E-Tech 67 kWh", fran: 2026, kwh: 67, mil: 1.8, ac: 11, acAlt: 22, dc: 25, bild: "renault-scenic-e-tech" },
   { id: "renault-scenic-e-tech-87-kwh", brand: "Renault", model: "Scenic E-Tech 87 kWh (2024–2026)", kwh: 87, mil: 1.8, ac: 11, acAlt: 22, dc: 40, bild: "renault-scenic-e-tech" },
@@ -423,8 +424,8 @@ window.VOLTLADD_CARS = [
   { id: "skoda-elroq-60", brand: "Škoda", model: "Elroq 60", fran: 2026, kwh: 58, mil: 1.7, ac: 11, dc: 25, bild: "skoda-elroq" },
   { id: "skoda-elroq-85", brand: "Škoda", model: "Elroq 85", fran: 2024, kwh: 77, mil: 1.7, ac: 11, dc: 30, bild: "skoda-elroq" },
   { id: "skoda-elroq-85x", brand: "Škoda", model: "Elroq 85x", drift: "Fyrhjulsdrift", fran: 2025, kwh: 77, mil: 1.75, ac: 11, dc: 30, bild: "skoda-elroq" },
-  { id: "skoda-elroq-rs", brand: "Škoda", model: "Elroq RS", drift: "Fyrhjulsdrift", fran: 2026, kwh: 77, mil: 1.75, ac: 11, dc: 30, bildAr: "vanliga Elroq", bild: "skoda-elroq" },
-  { id: "skoda-elroq-rs-2025", brand: "Škoda", model: "Elroq RS (2025–2026)", drift: "Fyrhjulsdrift", kwh: 79, mil: 1.75, ac: 11, dc: 25, bildAr: "vanliga Elroq", bild: "skoda-elroq" },
+  { id: "skoda-elroq-rs", brand: "Škoda", model: "Elroq RS", drift: "Fyrhjulsdrift", fran: 2026, kwh: 77, mil: 1.75, ac: 11, dc: 30, bild: "skoda-elroq-rs-2026" },
+  { id: "skoda-elroq-rs-2025", brand: "Škoda", model: "Elroq RS (2025–2026)", drift: "Fyrhjulsdrift", kwh: 79, mil: 1.75, ac: 11, dc: 25, bild: "skoda-elroq-rs-2025" },
   { id: "skoda-enyaq-60-2026", brand: "Škoda", model: "Enyaq 60", fran: 2026, kwh: 58, mil: 1.65, ac: 11, dc: 25, bild: "skoda-enyaq" },
   { id: "skoda-enyaq-60", brand: "Škoda", model: "Enyaq 60 (2025–2026)", kwh: 59, mil: 1.65, ac: 11, dc: 25, bild: "skoda-enyaq" },
   { id: "skoda-enyaq-60-2023", brand: "Škoda", model: "Enyaq 60 (2023–2024)", kwh: 58, mil: 1.7, ac: 11, dc: 35, bild: "skoda-enyaq-iv-suv" },
@@ -483,7 +484,7 @@ window.VOLTLADD_CARS = [
   { id: "tesla-model-y-performance", brand: "Tesla", model: "Model Y Performance (2022–2025)", drift: "Före ansiktslyftet 2025", kwh: 75, mil: 1.75, ac: 11, dc: 25, bild: "tesla-model-y-performance-utf-1" },
   { id: "tesla-model-y-performance-79-kwh", brand: "Tesla", model: "Model Y Performance", drift: "Efter ansiktslyftet 2025", fran: 2025, kwh: 79, mil: 1.7, ac: 11, dc: 28, bild: "tesla-model-y-performance-utf-2" },
   { id: "tesla-model-y-premium-awd", brand: "Tesla", model: "Model Y Premium AWD", fran: 2025, kwh: 79, mil: 1.65, ac: 11, dc: 28, bild: "tesla-model-y-utf-2" },
-  { id: "tesla-model-y-rwd", brand: "Tesla", model: "Model Y RWD (från 2025)", drift: "Säljs som Standard med annan front sedan oktober 2025", kwh: 60, mil: 1.6, ac: 11, dc: 25, sok: "standard", bildAr: "modellen före oktober 2025", bild: "tesla-model-y-utf-2" },
+  { id: "tesla-model-y-rwd", brand: "Tesla", model: "Model Y RWD (från 2025)", drift: "Säljs som Standard med annan front sedan oktober 2025", kwh: 60, mil: 1.6, ac: 11, dc: 25, sok: "standard", bildAr: "modellen före oktober 2025", bild: "tesla-model-y-utf-2", andra: [["Från 2026", "tesla-model-y-rwd-standard-2025", "Från oktober 2025"]] },
   { id: "tesla-model-y-rwd-2022", brand: "Tesla", model: "Model Y RWD (2022–2025)", kwh: 57, mil: 1.65, ac: 11, dc: 25, bild: "tesla-model-y-utf-1" },
   { id: "toyota-bz4x", brand: "Toyota", model: "bZ4X", fran: 2025, kwh: 69, mil: 1.8, ac: 11, acAlt: 22, dc: 30, bild: "toyota-bz4x-utf-2" },
   { id: "toyota-bz4x-2022", brand: "Toyota", model: "bZ4X (2022–2025)", kwh: 64, mil: 1.85, ac: 11, acAlt: 6.6, acNar: "på en fas i de första bilarna från 2022", dc: 35, bild: "toyota-bz4x-utf-1" },
@@ -503,7 +504,7 @@ window.VOLTLADD_CARS = [
   { id: "volkswagen-id-3-77-kwh", brand: "Volkswagen", model: "ID.3 77 kWh (2020–2023)", kwh: 77, mil: 1.7, ac: 11, dc: 35, bild: "volkswagen-id-3-tidig" },
   { id: "volkswagen-id-3-pro-s-2024", brand: "Volkswagen", model: "ID.3 Pro S (2024–2025)", kwh: 77, mil: 1.65, ac: 11, dc: 30, bild: "volkswagen-id-3-facelift" },
   { id: "volkswagen-id-3-79-kwh", brand: "Volkswagen", model: "ID.3 Neo 79 kWh", fran: 2026, kwh: 79, mil: 1.6, ac: 11, dc: 30, bild: "volkswagen-id-3-neo" },
-  { id: "volkswagen-id-3-gtx-2024", brand: "Volkswagen", model: "ID.3 GTX (2024–2026)", kwh: 79, mil: 1.7, ac: 11, dc: 26, bildAr: "GTX Performance", bild: "volkswagen-id-3-gtx-performance" },
+  { id: "volkswagen-id-3-gtx-2024", brand: "Volkswagen", model: "ID.3 GTX (2024–2026)", kwh: 79, mil: 1.7, ac: 11, dc: 26, bildAr: "modellen med 210 kW", bild: "volkswagen-id-3-gtx-210-kw-2024", andra: [["", "volkswagen-id-3-gtx-performance", "Performance"]] },
   { id: "volkswagen-id-3-pro", brand: "Volkswagen", model: "ID.3 Pro (2020–2023)", drift: "Före ansiktslyftet 2023", kwh: 58, mil: 1.7, ac: 11, dc: 30, bild: "volkswagen-id-3-tidig" },
   { id: "volkswagen-id-3-pro-2023", brand: "Volkswagen", model: "ID.3 Pro (2023–2024)", drift: "Efter ansiktslyftet 2023", kwh: 58, mil: 1.65, ac: 11, dc: 30, bild: "volkswagen-id-3-facelift" },
   { id: "volkswagen-id-3-pro-2024", brand: "Volkswagen", model: "ID.3 Pro (2024–2026)", kwh: 59, mil: 1.6, ac: 11, dc: 25, bild: "volkswagen-id-3-facelift" },
@@ -625,7 +626,7 @@ window.voltladdLook = function (c, year) {
     var m = /^(Före|Från) (\d{4})$/.exec(a[0]);
     return m && (m[1] === "Före" ? year < +m[2] : year >= +m[2]);
   })[0];
-  return l ? Object.assign({}, c, { bild: l[1], bildAr: "modellen " + l[0].toLowerCase() }) : c;
+  return l ? Object.assign({}, c, { bild: l[1], bildAr: "modellen " + (l[2] || l[0]).toLowerCase() }) : c;
 };
 /* "från 2025" → "från 2025 –": strecket visar att bilen fortfarande säljs. */
 window.voltladdOppet = function (t) { return t.replace(/(från \d{4})(?=\)?$)/, "$1\u00a0\u2013"); };
