@@ -85,7 +85,7 @@ private struct AboutView: View {
                     LinkRow(title: "Väderdata från SMHI, CC BY 4.0", url: URL(string: "https://www.smhi.se/")!)
                     LinkRow(title: "Laddstationer © OpenStreetMap contributors", url: URL(string: "https://www.openstreetmap.org/copyright")!)
                     LinkRow(title: "Typsnitt: Schibsted Grotesk, SIL Open Font License", url: URL(string: "https://github.com/schibsted/schibsted-grotesk")!)
-                } header: { SectionTitle("Källor") } footer: { Text("Bilderna på bilarna är AI-genererade illustrationer. Detaljer kan skilja sig från den riktiga bilen. Elladda har inget samarbete med biltillverkarna.") }
+                } header: { SectionTitle("Källor") } footer: { Text("Bilderna på bilarna är AI-genererade illustrationer. Detaljer kan skilja sig från den riktiga bilen. Elladda är fristående och har ingen koppling till något bilmärke.") }
             }
             .listRowBackground(Color.card).listRowSeparatorTint(Color.line)
         }

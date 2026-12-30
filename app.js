@@ -226,8 +226,6 @@
     var m = /\((från )?(20\d\d)(?:\u2013(20\d\d))?\)$/.exec(c.model);
     return m && [+m[2], m[1] ? NOW_YEAR : +(m[3] || m[2])];
   }
-  var MONO = {Cadillac: 1, Cupra: 1, Dacia: 1, Ferrari: 1, Genesis: 1, Jaecoo: 1, Jaguar: 1, Jeep: 1, Kia: 1, Leapmotor: 1, Lotus: 1, "Lynk & Co": 1, Maserati: 1, Mini: 1, NIO: 1, Nissan: 1, Omoda: 1, Opel: 1, Polestar: 1, Smart: 1, Volkswagen: 1, Volvo: 1, XPeng: 1, Zeekr: 1}; // mörka loggor som ljusas upp i mörkt läge – samma som MONO i scripts/bygg.js
-  var LOGOS = {"abarth": 1, "alfa-romeo": 1, "alpine": 1, "audi": 1, "bentley": 1, "bmw": 1, "byd": 1, "cadillac": 1, "citroen": 1, "cupra": 1, "dacia": 1, "denza": 1, "ferrari": 1, "fiat": 1, "ford": 1, "genesis": 1, "hyundai": 1, "jaecoo": 1, "jaguar": 1, "jeep": 1, "kia": 1, "land-rover": 1, "leapmotor": 1, "lexus": 1, "lotus": 1, "lynk-co": 1, "maserati": 1, "maxus": 1, "mazda": 1, "mercedes-benz": 1, "mg": 1, "mini": 1, "mitsubishi": 1, "nio": 1, "nissan": 1, "omoda": 1, "opel": 1, "peugeot": 1, "polestar": 1, "porsche": 1, "renault": 1, "rolls-royce": 1, "skoda": 1, "smart": 1, "subaru": 1, "suzuki": 1, "tesla": 1, "toyota": 1, "volkswagen": 1, "volvo": 1, "xpeng": 1, "zeekr": 1}; // märken med logga i marken/ – skrivs av scripts/bygg.js
   // Det som inte står i rubriken: "från 2026", "2021–2024" eller "från 2025 · 95 hk".
   function extraText(c) { return [window.voltladdExtra(c), yearText(c)].filter(Boolean).join(" · "); }
   // "från 2026" eller "2019–2024" för bilar utan årtal i namnet.
@@ -275,19 +273,6 @@
     if (input) input.value = carLabel($("car").value);
   }
 
-  // Märkets logga som bild, eller null om den saknas i marken/.
-  function brandLogo(brand) {
-    var slug = brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    if (!LOGOS[slug]) return null;
-    var img = document.createElement("img");
-    img.className = "brand-logo" + (MONO[brand] ? " mono" : "");
-    img.src = "marken/" + slug + ".webp";
-    img.alt = "";
-    img.setAttribute("aria-hidden", "true");
-    img.onerror = function () { img.remove(); };
-    return img;
-  }
-
   function openSuggest() {
     var input = $("car-search");
     var q = input.value.trim();
@@ -313,8 +298,6 @@
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", "false");
       li.setAttribute("data-id", c.id);
-      var img = brandLogo(c.brand);
-      if (img) li.appendChild(img);
       var name = document.createElement("span");
       name.className = "sug-name";
       name.textContent = window.voltladdOppet(window.voltladdName(c));
@@ -1550,9 +1533,7 @@
     setCarImg($("hero-car-img"), carLook(c));
     a.href = "ladda-" + c.id + (carLook(c) !== c ? "#" + carYear.year : "");
     a.querySelector(".ai-note").textContent = aiText(carLook(c));
-    var name = $("hero-car-name"), logo = brandLogo(c.brand);
-    name.textContent = window.voltladdName(c, true);
-    if (logo) name.prepend(logo);
+    $("hero-car-name").textContent = window.voltladdName(c, true);
     $("hero-car-years").textContent = extraText(c);
   }
 
@@ -1599,9 +1580,6 @@
     box.hidden = !c || !form.classList.contains("collapsed");
     if (!c || box.getAttribute("data-id") === c.id) return;
     box.setAttribute("data-id", c.id);
-    var logo = brandLogo(c.brand);
-    $("car-facts-logo").textContent = "";
-    if (logo) $("car-facts-logo").appendChild(logo);
     $("car-facts-name").textContent = window.voltladdName(c, true);
     $("car-facts-years").textContent = extraText(c);
     setUnit($("car-facts-kwh"), num(c.kwh), "kWh");
