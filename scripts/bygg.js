@@ -1016,10 +1016,21 @@ written.push(page({
         <div class="app-text">
           <p class="app-snart">Snart i App Store</p>
           <h2 id="appen">Elladda blir en app</h2>
-          <p>Se direkt i din iPhone när det är billigast att ladda, vad det kostar och var närmaste laddstation finns. Få en påminnelse när det är dags, följ laddningen på låsskärmen och lägg den billigaste tiden som widget på hemskärmen.</p>
-          <p class="hint">Gratis och utan konto.</p>
+          <p>Kalkylatorn, elpriserna och kartan i din iPhone, plus notiser, widgetar och statistik över dina laddningar.</p>
+          <p class="hint">Gratis och utan konto. För iPhone med iOS 17 eller senare.</p>
         </div>
-        ${["ljus", "mork"].map((l) => `<img class="app-bild app-${l}" src="${ver(`bilder/app-${l}.webp`)}" width="1120" height="1240" loading="lazy" decoding="async" alt="Elladdas app på två iPhone: billigaste laddtiden och kartan över laddstationer.">`).join("\n        ")}
+        ${["ljus", "mork"].map((l) => `<img class="app-bild app-${l}" src="${ver(`bilder/app-${l}.webp`)}" width="1120" height="1240" loading="lazy" decoding="async" alt="Elladdas app på två iPhone: billigaste laddtiden och statistik över vad laddningarna har kostat.">`).join("\n        ")}
+      </div>
+      <div class="card app-bara">
+        <h3>Det här finns bara i appen</h3>
+        <ul>
+          <li><strong>Notiser</strong> Få en notis när den billigaste laddtiden börjar och en när bilen bör vara klar. Du väljer själv vilka du vill ha.</li>
+          <li><strong>Widgetar</strong> Se den billigaste laddtiden eller elpriset just nu på hemskärmen och låsskärmen, utan att öppna appen.</li>
+          <li><strong>Laddningen på låsskärmen</strong> Följ när bilen beräknas vara klar och vad det kostar. Syns också i Dynamic Island, på iPhone som har det.</li>
+          <li><strong>Din statistik</strong> Se vad du har laddat för varje månad och ungefär vad du har sparat. Skriv in antalet kWh från laddboxen, så blir kostnaden säkrare.</li>
+          <li><strong>Siri</strong> Fråga ”När är det billigast att ladda med Elladda?” och få svaret uppläst.</li>
+        </ul>
+        <p class="hint">Appen räknar på dina val. Den är inte kopplad till bilen eller laddboxen, så du startar laddningen själv.</p>
       </div>
     </section>
 
