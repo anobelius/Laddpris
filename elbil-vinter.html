@@ -38,6 +38,8 @@
       function retint() {
         var t = document.querySelector(".topp-farg");
         if (t) t.replaceWith(t.cloneNode(false));
+        var b = document.querySelector(".bott-farg");
+        if (b) b.replaceWith(b.cloneNode(false));
       }
       apply(saved() || (mq && mq.matches ? "dark" : "light"));
       if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) { apply(e.matches ? "dark" : "light"); retint(); } });
@@ -213,7 +215,7 @@
     })();
   </script>
   <link rel="preload" href="typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=2a1e51c3">
+  <link rel="stylesheet" href="style.css?v=a6f5c7b0">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -309,7 +311,7 @@
     </ul>
 
     <h2 id="raknare">Räkna på din bil</h2>
-    <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Välj hur kallt det är under <strong>Temperatur</strong>, eller hämta temperaturen där du är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
+    <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Slå på <strong>Räkna med temperatur</strong> under Fler inställningar och välj hur kallt det är, eller hämta temperaturen där du är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
     <div class="table-scroll">
       <table class="price-table sn-table">
         <thead><tr><th scope="col">Kortare räckvidd</th><th scope="col">Med värmepump</th><th scope="col">Utan värmepump</th></tr></thead>

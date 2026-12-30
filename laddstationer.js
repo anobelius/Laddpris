@@ -1,5 +1,6 @@
 /* Elladda – karta över laddstationer nära dig.
- * Kartan: MapLibre GL (vendor/maplibre) med kartstilar från OpenFreeMap
+ * Kartan: Apple Kartor (MapKit JS). Går den inte att visa används reservkartan:
+ * MapLibre GL (vendor/maplibre) med kartstilar från OpenFreeMap
  * (© OpenMapTiles, data © OpenStreetMap-bidragsgivare).
  * Laddstationerna: data/laddstationer.json, som scripts/laddstationer.js hämtar
  * från OpenStreetMap varje vecka. Avstånden räknas i besökarens webbläsare,
@@ -32,7 +33,8 @@
   var originKind = "";    // "me", "place" eller "map"
   var originName = "";    // ortens namn när originKind är "place"
   var me = null;          // besökarens position, om den delats: avstånden räknas härifrån
-  var map = null;
+  var karta = null;       // kartan som visas, Apples eller reserven: uppdatera, visaRuta, stang, plats, flytta, passa och mitt
+  var map = null;         // reservkartan (MapLibre)
   var mapReady = null;    // löfte som blir klart när kartan skapats (laddas först när den behövs)
   var meMarker = null;
   var popup = null;
@@ -260,6 +262,10 @@
   function refreshMapData() {
     var src = map && map.getSource("ls");
     if (src) src.setData(geojson());
+    else if (map && all.length) {
+      if (map.isStyleLoaded()) addLayers();
+      else map.once("load", addLayers);
+    }
   }
 
   function openPopup(s) {
@@ -354,6 +360,276 @@
       if (!busy && moved && origin) hereBtn.hidden = map.getZoom() < 9;
     });
     if (me) placeMe();
+    return {
+      uppdatera: refreshMapData,
+      visaRuta: openPopup,
+      stang: function () { if (popup) popup.remove(); },
+      plats: placeMe,
+      flytta: function (s) { map.jumpTo({ center: lngLat(s.pos), zoom: Math.max(map.getZoom(), 15) }); },
+      passa: function (punkter, klar) {
+        var b = new maplibregl.LngLatBounds(lngLat(punkter[0]), lngLat(punkter[0]));
+        punkter.forEach(function (p) { b.extend(lngLat(p)); });
+        map.fitBounds(b, { padding: { top: 60, bottom: 60, left: 40, right: 40 }, maxZoom: 15, duration: 900 });
+        map.once("moveend", klar);
+      },
+      mitt: function () { var c = map.getCenter(); return [c.lat, c.lng]; }
+    };
+  }
+
+  // ---------- Apple Kartor ----------
+
+  // Samma färger som i appen. Snabbladdare är orange, så att de inte förväxlas med din blå plats.
+  function nalFarg(fast) { return fast ? "#c2410c" : dark() ? "#30d158" : "#249144"; }
+
+  // Blixten i nålarna, ritad i webbläsaren.
+  function blixt(farg) {
+    var ut = {};
+    [1, 2, 3].forEach(function (r) {
+      var c = document.createElement("canvas"), x = c.getContext("2d");
+      c.width = c.height = 20 * r;
+      x.scale(20 * r / 24, 20 * r / 24);
+      x.fillStyle = farg;
+      x.fill(new Path2D("M13.9 1.5 5 13.6h5.9L9.6 22.5 19 9.9h-6.1z"));
+      ut[r] = c.toDataURL();
+    });
+    return ut;
+  }
+
+  // Stationer som hamnar nära varandra på skärmen blir en grupp, på samma sätt som i appen (StationGroups.swift).
+  // Räknas ut en gång per zoomnivå, så att grupperna ligger still när man drar i kartan.
+  function grupper(punkter, radie) {
+    var ruta = function (x, y) { return x + ":" + y; }, rutor = {}, nara = {}, tagna = {}, ut = [];
+    punkter.forEach(function (p, i) { var k = ruta(Math.floor(p.x / radie), Math.floor(p.y / radie)); (rutor[k] = rutor[k] || []).push(i); });
+    var runt = function (t, x, y, f) {
+      var cx = Math.floor(x / radie), cy = Math.floor(y / radie);
+      for (var a = cx - 1; a <= cx + 1; a++) for (var b = cy - 1; b <= cy + 1; b++) (t[ruta(a, b)] || []).forEach(f);
+    };
+    punkter.forEach(function (p, i) {
+      if (tagna[i]) return;
+      var med = [], x = 0, y = 0, slaIhop = null;
+      runt(rutor, p.x, p.y, function (j) {
+        var q = punkter[j];
+        if (!tagna[j] && Math.hypot(q.x - p.x, q.y - p.y) < radie) { tagna[j] = true; med.push(q); x += q.x; y += q.y; }
+      });
+      x /= med.length; y /= med.length;
+      // Hamnar mitten för nära en annan grupp slås de ihop, annars täcker nålarna varandra.
+      runt(nara, x, y, function (g) { if (Math.hypot(g.x - x, g.y - y) < radie * 0.6) slaIhop = g; });
+      if (slaIhop) { slaIhop.med = slaIhop.med.concat(med); return; }
+      var g = { x: x, y: y, med: med }, k = ruta(Math.floor(x / radie), Math.floor(y / radie));
+      (nara[k] = nara[k] || []).push(g);
+      ut.push(g);
+    });
+    return ut;
+  }
+
+  function appleKarta(el) {
+    var mk = window.mapkit, koord = function (p) { return new mk.Coordinate(p[0], p[1]); };
+    var ram = document.createElement("div"), kort = document.createElement("div");
+    ram.className = "ls-apple";
+    kort.className = "ls-kort";
+    kort.hidden = true;
+    el.append(ram, kort);
+    var m = new mk.Map(ram, {
+      mapType: mk.Map.MapTypes.MutedStandard, // dämpade färger och inga butiker, så att laddstationerna syns tydligt
+      colorScheme: dark() ? "dark" : "light",
+      showsPointsOfInterest: false,
+      showsMapTypeControl: false,
+      showsUserLocationControl: false,
+      showsCompass: mk.FeatureVisibility.Hidden,
+      isRotationEnabled: false
+    });
+    var utsnitt = function (lat, lng, dLat, dLng) { return new mk.CoordinateRegion(koord([lat, lng]), new mk.CoordinateSpan(dLat, dLng)); };
+    m.region = utsnitt(62.3, 16.8, 15, 14);
+    m.cameraBoundary = utsnitt(62, 17, 20, 34);
+
+    var punkter = [], nivaer = {}, visade = {}, ritat = null, jag = null, vald = null, vantar = false, egen = 0;
+    var glyf = { ljus: blixt("#fff"), mork: blixt("#04210c") };
+
+    function nal(g, nyckel) {
+      var fast = g.med.every(function (p) { return p.s.fast; }), ensam = g.med.length === 1;
+      var glyffarg = !fast && dark() ? "#04210c" : "#fff";
+      var c = new mk.MapPoint(g.x, g.y).toCoordinate();
+      var val = {
+        color: nalFarg(fast), glyphColor: glyffarg, animates: false, calloutEnabled: false, displayPriority: 1000,
+        titleVisibility: ensam ? mk.FeatureVisibility.Adaptive : mk.FeatureVisibility.Hidden,
+        title: ensam ? g.med[0].s.name : g.med.length + " laddstationer",
+        accessibilityLabel: ensam ? g.med[0].s.name + ", " + (fast ? "snabbladdare" : "laddare") : g.med.length + " laddstationer"
+      };
+      if (ensam) val.glyphImage = glyffarg === "#fff" ? glyf.ljus : glyf.mork;
+      else val.glyphText = String(g.med.length);
+      var a = new mk.MarkerAnnotation(ensam ? koord(g.med[0].s.pos) : c, val);
+      a.data = { g: g, nyckel: nyckel };
+      a.addEventListener("select", function () {
+        if (ensam) { visaKort(g.med[0].s); return; }
+        setTimeout(function () { m.selectedAnnotation = null; zooma(g); });
+      });
+      a.addEventListener("deselect", function () { if (ensam && vald === g.med[0].s && visade[nyckel] === a && !egen) stang(); });
+      return a;
+    }
+
+    // Lägger ut det som syns och lite runt om. Bara skillnaden ändras, så att nålarna inte blinkar.
+    function rita() {
+      var r = m.visibleMapRect, bredd = ram.clientWidth;
+      if (!punkter.length || !bredd || !(r.size.width > 0)) return;
+      var niva = Math.floor(Math.log2(r.size.width / bredd));
+      var x0 = r.origin.x, y0 = r.origin.y, x1 = x0 + r.size.width, y1 = y0 + r.size.height;
+      if (ritat && ritat.niva === niva && ritat.x0 <= x0 && ritat.y0 <= y0 && ritat.x1 >= x1 && ritat.y1 >= y1) return;
+      var dx = r.size.width / 2, dy = r.size.height / 2;
+      ritat = { niva: niva, x0: x0 - dx, y0: y0 - dy, x1: x1 + dx, y1: y1 + dy };
+      var alla = nivaer[niva] = nivaer[niva] || grupper(punkter, Math.pow(2, niva) * 88), vill = {}, nya = [], bort = [];
+      alla.forEach(function (g) {
+        if (g.x < ritat.x0 || g.x > ritat.x1 || g.y < ritat.y0 || g.y > ritat.y1) return;
+        vill[g.med.length === 1 ? "s" + g.med[0].s.i : niva + " " + g.med.length + " " + g.med[0].s.i] = g;
+      });
+      Object.keys(visade).forEach(function (k) { if (!vill[k]) { bort.push(visade[k]); delete visade[k]; } });
+      Object.keys(vill).forEach(function (k) { if (!visade[k]) nya.push(visade[k] = nal(vill[k], k)); });
+      egen++;
+      if (bort.length) m.removeAnnotations(bort);
+      if (nya.length) m.addAnnotations(nya);
+      egen--;
+      markera();
+    }
+    function markera() {
+      var a = vald && visade["s" + vald.i];
+      if (a && m.selectedAnnotation !== a) m.selectedAnnotation = a;
+    }
+    function snart() {
+      if (vantar) return;
+      vantar = true;
+      requestAnimationFrame(function () { vantar = false; if (karta && karta.apple) rita(); });
+    }
+    function borja() {
+      egen++;
+      m.removeAnnotations(Object.keys(visade).map(function (k) { return visade[k]; }));
+      egen--;
+      visade = {}; nivaer = {}; ritat = null;
+      punkter = visible().map(function (s) { var p = koord(s.pos).toMapPoint(); return { x: p.x, y: p.y, s: s }; });
+      rita();
+    }
+
+    function ruta(lista, luft) {
+      var x = lista.map(function (p) { return p[0]; }), y = lista.map(function (p) { return p[1]; });
+      var a = Math.min.apply(null, x), b = Math.max.apply(null, x), c = Math.min.apply(null, y), d = Math.max.apply(null, y);
+      return utsnitt((a + b) / 2, (c + d) / 2, Math.max((b - a) * luft, 0.004), Math.max((d - c) * luft, 0.008));
+    }
+    var mjukt = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function zooma(g) {
+      moved = true;
+      var till = ruta(g.med.map(function (p) { return p.s.pos; }), 1.5), nu = m.region.span;
+      // Nästan samma ställe: visa den närmaste och låt listan visa resten.
+      if (nu.latitudeDelta <= 0.0045) { visaKort(g.med[0].s, g.med); return; }
+      m.setRegionAnimated(till, mjukt);
+    }
+
+    // Rutan med uppgifter ligger längst ner i kartan, ovanför Apples logotyp som alltid ska synas.
+    function visaKort(s, flera) {
+      vald = s;
+      kort.innerHTML = '<button type="button" class="ls-kort-stang" aria-label="Stäng"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>' +
+        (flera || [{ s: s }]).map(function (p) { return popupHtml(p.s); }).join("");
+      kort.hidden = false;
+      kort.scrollTop = 0;
+      kort.firstChild.addEventListener("click", stang);
+      hereBtn.hidden = true;
+      markera();
+      // Nålen får inte hamna bakom rutan eller utanför kartan.
+      var p = m.convertCoordinateToPointOnPage(koord(s.pos)), yta = ram.getBoundingClientRect(), x = p.x - scrollX - yta.left, y = p.y - scrollY - yta.top;
+      var plats = kort.offsetTop, vid = kort.offsetLeft + kort.offsetWidth;
+      if (y < 60 || y > yta.height - 30 || x < 20 || x > yta.width - 20 || (x < vid + 20 && y > plats - 14)) {
+        var mal = Math.max(62, Math.min(plats - 24, yta.height / 2)), nyttX = Math.max(40, Math.min(yta.width - 40, x));
+        m.setCenterAnimated(m.convertPointOnPageToCoordinate(new DOMPoint(yta.left + scrollX + yta.width / 2 + x - nyttX, yta.top + scrollY + yta.height / 2 + y - mal)), mjukt);
+      }
+    }
+    function stang() {
+      vald = null;
+      kort.hidden = true;
+      if (m.selectedAnnotation) m.selectedAnnotation = null;
+    }
+    ram.addEventListener("keydown", function (e) { if (e.key === "Escape") stang(); });
+    m.addEventListener("single-tap", function () { setTimeout(function () { if (!m.selectedAnnotation) stang(); }); });
+
+    m.addEventListener("region-change-end", function () {
+      rita();
+      if (!busy && moved && origin && kort.hidden) hereBtn.hidden = m.region.span.latitudeDelta > 0.8;
+    });
+    ["scroll-start", "zoom-start"].forEach(function (n) { m.addEventListener(n, function () { if (!busy) moved = true; }); });
+    // Medan man drar och zoomar fylls nålarna på, högst en gång per bildruta.
+    ["pointermove", "touchmove", "wheel"].forEach(function (n) { ram.addEventListener(n, snart, { passive: true }); });
+
+    // Scrollhjulet zoomar först när man klickat i kartan, så att sidan går att scrolla förbi.
+    var hjul = false;
+    ram.addEventListener("wheel", function (e) { if (!hjul && !e.ctrlKey) e.stopPropagation(); }, { capture: true, passive: true });
+    ram.addEventListener("click", function () { hjul = true; });
+    ram.addEventListener("mouseleave", function () { hjul = false; });
+
+    // Byter man utseende i menyn byter kartan också.
+    var varMork = dark();
+    var obs = new MutationObserver(function () {
+      if (dark() === varMork) return;
+      varMork = dark();
+      m.colorScheme = varMork ? "dark" : "light";
+      borja();
+    });
+    obs.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+
+    var k = {
+      apple: true,
+      uppdatera: borja,
+      visaRuta: function (s) { visaKort(s); },
+      stang: stang,
+      plats: function () {
+        if (jag) m.removeAnnotation(jag);
+        jag = new mk.Annotation(koord(me), function () {
+          var d = document.createElement("div");
+          d.className = "ls-me";
+          return d;
+        }, { title: "Din position", calloutEnabled: false, enabled: false, displayPriority: 1000, accessibilityLabel: "Din position", anchorOffset: new DOMPoint(0, -9) });
+        m.addAnnotation(jag);
+      },
+      flytta: function (s) { m.region = utsnitt(s.pos[0], s.pos[1], 0.008, 0.012); },
+      passa: function (lista, klar) {
+        m.setRegionAnimated(ruta(lista, 1.4), mjukt);
+        setTimeout(klar, 1200);
+      },
+      mitt: function () { return [m.center.latitude, m.center.longitude]; },
+      bort: function () { obs.disconnect(); hereBtn.hidden = true; try { m.destroy(); } catch (e) { /* redan borta */ } }
+    };
+    karta = k;
+    if (me) k.plats();
+    if (all.length) borja();
+    return k;
+  }
+
+  // Hämtar Apples kartskript. Nyckeln gäller bara www.elladda.nu, så på andra adresser visas reservkartan direkt.
+  function laddaApple(el) {
+    var nyckel = el.getAttribute("data-apple");
+    if (!nyckel || location.hostname !== "www.elladda.nu") return Promise.reject(new Error("ingen nyckel här"));
+    return new Promise(function (resolve, reject) {
+      var klocka = setTimeout(function () { reject(new Error("Apple Kartor svarade inte")); }, 8000);
+      var startad = false;
+      window.elladdaKarta = function () {
+        mapkit.addEventListener("configuration-change", function (e) {
+          if (e.status !== "Initialized" || startad) return;
+          startad = true;
+          clearTimeout(klocka);
+          resolve();
+        });
+        // Fel nyckel eller för många visningar: byt till reservkartan, även om Apples redan visas.
+        mapkit.addEventListener("error", function (e) {
+          clearTimeout(klocka);
+          reject(new Error(e.status));
+          if (karta && karta.apple) { karta.bort(); karta = null; mapReady = startaReserv(el); mapReady.catch(function () {}); }
+        });
+        mapkit.init({ authorizationCallback: function (klar) { klar(nyckel); }, language: "sv" });
+      };
+      var sc = document.createElement("script");
+      sc.src = "https://cdn.apple-mapkit.com/mk/5.x.x/mapkit.core.js";
+      sc.crossOrigin = "anonymous";
+      sc.async = true;
+      sc.setAttribute("data-callback", "elladdaKarta");
+      sc.setAttribute("data-libraries", "map,annotations");
+      sc.onerror = function () { clearTimeout(klocka); reject(new Error("Apple Kartor gick inte att hämta")); };
+      document.body.appendChild(sc);
+    });
   }
 
   // Kartbiblioteket (ca 1 MB) och kartan laddas först när kartan syns på skärmen
@@ -362,6 +638,7 @@
   function mapFailed() {
     var el = $("ls-map"), p = document.createElement("p"), b = document.createElement("button");
     map = null;
+    karta = null;
     mapReady = null;
     document.body.classList.add("ls-utan-karta"); // döljer "Visa på kartan" i listan
     el.className = "ls-map ls-map-off";
@@ -377,11 +654,24 @@
     el.append(p, b);
   }
 
-  function ensureMap() {
-    if (mapReady) return mapReady;
-    var el = $("ls-map");
+  function visaYta(el) {
+    el.textContent = "";
+    el.classList.remove("ls-map-off");
+    document.body.classList.remove("ls-utan-karta");
+  }
+
+  function startaReserv(el) {
+    el.className = "ls-map ls-map-off";
     el.textContent = "Laddar kartan …";
-    mapReady = new Promise(function (resolve, reject) {
+    document.body.classList.remove("ls-med-apple");
+    if (!document.querySelector("link[data-reserv]")) {
+      var css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = el.getAttribute("data-css");
+      css.setAttribute("data-reserv", "");
+      document.head.insertBefore(css, document.head.querySelector('link[rel="stylesheet"]'));
+    }
+    return new Promise(function (resolve, reject) {
       if (window.maplibregl) return resolve();
       var sc = document.createElement("script");
       sc.src = el.getAttribute("data-lib");
@@ -389,16 +679,30 @@
       sc.onerror = reject;
       document.body.appendChild(sc);
     }).then(function () {
-      el.textContent = "";
-      el.classList.remove("ls-map-off");
-      document.body.classList.remove("ls-utan-karta");
-      initMap(); // lagren läggs till i "style.load" när stilen är klar
-      return map;
+      visaYta(el);
+      karta = initMap(); // lagren läggs till i "style.load" när stilen är klar
+      return karta;
     }).catch(function (e) {
       mapFailed();
       throw e;
     });
-    var p = mapReady;
+  }
+
+  var utanApple = false;
+  function ensureMap() {
+    if (mapReady) return mapReady;
+    var el = $("ls-map");
+    el.textContent = "Laddar kartan …";
+    var p = mapReady = (utanApple ? Promise.reject() : laddaApple(el)).then(function () {
+      visaYta(el);
+      document.body.classList.add("ls-med-apple");
+      return appleKarta(el);
+    }).catch(function () {
+      utanApple = true;
+      if (karta && karta.bort) karta.bort();
+      karta = null;
+      return startaReserv(el);
+    });
     p.catch(function () {});
     return p;
   }
@@ -426,10 +730,7 @@
       all = data.stations.map(function (a, i) {
         return rimlig({ i: i, pos: [a[0], a[1]], name: a[2], operator: a[3], sockets: a[4], maxKw: a[5], fast: !!a[6], extra: a[7] });
       });
-      if (map) {
-        if (map.isStyleLoaded()) addLayers();
-        else map.once("load", addLayers);
-      }
+      if (karta) karta.uppdatera();
       if (!origin) {
         setStatus(all.length.toLocaleString("sv-SE") + " laddstationer i Sverige. Sök på en ort eller tryck på Nära mig.");
       }
@@ -475,9 +776,9 @@
       var showOnMap = function () {
         ensureMap().then(function () {
           busy = true;
-          map.jumpTo({ center: lngLat(s.pos), zoom: Math.max(map.getZoom(), 15) });
+          karta.flytta(s);
           busy = false;
-          openPopup(s);
+          karta.visaRuta(s);
           $("ls-map").scrollIntoView({ behavior: "smooth", block: "center" });
         }, function () { $("ls-map").scrollIntoView({ behavior: "smooth", block: "center" }); }); // där står varför kartan saknas
       };
@@ -521,7 +822,7 @@
       body.appendChild(tags);
       var actions = document.createElement("div");
       actions.className = "ls-actions";
-      if (!mapReady || map) {
+      if (!mapReady || karta || !document.body.classList.contains("ls-utan-karta")) {
         var mapBtn = document.createElement("button");
         mapBtn.type = "button";
         mapBtn.className = "ls-dir ls-onmap";
@@ -568,11 +869,8 @@
       var from = origin;
       ensureMap().then(function () {
         if (origin !== from) return;
-        var b = new maplibregl.LngLatBounds(lngLat(from), lngLat(from));
-        shown.slice(0, 8).forEach(function (s) { b.extend(lngLat(s.pos)); });
         busy = true;
-        map.fitBounds(b, { padding: { top: 60, bottom: 60, left: 40, right: 40 }, maxZoom: 15, duration: 900 });
-        map.once("moveend", function () { busy = false; });
+        karta.passa([from].concat(shown.slice(0, 8).map(function (s) { return s.pos; })), function () { busy = false; });
       }, function () {});
     }
     moved = false;
@@ -590,7 +888,7 @@
 
   function setMe(pos) {
     me = pos;
-    if (map) placeMe();
+    if (karta) karta.plats();
   }
 
   function placeMe() {
@@ -678,15 +976,13 @@
 
   fastEl.addEventListener("change", function () {
     ready.then(function () {
-      if (popup) popup.remove();
-      refreshMapData();
+      if (karta) { karta.stang(); karta.uppdatera(); }
       if (origin) showNearest(false);
     });
   });
 
   hereBtn.addEventListener("click", function () {
-    var c = map.getCenter();
-    origin = [c.lat, c.lng];
+    origin = karta.mitt();
     originKind = "map";
     originName = "";
     ready.then(function () { showNearest(false); });
