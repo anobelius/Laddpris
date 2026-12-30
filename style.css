@@ -1289,22 +1289,19 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .area-pick.last .area-list input:not(:checked) + span { opacity: .5; }
 .area-las { margin: 4px 0 0; }
 .area-las button { padding: 10px 2px; border: 0; background: none; cursor: pointer; font: inherit; color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
-.temp-card { scroll-margin-top: 72px; }
-.temp-card .field > .hint:not(:empty) { display: block; margin-top: 8px; }
-.temp-card .winter-field, .temp-falt .winter-field { padding-top: 14px; border-top: 1px solid var(--line); }
-/* Temperaturen när den har flyttat ner i Fler inställningar. Av sköts av reglaget där. */
+.temp-falt .winter-field { padding-top: 14px; border-top: 1px solid var(--line); }
+/* Temperaturen i Fler inställningar. Av sköts av reglaget. */
 .temp-falt { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
 .temp-falt .field > .hint:not(:empty) { display: block; margin-top: 8px; }
 .temp-falt .winter-field { margin-top: 16px; }
 /* Temperaturen från platsen: vinterrutan är dold och bara förklaringen är kvar. */
 .temp-falt .winter-field:has(.winter-seg[hidden]) { padding-top: 0; border-top: 0; }
-.temp-card > .temp-falt { padding-bottom: 0; border-bottom: 0; }
 #winter-here-falt[hidden] + .winter-field { padding-top: 0; border-top: 0; }
 .temp-falt #winter-here-falt[hidden] + .winter-field { margin-top: 0; }
 .temp-falt .winter-seg { --n: 3; }
-.temp-falt .winter-seg:has(label:nth-child(2) input:checked) { --idx: 0; }
-.temp-falt .winter-seg:has(label:nth-child(3) input:checked) { --idx: 1; }
-.temp-falt .winter-seg:has(label:nth-child(4) input:checked) { --idx: 2; }
+.temp-falt .winter-seg:has(label:nth-child(1) input:checked) { --idx: 0; }
+.temp-falt .winter-seg:has(label:nth-child(2) input:checked) { --idx: 1; }
+.temp-falt .winter-seg:has(label:nth-child(3) input:checked) { --idx: 2; }
 .effekt-field { padding: 14px 0 16px; border-bottom: 1px solid var(--line); }
 .effekt-field .input-unit { margin-top: 8px; }
 .effekt-sakring { margin-top: 14px; }
@@ -1736,11 +1733,20 @@ main:has(#results[hidden]) #status:not(.error):not(:empty) { padding: 22px 20px;
 .site-footer .fold .footer-col { border-color: var(--djup-linje); }
 .site-footer .fold { border-top: 1px solid var(--djup-linje); }
 .site-footer .fold .footer-col button::after { border-color: var(--djup-svag); }
-/* Safari på iPhone färgar fältet längst ner efter det som ligger där. När sidfoten syns får fältet samma gröna,
-   och även ytan under sidan när man drar förbi slutet. Klassen sätts i skriptet i sidhuvudet (scripts/bygg.js). */
-.bott-farg { display: none; position: fixed; bottom: -8px; left: 0; width: 100%; height: 22px; z-index: 1; background-color: var(--djup); pointer-events: none; }
-html.vid-fot { background: var(--djup); }
-html.vid-fot:not(.menu-open) .bott-farg { display: block; }
+/* Safari på iPhone färgar fältet längst ner efter det fasta som ligger närmast kanten. När sidfoten syns får fältet
+   samma gröna, och när svarsraden syns får det sidans färg, annars blir hela fältet grönt under raden. Klasserna
+   sätts i sidhuvudet (scripts/bygg.js) och i app.js. */
+.bott-farg { display: none; position: fixed; bottom: -8px; left: 0; width: 100%; height: 16px; z-index: 10; background-color: var(--bg); pointer-events: none; }
+html.med-rad:not(.menu-open) .bott-farg { display: block; }
+html.vid-fot:not(.menu-open) .bott-farg { display: block; background-color: var(--djup); }
+@media (min-width: 1000px) { html.med-rad:not(.vid-fot) .bott-farg { display: none; } }
+/* Drar man förbi slutet visar Safari sidans egen bakgrund. Den blir grön när sidfoten syns, och sidans vanliga
+   färg ligger på ett eget lager bakom innehållet. */
+body { position: relative; isolation: isolate; }
+body::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--bg); pointer-events: none; }
+html.vid-fot, html.vid-fot body { background: var(--djup); }
+/* Tom knapprad under Fler inställningar tar ingen plats. */
+.ss-foot:not(:has(> :not([hidden]))) { display: none; }
 .site-footer :focus-visible { outline-color: var(--djup-ljus) !important; }
 @media (max-width: 760px) { .site-footer .footer-nav.fold { margin-bottom: 0; } .site-footer .fold .footer-col:last-child { border-bottom: 0; } }
 
@@ -1854,3 +1860,26 @@ html[data-theme="dark"] .svar-rad { box-shadow: 0 0 0 1px var(--djup-linje), 0 1
   main > .ls-card .ls-map { max-height: 720px; }
   .site-footer { margin-top: 104px; padding: 56px 0 40px; }
 }
+
+/* Apple Kartor på kartsidan: nålarna och rutan med uppgifter som i appen */
+.ls-map { position: relative; }
+.ls-apple { position: absolute; inset: 0; }
+.ls-med-apple { --ls-vanlig: #249144; }
+html[data-theme="dark"] .ls-med-apple { --ls-vanlig: #30d158; }
+.ls-med-apple .ls-dot:not(.fast, .me) { background: var(--ls-vanlig); }
+.ls-med-apple .ls-here { top: 12px; bottom: auto; }
+.ls-kort {
+  position: absolute; z-index: 3; left: 10px; right: 10px; bottom: 44px; max-width: 400px; max-height: calc(100% - 64px); overflow: auto;
+  padding: 14px 16px; border-radius: 20px; background: color-mix(in srgb, var(--card) 94%, transparent); color: var(--text);
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 8px 30px rgba(0, 0, 0, .22);
+}
+.ls-kort .ls-pop { font: inherit; font-size: .92rem; line-height: 1.45; }
+.ls-kort .ls-pop + .ls-pop { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.ls-kort .ls-pop strong { padding-right: 34px; font-family: var(--rubrik); font-size: 1.12rem; }
+.ls-kort .ls-pop :is(p, .ls-pop-dist) { color: var(--muted); }
+.ls-kort .ls-pop-kind { font-size: .82rem; letter-spacing: 0; text-transform: none; }
+.ls-kort .ls-pop-kind.slow { color: #1a7a37; }
+html[data-theme="dark"] .ls-kort .ls-pop-kind.slow { color: #30d158; }
+.ls-kort .ls-pop-dir { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; margin-top: 4px; padding: 0 16px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-dark); text-decoration: none; }
+.ls-kort-stang { position: sticky; float: right; top: 0; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; margin: -2px -4px 0 8px; padding: 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--muted); cursor: pointer; }
+.ls-kort-stang:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }

@@ -253,6 +253,8 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
       function retint() {
         var t = document.querySelector(".topp-farg");
         if (t) t.replaceWith(t.cloneNode(false));
+        var b = document.querySelector(".bott-farg");
+        if (b) b.replaceWith(b.cloneNode(false));
       }
       apply(saved() || (mq && mq.matches ? "dark" : "light"));
       if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) { apply(e.matches ? "dark" : "light"); retint(); } });
@@ -625,7 +627,7 @@ function calculator(area) {
             <p class="ss-title">Inställningar</p>
             <p class="ss-line" id="settings-summary-text"></p>
           </div>
-          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-label="Ändra inställningar" aria-expanded="false" aria-controls="area-card car-card vinter more-card" aria-describedby="settings-summary-text"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="${KUGG}"/><circle cx="12" cy="12" r="3.1"/></svg>Ändra</button>
+          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-label="Ändra inställningar" aria-expanded="false" aria-controls="area-card car-card more-card" aria-describedby="settings-summary-text"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="${KUGG}"/><circle cx="12" cy="12" r="3.1"/></svg>Ändra</button>
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">
@@ -668,30 +670,9 @@ function calculator(area) {
           <p class="hint batt-hint">Dra i kanterna: vänster är batteriet nu, höger är hur mycket du vill ladda till.</p>
         </div>
 
-        <div class="card settings-card settings-panel collapsible temp-card" id="vinter">
-          <h3 class="panel-title">Temperatur</h3>
-          <div id="temp-val">
-          <div class="field" id="winter-here-falt">
-            <button type="button" class="here-btn" id="winter-here" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 13.8V5a2.5 2.5 0 0 1 5 0v8.8a4.5 4.5 0 1 1-5 0zM12 8v9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Använd temperaturen där jag är</b><small></small></span><svg class="here-ok" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <small class="hint here-msg" id="winter-here-status" role="status"></small>
-            <small class="hint">Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.</small>
-          </div>
-          <div class="field winter-field">
-            <span class="label" id="winter-label">Vinter</span>
-            <div class="segmented winter-seg" role="radiogroup" aria-labelledby="winter-label">
-              <label id="winter-av"><input type="radio" name="winter-level" value="off" checked><span>Av<small>Årssnitt</small></span></label>
-              <label><input type="radio" name="winter-level" value="mild"><span>Mild<small>runt 0 °C</small></span></label>
-              <label><input type="radio" name="winter-level" value="cold"><span>Kall<small>−10 °C</small></span></label>
-              <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>−20 °C</small></span></label>
-            </div>
-            <small class="hint" id="winter-note"></small>
-          </div>
-          </div>
-        </div>
-
         <div class="card settings-card settings-panel collapsible" id="more-card">
         <details class="more-set" id="more-set">
-        <summary><span>Fler inställningar<small id="more-text">Elavtal, laddeffekt, klartid, avgifter</small></span></summary>
+        <summary><span>Fler inställningar<small id="more-text">Temperatur, elavtal, laddeffekt, klartid, avgifter</small></span></summary>
         <div class="more-set-body">
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
@@ -762,8 +743,23 @@ function calculator(area) {
         </div>
         <div class="toggles">
           <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, upp till 18 % på vintern</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
-          <label class="toggle" id="temp-rad" hidden><span>Räkna med temperatur <small id="temp-nu"></small></span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="temp-falt"></label>
-          <div class="field temp-falt" id="temp-falt" hidden></div>
+          <label class="toggle" id="temp-rad"><span id="vinter">Räkna med temperatur <small id="temp-nu"></small></span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="temp-falt"></label>
+          <div class="field temp-falt" id="temp-falt" hidden>
+          <div class="field" id="winter-here-falt">
+            <button type="button" class="here-btn" id="winter-here" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9.5 13.8V5a2.5 2.5 0 0 1 5 0v8.8a4.5 4.5 0 1 1-5 0zM12 8v9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Använd temperaturen där jag är</b><small></small></span><svg class="here-ok" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m5 12.5 4.6 4.6L19 7.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <small class="hint here-msg" id="winter-here-status" role="status"></small>
+            <small class="hint">Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.</small>
+          </div>
+          <div class="field winter-field">
+            <span class="label" id="winter-label">Vinter</span>
+            <div class="segmented winter-seg" role="radiogroup" aria-labelledby="winter-label">
+              <label><input type="radio" name="winter-level" value="mild" checked><span>Mild<small>runt 0 °C</small></span></label>
+              <label><input type="radio" name="winter-level" value="cold"><span>Kall<small>−10 °C</small></span></label>
+              <label><input type="radio" name="winter-level" value="harsh"><span>Sträng<small>−20 °C</small></span></label>
+            </div>
+            <small class="hint" id="winter-note"></small>
+          </div>
+          </div>
           <label class="toggle"><span>Räkna med effektavgift</span><input type="checkbox" role="switch" id="effekt" name="effekt" aria-controls="effekt-field"></label>
           <div class="field effekt-field" id="effekt-field" hidden>
             <label class="label" for="effekt-bolag">Elnätsbolag</label>
@@ -1967,7 +1963,7 @@ const FAQ_VINTER = [
     </ul>
 
     <h2 id="raknare">Räkna på din bil</h2>
-    <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Välj hur kallt det är under <strong>Temperatur</strong>, eller hämta temperaturen där du är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
+    <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Slå på <strong>Räkna med temperatur</strong> under Fler inställningar och välj hur kallt det är, eller hämta temperaturen där du är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
     <div class="table-scroll">
       <table class="price-table sn-table">
         <thead><tr><th scope="col">Kortare räckvidd</th><th scope="col">Med värmepump</th><th scope="col">Utan värmepump</th></tr></thead>
@@ -2549,8 +2545,8 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server. Sajten ligger hos <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" rel="noopener" target="_blank">GitHub Pages</a>, som loggar besökarens IP-adress av säkerhetsskäl.</p>
     <p>Mejlar du används din e-postadress och det du skriver bara för att svara dig och rätta fel. Du kan när som helst be att få veta vilka uppgifter som finns om dig, få dem rättade eller raderade eller invända mot hur de används. Är du inte nöjd kan du klaga hos <a href="https://www.imy.se" rel="noopener" target="_blank">Integritetsskyddsmyndigheten</a>.</p>
     <p>Kartan över elområdena bygger på fri kartdata från <a href="https://www.naturalearthdata.com" rel="noopener" target="_blank">Natural Earth</a>, med gränserna för elområdena från <a href="https://github.com/EnergieID/entsoe-py" rel="noopener" target="_blank">entsoe-py</a> (<a href="scripts/elomraden-LICENSE.txt">MIT-licens</a>). Gränserna är förenklade.</p>
-    <p>På <a href="laddstationer.html">kartan över laddstationer</a> hämtas kartan från <a href="https://openfreemap.org" rel="noopener" target="_blank">OpenFreeMap</a> (© <a href="https://openmaptiles.org" rel="noopener" target="_blank">OpenMapTiles</a>, kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap: <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a>, licens <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL</a>. Uttaget som sidan använder, där bara stationer i Sverige och de viktigaste uppgifterna är med, finns <a href="data/laddstationer.json">här som fil</a> under samma licens.</p>
-    <p>Väljer du att visa din position räknas avstånden ut i din webbläsare, och den exakta positionen skickas inte vidare. Kartbilderna för området du tittar på hämtas däremot från OpenFreeMap, som därför kan se ungefär var på kartan du är. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim) när du trycker på Sök. Skriv en ort eller en allmän plats, inte din hemadress.</p>
+    <p>På <a href="laddstationer.html">kartan över laddstationer</a> visas kartan av Apple Kartor. Går den inte att ladda visas i stället en karta från <a href="https://openfreemap.org" rel="noopener" target="_blank">OpenFreeMap</a> (© <a href="https://openmaptiles.org" rel="noopener" target="_blank">OpenMapTiles</a>, kartdata från OpenStreetMap). Laddstationerna kommer från OpenStreetMap: <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a>, licens <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL</a>. Uttaget som sidan använder, där bara stationer i Sverige och de viktigaste uppgifterna är med, finns <a href="data/laddstationer.json">här som fil</a> under samma licens.</p>
+    <p>Väljer du att visa din position räknas avstånden ut i din webbläsare, och den exakta positionen skickas inte vidare. Kartbilderna för området du tittar på hämtas däremot från Apple, eller från OpenFreeMap när Apples karta inte går att ladda. De kan därför se ungefär var på kartan du är. Söker du på en ort skickas söktexten till OpenStreetMaps ortsökning (Nominatim) när du trycker på Sök. Skriv en ort eller en allmän plats, inte din hemadress.</p>
     <p>Trycker du på <strong>Hitta elområde och temperatur</strong> i kalkylatorn jämförs din position med gränserna för elområdena i din webbläsare. Samtidigt hämtas temperaturen där du är, och då skickas positionen, avrundad till ungefär en kilometer, till SMHI. Positionen sparas inte, bara elområdet och temperaturen.</p>
     <p>Elområdet och temperaturen sparas i din webbläsare. Har du redan tillåtit platsåtkomst uppdateras elområdet från din plats varje gång du öppnar eller laddar om kalkylatorn, och temperaturen om den är äldre än tio minuter. Då skickas den avrundade positionen till SMHI på nytt. Väderdata: <a href="https://www.smhi.se/data" rel="noopener" target="_blank">SMHI</a>, licens <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" rel="noopener" target="_blank">CC BY 4.0</a>. Temperaturen är avrundad till hela grader.</p>
 
@@ -2585,13 +2581,16 @@ const FAQ_KARTA = [
     "Nej. Avstånden till laddstationerna räknas ut direkt i din webbläsare. Väljer du att räkna med temperaturen där du är, eller att hitta ditt elområde, skickas en avrundad position till SMHI, men den sparas inte."]
 ];
 
+// Nyckel till Apple Kartor (MapKit JS). Den är gjord för att synas i sidans kod och gäller bara på www.elladda.nu,
+// utan slutdatum. Den hanteras på https://developer.apple.com/account/resources/services/maps-tokens
+const APPLE_KARTA = "eyJraWQiOiJLUzJHN1QzVllTIiwidHlwIjoiSldUIiwiYWxnIjoiRVMyNTYifQ.eyJpc3MiOiJKOENZOEw2SDZSIiwiaWF0IjoxNzk4NTkxOTk1LCJvcmlnaW4iOiJ3d3cuZWxsYWRkYS5udSIsInNjb3BlIjoibWFwa2l0X2pzIn0.a95X5l1fAfra4ly2QP6LJvpJWkYq3L9psUM-nb8J3JMCQ27nwb-Rf0HcnAULYJyEJWmRhjfTKYAE_k0Rd2R0Ig";
+
 written.push(page({
   file: "laddstationer.html",
   title: `Laddstationer nära dig – Karta över laddare för elbil | ${NAME}`,
   description: "Hitta närmaste laddstation för elbilen på kartan. Se snabbladdare och vanliga laddare nära dig eller på en ort, med uttag, effekt och vägbeskrivning.",
   active: "karta",
-  css: `\n  <link rel="stylesheet" href="${ver("vendor/maplibre/maplibre-gl.css")}">`,
-  // MapLibre laddas av laddstationer.js först när kartan behövs (data-lib).
+  // Apple Kartor och reservkartan (MapLibre) laddas av laddstationer.js först när kartan behövs.
   scripts: `\n  <script src="${ver("laddstationer.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
@@ -2619,7 +2618,7 @@ written.push(page({
 
     <section class="card ls-card" aria-label="Karta över laddstationer">
       <div class="ls-map-wrap">
-        <div id="ls-map" class="ls-map ls-map-off" data-lib="${ver("vendor/maplibre/maplibre-gl.js")}">Laddar kartan …</div>
+        <div id="ls-map" class="ls-map ls-map-off" data-apple="${APPLE_KARTA}" data-lib="${ver("vendor/maplibre/maplibre-gl.js")}" data-css="${ver("vendor/maplibre/maplibre-gl.css")}">Laddar kartan …</div>
         <button type="button" class="ls-chip ls-here" id="ls-here" hidden>Visa närmaste här</button>
       </div>
       <div class="ls-under">
