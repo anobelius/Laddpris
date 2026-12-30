@@ -1094,7 +1094,7 @@
     var hint = $("effekt-hint"), fel = felOmrade(s);
     if (!hint.hasAttribute("data-text")) hint.setAttribute("data-text", hint.textContent);
     var nat = valdNatAvgift();
-    hint.textContent = fel || (s.effektBolag === "annat" ? "Fyll i effektavgiften från fakturan för elnätet. Nätavgiften per kWh fyller du i under Nätavgift, skatt och påslag." :
+    hint.textContent = fel || (s.effektBolag === "annat" ? "Fyll i nätavgiften och effektavgiften från fakturan för elnätet här under." :
       nat && feesEgen ? "Vi räknar med beloppet du själv har skrivit in under Nätavgift, skatt och påslag. Med priserna hos " + nat.namn + " blir det ca " + num(nat.summa, 1) + "\u00a0öre/kWh." :
       nat ? "Nätavgift, skatt och påslag räknas nu till " + num(nat.summa, 1) + "\u00a0öre/kWh, efter priserna hos " + nat.namn + "." : hint.getAttribute("data-text"));
   }
@@ -2076,12 +2076,19 @@
     return "Billigast är " + (fri.start.getTime() <= now + 1000 ? "nu–" + passText(fri, today).split("–")[1] : dayWord(fri.start, today) + " kl.\u00a0" + passText(fri, today)) +
       ". Ska bilen vara klar kl.\u00a0" + s.ready + " blir " + delar.join(" och ") + ".";
   }
+  // Snabbvalet följer tiden i fältet. En annan tid än 06, 07 och 08 hör till Egen.
+  var klarEgen = false;
+  function visaKlar() {
+    var tid = $("ready").value.slice(0, 5);
+    if (tid && !form.querySelector('input[name="klar"][value="' + tid + '"]')) klarEgen = true;
+    form.querySelector('input[name="klar"][value="' + (klarEgen ? "egen" : tid) + '"]').checked = true;
+    $("klar-egen").hidden = !klarEgen;
+    $("ready-hint").hidden = !tid;
+  }
   function renderKlartid(s, text, ready) {
     var box = $("ready-varning");
     if (!box || !ready || !text && !ready.tooLate) return;
     var b = document.createElement("strong");
-    if ($("klar-rad-ikon")) $("klar-rad-ikon").classList.remove("dold");
-    if ($("klar-rad-text")) $("klar-rad-text").textContent = (ready.tooLate ? "Bilen hinner inte bli klar till dess." : "Den billigaste tiden visas inte.") + " Gäller varje dag tills du tar bort den.";
     b.textContent = ready.tooLate ? "Bilen hinner inte bli klar till kl.\u00a0" + s.ready + "." : "Klartiden ligger utanför den billigaste tiden.";
     box.textContent = "";
     box.append(b, text ? " " + text : " Välj en senare tid, ladda till en lägre nivå eller starta nu.");
@@ -2386,17 +2393,32 @@
 
   // Ihopfällda inställningar: valen på en rad, och Ändra öppnar allt. Bara det som inte redan
   // syns ovanför tas med: bilens namn på startsidan, området på elområdessidorna.
+  function avtalText(s) { return s.contract === "fixed" ? "Fast pris" + (s.contractFixed != null ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : "") : s.contract === "month" ? "Månadspris" : "Kvartspris"; }
+  function effektText(s) { return num(s.powerRaw) + "\u00a0kW" + (s.power < s.utanSakring - .05 ? " (säkringen klarar " + num(s.power) + ")" : s.powerDc && s.powerSel === "custom" && findCar(s.car) && !findCar(s.car).dc ? " likström" : findCar(s.car) && !s.dcActive && s.power < s.powerRaw ? " (bilen tar " + num(s.power) + ")" : ""); }
+  function bolagText(s) { return s.effektBolag === "annat" ? "Annat nätbolag" : EFFEKT_INGEN[s.effektBolag] || EFFEKT[s.effektBolag].namn; }
+  // De aktuella valen under varje rubrik, så att de syns även när gruppen är stängd.
+  function renderGrupper(s) {
+    var w = winterOf(s), t = w ? w.text : "utan vinterpåslag";
+    var rader = {
+      avtal: [avtalText(s), felOmrade(s) ? "kontrollera nätbolaget" : s.effekt ? bolagText(s) : "inget nätbolag valt", num(s.fees, 1) + "\u00a0öre i avgifter"],
+      hemma: [s.effektSakring ? s.effektSakring + "\u00a0A" : "", effektText(s)],
+      temp: [t.charAt(0).toUpperCase() + t.slice(1), s.losses ? num((1 - lossFactor(s)) * 100, 0) + "\u00a0% förluster" : "utan laddförluster"],
+      mil: [s.milPerMonth != null ? num(s.milPerMonth) + "\u00a0mil/månad" : "Inte ifylld"]
+    };
+    Object.keys(rader).forEach(function (k) {
+      var ut = $("g-" + k + "-text"), rad = rader[k].filter(Boolean).join(" · ");
+      if (ut.textContent !== rad) ut.textContent = rad;
+    });
+  }
   function renderSettingsSummary(s) {
+    renderGrupper(s);
     var out = $("settings-summary-text");
     if (!out) return;
     var parts = [], shown = findCar(s.car) && $("car-facts");
     if (!document.querySelector("[data-area]")) parts.push(s.area || "Välj elområde");
     if (!shown) parts.push(s.car === "custom" ? "Annan bil, " + num(s.battery) + "\u00a0kWh" : carLabel(s.car).replace(/ \(\d{4}[^)]*\)$/, ""));
-    parts.push(num(s.powerRaw) + "\u00a0kW" + (s.power < s.utanSakring - .05 ? " (säkringen klarar " + num(s.power) + ")" : s.powerDc && s.powerSel === "custom" && findCar(s.car) && !findCar(s.car).dc ? " likström" : findCar(s.car) && !s.dcActive && s.power < s.powerRaw ? " (bilen tar " + num(s.power) + ")" : ""));
-    if (s.contract === "fixed") parts.push("Fast pris" + (s.contractFixed != null ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : ""));
-    if (s.contract === "month") parts.push("Månadspris");
-    if (s.ready) parts.push("Klar " + s.ready);
-    if (s.effekt) parts.push(EFFEKT_INGEN[s.effektBolag] || "Effektavgift" + (EFFEKT[s.effektBolag] ? " hos " + EFFEKT[s.effektBolag].namn : ""));
+    parts.push(avtalText(s), effektText(s));
+    if (s.effekt) parts.push(bolagText(s));
     if (s.winter) parts.push("Vinter" + (winterOf(s).temp == null ? "\u00a0–\u00a0" : "\u00a0") + winterOf(s).name);
     var key = parts.join("|");
     if (out.getAttribute("data-key") === key) return;
@@ -2644,12 +2666,7 @@
     form.classList.toggle("ny", noCar && !askWinter);
     if ($("car-clear")) $("car-clear").hidden = noCar;
     if ($("ready-clear")) $("ready-clear").hidden = !s.ready;
-    if ($("klar-rad")) {
-      $("klar-rad").hidden = !s.ready;
-      $("klar-rad-tid").textContent = s.ready ? "Klar senast " + s.ready + " är på" : "";
-      $("klar-rad-ikon").classList.add("dold"); // triangeln visas av renderKlartid när tiden kostar extra eller inte hinns
-      $("klar-rad-text").textContent = "Gäller varje dag tills du tar bort den.";
-    }
+    visaKlar();
     if ($("ready-varning")) $("ready-varning").hidden = true; // visas av renderKlartid när tiden kostar något
     if ($("ready")) $("ready").parentNode.classList.toggle("is-empty", !$("ready").value);
     // Bilens inbyggda laddare sätter taket: tona ner effekter som inte gör skillnad, och förklara
@@ -3980,15 +3997,10 @@
   // Länken "Räkna med vinter" (./#vinter) från vintersidan: slå på vinterläget och visa temperaturrutan.
   askWinter = location.hash === "#vinter";
   if (askWinter) { $("winter").checked = true; startCollapsed = false; }
-  // Fler inställningar är hopfällda, utom när något där är ändrat: då ska det synas.
-  $("more-set").open = Array.prototype.some.call($("more-set").querySelectorAll("input"), function (i) {
-    if (i.id === "winter" || i.name === "winter-level") return false; // hämtas med elområdet, så det är inget eget val
-    return i.type === "radio" || i.type === "checkbox" ? i.checked !== i.defaultChecked : i.value !== i.defaultValue;
-  });
   setCollapsed(startCollapsed);
   document.documentElement.classList.add("klar"); // visar sidan för den som har sparade val, se .ater i style.css
   if (askWinter) addEventListener("load", function () {
-    setTimeout(function () { $("more-set").open = true; $("temp-rad").scrollIntoView({ block: "center" }); }, 50);
+    setTimeout(function () { $("g-temp").open = true; $("temp-rad").scrollIntoView({ block: "center" }); }, 50);
     // Ta bort #vinter ur adressen så att en omladdning inte slår på vintern igen.
     if (history.replaceState) history.replaceState(null, "", location.pathname + location.search);
   });
@@ -4028,7 +4040,7 @@
     // Hoppa direkt till fältet: rutan vecklas ut långt ovanför, så ingen glidning.
     if (form.classList.contains("collapsed")) applyCollapsed(false);
     var target = $(chip.getAttribute("data-goto"));
-    if ($("more-set").contains(target)) $("more-set").open = true;
+    if (target.closest(".grupp")) target.closest(".grupp").open = true;
     var box = target.closest(".field, .toggle, .card") || target;
     var input = target.type === "number" ? target : box.querySelector('input:checked, input:not([type="hidden"]), select') || target;
     box.scrollIntoView({ block: "center" });
@@ -4191,14 +4203,18 @@
   })();
 
   // Påminnelsen ovanför svaret: samma sak som krysset i fältet, men besökaren blir kvar vid svaret.
-  if ($("klar-rad-bort")) $("klar-rad-bort").addEventListener("click", function () {
-    $("ready").value = "";
-    $("ready").dispatchEvent(new Event("input", { bubbles: true }));
-    $("best-title").setAttribute("tabindex", "-1");
-    $("best-title").focus({ preventScroll: true });
+  // Snabbvalen för Klar senast fyller i tidsfältet, som resten av koden läser.
+  form.querySelectorAll('input[name="klar"]').forEach(function (r) {
+    r.addEventListener("input", function (e) {
+      klarEgen = r.value === "egen";
+      if (!klarEgen) $("ready").value = r.value;
+      visaKlar();
+      if (klarEgen && e.isTrusted && $("ready").showPicker) try { $("ready").showPicker(); } catch (err) { /* äldre webbläsare: tryck på fältet */ }
+    });
   });
   if ($("ready-clear")) $("ready-clear").addEventListener("click", function () {
     $("ready").value = "";
+    klarEgen = false;
     $("ready").dispatchEvent(new Event("input", { bubbles: true }));
   });
 
@@ -4229,6 +4245,8 @@
     showChosen();
     $("car-search-status").textContent = "";
     // Låt fälten uppdatera sina reglage, markeringar och följdfält, utan att byta sida eller område.
+    klarEgen = false;
+    visaKlar();
     var egen = feesEgen; // händelserna nedan är inte besökarens, så de gör inte avgiften till ett eget belopp
     form.querySelectorAll("input, select").forEach(function (el) {
       if (el.name === "area" || el.id === "car-search") return;
@@ -4250,6 +4268,7 @@
     try { resetBackup = localStorage.getItem(STORAGE_KEY); localStorage.removeItem(STORAGE_KEY); } catch (e) { resetBackup = null; }
     applyFormState(false);
     $("reset-note").hidden = false;
+    $("reset-note").scrollIntoView({ block: "center" }); // rutan med knappen försvinner när bilen är borta
     clearTimeout(resetTimer);
     clearInterval(resetTick);
     // Nedräkning till dess att Ångra försvinner.

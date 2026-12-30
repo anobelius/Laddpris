@@ -1308,7 +1308,6 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .temp-falt .winter-seg:has(label:nth-child(1) input:checked) { --idx: 0; }
 .temp-falt .winter-seg:has(label:nth-child(2) input:checked) { --idx: 1; }
 .temp-falt .winter-seg:has(label:nth-child(3) input:checked) { --idx: 2; }
-#effekt-field .input-unit { margin-top: 8px; }
 .effekt-bast { margin: 14px 0 4px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--fill) 65%, transparent); }
 .effekt-bast p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0 0 6px; }
 .effekt-bast b { font-size: 1.15rem; white-space: nowrap; }
@@ -1366,7 +1365,7 @@ html[data-theme="dark"] .effekt-cols .bast { color: #30d158; }
 }
 .ss-foot:has(.ss-done[hidden]) { justify-content: flex-start; }
 .ss-reset:hover, .ss-reset:focus-visible { color: var(--text); }
-.reset-note { margin: -4px 0 0; color: var(--muted); font-size: .95rem; }
+.reset-note { margin: 0 0 40px; padding: 12px 16px; border-radius: var(--radius); background: color-mix(in srgb, var(--brand) 9%, var(--card)); font-size: .95rem; }
 .reset-note[hidden] { display: none; }
 .ss-undo { color: var(--brand-dark); font-weight: 600; padding: 4px 2px; }
 #settings-summary { scroll-margin-top: 72px; }
@@ -1388,7 +1387,22 @@ html[data-theme="dark"] .effekt-cols .bast { color: #30d158; }
 .more-set > summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 8px; }
 .more-set-body { display: grid; gap: 16px; padding-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .more-set > summary::after { transition: none; } }
-.panel-sub { margin: 4px 0 -4px; padding-top: 16px; border-top: 1px solid var(--panel-line); font-size: 1rem; }
+/* Grupperna i Fler inställningar: en rad var med de aktuella valen, som fälls ut var för sig. */
+.grupper { margin-top: 6px; }
+.grupp { border-top: 1px solid var(--panel-line); }
+.grupp:first-child { border-top: 0; }
+.grupp:last-child { border-bottom: 1px solid var(--panel-line); margin-bottom: 16px; }
+.grupp > summary { padding: 12px 0; }
+.grupp > .more-set-body { padding: 4px 0 20px; }
+.grupp .toggles { border-top: 0; }
+.grupp .toggles > :last-child { border-bottom: 0; }
+.grupp .mil-field { margin-top: 0; }
+/* Klar senast vid batteriet: snabbval och en egen tid. */
+.klar-falt { padding-top: 14px; border-top: 1px solid var(--panel-line); }
+.klar-falt .hint { margin: 8px 0 0; }
+#klar-egen { margin-top: 10px; }
+.klar-seg { --n: 5; grid-template-columns: repeat(5, 1fr); }
+.klar-seg:has(label:nth-child(5) input:checked) { --idx: 4; }
 .settings-panel select, .settings-panel input[type="number"], .settings-panel input[type="search"], .settings-panel input[type="time"] { background: var(--fill); }
 .ready-wrap { position: relative; max-width: 220px; }
 .ready-wrap input {
@@ -1475,14 +1489,6 @@ html[data-theme="dark"] .ls-tag.fast-txt { color: #fdba74; }
 #power-sakring { margin-top: 8px; }
 #power-sakring:not([hidden]) { display: block; }
 /* Påminnelsen ovanför svaret så länge en klartid är vald: den sparas och gäller varje dag. */
-.klar-rad { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 0 14px; padding: 12px 14px 12px 16px; border-radius: var(--radius); background: color-mix(in srgb, var(--brand) 9%, var(--card)); line-height: 1.4; }
-.klar-rad[hidden] { display: none; }
-.klar-rad p { flex: 1; min-width: 0; margin: 0; font-size: .95rem; }
-.klar-rad strong { display: flex; align-items: center; gap: 7px; }
-.klar-rad svg { flex: none; color: #c25e00; } /* mörkare orange i ljust läge, så att den syns mot det ljusa */
-html[data-theme="dark"] .klar-rad svg { color: #ff9500; }
-.klar-rad svg.dold { display: none; }
-.klar-rad .btn { flex: none; width: auto; margin: 0; padding: 0 16px; min-height: 44px; white-space: nowrap; }
 .power-cap { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--brand) 9%, transparent); font-size: .9rem; color: var(--text); }
 .power-cap[hidden] { display: none; }
 .power-cap strong { color: var(--brand-dark); }

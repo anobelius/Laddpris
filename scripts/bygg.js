@@ -620,6 +620,7 @@ function calculator(area) {
   return `<section class="calc-settings" aria-labelledby="settings-title">
       <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
       <form id="settings" class="settings settings-split ny" autocomplete="off">
+        <p class="reset-note" id="reset-note" role="status" hidden><span>Inställningarna är återställda.</span> <button type="button" class="ss-undo" id="settings-undo">Ångra</button> <span class="reset-count" id="reset-count" aria-hidden="true"></span></p>
         <div class="card settings-card settings-panel" id="area-card">
         <h3 class="step-n">Elområde. <span>Var laddar du?</span></h3>
         <div class="panel-head">
@@ -678,19 +679,27 @@ function calculator(area) {
             </div>
           </div>
           <p class="hint batt-hint">Dra i kanterna: vänster är batteriet nu, höger är hur mycket du vill ladda till.</p>
+          <div class="klar-falt" id="klar-falt">
+            <span class="label" id="klar-label">Klar senast</span>
+            <div class="segmented klar-seg" role="radiogroup" aria-labelledby="klar-label">
+              <label><input type="radio" name="klar" value="" checked><span>Ingen</span></label>
+              <label><input type="radio" name="klar" value="06:00"><span>06:00</span></label>
+              <label><input type="radio" name="klar" value="07:00"><span>07:00</span></label>
+              <label><input type="radio" name="klar" value="08:00"><span>08:00</span></label>
+              <label><input type="radio" name="klar" value="egen"><span>Egen</span></label>
+            </div>
+            <div id="klar-egen" hidden><div class="ready-wrap is-empty"><input id="ready" name="ready" type="time" aria-label="Egen tid" aria-describedby="ready-hint"><span class="ready-ph" aria-hidden="true">Välj tid</span><svg class="ready-arrow" aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg><button type="button" class="ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden>×</button></div></div>
+            <p class="hint" id="ready-hint" hidden>Gäller varje dag tills du väljer Ingen.</p>
+            <p class="power-cap" id="ready-varning" role="status" hidden></p>
+          </div>
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="more-card">
-        <details class="more-set" id="more-set">
-        <summary><span>Fler inställningar<small id="more-text">Elavtal, elnätsbolag, laddeffekt m.m.</small></span></summary>
+        <h3 class="panel-title" id="more-title">Fler inställningar</h3>
+        <div class="grupper" id="more-set">
+        <details class="more-set grupp" id="g-avtal">
+        <summary><span>Elavtal och elnät<small id="g-avtal-text"></small></span></summary>
         <div class="more-set-body">
-        <div class="field mil-field">
-          <label class="label" for="cmp-mil">Körsträcka</label>
-          <div class="input-unit"><input data-mil id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" placeholder="t.ex. 125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
-          <small class="hint" id="mil-hint">Används för månads- och årskostnaden längre ner.</small>
-        </div>
-
-        <h4 class="panel-sub">Laddning</h4>
         <div class="field">
           <span class="label" id="contract-label">Elavtal</span>
           <div class="segmented contract-seg" role="radiogroup" aria-labelledby="contract-label">
@@ -705,8 +714,27 @@ function calculator(area) {
         <div class="field" id="effekt-field">
           <label class="label" for="effekt-bolag">Elnätsbolag</label>
           <select id="effekt-bolag" name="effekt-bolag" aria-describedby="effekt-hint"><option value="">Välj ditt nätbolag</option></select>
-          <div class="input-unit" id="effekt-egen-field" hidden><input id="effekt-egen" name="effekt-egen" type="number" min="0" max="500" step="0.01" placeholder="t.ex. 50" inputmode="decimal" aria-label="Effektavgift i kronor per kW och månad, inkl. moms"><span aria-hidden="true">kr/kW</span></div>
           <small class="hint" id="effekt-hint">Står på fakturan för elnätet och är ofta ett annat bolag än det du köper el av. Välj det, så räknar vi med rätt nätavgift och effektavgift.</small>
+        </div>
+        <div class="field">
+          <label class="label" for="fees">Nätavgift, skatt och påslag</label>
+          <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="0.1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
+          <small class="hint" id="fees-hint">Uppskattat för 2026 och 2027: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Lägg ihop dina egna belopp från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
+        </div>
+        <div class="field" id="effekt-egen-field" hidden>
+          <label class="label" for="effekt-egen">Effektavgift</label>
+          <div class="input-unit"><input id="effekt-egen" name="effekt-egen" type="number" min="0" max="500" step="0.01" placeholder="t.ex. 50" inputmode="decimal" aria-describedby="effekt-egen-hint"><span aria-hidden="true">kr/kW</span></div>
+          <small class="hint" id="effekt-egen-hint">Kronor per kW och månad, inkl. moms. Står på fakturan för elnätet.</small>
+        </div>
+        </div>
+        </details>
+        <details class="more-set grupp" id="g-hemma">
+        <summary><span>Laddning hemma<small id="g-hemma-text"></small></span></summary>
+        <div class="more-set-body">
+        <div class="field" id="effekt-sakring-field">
+          <label class="label" for="effekt-sakring">Huvudsäkring</label>
+          <select id="effekt-sakring" name="effekt-sakring" aria-describedby="effekt-sakring-hint"><option value="">Vet inte</option><option value="16">16 A</option><option value="20">20 A</option><option value="25">25 A</option><option value="35">35 A</option></select>
+          <small class="hint" id="effekt-sakring-hint">Står på fakturan för elnätet. Huset och bilen kan inte dra mer än säkringen klarar.</small>
         </div>
         <div class="field">
           <span class="label" id="power-label">Laddeffekt</span>
@@ -742,11 +770,6 @@ function calculator(area) {
           </div>
           <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning.html">Räkna på snabbladdning →</a></small>
         </div>
-        <div class="field" id="effekt-sakring-field">
-          <label class="label" for="effekt-sakring">Huvudsäkring</label>
-          <select id="effekt-sakring" name="effekt-sakring" aria-describedby="effekt-sakring-hint"><option value="">Vet inte</option><option value="16">16 A</option><option value="20">20 A</option><option value="25">25 A</option><option value="35">35 A</option></select>
-          <small class="hint" id="effekt-sakring-hint">Står på fakturan för elnätet. Huset och bilen kan inte dra mer än säkringen klarar.</small>
-        </div>
         <div class="field" id="varme-field" hidden>
           <label class="label" for="varme">Uppvärmning</label>
           <select id="varme" name="varme" aria-describedby="varme-hint"><option value="">Välj uppvärmning</option><option value="fjarr">Fjärrvärme, ved eller pellets</option><option value="berg">Berg-, jord- eller sjövärme</option><option value="pump">Luft-vattenvärmepump</option><option value="luft">Luft-luftvärmepump och elelement</option><option value="franluft">Frånluftsvärmepump</option><option value="panna">Elpanna eller direktverkande el</option></select>
@@ -762,13 +785,12 @@ function calculator(area) {
           <div class="input-unit"><input id="effekt-hus" name="effekt-hus" type="number" min="0.5" max="50" step="0.1" placeholder="5" inputmode="decimal" aria-describedby="effekt-hus-hint"><span aria-hidden="true">kW</span></div>
           <small class="hint" id="effekt-hus-hint">Med uppvärmningen inräknad. Finns ofta på nätbolagets Mina sidor eller på fakturan. Lämnar du tomt räknar vi med </small>
         </div>
-        <div class="field">
-          <label class="label" for="fees">Nätavgift, skatt och påslag</label>
-          <div class="input-unit"><input id="fees" name="fees" type="number" min="0" max="500" step="0.1" value="80" placeholder="t.ex. 80" inputmode="decimal" aria-describedby="fees-hint"><span aria-hidden="true">öre/kWh</span></div>
-          <small class="hint" id="fees-hint">Uppskattat för 2026 och 2027: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. I flera kommuner i norra Sverige är skatten 12 öre lägre. Lägg ihop dina egna belopp från elräkningen, utan fasta månadsavgifter och effektavgift.</small>
         </div>
+        </details>
+        <details class="more-set grupp" id="g-temp">
+        <summary><span>Temperatur och laddförluster<small id="g-temp-text"></small></span></summary>
+        <div class="more-set-body">
         <div class="toggles">
-          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, upp till 18 % på vintern</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
           <label class="toggle" id="temp-rad"><span id="vinter">Räkna med temperatur <small id="temp-nu"></small></span><input type="checkbox" role="switch" id="winter" name="winter" aria-controls="temp-falt"></label>
           <div class="field temp-falt" id="temp-falt" hidden>
           <div class="field" id="winter-here-falt">
@@ -786,20 +808,25 @@ function calculator(area) {
             <small class="hint" id="winter-note"></small>
           </div>
           </div>
-        </div>
-        <div class="field">
-          <label class="label" for="ready">Klar senast (valfritt)</label>
-          <div class="ready-wrap is-empty"><input id="ready" name="ready" type="time" aria-describedby="ready-hint"><span class="ready-ph" aria-hidden="true">Välj tid</span><svg class="ready-arrow" aria-hidden="true" width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg><button type="button" class="ready-clear" id="ready-clear" aria-label="Ta bort klartiden" hidden>×</button></div>
-          <small class="hint" id="ready-hint">Tiden på dygnet då bilen behöver vara färdigladdad. Lämna tomt för den billigaste tiden.</small>
-          <p class="power-cap" id="ready-varning" role="status" hidden></p>
+          <label class="toggle"><span>Räkna med laddförluster <small>ca 10 %, upp till 18 % på vintern</small></span><input type="checkbox" role="switch" id="losses" name="losses" checked></label>
         </div>
         </div>
         </details>
+        <details class="more-set grupp" id="g-mil">
+        <summary><span>Körsträcka<small id="g-mil-text"></small></span></summary>
+        <div class="more-set-body">
+        <div class="field mil-field">
+          <label class="label" for="cmp-mil">Körsträcka</label>
+          <div class="input-unit"><input data-mil id="cmp-mil" name="cmp-mil" type="number" min="0" max="2000" step="5" value="125" placeholder="t.ex. 125" inputmode="decimal" aria-describedby="mil-hint"><span aria-hidden="true">mil/månad</span></div>
+          <small class="hint" id="mil-hint">Används för månads- och årskostnaden längre ner.</small>
+        </div>
+        </div>
+        </details>
+        </div>
         <div class="ss-foot">
           <button type="button" class="btn btn-secondary ss-done" data-collapse hidden>Spara och stäng</button>
           <button type="button" class="ss-reset" id="settings-reset">Återställ inställningar</button>
         </div>
-        <p class="reset-note" id="reset-note" role="status" hidden><span>Inställningarna är återställda.</span> <button type="button" class="ss-undo" id="settings-undo">Ångra</button> <span class="reset-count" id="reset-count" aria-hidden="true"></span></p>
         </div>
       </form>
     </section>
@@ -812,7 +839,6 @@ function calculator(area) {
         <h2>Välj din bil</h2>
         <p>Välj bilmodell, så räknar vi ut vad laddningen kostar och när det är billigast att ladda.</p>
       </article>
-      <div class="klar-rad car-only" id="klar-rad" hidden><p><strong><svg id="klar-rad-ikon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 4.2 2.6 17.6A1.9 1.9 0 0 0 4.2 20.4h15.6a1.9 1.9 0 0 0 1.6-2.8L13.6 4.2a1.9 1.9 0 0 0-3.2 0Z"/><path d="M12 9.5v4.2M12 16.9v.1"/></svg><span id="klar-rad-tid"></span></strong> <span id="klar-rad-text"></span></p><button type="button" class="btn btn-secondary" id="klar-rad-bort" aria-label="Ta bort klartiden">Ta bort</button></div>
       <div class="card result-grid car-only" id="result-card">
         <article class="stat stat-best" id="best-card">
           <div class="stat-head"><h2 id="best-title">Billigast idag/i natt</h2><span class="level level-low" id="best-level" hidden>Billigast just nu</span></div>
@@ -1975,7 +2001,7 @@ const FAQ_VINTER = [
     </ul>
 
     <h2 id="raknare">Räkna på din bil</h2>
-    <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Slå på <strong>Räkna med temperatur</strong> under Fler inställningar och välj hur kallt det är, eller hämta temperaturen där du är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
+    <p>I <a href="./#vinter">kalkylatorn</a> kan du räkna med vinter för just din bil. Slå på <strong>Räkna med temperatur</strong> under Temperatur och laddförluster och välj hur kallt det är, eller hämta temperaturen där du är. Då räknas laddningen, månadskostnaden och kostnaden per mil om med vinterförbrukning och dagens elpris.</p>
     <div class="table-scroll">
       <table class="price-table sn-table">
         <thead><tr><th scope="col">Kortare räckvidd</th><th scope="col">Med värmepump</th><th scope="col">Utan värmepump</th></tr></thead>
