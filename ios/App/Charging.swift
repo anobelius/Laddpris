@@ -266,8 +266,8 @@ private struct ChargeList: View {
                         }
                         .accessibilityElement(children: .combine)
                     }
-                    .listRowBackground(Color.card)
                     .onDelete { i in i.map { list[$0] }.forEach(model.charging.remove) }
+                    .listRowBackground(Color.card)
                 } footer: { Text("Beloppen är beräknade. Besparingen jämförs med samma laddning från kl.\u{a0}17, utan effektavgift. Laddningarna sparas bara i din telefon. Svep åt vänster för att ta bort en.") }
             }
             .scrollContentBackground(.hidden).background(Color.bg)
