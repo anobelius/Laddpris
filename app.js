@@ -824,6 +824,12 @@
     var bolag = $("effekt-bolag").value, area = (form.querySelector('input[name="area"]:checked') || {}).value || "";
     return !$("effekt").checked || felOmrade({ effekt: true, effektBolag: bolag, area: area }) ? null : natAvgift(bolag, area, stockholmDate(new Date()));
   }
+  // Förklaringen efter beloppet i "Så räknas kostnaden".
+  function avgiftText() {
+    var a = valdNatAvgift();
+    return " öre/kWh för nätavgift" + (a && !feesEgen ? " hos " + a.namn : "") + ", energiskatt och påslag." +
+      (a && feesEgen ? " Det är ditt eget belopp. Med priserna hos " + a.namn + " blir det ca " + num(a.summa, 1) + "\u00a0öre/kWh." : "");
+  }
   // Fältet följer nätbolaget tills besökaren skriver in ett eget belopp.
   function fyllAvgift() {
     if (feesEgen) return;
@@ -1754,7 +1760,7 @@
       fees: String($("fees").value).trim() === "" ? FEES_GUESS : Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
       feesGuess: String($("fees").value).trim() === "",
       feesRaw: $("fees").value,
-      feesEgen: feesEgen,
+      feesEgen: feesEgen ? 2 : false, // true från den första versionen kan vara en inskriven 80, se restoreSettings
       ready: $("ready") && /^\d\d:\d\d/.test($("ready").value) ? $("ready").value.slice(0, 5) : "",
       feesV: 2,
       vat: true, // momsvalet är borttaget: privatpersoner betalar alltid moms
@@ -1865,7 +1871,7 @@
     // Ett tomt sparat fält betyder standardvärdet, som nu står ifyllt.
     if (typeof s.feesRaw === "string") { if (s.feesRaw.trim() !== "") $("fees").value = s.feesRaw; }
     else if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
-    feesEgen = typeof s.feesEgen === "boolean" ? s.feesEgen : $("fees").value !== $("fees").defaultValue;
+    feesEgen = s.feesEgen === 2 || s.feesEgen !== false && $("fees").value !== $("fees").defaultValue;
     if (typeof s.losses === "boolean") $("losses").checked = s.losses;
     if (typeof s.winter === "boolean") $("winter").checked = s.winter;
     form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { if (i.value === s.winterLevel) i.checked = true; });
@@ -2854,7 +2860,7 @@
 
     if (s.fees) {
       feesNote("Kostnaden räknas på elpriset" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
-        " öre/kWh för nätavgift" + (!feesEgen && nat ? " hos " + nat.namn : "") + ", energiskatt och påslag. Se din elräkning och ", "ändra beloppet här", ". Har ditt nätbolag tidstariff kan den billigaste tiden bli en annan.");
+        avgiftText() + " Se din elräkning och ", "ändra beloppet här", ". Har ditt nätbolag tidstariff kan den billigaste tiden bli en annan.");
     } else {
       feesNote("Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") +
         "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – ", "lägg in dem här", " för att se hela kostnaden.");
@@ -3166,11 +3172,11 @@
       }
     }
     if (s.contract === "fixed") {
-      feesNote("Kostnaden räknas på ditt fasta elpris plus " + num(s.fees, 1) + " öre/kWh för nätavgift, energiskatt och påslag. Ingår påslaget redan i ditt fasta pris, ",
+      feesNote("Kostnaden räknas på ditt fasta elpris plus " + num(s.fees, 1) + avgiftText() + " Ingår påslaget redan i ditt fasta pris, ",
         "dra av det från priset här", ".", "contract-fixed");
     } else {
       feesNote("Kostnaden räknas på månadens snittpris hittills" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
-        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ", "ändra beloppet här", ". Det slutliga månadspriset blir klart när månaden är slut.");
+        avgiftText() + " Se din elräkning och ", "ändra beloppet här", ". Det slutliga månadspriset blir klart när månaden är slut.");
     }
     $("best-title").textContent = "Med kvartspris";
     if (best) {
@@ -4040,6 +4046,10 @@
   }
   visaIdag();
   $("fees").addEventListener("input", function () { feesEgen = true; });
+  // Väljer man nätbolag när det står 80 används bolagets avgift, även om man har skrivit in 80 själv.
+  ["effekt", "effekt-bolag"].forEach(function (id) {
+    $(id).addEventListener("input", function () { if ($("fees").value === $("fees").defaultValue) feesEgen = false; });
+  });
   $("fees").addEventListener("change", function () { // tömt fält: tillbaka till nätbolagets belopp
     if ($("fees").value.trim() === "") { feesEgen = false; render(); }
   });
