@@ -219,7 +219,7 @@
     })();
   </script>
   <link rel="preload" href="typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=3a18cc94">
+  <link rel="stylesheet" href="style.css?v=3e81c9c3">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -398,7 +398,7 @@
 
         <div class="card settings-card settings-panel collapsible" id="more-card">
         <details class="more-set" id="more-set">
-        <summary><span>Fler inställningar<small id="more-text">Temperatur, elavtal, laddeffekt, klartid, avgifter</small></span></summary>
+        <summary><span>Fler inställningar<small id="more-text">Elavtal, elnätsbolag, laddeffekt m.m.</small></span></summary>
         <div class="more-set-body">
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
@@ -417,6 +417,12 @@
           <div class="input-unit contract-fixed" id="contract-fixed-field" hidden><input id="contract-fixed" name="contract-fixed" type="number" min="0" max="1000" step="0.1" placeholder="t.ex. 120" inputmode="decimal" aria-label="Ditt fasta elpris i öre per kWh inkl. moms" aria-describedby="contract-note"><span aria-hidden="true">öre/kWh</span></div>
           <small class="hint" id="contract-note">Priset ändras varje kvart. Kalkylatorn visar när det är billigast att ladda.</small>
           <small class="hint">Betalar du en fast månadsavgift för laddning, t.ex. i föreningen? <a href="ladda-bostadsratt#kostnad">Räkna på det här →</a></small>
+        </div>
+        <div class="field" id="effekt-field">
+          <label class="label" for="effekt-bolag">Elnätsbolag</label>
+          <select id="effekt-bolag" name="effekt-bolag" aria-describedby="effekt-hint"><option value="">Välj ditt nätbolag</option></select>
+          <div class="input-unit" id="effekt-egen-field" hidden><input id="effekt-egen" name="effekt-egen" type="number" min="0" max="500" step="0.01" placeholder="t.ex. 50" inputmode="decimal" aria-label="Effektavgift i kronor per kW och månad, inkl. moms"><span aria-hidden="true">kr/kW</span></div>
+          <small class="hint" id="effekt-hint">Står på fakturan för elnätet och är ofta ett annat bolag än det du köper el av. Välj det, så räknar vi med rätt nätavgift och effektavgift.</small>
         </div>
         <div class="field">
           <span class="label" id="power-label">Laddeffekt</span>
@@ -445,6 +451,11 @@
             <label class="toggle check"><span>Laddboxen ger likström (DC)</span><input type="checkbox" role="switch" id="power-dc" name="power-dc"></label>
             <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger, upp till vad bilen klarar i snitt.</small>
           </div>
+          <div class="effekt-bast" id="effekt-bast" hidden>
+            <p><span>Högsta möjliga laddeffekt</span><b id="effekt-hogst"></b></p>
+            <p><span>Bästa laddeffekt</span><b id="effekt-bast-kw"></b></p>
+            <small class="hint" id="effekt-bast-hint"></small>
+          </div>
           <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning">Räkna på snabbladdning →</a></small>
         </div>
         <div class="field" id="effekt-sakring-field">
@@ -461,6 +472,11 @@
           <label class="label" for="varme-kw">Uppvärmningens effekt (valfritt)</label>
           <div class="input-unit"><input id="varme-kw" name="varme-kw" type="number" min="0.1" max="30" step="0.1" inputmode="decimal" aria-describedby="varme-kw-hint"><span aria-hidden="true">kW</span></div>
           <small class="hint" id="varme-kw-hint">Elen som uppvärmningen drar i snitt under en timme, med elpatronen inräknad, vid temperaturen du räknar med. Lämnar du tomt gör vi en grov uppskattning från temperaturen för en vanlig villa.</small>
+        </div>
+        <div class="field" id="effekt-hus-field" hidden>
+          <label class="label" for="effekt-hus">Husets högsta effekt utan elbil (valfritt)</label>
+          <div class="input-unit"><input id="effekt-hus" name="effekt-hus" type="number" min="0.5" max="50" step="0.1" placeholder="5" inputmode="decimal" aria-describedby="effekt-hus-hint"><span aria-hidden="true">kW</span></div>
+          <small class="hint" id="effekt-hus-hint">Med uppvärmningen inräknad. Finns ofta på nätbolagets Mina sidor eller på fakturan. Lämnar du tomt räknar vi med </small>
         </div>
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
@@ -485,23 +501,6 @@
             </div>
             <small class="hint" id="winter-note"></small>
           </div>
-          </div>
-          <label class="toggle"><span>Räkna med effektavgift</span><input type="checkbox" role="switch" id="effekt" name="effekt" aria-controls="effekt-field"></label>
-          <div class="field effekt-field" id="effekt-field" hidden>
-            <label class="label" for="effekt-bolag">Elnätsbolag</label>
-            <select id="effekt-bolag" name="effekt-bolag" aria-describedby="effekt-hint"><option value="">Välj ditt nätbolag</option></select>
-            <div class="input-unit" id="effekt-egen-field" hidden><input id="effekt-egen" name="effekt-egen" type="number" min="0" max="500" step="0.01" placeholder="t.ex. 50" inputmode="decimal" aria-label="Effektavgift i kronor per kW och månad, inkl. moms"><span aria-hidden="true">kr/kW</span></div>
-            <small class="hint" id="effekt-hint">Nätbolaget äger elnätet där du bor och står på fakturan för elnätet. Det är ofta ett annat bolag än det du köper el av.</small>
-            <div class="field effekt-sakring" id="effekt-hus-field" hidden>
-              <label class="label" for="effekt-hus">Husets högsta effekt utan elbil (valfritt)</label>
-              <div class="input-unit"><input id="effekt-hus" name="effekt-hus" type="number" min="0.5" max="50" step="0.1" placeholder="5" inputmode="decimal" aria-describedby="effekt-hus-hint"><span aria-hidden="true">kW</span></div>
-              <small class="hint" id="effekt-hus-hint">Med uppvärmningen inräknad. Finns ofta på nätbolagets Mina sidor eller på fakturan. Lämnar du tomt räknar vi med </small>
-            </div>
-            <div class="effekt-bast" id="effekt-bast" hidden>
-              <p><span>Högsta möjliga laddeffekt</span><b id="effekt-hogst"></b></p>
-              <p><span>Bästa laddeffekt</span><b id="effekt-bast-kw"></b></p>
-              <small class="hint" id="effekt-bast-hint"></small>
-            </div>
           </div>
         </div>
         <div class="field">
@@ -754,7 +753,7 @@
   <script src="cars.js?v=fa3f4026"></script>
   <script src="bilsok.js?v=4e3b9b41"></script>
   <script src="prisgraf.js?v=905bbf90"></script>
-  <script src="app.js?v=75b55f56"></script>
+  <script src="app.js?v=98f8b903"></script>
   <script src="omrade.js?v=6a834068"></script>
   <script src="siffror.js?v=5af38696"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladda.nu/#webbplats","name":"Elladda.nu","alternateName":["Elladda","elladda.nu","Elladd"],"url":"https://www.elladda.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladda.nu/#org"}},{"@type":"Organization","@id":"https://www.elladda.nu/#org","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vilken tid på dygnet är det billigast att ladda?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladda.nu även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). I SE1, där alla hushåll har rätt till det, är förvalet därför 68 öre. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning."}}]}]}</script>

@@ -832,7 +832,7 @@
   }
   function valdNatAvgift() {
     var bolag = $("effekt-bolag").value, area = (form.querySelector('input[name="area"]:checked') || {}).value || "";
-    return !$("effekt").checked || felOmrade({ effekt: true, effektBolag: bolag, area: area }) ? null : natAvgift(bolag, area, stockholmDate(new Date()));
+    return !bolag || felOmrade({ effekt: true, effektBolag: bolag, area: area }) ? null : natAvgift(bolag, area, stockholmDate(new Date()));
   }
   // Förklaringen efter beloppet i "Så räknas kostnaden".
   function avgiftText() {
@@ -1072,7 +1072,6 @@
   }
   function renderEffektNote(s) {
     $("effekt-bast").hidden = true; // fylls i av renderEffekt när det finns en bil och priser
-    $("effekt-field").hidden = !s.effekt;
     $("effekt-egen-field").hidden = s.effektBolag !== "annat";
     $("effekt-hus-field").hidden = !EFFEKT[s.effektBolag] && s.effektBolag !== "annat"; // spelar bara roll när det finns en avgift
     var sakr = s.effektSakring, profil = husProfil(s), kvar = sakr ? Math.max(0, sakr * .69 - profil.natt) : 0;
@@ -1094,8 +1093,10 @@
     sortEffekt(s.area);
     var hint = $("effekt-hint"), fel = felOmrade(s);
     if (!hint.hasAttribute("data-text")) hint.setAttribute("data-text", hint.textContent);
-    var nat = !feesEgen && valdNatAvgift();
-    hint.textContent = fel || (nat ? "Nätavgift, skatt och påslag räknas nu till " + num(nat.summa, 1) + "\u00a0öre/kWh, efter priserna hos " + nat.namn + "." : hint.getAttribute("data-text"));
+    var nat = valdNatAvgift();
+    hint.textContent = fel || (s.effektBolag === "annat" ? "Fyll i effektavgiften från fakturan för elnätet. Nätavgiften per kWh fyller du i under Nätavgift, skatt och påslag." :
+      nat && feesEgen ? "Vi räknar med beloppet du själv har skrivit in under Nätavgift, skatt och påslag. Med priserna hos " + nat.namn + " blir det ca " + num(nat.summa, 1) + "\u00a0öre/kWh." :
+      nat ? "Nätavgift, skatt och påslag räknas nu till " + num(nat.summa, 1) + "\u00a0öre/kWh, efter priserna hos " + nat.namn + "." : hint.getAttribute("data-text"));
   }
   // Steg i ampere som laddboxar och bilar brukar kunna ställas in på, samma som under "Egen". kW som jämförs när
   // en lägre laddeffekt kan sänka avgiften: på en trefasbox trefas, på en enfasbox eller i en enfasbil en fas.
@@ -1153,7 +1154,7 @@
     }
     if (!p) {
       $("effekt-rad").textContent = felOmrade(s) ? felOmrade(s) + " Så länge räknar vi utan effektavgift." : ingen ? ingen + " tar ingen effektavgift av villor med vanlig säkring, enligt uppgifter från december 2026. Står det kr/kW på din faktura kan du välja Annat nätbolag." :
-        s.effektBolag === "annat" ? "Fyll i priset per kW från fakturan för elnätet, så räknar vi ut avgiften." : "Välj ditt nätbolag i inställningarna, så räknar vi ut avgiften.";
+        "Fyll i priset per kW från fakturan för elnätet, så räknar vi ut avgiften.";
       return;
     }
     if (husForHogt(s)) {
@@ -1800,7 +1801,7 @@
       winterLevel: winterLevel(),
       winterTime: winterTemp == null ? 0 : winterTime, // när temperaturen hämtades
       omrLast: omrLast,
-      effekt: $("effekt").checked,
+      effekt: !!$("effekt-bolag").value, // valt nätbolag: räkna med dess avgifter
       effektBolag: $("effekt-bolag").value,
       effektEgen: numOrNull("effekt-egen"),
       effektEgenRaw: $("effekt-egen").value,
@@ -1908,8 +1909,8 @@
     if (typeof s.winter === "boolean") $("winter").checked = s.winter;
     form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { if (i.value === s.winterLevel) i.checked = true; });
     setWinterTemp(s.winterLevel, s.winterTime);
-    if (typeof s.effekt === "boolean") $("effekt").checked = s.effekt;
-    if (s.effektBolag === "annat" || EFFEKT[s.effektBolag] || EFFEKT_INGEN[s.effektBolag]) $("effekt-bolag").value = s.effektBolag;
+    // Sparat innan reglaget togs bort: var effektavgiften avslagen är inget nätbolag valt.
+    if (s.effekt === true && (s.effektBolag === "annat" || EFFEKT[s.effektBolag] || EFFEKT_INGEN[s.effektBolag])) $("effekt-bolag").value = s.effektBolag;
     if (s.effektEgenRaw) $("effekt-egen").value = s.effektEgenRaw;
     if (SAKRINGAR.indexOf(s.effektSakring) >= 0) $("effekt-sakring").value = s.effektSakring;
     if (s.effektHus > 0) $("effekt-hus").value = s.effektHus;
@@ -2395,7 +2396,7 @@
     if (s.contract === "fixed") parts.push("Fast pris" + (s.contractFixed != null ? "\u00a0" + num(s.contractFixed) + "\u00a0öre" : ""));
     if (s.contract === "month") parts.push("Månadspris");
     if (s.ready) parts.push("Klar " + s.ready);
-    if (s.effekt) parts.push("Effektavgift" + (EFFEKT[s.effektBolag] ? " hos " + EFFEKT[s.effektBolag].namn : ""));
+    if (s.effekt) parts.push(EFFEKT_INGEN[s.effektBolag] || "Effektavgift" + (EFFEKT[s.effektBolag] ? " hos " + EFFEKT[s.effektBolag].namn : ""));
     if (s.winter) parts.push("Vinter" + (winterOf(s).temp == null ? "\u00a0–\u00a0" : "\u00a0") + winterOf(s).name);
     var key = parts.join("|");
     if (out.getAttribute("data-key") === key) return;
@@ -3298,12 +3299,11 @@
     // Jämförelsen med en andra bil ingår inte i länken. Effektavgiften räknas bara om avsändaren gjorde det.
     car2 = "";
     var nat = s.effektBolag === "annat" || EFFEKT.hasOwnProperty(s.effektBolag);
-    $("effekt").checked = nat;
+    $("effekt-bolag").value = nat ? s.effektBolag : "";
     $("effekt-sakring").value = SAKRINGAR.indexOf(Number(s.effektSakring)) >= 0 ? s.effektSakring : "";
     $("varme").value = VARME.hasOwnProperty(s.varme) ? s.varme : "";
     $("varme-kw").value = tal(s.varmeKw, 0.1, 30) || "";
     if (nat) {
-      $("effekt-bolag").value = s.effektBolag;
       $("effekt-egen").value = tal(s.effektEgenRaw, 0, 1000) || "";
       $("effekt-hus").value = tal(s.effektHus, 0.5, 50) || "";
       set("cmp-mil", tal(s.milPerMonth, 0, 2000));
@@ -4099,9 +4099,7 @@
   visaIdag();
   $("fees").addEventListener("input", function () { feesEgen = true; });
   // Väljer man nätbolag när det står 80 används bolagets avgift, även om man har skrivit in 80 själv.
-  ["effekt", "effekt-bolag"].forEach(function (id) {
-    $(id).addEventListener("input", function () { if (arStdAvgift($("fees").value)) feesEgen = false; });
-  });
+  $("effekt-bolag").addEventListener("input", function () { if (arStdAvgift($("fees").value)) feesEgen = false; });
   $("fees").addEventListener("change", function () { // tömt fält: tillbaka till nätbolagets belopp
     if ($("fees").value.trim() === "") { feesEgen = false; render(); }
   });
@@ -4231,11 +4229,13 @@
     showChosen();
     $("car-search-status").textContent = "";
     // Låt fälten uppdatera sina reglage, markeringar och följdfält, utan att byta sida eller område.
+    var egen = feesEgen; // händelserna nedan är inte besökarens, så de gör inte avgiften till ett eget belopp
     form.querySelectorAll("input, select").forEach(function (el) {
       if (el.name === "area" || el.id === "car-search") return;
       if ((el.type === "radio") && !el.checked) return;
       el.dispatchEvent(new Event("input", { bubbles: true }));
       el.dispatchEvent(new Event("change", { bubbles: true }));
+      feesEgen = egen;
     });
     refresh(false);
   }

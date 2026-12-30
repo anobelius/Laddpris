@@ -682,7 +682,7 @@ function calculator(area) {
 
         <div class="card settings-card settings-panel collapsible" id="more-card">
         <details class="more-set" id="more-set">
-        <summary><span>Fler inställningar<small id="more-text">Temperatur, elavtal, laddeffekt, klartid, avgifter</small></span></summary>
+        <summary><span>Fler inställningar<small id="more-text">Elavtal, elnätsbolag, laddeffekt m.m.</small></span></summary>
         <div class="more-set-body">
         <div class="field mil-field">
           <label class="label" for="cmp-mil">Körsträcka</label>
@@ -701,6 +701,12 @@ function calculator(area) {
           <div class="input-unit contract-fixed" id="contract-fixed-field" hidden><input id="contract-fixed" name="contract-fixed" type="number" min="0" max="1000" step="0.1" placeholder="t.ex. 120" inputmode="decimal" aria-label="Ditt fasta elpris i öre per kWh inkl. moms" aria-describedby="contract-note"><span aria-hidden="true">öre/kWh</span></div>
           <small class="hint" id="contract-note">Priset ändras varje kvart. Kalkylatorn visar när det är billigast att ladda.</small>
           <small class="hint">Betalar du en fast månadsavgift för laddning, t.ex. i föreningen? <a href="ladda-bostadsratt.html#kostnad">Räkna på det här →</a></small>
+        </div>
+        <div class="field" id="effekt-field">
+          <label class="label" for="effekt-bolag">Elnätsbolag</label>
+          <select id="effekt-bolag" name="effekt-bolag" aria-describedby="effekt-hint"><option value="">Välj ditt nätbolag</option></select>
+          <div class="input-unit" id="effekt-egen-field" hidden><input id="effekt-egen" name="effekt-egen" type="number" min="0" max="500" step="0.01" placeholder="t.ex. 50" inputmode="decimal" aria-label="Effektavgift i kronor per kW och månad, inkl. moms"><span aria-hidden="true">kr/kW</span></div>
+          <small class="hint" id="effekt-hint">Står på fakturan för elnätet och är ofta ett annat bolag än det du köper el av. Välj det, så räknar vi med rätt nätavgift och effektavgift.</small>
         </div>
         <div class="field">
           <span class="label" id="power-label">Laddeffekt</span>
@@ -729,6 +735,11 @@ function calculator(area) {
             <label class="toggle check"><span>Laddboxen ger likström (DC)</span><input type="checkbox" role="switch" id="power-dc" name="power-dc"></label>
             <small class="hint">Med en DC-laddbox styr inte bilens ombordladdare effekten, så kalkylatorn räknar med den effekt du anger, upp till vad bilen klarar i snitt.</small>
           </div>
+          <div class="effekt-bast" id="effekt-bast" hidden>
+            <p><span>Högsta möjliga laddeffekt</span><b id="effekt-hogst"></b></p>
+            <p><span>Bästa laddeffekt</span><b id="effekt-bast-kw"></b></p>
+            <small class="hint" id="effekt-bast-hint"></small>
+          </div>
           <small class="hint">Laddar du på en snabbladdare? Där betalar du laddoperatörens pris, inte elpriset. <a href="snabbladdning.html">Räkna på snabbladdning →</a></small>
         </div>
         <div class="field" id="effekt-sakring-field">
@@ -745,6 +756,11 @@ function calculator(area) {
           <label class="label" for="varme-kw">Uppvärmningens effekt (valfritt)</label>
           <div class="input-unit"><input id="varme-kw" name="varme-kw" type="number" min="0.1" max="30" step="0.1" inputmode="decimal" aria-describedby="varme-kw-hint"><span aria-hidden="true">kW</span></div>
           <small class="hint" id="varme-kw-hint">Elen som uppvärmningen drar i snitt under en timme, med elpatronen inräknad, vid temperaturen du räknar med. Lämnar du tomt gör vi en grov uppskattning från temperaturen för en vanlig villa.</small>
+        </div>
+        <div class="field" id="effekt-hus-field" hidden>
+          <label class="label" for="effekt-hus">Husets högsta effekt utan elbil (valfritt)</label>
+          <div class="input-unit"><input id="effekt-hus" name="effekt-hus" type="number" min="0.5" max="50" step="0.1" placeholder="5" inputmode="decimal" aria-describedby="effekt-hus-hint"><span aria-hidden="true">kW</span></div>
+          <small class="hint" id="effekt-hus-hint">Med uppvärmningen inräknad. Finns ofta på nätbolagets Mina sidor eller på fakturan. Lämnar du tomt räknar vi med </small>
         </div>
         <div class="field">
           <label class="label" for="fees">Nätavgift, skatt och påslag</label>
@@ -769,23 +785,6 @@ function calculator(area) {
             </div>
             <small class="hint" id="winter-note"></small>
           </div>
-          </div>
-          <label class="toggle"><span>Räkna med effektavgift</span><input type="checkbox" role="switch" id="effekt" name="effekt" aria-controls="effekt-field"></label>
-          <div class="field effekt-field" id="effekt-field" hidden>
-            <label class="label" for="effekt-bolag">Elnätsbolag</label>
-            <select id="effekt-bolag" name="effekt-bolag" aria-describedby="effekt-hint"><option value="">Välj ditt nätbolag</option></select>
-            <div class="input-unit" id="effekt-egen-field" hidden><input id="effekt-egen" name="effekt-egen" type="number" min="0" max="500" step="0.01" placeholder="t.ex. 50" inputmode="decimal" aria-label="Effektavgift i kronor per kW och månad, inkl. moms"><span aria-hidden="true">kr/kW</span></div>
-            <small class="hint" id="effekt-hint">Nätbolaget äger elnätet där du bor och står på fakturan för elnätet. Det är ofta ett annat bolag än det du köper el av.</small>
-            <div class="field effekt-sakring" id="effekt-hus-field" hidden>
-              <label class="label" for="effekt-hus">Husets högsta effekt utan elbil (valfritt)</label>
-              <div class="input-unit"><input id="effekt-hus" name="effekt-hus" type="number" min="0.5" max="50" step="0.1" placeholder="5" inputmode="decimal" aria-describedby="effekt-hus-hint"><span aria-hidden="true">kW</span></div>
-              <small class="hint" id="effekt-hus-hint">Med uppvärmningen inräknad. Finns ofta på nätbolagets Mina sidor eller på fakturan. Lämnar du tomt räknar vi med </small>
-            </div>
-            <div class="effekt-bast" id="effekt-bast" hidden>
-              <p><span>Högsta möjliga laddeffekt</span><b id="effekt-hogst"></b></p>
-              <p><span>Bästa laddeffekt</span><b id="effekt-bast-kw"></b></p>
-              <small class="hint" id="effekt-bast-hint"></small>
-            </div>
           </div>
         </div>
         <div class="field">
