@@ -239,7 +239,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
   <link rel="manifest" href="${p}site.webmanifest">
   <script>
     (function () {
-      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#(bil=|dela&)/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#(bil=|dela&)/.test(location.hash)) document.documentElement.classList.add("ater", "har-bil"); } catch (e) {}
       var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
       function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
       function apply(t) {
@@ -259,6 +259,10 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
       apply(saved() || (mq && mq.matches ? "dark" : "light"));
       if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) { apply(e.matches ? "dark" : "light"); retint(); } });
       document.addEventListener("DOMContentLoaded", function () { apply(d.getAttribute("data-theme")); });
+      // Linjen under toppen visas bara när sidan är nerrullad.
+      function rullad() { d.classList.toggle("rullad", window.scrollY > 4); }
+      window.addEventListener("scroll", rullad, { passive: true });
+      document.addEventListener("DOMContentLoaded", rullad);
       // Vid omladdning börjar sidan högst upp. Annars hoppar webbläsaren till den gamla platsen innan
       // elpriserna har hämtats, och hamnar fel. En del webbläsare hoppar ändå, även flera gånger medan
       // sidan växer, så den hålls högst upp tills besökaren rör den (högst 5 s). Länkar med # rörs inte.

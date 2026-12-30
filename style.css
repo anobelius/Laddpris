@@ -73,20 +73,23 @@ a { color: var(--brand); }
 /* Header */
 /* Lätt genomskinlig topp. Suddet ligger på ett eget lager, så att menyn under toppen inte påverkas. */
 .site-header {
-  background: var(--card);
-  background: color-mix(in srgb, var(--card) 84%, transparent);
+  background: var(--bg); /* samma färg som sidan, så att toppen inte blir ett eget fält */
+  background: color-mix(in srgb, var(--bg) 95%, transparent);
   /* Direkt på rutan, inte på ::before: view-transition-name längre ner stänger annars av oskärpan. */
-  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 45%, transparent);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s;
   position: sticky;
   top: 0;
   z-index: 10;
 }
+/* Linjen syns först när innehållet rullar in under toppen (.rullad sätts i sidhuvudets skript). */
+.rullad .site-header { border-bottom-color: var(--line); }
 /* Safari på iPhone färgar fältet med klockan efter den här kanten. Den måste vara i hel färg, över 10 px hög och
    nå minst 5 px ner på skärmen. Färgen är den som toppen får med genomskinligheten. */
-.topp-farg { position: fixed; top: -8px; left: 0; width: 100%; height: 14px; z-index: 11; background-color: #fdfdfe; }
-html[data-theme="dark"] .topp-farg { background-color: #0f1d1a; }
-@media (prefers-reduced-transparency: reduce) { .site-header, .site-menu { background: var(--card); } }
+.topp-farg { position: fixed; top: -8px; left: 0; width: 100%; height: 14px; z-index: 11; background-color: #f2f5f4; }
+html[data-theme="dark"] .topp-farg { background-color: #07110f; }
+@media (prefers-reduced-transparency: reduce) { .site-header { background: var(--bg); } .site-menu { background: var(--card); } }
 .header-inner {
   display: flex;
   align-items: center;
@@ -902,7 +905,10 @@ html[data-theme="dark"] :is(.calc-photo, .brand) .ai-note { color: #899b96; }
 .kugg:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 @media (hover: hover) { .kugg:hover { color: var(--text); } }
 @media (max-width: 350px) { .kugg { width: 32px; } .kugg ~ .menu-toggle { width: 38px; } .header-inner > nav:has(+ .kugg) { gap: 0; } .header-inner > nav:has(+ .kugg) a { padding: 0 5px; } }
-@media (prefers-reduced-motion: reduce) { .kugg svg { transition: none; } }
+/* Utan vald bil är inställningarna redan öppna, så då behövs inte kugghjulet. */
+.kugg { transition: width .25s, opacity .25s, margin .25s, visibility .25s; }
+html:not(.har-bil) .kugg { width: 0; margin: 0; opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .kugg, .kugg svg { transition: none; } }
 /* Två tunna streck som blir ett kryss */
 .menu-bars { position: relative; display: block; width: 18px; height: 8px; }
 .menu-bars span { position: absolute; left: 0; right: 0; height: 1.5px; border-radius: 1px; background: currentColor; transition: transform .3s cubic-bezier(.3, .7, .2, 1), top .3s cubic-bezier(.3, .7, .2, 1); }
@@ -936,11 +942,11 @@ html[data-theme="dark"] .site-menu { box-shadow: 0 10px 40px rgba(0, 0, 0, .5); 
 /* Mobil: menyn fyller hela skärmen i samma färg som toppen (se .topp-farg), med större och tätare länkar. */
 @media (max-width: 760px) {
   html.menu-open { overflow: hidden; }
-  .menu-open .site-header { border-bottom-color: transparent; background: #fdfdfe; }
-  html[data-theme="dark"].menu-open .site-header { background: #0f1d1a; }
+  .menu-open .site-header { border-bottom-color: transparent; background: var(--bg); }
+  html[data-theme="dark"].menu-open .site-header { background: var(--bg); }
   /* lvh och luft längst ner: Safaris verktygsfält ligger ovanpå sidan. */
-  .site-menu { top: 100%; left: 0; right: 0; width: auto; height: calc(100vh - 48px); height: calc(100lvh - 48px); max-height: none; padding: 20px 16px 130px; border: 0; border-radius: 0; box-shadow: none; background: #fdfdfe; }
-  html[data-theme="dark"] .site-menu { background: #0f1d1a; box-shadow: none; }
+  .site-menu { top: 100%; left: 0; right: 0; width: auto; height: calc(100vh - 48px); height: calc(100lvh - 48px); max-height: none; padding: 20px 16px 130px; border: 0; border-radius: 0; box-shadow: none; background: var(--bg); }
+  html[data-theme="dark"] .site-menu { background: var(--bg); box-shadow: none; }
   .menu-nav { gap: 26px 16px; }
   .menu-nav .footer-col a { padding: 8px 0; font-size: 1.06rem; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; hyphens: manual; }
   .theme-toggle { margin-top: 26px; padding-top: 18px; }
