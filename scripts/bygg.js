@@ -511,6 +511,7 @@ function footer(abs) {
     <div class="wrap">
       <a class="footer-logo" href="${p || "./"}">${LOGO}${LOGO_NAME}</a>
       <div class="footer-fine">
+        <p class="footer-vem">${NAME} drivs av Alfred Nobelius. <a href="${p}om.html#kontakt">Kontakt</a></p>
         <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
 ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
 ` : ""}      </div>
@@ -609,7 +610,7 @@ function areaPicker(selected, ownVat, day) {
 function calculator(area) {
   return `<section class="calc-settings" aria-labelledby="settings-title">
       <h2 id="settings-title" class="visually-hidden">Inställningar</h2>
-      <form id="settings" class="settings settings-split" autocomplete="off">
+      <form id="settings" class="settings settings-split ny" autocomplete="off">
         <div class="card settings-card settings-panel" id="area-card">
         <h3 class="step-n">Elområde. <span>Var laddar du?</span></h3>
         <div class="panel-head">
@@ -1034,6 +1035,7 @@ written.push(page({
     <section class="intro">
       <h1>När är det billigast att ladda elbilen?</h1>
       <p><span class="intro-how">Välj elområde och bil. </span>Se bästa tiden och vad laddningen kostar.</p>
+      <p class="intro-idag" id="intro-idag"></p>
       <p class="intro-trust">Gratis. Inget konto. Dina val sparas bara i din webbläsare.</p>
       <a class="hero-car" id="hero-car" href="bilar.html" hidden>
         <small class="car-pick">Vald bil</small>
