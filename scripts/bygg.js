@@ -366,6 +366,18 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         fold();
         if (mq.addEventListener) mq.addEventListener("change", fold);
       });
+      // Innehållsförteckningen markerar avsnittet man läser (syns bara på breda skärmar, där den följer med).
+      document.addEventListener("DOMContentLoaded", function () {
+        var links = [].slice.call(document.querySelectorAll(".toc a[href^='#']"));
+        if (!links.length || !window.IntersectionObserver) return;
+        var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+        var io = new IntersectionObserver(function () {
+          var on = -1;
+          heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < innerHeight * .4) on = i; });
+          links.forEach(function (a, i) { a.classList.toggle("har", i === on); });
+        }, { rootMargin: "0px 0px -60% 0px", threshold: [0, 1] });
+        heads.forEach(function (h) { if (h) io.observe(h); });
+      });
       // Loggan "laddar": hover/fokus på dator, tryck på mobil. Pågår den redan får den spela klart.
       // Trycker man på en annan sida än startsidan fylls ringen först, lite snabbare, och sedan byts sidan.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -408,6 +420,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
       });
     })();
   </script>
+  <link rel="preload" href="${p}typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="${p}${ver("style.css")}">${css}
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -426,14 +439,18 @@ const KUGG = Array.from({ length: 8 }, (_, i) => [[7.4, -.3], [10, -.19], [10, .
 function header(active, abs, kugg) {
   const p = abs ? "/" : "";
   // Startsidan länkas som ./ (eller /) så att adressfältet visar www.elladda.nu/ utan index.html.
-  const link = (href, label, key) =>
-    `<a href="${href === "index.html" ? p || "./" : p + href}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`;
+  // bred: länken visas bara när toppen är bred nog. På mobilen finns den i menyn.
+  const link = (href, label, key, cls) =>
+    `<a${cls ? ` class="${cls}"` : ""} href="${href === "index.html" ? p || "./" : p + href}"${active === key ? ' aria-current="page"' : ""}>${label}</a>`;
   return `<div class="topp-farg" aria-hidden="true"></div>
   <header class="site-header">
     <div class="wrap header-inner">
       <a class="logo" href="${p || "./"}">${LOGO}${LOGO_NAME}</a>
       <nav>
         ${link("index.html", "Kalkylator", "start")}
+        ${link("elpris-imorgon.html", "Elpris imorgon", "imorgon", "bred")}
+        ${link("bilar.html", "Elbilar", "bilar", "bred")}
+        ${link("guide.html", "Guider", "guide", "bred")}
         ${link("laddstationer.html", "Karta", "karta")}
       </nav>${kugg ? `
       <button class="kugg" id="kugg" type="button" aria-label="Inställningar" aria-expanded="false">
@@ -477,6 +494,7 @@ function footer(abs) {
   const cols = linkGroups(abs, "fot");
   return `<footer class="site-footer">
     <div class="wrap">
+      <a class="footer-logo" href="${p || "./"}">${LOGO}${LOGO_NAME}</a>
       <div class="footer-fine">
         <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
 ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
@@ -516,7 +534,7 @@ function page({ file, title, description, active, body, scripts = "", abs = fals
   const ld = lds.map((j) => `\n  <script type="application/ld+json">${JSON.stringify(j)}</script>`).join("");
   const html = `${head({ title, description, file, abs, ogImage, css })}
 <body>
-  ${header(active, abs, body.includes('id="settings-summary"'))}
+  ${header(active || { "elpris-imorgon.html": "imorgon", "bilar.html": "bilar" }[file], abs, body.includes('id="settings-summary"'))}
 
 ${body}
 
@@ -774,7 +792,7 @@ function calculator(area) {
       <p class="cheap-alert" id="cheap-alert" role="status" hidden></p>
       <article class="card pick-card" id="pick-card" hidden>
         <h2>Välj din bil</h2>
-        <p>Välj bilmodell ovan, så räknar vi ut vad laddningen kostar och när det är billigast att ladda.</p>
+        <p>Välj bilmodell, så räknar vi ut vad laddningen kostar och när det är billigast att ladda.</p>
       </article>
       <div class="klar-rad car-only" id="klar-rad" hidden><p><strong><svg id="klar-rad-ikon" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.4 4.2 2.6 17.6A1.9 1.9 0 0 0 4.2 20.4h15.6a1.9 1.9 0 0 0 1.6-2.8L13.6 4.2a1.9 1.9 0 0 0-3.2 0Z"/><path d="M12 9.5v4.2M12 16.9v.1"/></svg><span id="klar-rad-tid"></span></strong> <span id="klar-rad-text"></span></p><button type="button" class="btn btn-secondary" id="klar-rad-bort" aria-label="Ta bort klartiden">Ta bort</button></div>
       <div class="card result-grid car-only" id="result-card">

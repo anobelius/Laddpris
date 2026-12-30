@@ -2347,7 +2347,9 @@
   var settingsReady = false, settingsAnimEnd = null;
   function setCollapsed(c) {
     if (!$("settings-summary")) return;
-    var calm = settingsReady && !matchMedia("(prefers-reduced-motion: reduce)").matches && form.classList.contains("collapsed") !== c;
+    // Bred skärm: första gången byter sidan spalter, och då finns inget att glida från.
+    var byter = innerWidth >= 1000 && !form.closest("main").classList.contains("tva");
+    var calm = settingsReady && !byter && !matchMedia("(prefers-reduced-motion: reduce)").matches && form.classList.contains("collapsed") !== c;
     settingsReady = true;
     if (!calm) return applyCollapsed(c);
     if (settingsAnimEnd) settingsAnimEnd();
@@ -2387,6 +2389,7 @@
   }
   function applyCollapsed(c) {
     form.classList.toggle("collapsed", c);
+    if (c) form.closest("main").classList.add("tva"); // bred skärm: rubriken och bilen till vänster, svaret till höger
     $("settings-summary").hidden = !c;
     // Elområdet fälls ihop tillsammans med bilen – utom på elområdessidorna, som handlar om området.
     $("area-card").hidden = c && !document.querySelector("[data-area]");
@@ -2694,7 +2697,7 @@
 
     if (!s.area) {
       $("results").hidden = true;
-      setStatus("Välj ditt elområde ovan, så visar vi dagens elpriser och vad laddningen kostar.");
+      setStatus("Välj ditt elområde, så visar vi dagens elpriser och vad laddningen kostar.");
       return;
     }
     if (!currentSlots) return;
@@ -4148,6 +4151,37 @@
   document.addEventListener("visibilitychange", function () {
     if (!document.hidden) tick();
   });
+
+  // Bred skärm: inställningarna följer med när man skrollar. Är de högre än fönstret fastnar de först när
+  // deras nederkant syns, så att allt går att nå.
+  var spalt = form.closest("section");
+  if (spalt && window.ResizeObserver) {
+    var fast = function () { spalt.style.setProperty("--fast", Math.min(72, innerHeight - spalt.offsetHeight - 20) + "px"); };
+    new ResizeObserver(fast).observe(spalt);
+    addEventListener("resize", fast);
+  }
+
+  // Smal skärm: svaret följer med längst ner tills man har kommit fram till det, så att man ser vad
+  // varje val gör med priset. Skärmläsare hoppar över raden, eftersom svaret redan finns på sidan.
+  if ($("result-card") && $("best-time") && window.IntersectionObserver) {
+    var rad = document.createElement("a"), radTid = document.createElement("span"), radPris = document.createElement("b");
+    rad.className = "svar-rad"; rad.href = "#result-card"; rad.tabIndex = -1; rad.setAttribute("aria-hidden", "true");
+    rad.append(radTid, radPris);
+    document.body.append(rad);
+    var visaRad = function () {
+      var kort = $("result-card"), pris = $("cost-best").textContent;
+      var finns = kort.getClientRects().length > 0 && /\d/.test(pris);
+      radTid.textContent = $("best-time").hidden ? $("best-title").textContent : $("best-time").textContent;
+      radPris.textContent = pris;
+      rad.classList.toggle("syns", finns && kort.getBoundingClientRect().top > innerHeight - 120);
+    };
+    new IntersectionObserver(visaRad, { rootMargin: "0px 0px -120px 0px" }).observe($("result-card"));
+    new MutationObserver(visaRad).observe($("results"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
+    rad.addEventListener("click", function (e) {
+      e.preventDefault();
+      $("result-card").scrollIntoView({ block: "start", behavior: smooth() });
+    });
+  }
 
   render();
   refresh(true);

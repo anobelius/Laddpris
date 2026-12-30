@@ -151,6 +151,18 @@
         fold();
         if (mq.addEventListener) mq.addEventListener("change", fold);
       });
+      // Innehållsförteckningen markerar avsnittet man läser (syns bara på breda skärmar, där den följer med).
+      document.addEventListener("DOMContentLoaded", function () {
+        var links = [].slice.call(document.querySelectorAll(".toc a[href^='#']"));
+        if (!links.length || !window.IntersectionObserver) return;
+        var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+        var io = new IntersectionObserver(function () {
+          var on = -1;
+          heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < innerHeight * .4) on = i; });
+          links.forEach(function (a, i) { a.classList.toggle("har", i === on); });
+        }, { rootMargin: "0px 0px -60% 0px", threshold: [0, 1] });
+        heads.forEach(function (h) { if (h) io.observe(h); });
+      });
       // Loggan "laddar": hover/fokus på dator, tryck på mobil. Pågår den redan får den spela klart.
       // Trycker man på en annan sida än startsidan fylls ringen först, lite snabbare, och sedan byts sidan.
       var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -193,7 +205,8 @@
       });
     })();
   </script>
-  <link rel="stylesheet" href="style.css?v=aff4d933">
+  <link rel="preload" href="typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=de16f180">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -207,6 +220,9 @@
       <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="logo-spar" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" opacity=".25"/><circle class="logo-ring" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="80 100" transform="rotate(-90 16 16)"/><path class="logo-bolt" transform="translate(16 16) scale(.54) translate(-16 -16)" d="M18.5 3.5 7.5 18H14.5L13 28.5 24.5 14H17.3z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span class="logo-name">Elladda<span class="logo-nu">.nu</span></span></a>
       <nav>
         <a href="./">Kalkylator</a>
+        <a class="bred" href="elpris-imorgon">Elpris imorgon</a>
+        <a class="bred" href="bilar">Elbilar</a>
+        <a class="bred" href="guide">Guider</a>
         <a href="laddstationer">Karta</a>
       </nav>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
@@ -363,6 +379,7 @@
 
   <footer class="site-footer">
     <div class="wrap">
+      <a class="footer-logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="logo-spar" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" opacity=".25"/><circle class="logo-ring" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="80 100" transform="rotate(-90 16 16)"/><path class="logo-bolt" transform="translate(16 16) scale(.54) translate(-16 -16)" d="M18.5 3.5 7.5 18H14.5L13 28.5 24.5 14H17.3z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span class="logo-name">Elladda<span class="logo-nu">.nu</span></span></a>
       <div class="footer-fine">
         <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte ändrar det. Beräkningarna är uppskattningar.</p>
       </div>
@@ -411,7 +428,7 @@
     </div>
   </footer>
   <script src="cars.js?v=056a7fe8"></script>
-  <script src="app.js?v=a1619d48"></script>
+  <script src="app.js?v=5777e0bb"></script>
   <script src="siffror.js?v=5af38696"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att ladda en Tesla Model Y Long Range?","acceptedAnswer":{"@type":"Answer","text":"Att ladda en Tesla Model Y Long Range (2021–2025) från 20 till 80 procent kräver ungefär 50 kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 100 kronor. En full laddning från tomt kostar cirka 167 kronor vid samma pris. Det är räknat utan vinterpåslag. Vad det kostar med dagens elpris och dina egna val ser du i rutan överst på sidan."}},{"@type":"Question","name":"Hur lång tid tar det att ladda en Tesla Model Y Long Range hemma?","acceptedAnswer":{"@type":"Answer","text":"Från 20 till 80 procent tar det ungefär 4 h 30 min med en laddbox på 11 kW, och ungefär 21 h 30 min från ett vanligt uttag. En full laddning från tomt tar ungefär 7 h 30 min med laddboxen."}},{"@type":"Question","name":"Hur snabbt kan man snabbladda en Tesla Model Y Long Range?","acceptedAnswer":{"@type":"Answer","text":"På en snabbladdare tar det ungefär 25 minuter att ladda Tesla Model Y Long Range (2021–2025) från 10 till 80 procent under goda förhållanden. I kyla, med kallt batteri eller på en laddare med lägre effekt tar det längre tid."}},{"@type":"Question","name":"Vad kostar det att köra en mil med en Tesla Model Y Long Range?","acceptedAnswer":{"@type":"Answer","text":"Med en förbrukning på ungefär 1,70 kWh per mil kostar det cirka 3,78 kronor per mil vid ett totalt elpris på 2 kr per kWh, inklusive laddförluster men utan vinterpåslag. Vad det kostar med dagens elpris och dina egna val ser du i rutan överst på sidan."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"Alla elbilar","item":"https://www.elladda.nu/bilar"},{"@type":"ListItem","position":3,"name":"Tesla Model Y Long Range (2021–2025)","item":"https://www.elladda.nu/ladda-tesla-model-y-long-range"}]}</script>
