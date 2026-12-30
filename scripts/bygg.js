@@ -244,7 +244,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
       function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
       function apply(t) {
         d.setAttribute("data-theme", t);
-        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#000000" : "#0f766e";
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#07110f" : "#0f766e";
         document.querySelectorAll("[data-set-theme]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme") === t)); });
       }
       // Safari på iPhone (iOS 26) färgar fältet med klockan efter det som ligger överst på sidan. Den genomskinliga
@@ -282,6 +282,13 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
         if (!t || t === d.getAttribute("data-theme")) return;
         try { localStorage.setItem(K, t); } catch (err) {}
         apply(t); retint();
+      });
+      // Sidfoten syns: då får ytan längst ner på skärmen samma gröna (se .bott-farg i style.css).
+      document.addEventListener("DOMContentLoaded", function () {
+        var fot = document.querySelector(".site-footer");
+        if (fot && window.IntersectionObserver) new IntersectionObserver(function (e) {
+          d.classList.toggle("vid-fot", e[e.length - 1].isIntersecting);
+        }).observe(fot);
       });
       // Menyn (tre streck): öppna/stäng, stäng med Esc, klick utanför eller val av länk.
       function menu(open) {
@@ -430,11 +437,16 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
 </head>`;
 }
 
-// Kugghjul med åtta kuggar, i rutan 24 × 24.
-const KUGG = Array.from({ length: 8 }, (_, i) => [[7.4, -.3], [10, -.19], [10, .19], [7.4, .3]].map(([radie, v]) => {
-  const a = i * Math.PI / 4 + v;
-  return `${(12 + radie * Math.sin(a)).toFixed(2)} ${(12 - radie * Math.cos(a)).toFixed(2)}`;
-}).join("L")).join("L").replace(/^/, "M") + "Z";
+// Kugghjul med sex mjuka kuggar, i rutan 24 × 24. Radien går i en rundad våg runt navet, och
+// kurvan dras genom mittpunkterna så att den blir jämn med få punkter.
+const KUGG = (() => {
+  const p = Array.from({ length: 60 }, (_, i) => {
+    const a = i * Math.PI / 30, radie = 8.5 + 1.45 * Math.tanh(1.6 * Math.cos(6 * a)) / Math.tanh(1.6);
+    return [12 + radie * Math.sin(a), 12 - radie * Math.cos(a)];
+  });
+  const t = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`, mitt = (i) => p[i].map((v, j) => (v + p[(i + 1) % 60][j]) / 2);
+  return `M${t(mitt(59))}Q${p.map((q, i) => `${t(q)} ${t(mitt(i))}`).join(" ")}Z`;
+})();
 // kugg: kugghjulet till inställningarna, på sidorna med kalkylatorn.
 function header(active, abs, kugg) {
   const p = abs ? "/" : "";
@@ -454,7 +466,7 @@ function header(active, abs, kugg) {
         ${link("laddstationer.html", "Karta", "karta")}
       </nav>${kugg ? `
       <button class="kugg" id="kugg" type="button" aria-label="Inställningar" aria-expanded="false">
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${KUGG}"/><circle cx="12" cy="12" r="3.2"/></svg>
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${KUGG}"/><circle cx="12" cy="12" r="3.1"/></svg>
       </button>` : ""}
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
         <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
@@ -492,7 +504,8 @@ function linkGroups(abs, prefix) {
 function footer(abs) {
   const p = abs ? "/" : "";
   const cols = linkGroups(abs, "fot");
-  return `<footer class="site-footer">
+  return `<div class="bott-farg" aria-hidden="true"></div>
+  <footer class="site-footer">
     <div class="wrap">
       <a class="footer-logo" href="${p || "./"}">${LOGO}${LOGO_NAME}</a>
       <div class="footer-fine">
@@ -612,7 +625,7 @@ function calculator(area) {
             <p class="ss-title">Inställningar</p>
             <p class="ss-line" id="settings-summary-text"></p>
           </div>
-          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-label="Ändra inställningar" aria-expanded="false" aria-controls="area-card car-card vinter more-card" aria-describedby="settings-summary-text"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="${KUGG}"/><circle cx="12" cy="12" r="3.2"/></svg>Ändra</button>
+          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-label="Ändra inställningar" aria-expanded="false" aria-controls="area-card car-card vinter more-card" aria-describedby="settings-summary-text"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="${KUGG}"/><circle cx="12" cy="12" r="3.1"/></svg>Ändra</button>
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">
