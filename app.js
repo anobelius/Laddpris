@@ -798,6 +798,37 @@
     malarenergi: "Mälarenergi", molndal: "Mölndal Energi", vattenfall: "Vattenfall", oresundskraft: "Öresundskraft" };
   var SAKRINGAR = [16, 20, 25, 35]; // A, som i listan för huvudsäkring
   var HUS_TOPP = 5, HUS_NATT = 1; // kW, som i guiden om effektavgift
+  // Elöverföring i öre/kWh inkl. moms för villor med vanlig säkring: [2026, 2027]. Från prislistorna i december 2026, lästa via sökträffar.
+  // Se över i januari. 2027 års pris saknas för nacka, linkoping, katrineholm, vaxjo och kraftringen: där står 2026 års.
+  // eon: från jämförelsesajter, inte E.ON:s egen lista. falbygden: 2027 års pris båda åren.
+  var OVERFORING = { btea: [5, 5], falbygden: [37.2, 37.2], falu: [11.25, 11.25], goteborg: [23, 24.5], goteborgtid: [6.5, 7], nacka: [9.2, 9.2], partille: [31.25, 32],
+    sollentuna: [5, 6], katrineholm: [18.3, 18.3], linkoping: [14.9, 14.9], telge: [7, 7.5], vaxjo: [1.78, 1.78], ellevio: [26, 27.2], eon: [26.3, 26.3], jonkoping: [29.29, 29.29],
+    kraftringen: [20, 20], malarenergi: [54, 50.5], molndal: [5.4, 5.4], vattenfall: [44.5, 46.5], oresundskraft: [17, 15.5] };
+  // Några tar också en andel av elpriset (procent). Den räknas på SPOT_SNITT, ungefär snittet i SE4 det senaste året.
+  var OVERFORING_ANDEL = { vaxjo: [11.65, 11.65], kraftringen: [5, 5], oresundskraft: [5.57, 7.5] }, SPOT_SNITT = 150, PASLAG = 9; // öre/kWh inkl. moms
+  var feesEgen = false; // besökaren har skrivit in ett eget belopp, och då ändras det aldrig
+  // Nätavgift, energiskatt och påslag hos det valda nätbolaget, eller null när inget är valt.
+  function natAvgift(bolag, area, today) {
+    var o = OVERFORING.hasOwnProperty(bolag) && OVERFORING[bolag], i = today >= "2027" ? 1 : 0, m = Number(today.slice(5, 7));
+    if (!o) return null;
+    var nat = o[i], andel = OVERFORING_ANDEL[bolag];
+    if (bolag === "btea") nat = m === 12 || m < 3 ? 5 : m === 3 || m === 11 ? 3.75 : 2.5;
+    if (bolag === "eon" && area === "SE4") nat = 32.3; // Syd. Stockholm och Nord har 26,3
+    if (andel) nat += andel[i] / 100 * SPOT_SNITT;
+    // Btea ligger i Jämtland, där hushåll betalar 12 öre mindre i energiskatt.
+    var skatt = (i ? 45.25 : 45) - (bolag === "btea" ? 12 : 0);
+    return { namn: (EFFEKT[bolag] || {}).namn || EFFEKT_INGEN[bolag], nat: nat, skatt: skatt, andel: andel ? andel[i] : 0, fast: o[i], summa: Math.round((nat + skatt + PASLAG) * 10) / 10 };
+  }
+  function valdNatAvgift() {
+    var bolag = $("effekt-bolag").value, area = (form.querySelector('input[name="area"]:checked') || {}).value || "";
+    return !$("effekt").checked || felOmrade({ effekt: true, effektBolag: bolag, area: area }) ? null : natAvgift(bolag, area, stockholmDate(new Date()));
+  }
+  // Fältet följer nätbolaget tills besökaren skriver in ett eget belopp.
+  function fyllAvgift() {
+    if (feesEgen) return;
+    var a = valdNatAvgift(), v = a ? String(a.summa) : $("fees").defaultValue;
+    if ($("fees").value !== v) $("fees").value = v;
+  }
 
   function initEffekt() {
     var sel = $("effekt-bolag"), har = document.createElement("optgroup"), ingen = document.createElement("optgroup");
@@ -1039,7 +1070,8 @@
     sortEffekt(s.area);
     var hint = $("effekt-hint"), fel = felOmrade(s);
     if (!hint.hasAttribute("data-text")) hint.setAttribute("data-text", hint.textContent);
-    hint.textContent = fel || hint.getAttribute("data-text");
+    var nat = !feesEgen && valdNatAvgift();
+    hint.textContent = fel || (nat ? "Nätavgift, skatt och påslag räknas nu till " + num(nat.summa, 1) + "\u00a0öre/kWh, efter priserna hos " + nat.namn + "." : hint.getAttribute("data-text"));
   }
   // Steg i ampere som laddboxar och bilar brukar kunna ställas in på, samma som under "Egen". kW som jämförs när
   // en lägre laddeffekt kan sänka avgiften: på en trefasbox trefas, på en enfasbox eller i en enfasbil en fas.
@@ -1697,6 +1729,7 @@
     var egenMax = hogstEgen(carObj, egenKw, dc);
     // Ett för högt tal räknas ner direkt och skrivs om i fältet när besökaren har skrivit klart.
     if (customPower && egenKw > egenMax && document.activeElement !== $("power-custom")) $("power-custom").value = egenMax;
+    fyllAvgift();
     var powerRaw = customPower ? Math.min(egenMax, Math.max(0.5, egenKw)) : Number(powerSel);
     return sattEffekt({
       area: (form.querySelector('input[name="area"]:checked') || {}).value || "",
@@ -1720,6 +1753,7 @@
       fees: String($("fees").value).trim() === "" ? FEES_GUESS : Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
       feesGuess: String($("fees").value).trim() === "",
       feesRaw: $("fees").value,
+      feesEgen: feesEgen,
       ready: $("ready") && /^\d\d:\d\d/.test($("ready").value) ? $("ready").value.slice(0, 5) : "",
       feesV: 2,
       vat: true, // momsvalet är borttaget: privatpersoner betalar alltid moms
@@ -1830,6 +1864,7 @@
     // Ett tomt sparat fält betyder standardvärdet, som nu står ifyllt.
     if (typeof s.feesRaw === "string") { if (s.feesRaw.trim() !== "") $("fees").value = s.feesRaw; }
     else if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
+    feesEgen = typeof s.feesEgen === "boolean" ? s.feesEgen : $("fees").value !== $("fees").defaultValue;
     if (typeof s.losses === "boolean") $("losses").checked = s.losses;
     if (typeof s.winter === "boolean") $("winter").checked = s.winter;
     form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { if (i.value === s.winterLevel) i.checked = true; });
@@ -2682,12 +2717,16 @@
         }
       }
     }
+    var nat = valdNatAvgift(), ore1 = function (x) { return num(x, 1); };
     $("fees-hint").textContent = s.feesGuess
       ? "Tomt fält = ca " + FEES_GUESS + " öre/kWh. Fyll i ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter."
-      : $("fees").value === $("fees").defaultValue
-        ? "Uppskattat för 2026 och 2027: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. Byt till ditt eget från elräkningen, utan fasta månadsavgifter och effektavgift."
-        : "Inkl. moms, utan fasta månadsavgifter.";
-    if (s.effekt && s.effektBolag === "nacka" && !felOmrade(s)) $("fees-hint").textContent += " Räkna med Nacka Energis låga överföringsavgift här. Den högre, vardagar kl.\u00a06–22 november–mars, lägger vi till själva.";
+      : feesEgen ? "Ditt eget belopp, inkl. moms, utan fasta månadsavgifter." + (nat ? " Töm fältet för att använda " + nat.namn + ", ca " + ore1(nat.summa) + "\u00a0öre." : "")
+      : nat ? "För " + nat.namn + ": " + ore1(nat.skatt) + " öre energiskatt, " + (nat.andel ? "ca " : "") + ore1(nat.nat) + " öre nätavgift och ca " + PASLAG + " öre påslag, inkl. moms." +
+        (nat.andel ? " Nätavgiften är " + ore1(nat.fast) + " öre plus " + num(nat.andel) + " % av elpriset, här räknat på ett elpris på " + num(SPOT_SNITT / 100) + " kr." : "") +
+        (s.effektBolag === "eon" ? " E.ON har olika pris i olika delar av landet, så kontrollera mot elräkningen." : "") +
+        (s.effektBolag === "nacka" ? " Den högre nätavgiften, vardagar kl.\u00a06–22 november–mars, lägger vi till själva." : "") + " Ändras när du byter nätbolag. Skriv in ditt eget från elräkningen om det skiljer sig."
+      : "Uppskattat för 2026 och 2027: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. Byt till ditt eget från elräkningen, utan fasta månadsavgifter och effektavgift.";
+    if (feesEgen && s.effekt && s.effektBolag === "nacka" && !felOmrade(s)) $("fees-hint").textContent += " Räkna med Nacka Energis låga nätavgift här. Den högre, vardagar kl.\u00a06–22 november–mars, lägger vi till själva.";
 
     if (!s.area) {
       $("results").hidden = true;
@@ -2813,7 +2852,7 @@
 
     if (s.fees) {
       feesNote("Kostnaden räknas på elpriset" + (s.vat ? " inkl. moms" : "") + " plus " + num(s.fees, 1) +
-        " öre/kWh för nätavgift, energiskatt och påslag. Se din elräkning och ", "ändra beloppet här", ". Har ditt nätbolag tidstariff kan den billigaste tiden bli en annan.");
+        " öre/kWh för nätavgift" + (!feesEgen && nat ? " hos " + nat.namn : "") + ", energiskatt och påslag. Se din elräkning och ", "ändra beloppet här", ". Har ditt nätbolag tidstariff kan den billigaste tiden bli en annan.");
     } else {
       feesNote("Kostnaden gäller bara själva elpriset (spotpris" + (s.vat ? " inkl. moms" : "") +
         "). Nätavgift, energiskatt och elhandlarens påslag tillkommer – ", "lägg in dem här", " för att se hela kostnaden.");
@@ -3063,7 +3102,7 @@
     if (s.contract === "hour") {
       note.textContent = "Priset ändras varje kvart. Kalkylatorn visar när det är billigast att ladda.";
     } else if (s.contract === "fixed") {
-      note.textContent = "Skriv in elpriset per kWh i ditt avtal, inkl. moms. Ingår elhandlarens påslag redan i priset, dra då av det från priset (ca 9 öre om du har kvar de förvalda 80 örena nedan), så att det inte räknas två gånger.";
+      note.textContent = "Skriv in elpriset per kWh i ditt avtal, inkl. moms. Ingår elhandlarens påslag redan i priset, dra då av det från priset (ca 9 öre om du inte har ändrat beloppet nedan), så att det inte räknas två gånger.";
     } else {
       loadMonthFile();
       var m = monthAvgSpot(s.area, currentSlots);
@@ -3221,6 +3260,8 @@
       $("effekt-hus").value = tal(s.effektHus, 0.5, 50) || "";
       set("cmp-mil", tal(s.milPerMonth, 0, 2000));
     }
+    var auto = valdNatAvgift();
+    feesEgen = $("fees").value !== $("fees").defaultValue && !(auto && $("fees").value === String(auto.summa));
   }
   // unsure: nattens priser saknas eller klartiden hinns inte – då påstås inte att "nu" är billigast.
   function updateShare(s, run, data, now, nowRun, unsure) {
@@ -3996,6 +4037,10 @@
     }).catch(function () {});
   }
   visaIdag();
+  $("fees").addEventListener("input", function () { feesEgen = true; });
+  $("fees").addEventListener("change", function () { // tömt fält: tillbaka till nätbolagets belopp
+    if ($("fees").value.trim() === "") { feesEgen = false; render(); }
+  });
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   startBatt();
   $("area-here").addEventListener("click", function () { findArea(); });
@@ -4102,6 +4147,7 @@
   function applyFormState(fromStorage) {
     var areaVat = $("area-vat") ? $("area-vat").checked : null;
     form.reset();
+    feesEgen = false;
     $("car").value = ""; // listan har inget förval; reset() skulle annars välja den första bilen
     if (areaVat !== null) $("area-vat").checked = areaVat;
     lanadeNivaer = carYear = null;
