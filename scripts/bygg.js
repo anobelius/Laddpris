@@ -132,7 +132,7 @@ const logoSize = (brand) => {
 // Bilbilderna är AI-genererade och ser äkta ut. De ska märkas där de visas (EU:s AI-förordning, artikel 50): AI_NOTE.
 const AI_NOTE = `<small class="ai-note">AI-genererad illustration</small>`;
 // bildAr i cars.js: vad bilden visar, när bilen har sålts med flera utseenden.
-const aiNote = (c) => c.andra ? AI_NOTE.replace("genererad bild</", `genererade bilder. Den stora visar ${c.bildAr}.</`) : c.bildAr ? AI_NOTE.replace("bild</", `bild. Visar ${c.bildAr}.</`) : AI_NOTE;
+const aiNote = (c) => c.andra ? AI_NOTE.replace("AI-genererad illustration", `AI-genererade illustrationer. Den stora visar ${esc(c.bildAr)}.`) : c.bildAr ? AI_NOTE.replace("illustration", `illustration. Visar ${esc(c.bildAr)}.`) : AI_NOTE;
 // Alt-texten säger vad bilden visar, inte bara vilken bil sidan handlar om.
 const carAlt = (c) => esc(`${carName(c)}`) + (c.bildAr ? ` (bilden visar ${esc(c.bildAr)})` : "");
 // Åren bilen gick att beställa i Europa, för bilar utan årtal i modellnamnet: "från 2021" eller "2021–2025".
@@ -1001,7 +1001,7 @@ const INDEX_FAQ = [
   ["När kommer morgondagens elpris?",
     `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar ${NAME} även de billigaste tiderna i natt och imorgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
   ["Ingår nätavgift och skatt i priserna?",
-    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.`]
+    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). I SE1, där alla hushåll har rätt till det, är förvalet därför 68 öre. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.`]
 ];
 
 const areaFaq = (area, info) => [

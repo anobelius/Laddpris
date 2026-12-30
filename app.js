@@ -15,6 +15,10 @@
   var LOSS_FACTOR = 0.9; // ca 10 % laddförluster
   var DEFAULT_KWH_PER_MIL = 1.8; // för "Annan bil"
   var FEES_GUESS = 80; // öre/kWh för nätavgift, skatt och påslag när fältet är tomt
+  // Hushåll i hela Norrbotten och Västerbotten, och därmed i hela SE1, betalar 9,6 öre (12 öre med moms) mindre i energiskatt.
+  var NORRSKATT = 12;
+  function stdAvgift(area) { return FEES_GUESS - (area === "SE1" ? NORRSKATT : 0); }
+  function arStdAvgift(v) { return Number(v) === FEES_GUESS || Number(v) === FEES_GUESS - NORRSKATT; }
   function winterOf(s) { return s.winter ? window.voltladdLevel(s.winterLevel) : null; } // från cars.js, samma påslag som guidernas räknare
   // Andel av elen från nätet som hamnar i batteriet.
   function lossFactor(s) { var w = winterOf(s); return s.losses ? (w ? w.loss : LOSS_FACTOR) : 1; }
@@ -632,7 +636,7 @@
       var s = {
         area: area, car: car.id, battery: car.kwh, from: 20, to: 80, vat: true, kwhPerMil: car.mil,
         losses: o.losses !== false, winter: o.winter === true, winterLevel: o.winterLevel || "mild",
-        fees: isFinite(raw) ? Math.max(0, raw) : FEES_GUESS,
+        fees: isFinite(raw) && (o.feesEgen === 2 || !arStdAvgift(raw)) ? Math.max(0, raw) : stdAvgift(area), feesEgen: o.feesEgen === 2,
         contract: o.contract === "fixed" || o.contract === "month" ? o.contract : "hour",
         contractFixed: isFinite(n(o.contractFixedRaw)) ? Math.max(0, n(o.contractFixedRaw)) : null,
         effekt: o.effekt === true, effektBolag: o.effektBolag, effektEgen: isFinite(n(o.effektEgenRaw)) ? Math.max(0, n(o.effektEgenRaw)) : null, effektSakring: o.effektSakring, effektHus: o.effektHus, varme: o.varme, varmeKw: +o.varmeKw || null,
@@ -680,12 +684,13 @@
         var price = contractPrice(s, data);
         if (price != null) {
           $("best-title").textContent = title + (s.contract === "fixed" ? " med ditt fasta pris" : " med ditt månadspris");
-          setVal($("cost-best"), energy * price, kr);
-          setPerMil("best-mil", price, s);
-          say("best-time", "Samma elpris dygnet runt");
           medEffekt(s, data.today, energy);
-          var nu = simulate(slots, now, energy, s);
-          say("cost-best-sub", "Laddningen tar ca " + duration(nu ? (nu.end - nu.start) / 3.6e6 : energy / s.power) + "." + hogText(s, data.today, energy * price, nu));
+          var nu = simulate(slots, now, energy, s), jamn = Object.assign({}, s, { jamnt: true });
+          var run = cheapestRun(slots, jamn, now, energy, simulate(slots, now, energy, jamn), null, false), extra = run ? run.extra : 0;
+          setVal($("cost-best"), energy * price + extra, kr);
+          setPerMil("best-mil", price + extra / energy, s);
+          say("best-time", "Samma elpris dygnet runt");
+          say("cost-best-sub", "Laddningen tar ca " + duration(nu ? (nu.end - nu.start) / 3.6e6 : energy / s.power) + "." + hogText(s, data.today, energy * price, nu, run));
           return;
         }
         if (s.contract === "month" && !(monthFile && monthFile.failed)) return; // ritas om när månadens snitt är hämtat
@@ -797,6 +802,7 @@
   };
   var EFFEKT_INGEN = { ellevio: "Ellevio", eon: "E.ON", jonkoping: "Jönköping Energi", kraftringen: "Kraftringen",
     malarenergi: "Mälarenergi", molndal: "Mölndal Energi", vattenfall: "Vattenfall", oresundskraft: "Öresundskraft" };
+  var ANDEL_KVART = { vaxjo: true }; // en del av överföringen följer varje kvarts elpris, se OVERFORING_ANDEL
   var SAKRINGAR = [16, 20, 25, 35]; // A, som i listan för huvudsäkring
   var HUS_TOPP = 5, HUS_NATT = 1; // kW, som i guiden om effektavgift
   // Elöverföring i öre/kWh inkl. moms för villor med vanlig säkring: [2026, 2027]. Från prislistorna i december 2026, lästa via sökträffar.
@@ -805,8 +811,12 @@
   var OVERFORING = { btea: [5, 5], falbygden: [37.2, 37.2], falu: [11.25, 11.25], goteborg: [23, 24.5], goteborgtid: [6.5, 7], nacka: [9.2, 9.2], partille: [31.25, 32],
     sollentuna: [5, 6], katrineholm: [18.3, 18.3], linkoping: [14.9, 14.9], telge: [7, 7.5], vaxjo: [1.78, 1.78], ellevio: [26, 27.2], eon: [26.3, 26.3], jonkoping: [29.29, 29.29],
     kraftringen: [20, 20], malarenergi: [54, 50.5], molndal: [5.4, 5.4], vattenfall: [44.5, 46.5], oresundskraft: [17, 15.5] };
-  // Några tar också en andel av elpriset (procent). Den räknas på SPOT_SNITT, ungefär snittet i SE4 det senaste året.
-  var OVERFORING_ANDEL = { vaxjo: [11.65, 11.65], kraftringen: [5, 5], oresundskraft: [5.57, 7.5] }, SPOT_SNITT = 150, PASLAG = 9; // öre/kWh inkl. moms
+  // Några tar också en andel av elpriset (procent av priset med moms). Den räknas på SPOT_SNITT, ungefär snittet i SE4 det senaste året.
+  // Växjö tar andelen på varje kvarts pris (ANDEL_KVART), och då räknas skillnaden mot snittet in i varje laddning. Öresundskraft
+  // räknar på månadens snittpris. Kraftringens villkor är inte bekräftade.
+  // Skillnaden mot SPOT_SNITT i kr/kWh för ett elpris med moms.
+  function natRorligt(s, pris) { return s.natAndel ? s.natAndel / 100 * (pris - SPOT_SNITT / 100) : 0; }
+  var OVERFORING_ANDEL = { vaxjo: [9.32, 9.32], kraftringen: [5, 5], oresundskraft: [5.57, 7.5] }, SPOT_SNITT = 150, PASLAG = 9; // öre/kWh inkl. moms
   var feesEgen = false; // besökaren har skrivit in ett eget belopp, och då ändras det aldrig
   // Nätavgift, energiskatt och påslag hos det valda nätbolaget, eller null när inget är valt.
   function natAvgift(bolag, area, today) {
@@ -816,8 +826,8 @@
     if (bolag === "btea") nat = m === 12 || m < 3 ? 5 : m === 3 || m === 11 ? 3.75 : 2.5;
     if (bolag === "eon" && area === "SE4") nat = 32.3; // Syd. Stockholm och Nord har 26,3
     if (andel) nat += andel[i] / 100 * SPOT_SNITT;
-    // Btea ligger i Jämtland, där hushåll betalar 12 öre mindre i energiskatt.
-    var skatt = (i ? 45.25 : 45) - (bolag === "btea" ? 12 : 0);
+    // Btea ligger i Jämtland, där hushåll också har den lägre energiskatten.
+    var skatt = (i ? 45.25 : 45) - (bolag === "btea" || area === "SE1" ? NORRSKATT : 0);
     return { namn: (EFFEKT[bolag] || {}).namn || EFFEKT_INGEN[bolag], nat: nat, skatt: skatt, andel: andel ? andel[i] : 0, fast: o[i], summa: Math.round((nat + skatt + PASLAG) * 10) / 10 };
   }
   function valdNatAvgift() {
@@ -828,10 +838,12 @@
   function avgiftText() {
     var a = valdNatAvgift();
     return " öre/kWh för nätavgift" + (a && !feesEgen ? " hos " + a.namn : "") + ", energiskatt och påslag." +
+      (a && !feesEgen && ANDEL_KVART[$("effekt-bolag").value] ? " Nätavgiften följer elpriset kvart för kvart, så beloppet är ett snitt." : "") +
       (a && feesEgen ? " Det är ditt eget belopp. Med priserna hos " + a.namn + " blir det ca " + num(a.summa, 1) + "\u00a0öre/kWh." : "");
   }
   // Fältet följer nätbolaget tills besökaren skriver in ett eget belopp.
   function fyllAvgift() {
+    $("fees").defaultValue = String(stdAvgift((form.querySelector('input[name="area"]:checked') || {}).value));
     if (feesEgen) return;
     var a = valdNatAvgift(), v = a ? String(a.summa) : $("fees").defaultValue;
     if ($("fees").value !== v) $("fees").value = v;
@@ -950,13 +962,14 @@
   }
   // Timmarna när laster laddas efter varandra från ett klockslag. kw: bilens del av toppen per klockslag, när säkringen gör att den varierar.
   function lastTimmar(p, laster, start) {
-    var timmar = [], i = 0, kvar = laster[0].power * laster[0].hours;
+    var timmar = [], i = 0, rest = 0, kvar = laster[0].power * laster[0].hours;
     for (var k = 0; k < 48 && i < laster.length; k++) {
       var h = (start + k) % 24, tid = 1, kwh = 0;
       while (tid > 1e-9 && i < laster.length) {
         var kw = laster[i].power, del = Math.min(tid, kvar / kw);
-        kwh += del * (laster[i].kw ? laster[i].kw(h) : kw); tid -= del; kvar -= del * kw;
-        if (kvar <= 1e-9 && ++i < laster.length) kvar = laster[i].power * laster[i].hours;
+        var x = bilensTimme(laster[i].kw || kw, h, kw, del, tid, rest);
+        kwh += x.kwh; rest = x.rest; tid -= del; kvar -= del * kw;
+        if (kvar <= 1e-9) { rest = 0; if (++i < laster.length) kvar = laster[i].power * laster[i].hours; }
       }
       timmar.push({ dag: Math.floor((start + k) / 24), h: h, last: husLast(h, p.hus, p.natt) + kwh });
     }
@@ -995,12 +1008,14 @@
   var timInfo = {}; // klockslag och ledig dag per timme, så att de bara räknas ut en gång
   // Varje timme i ett laddpass: dygnet, husets och bilens last och om det är en ledig dag.
   function passTimmar(start, end, power, skar, hus, natt) {
-    var ut = [], t, key, i;
+    var ut = [], t, key, i, x = { rest: 0 }, full = typeof power === "function" ? power.full : power;
     for (t = Math.floor(start / 3.6e6) * 3.6e6; t < end - 1000; t += 3.6e6) {
       key = t + (skar ? "s" : "");
       i = timInfo[key] || (timInfo[key] = { h: stockholmHour(new Date(t)), dag: stockholmDate(new Date(t)), ledig: ledigDag(stockholmDate(new Date(t)), skar) });
+      var fran = Math.max(start, t);
+      x = bilensTimme(power, i.h, full, (Math.min(end, t + 3.6e6) - fran) / 3.6e6, (t + 3.6e6 - fran) / 3.6e6, x.rest);
       ut.push({ t: t, h: i.h, skift: (i.h - new Date(t).getUTCHours() + 23) % 24, dag: i.dag, ledig: i.ledig,
-        last: husLast(i.h, hus, natt) + (Math.min(end, t + 3.6e6) - Math.max(start, t)) / 3.6e6 * (typeof power === "function" ? power(i.h) : power) });
+        last: husLast(i.h, hus, natt) + x.kwh });
     }
     return ut;
   }
@@ -1024,6 +1039,8 @@
   function medEffekt(s, today, energy) {
     var p = effektPris(s, today), bolag = p && EFFEKT[s.effektBolag];
     s.hogTid = bolag && bolag.hogTid || null;
+    var fel = felOmrade(s), nat = s.effekt && !s.feesEgen && !fel && ANDEL_KVART[s.effektBolag] && natAvgift(s.effektBolag, s.area, today);
+    s.natAndel = nat ? nat.andel : 0;
     s.pass = passFor(s, energy);
     s.andel = Math.min(1, s.pass / (p && !p.sammaDygn ? Math.max(1, p.n) : 1)); // timmar från samma dygn: en laddning räcker
     if (!p || !s.pass || !harPris(p) && !harPris(p.nasta)) return null; // ingen avgift så här års, eller ingen laddning
@@ -1129,7 +1146,9 @@
     $("effekt-byt").hidden = $("effekt-lank").hidden = $("effekt-ver").hidden = true;
     if (p && !s.pass) {
       $("effekt-cols").hidden = $("effekt-info").hidden = $("effekt-mer").hidden = true;
-      $("effekt-rad").textContent = "Med 0 mil i månaden blir det ingen laddning, och ingen effektavgift för den. Fyll i hur långt du kör i inställningarna, så räknar vi ut avgiften.";
+      // Ingen månad att räkna på, men den här laddningen kan ändå höja månadens topp en gång.
+      var engang = best ? Math.round(passOkning(p, [[best.start.getTime(), best.end.getTime(), kwTopp(s)]], 1)) : 0;
+      $("effekt-rad").textContent = "Med 0 mil i månaden räknar vi inte med någon laddning varje månad. " + (!best ? "" : engang ? "Gör du ändå den här laddningen en gång, " + (best.start.getTime() <= now + 1000 ? "nu" : dayWord(best.start, today) + " kl.\u00a0" + hm(best.start)) + ", kan effektavgiften öka med upp till ca " + krHel(engang) + (p.nasta ? "." : " den månaden.") : "Gör du ändå den här laddningen en gång höjer den inte effektavgiften.") + " Fyll i hur långt du kör i inställningarna, så räknar vi ut avgiften för en vanlig månad.";
       return;
     }
     if (!p) {
@@ -1285,7 +1304,7 @@
       (topp && !c2 ? (over ? "Huset" + (varmeEffekt(s) ? ", värmen" : "") + " och bilen drar då högst ca " : "Snittet under en timme, som nätbolaget mäter, blir då högst ca ") + num(Math.min(topp, p.tak)) + "\u00a0kW" + (over ? " tillsammans" : " för huset" + (varmeEffekt(s) ? ", värmen" : "") + " och bilen") +
         (over ? ", så mycket som säkringen klarar. Laddboxen behöver då lastbalansering, och laddningen kan ta längre tid. " : ". ") : "") +
       "Avgiften tillkommer utöver laddkostnaden" + (c2 ? ", när båda bilarna laddas efter varandra" : "") + ". Pris: " + p.text + "." +
-      (s.effektBolag === "nacka" ? " Nacka Energi tar också ca 28\u00a0öre mer per kWh för överföringen vardagar kl.\u00a06–22 november–mars. " + (fast == null ? "Det är inräknat i laddkostnaden." : "Den stora laddkostnaden högst upp gäller övriga tider.") : "") +
+      (s.effektBolag === "nacka" ? " Nacka Energi tar också ca 28\u00a0öre mer per kWh för överföringen vardagar kl.\u00a06–22 november–mars. " + "Det är inräknat i laddkostnaden." : "") +
       (s.effektBolag === "goteborgtid" ? " Avtalet har också en effektnivå på 6, 10, 14 eller 43\u00a0kW som gäller dygnet runt, även när avgiften är 0\u00a0kr." +
         (topp && !c2 ? " Med den här laddningen behöver du " + [6, 10, 14, 43].filter(function (x) { return x >= Math.min(Math.max(topp, p.hus), p.tak) || x === 43; })[0] + "\u00a0kW." : "") +
         " Går du över nivån mer än tre gånger på ett år flyttas du till den ordinarie avgiften." : "") +
@@ -1328,7 +1347,7 @@
         var avgift = en ? a.s.tva(delar, [[en.start.getTime(), en.end.getTime(), kwTopp(ofta.s)]], a.pass, b.pass) : 0;
         var niva = two && a.s.niva ? a.s.niva(delar) : 0;
         var rank = two && one.pris + two.pris + avgift / (Math.max(a.pass, b.pass) || 1) + niva;
-        if (two && (!bests[i] || rank < bests[i].rank - 1e-9)) bests[i] = { rank: rank, avgift: avgift, cost: one.cost + two.cost, start: one.start, end: two.end, first: o[0], last: o[1] };
+        if (two && (!bests[i] || rank < bests[i].rank - 1e-9)) bests[i] = { rank: rank, avgift: avgift, cost: one.cost + two.cost, extra: one.extra + two.extra, start: one.start, end: two.end, first: o[0], last: o[1] };
       });
     });
     if (onlyNow) return bests[0] || bests[1];
@@ -1384,7 +1403,7 @@
       var y = hour ? x : Object.assign({}, x, { jamnt: true });
       var klar = readyDeadline(now, s.ready, function (t) { return startFor(t, energy, y); }), nu = simulate(slots, now, energy, y);
       best = klar && klar.tooLate ? nu : cheapestRun(slots, y, now, energy, nu, klar ? klar.at : null, false);
-      if (hour) cost = best && best.cost;
+      if (hour) cost = best && best.cost; else if (cost != null && best) cost += best.extra;
       var c = findCar(x.car);
       return { s: x, car: c, name: carLabel(x.car), energy: energy, hours: best ? (best.end - best.start) / 3.6e6 : energy / x.power, pass: passFor(x, energy), cost: cost,
         mil: cost == null || (x.car === "custom") ? null : milCost(cost / energy, x), range: c ? x.battery / (x.kwhPerMil * useFactor(x)) : null };
@@ -1419,8 +1438,8 @@
         if (!data.hasTomorrow) how += "Nattens priser kommer " + (hourOf(new Date(now)) < 13 ? "runt kl.\u00a013" : "snart") + ". ";
       } else how = "Elpriserna räcker inte för att räkna på båda." + (data.hasTomorrow ? " " : " Morgondagens priser kommer vanligtvis runt kl.\u00a013. ");
     } else if (a.cost != null) {
-      total = kr(a.cost + b.cost);
       var plan = twoPlan(Object.assign({}, s, { jamnt: true }), data, slots, now).both;
+      total = kr(plan ? (a.energy + b.energy) * price + plan.extra : a.cost + b.cost);
       how = !plan ? "Tar minst " + duration(a.hours + b.hours) + ". " :
         (a.car === b.car ? "" : short(plan.first.s.car === a.s.car ? a : b) + " först, sedan " + short(plan.last.s.car === a.s.car ? a : b) + ". ") + "Tar ca " + duration((plan.end - plan.start) / 3.6e6) + " och är klart " + endAt(plan.end, plan.start, data.today) +
         (plan.start.getTime() <= now + 1000 ? " om du börjar nu. " : " om du börjar " + dayWord(plan.start, data.today) + " kl. " + hm(plan.start) + ". ");
@@ -1689,7 +1708,19 @@
   }
   // Bilens del av månadens högsta timme kl. h, för effektavgiften: när huset drar som mest sänker lastbalanseringen bilen.
   // Laddtiden räknas inte på den utan på s.power. Ett tal när den är densamma dygnet runt.
-  function kwTopp(s) { return s.fri && s.fri(12) < s.power - .01 ? function (h) { return Math.min(s.power, s.fri(h)); } : s.power; }
+  function kwTopp(s) {
+    if (!s.fri || s.fri(12) >= s.power - .01) return s.power;
+    var kw = function (h) { return Math.min(s.power, s.fri(h)); };
+    kw.full = s.power; // effekten utan sänkning, se bilensTimme
+    return kw;
+  }
+  // Bilens kWh under en timme. del: så stor del av timmen som den laddar utan sänkning. plats: från det att den börjar till timmens slut.
+  // Sänker lastbalanseringen effekten fortsätter laddningen längre in i timmen, och resten (rest) tas igen timmen efter.
+  function bilensTimme(kw, h, full, del, plats, rest) {
+    if (typeof kw !== "function") return { kwh: del * full, rest: 0 };
+    var hogst = kw(h) * plats;
+    return { kwh: Math.min(hogst, del * full + rest), rest: Math.max(0, del * full - hogst) };
+  }
   function kwFor(s) { var kw = kwTopp(s); return typeof kw === "function" ? kw : null; }
   // Senaste starten för att bli klar till slut.
   function startFor(slut, energy, s) { return slut - energy / s.power * 3.6e6; }
@@ -1757,7 +1788,7 @@
       contractFixed: numOrNull("contract-fixed"), // null = tomt fält; 0 är ett giltigt pris
       contractFixedRaw: $("contract-fixed").value,
       // Tomt fält: räkna med ett ungefärligt snitt (FEES_GUESS) tills besökaren fyller i sitt eget.
-      fees: String($("fees").value).trim() === "" ? FEES_GUESS : Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
+      fees: String($("fees").value).trim() === "" ? Number($("fees").defaultValue) : Math.max(0, parseFloat(String($("fees").value).replace(",", ".")) || 0),
       feesGuess: String($("fees").value).trim() === "",
       feesRaw: $("fees").value,
       feesEgen: feesEgen ? 2 : false, // true från den första versionen kan vara en inskriven 80, se restoreSettings
@@ -1871,7 +1902,8 @@
     // Ett tomt sparat fält betyder standardvärdet, som nu står ifyllt.
     if (typeof s.feesRaw === "string") { if (s.feesRaw.trim() !== "") $("fees").value = s.feesRaw; }
     else if (s.fees != null && !(s.fees === 0 && !s.feesV)) $("fees").value = s.fees;
-    feesEgen = s.feesEgen === 2 || s.feesEgen !== false && $("fees").value !== $("fees").defaultValue;
+    feesEgen = s.feesEgen === 2 || s.feesEgen !== false && !arStdAvgift($("fees").value);
+    fyllAvgift();
     if (typeof s.losses === "boolean") $("losses").checked = s.losses;
     if (typeof s.winter === "boolean") $("winter").checked = s.winter;
     form.querySelectorAll('input[name="winter-level"]').forEach(function (i) { if (i.value === s.winterLevel) i.checked = true; });
@@ -2089,6 +2121,7 @@
       var effekt = s.power, e = Math.min(remaining, hours * effekt);
       cost += e * effectivePrice(sl.spot, s);
       if (s.hogTid) extra += e * hogTidPris(s.hogTid, sl.start);
+      if (s.natAndel) extra += e * natRorligt(s, sl.spot * 1.25);
       remaining -= e;
       if (remaining <= 1e-9) {
         // rank: det som jämförs när tiden väljs, med passets del av effektavgiften när den räknas med.
@@ -2461,6 +2494,7 @@
     var k = document.createElement("b"); k.textContent = num(kwh, 0) + "\u00a0kWh";
     out.append(k);
     if (!(s.power > 0) || c && !c.dc && s.powerSel === "custom" && s.powerDc) return; // kan inte ladda där
+    if (s.fullt) { out.append(" · laddningen pausad"); return; } // huset tar hela säkringen
     var h = document.createElement("b"); h.textContent = duration(kwh / lossFactor(s) / s.power);
     out.append(" · ca ", h);
   }
@@ -2727,13 +2761,14 @@
     }
     var nat = valdNatAvgift(), ore1 = function (x) { return num(x, 1); };
     $("fees-hint").textContent = s.feesGuess
-      ? "Tomt fält = ca " + FEES_GUESS + " öre/kWh. Fyll i ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter."
+      ? "Tomt fält = ca " + s.fees + " öre/kWh. Fyll i ditt eget från elräkningen, inkl. moms, men utan fasta månadsavgifter."
       : feesEgen ? "Ditt eget belopp, inkl. moms, utan fasta månadsavgifter." + (nat ? " Töm fältet för att använda " + nat.namn + ", ca " + ore1(nat.summa) + "\u00a0öre." : "")
       : nat ? "För " + nat.namn + ": " + ore1(nat.skatt) + " öre energiskatt, " + (nat.andel ? "ca " : "") + ore1(nat.nat) + " öre nätavgift och ca " + PASLAG + " öre påslag, inkl. moms." +
-        (nat.andel ? " Nätavgiften är " + ore1(nat.fast) + " öre plus " + num(nat.andel) + " % av elpriset, här räknat på ett elpris på " + num(SPOT_SNITT / 100) + " kr." : "") +
+        (nat.andel ? " Nätavgiften är " + ore1(nat.fast) + " öre plus " + num(nat.andel) + " % av elpriset, här räknat på ett elpris på " + num(SPOT_SNITT / 100) + " kr." + (ANDEL_KVART[s.effektBolag] ? " Laddkostnaden räknas på varje kvarts elpris." : "") : "") +
         (s.effektBolag === "eon" ? " E.ON har olika pris i olika delar av landet, så kontrollera mot elräkningen." : "") +
         (s.effektBolag === "nacka" ? " Den högre nätavgiften, vardagar kl.\u00a06–22 november–mars, lägger vi till själva." : "") + " Ändras när du byter nätbolag. Skriv in ditt eget från elräkningen om det skiljer sig."
-      : "Uppskattat för 2026 och 2027: ca 45 öre energiskatt, 26 öre nätavgift och 9 öre påslag, inkl. moms. Byt till ditt eget från elräkningen, utan fasta månadsavgifter och effektavgift.";
+      : "Uppskattat för 2026 och 2027: ca " + (s.area === "SE1" ? 45 - NORRSKATT : 45) + " öre energiskatt" + (s.area === "SE1" ? " (lägre i norr)" : "") + ", 26 öre nätavgift och 9 öre påslag, inkl. moms." +
+        (s.area === "SE2" ? " I Jämtland, Västerbotten och flera andra kommuner i norr är skatten 12 öre lägre. Dra då av det här." : "") + " Byt till ditt eget från elräkningen, utan fasta månadsavgifter och effektavgift.";
     if (feesEgen && s.effekt && s.effektBolag === "nacka" && !felOmrade(s)) $("fees-hint").textContent += " Räkna med Nacka Energis låga nätavgift här. Den högre, vardagar kl.\u00a06–22 november–mars, lägger vi till själva.";
 
     if (!s.area) {
@@ -2832,9 +2867,10 @@
     renderTwo(s, data, slots, now);
     // Med fast pris eller månadspris är det bara nätavgiften som skiljer tiderna åt.
     var lika = s.contract === "hour" ? null : Object.assign({}, s, { jamnt: true });
-    renderEffekt(lika || s, data, slots, now, energy, lika ? cheapestRun(slots, lika, now, energy, simulate(slots, now, energy, lika), deadline, !!(ready && ready.tooLate)) : best, ready, unsure);
+    var likaRun = lika && cheapestRun(slots, lika, now, energy, simulate(slots, now, energy, lika), deadline, !!(ready && ready.tooLate));
+    renderEffekt(lika || s, data, slots, now, energy, lika ? likaRun : best, ready, unsure);
     if (s.contract !== "hour") {
-      renderContract(s, data, slots, now, energy, best, info, span, nowRun);
+      renderContract(s, data, slots, now, energy, best, info, span, nowRun, likaRun);
       return;
     }
     renderLevel(current, slots, now, nowRun, best);
@@ -3138,32 +3174,36 @@
   // Månads- eller fastprisavtal: samma pris dygnet runt. Visar kostnaden och vad samma laddning
   // hade kostat med kvartspris vid det billigaste tillfället.
   // Högre överföring på dagen (Nacka) när elpriset är detsamma dygnet runt. kostnad: laddningen utan den.
-  function hogText(s, today, kostnad, nu) {
-    var h = s.hogTid, m = Number(today.slice(5, 7));
-    if (!h || m > 3 && m < 11) return "";
-    return " Vardagar kl.\u00a0" + h[1] + "–" + h[2] + " tar " + EFFEKT[s.effektBolag].namn + " ca " + Math.round(h[0] * 100) + "\u00a0öre mer per kWh för överföringen." +
-      (nu && nu.extra > .005 ? " Laddar du nu kostar det " + kr(kostnad + nu.extra) + "." : "");
+  // run: tiden som beloppet gäller, den som är billigast för nätavgiften och hinner till klartiden.
+  function hogText(s, today, kostnad, nu, run) {
+    var h = s.hogTid, m = Number(today.slice(5, 7)), hog = h && (m <= 3 || m >= 11);
+    if (!hog && !s.natAndel) return "";
+    var direkt = run && run.start.getTime() <= Date.now() + 1000;
+    return (hog ? " Vardagar kl.\u00a0" + h[1] + "–" + h[2] + " tar " + EFFEKT[s.effektBolag].namn + " ca " + Math.round(h[0] * 100) + "\u00a0öre mer per kWh för överföringen." : " Nätavgiften följer elpriset kvart för kvart.") +
+      (run ? " Beloppet gäller om du laddar " + (direkt ? "nu, klart " + endAt(run.end, run.start, today) : dayWord(run.start, today) + " kl.\u00a0" + passText(run, today)) + "." + (hog && run.extra > .005 ? " Den högre överföringen ingår då med " + kr(run.extra) + "." : "") : "") +
+      (nu && !direkt && Math.abs(nu.extra - (run ? run.extra : 0)) > .005 ? " Laddar du nu kostar det " + kr(kostnad + nu.extra) + "." : "");
   }
   // Huset tar hela huvudsäkringen, även på natten.
   function fulltText(s) {
     return "Huvudsäkringen på " + s.effektSakring + "\u00a0A klarar ca " + num(sakringKw(s.effektSakring)) + "\u00a0kW. Huset" + (varmeEffekt(s) ? " och värmen" : "") + " räknas till " + num(husProfil(s).natt) +
       "\u00a0kW även på natten, så det blir ingen effekt över till bilen.";
   }
-  function renderContract(s, data, slots, now, energy, best, info, span, nowRun) {
+  function renderContract(s, data, slots, now, energy, best, info, span, nowRun, run) {
     var name = s.contract === "fixed" ? "fast pris" : "månadspris";
     var price = contractPrice(s, data);
     $("now-level").hidden = true;
     $("now-title").textContent = s.contract === "fixed" ? "Med ditt fasta pris" : "Med ditt månadspris";
     var big = null;
-    setPerMil("now-mil", price, s);
+    var extra = run ? run.extra : 0; // Nackas högre överföring på dagen och Växjös del av elpriset, för den tid som går att välja
+    setPerMil("now-mil", price == null ? null : price + extra / energy, s);
     if (price == null) {
       $("cost-now").removeAttribute("data-v");
       $("cost-now").textContent = "–";
       $("cost-now-sub").textContent = s.contract === "fixed" ? "Fyll i ditt elpris under Laddning" : "Hämtar månadens snittpris …";
     } else {
-      var cost = energy * price;
+      var cost = energy * price + extra;
       setVal($("cost-now"), cost, kr);
-      $("cost-now-sub").textContent = "Ca " + ore(price) + "/kWh inkl. nätavgift m.m. · samma elpris dygnet runt" + (s.avgift ? ", men tiden kan påverka effektavgiften" : "") + hogText(s, data.today, cost, nowRun).replace(/^(.)/, ".$1");
+      $("cost-now-sub").textContent = "Ca " + ore(cost / energy) + "/kWh inkl. nätavgift m.m. · samma elpris dygnet runt" + (s.avgift ? ", men tiden kan påverka effektavgiften" : "") + hogText(s, data.today, energy * price, nowRun, run).replace(/^(.)/, ".$1");
       if (best) {
         var diff = cost - best.cost;
         var b = document.createElement("strong");
@@ -3190,7 +3230,7 @@
       $("cost-best-sub").textContent = data.hasTomorrow ? "Längre än tillgängliga elpriser" : "Morgondagens priser saknas ännu";
     }
     renderFacts(big, [info + ". " + basisText(s)]);
-    updateShare(s, price == null ? null : { cost: energy * price, contract: name }, data, now);
+    updateShare(s, price == null ? null : { cost: energy * price + extra, contract: name, nar: run && (s.hogTid || s.natAndel) && run.start.getTime() > now + 1000 ? run : null }, data, now);
     renderStats(slots, s, data);
     renderChart(slots, s, now, best, data, span);
     $("chart-best").hidden = true;
@@ -3269,6 +3309,8 @@
       set("cmp-mil", tal(s.milPerMonth, 0, 2000));
     }
     var auto = valdNatAvgift();
+    feesEgen = true; // avsändarens belopp får inte bytas medan förvalet för området räknas fram
+    fyllAvgift();
     feesEgen = $("fees").value !== $("fees").defaultValue && !(auto && $("fees").value === String(auto.summa));
   }
   // unsure: nattens priser saknas eller klartiden hinns inte – då påstås inte att "nu" är billigast.
@@ -3286,7 +3328,7 @@
     var save = later && nowRun ? nowRun.cost - run.cost : 0;
     var pct = save > 0 && nowRun.cost > 0 ? Math.round(save / nowRun.cost * 100) : 0;
     if (run && run.contract) {
-      share.text = "Att ladda " + mine + " kostar ca " + k(run.cost) + " med mitt " + (run.contract === "fast pris" ? "fasta pris" : run.contract) +
+      share.text = "Att ladda " + mine + " kostar ca " + k(run.cost) + " med mitt " + (run.contract === "fast pris" ? "fasta pris" : run.contract) + (run.nar ? " " + shareWhen(run.nar.start, data.today, s.area) + ", klart kl. " + hm(run.nar.end) : "") +
         " ⚡ Räkna på din egen elbil, gratis på Elladda.nu:";
     } else if (later && save >= 5 && pct >= 5) {
       // Det lönar sig att vänta: visa skillnaden, det är den som väcker nyfikenhet.
@@ -3589,17 +3631,24 @@
     var monthKwh = s.milPerMonth * s.kwhPerMil * useFactor(s) / lossFactor(s);
     // Helst de senaste 30 dygnens riktiga priser; annars dagens priser tills de är hämtade.
     var st = contractStats(loadLast30(s.area, data.today), (monthKwh || 125 * s.kwhPerMil / lossFactor(s)) / 30, s.power);
-    if (st) { smart = st.smart * 1.25; avg = st.avg * 1.25; }
+    if (st && st.n < 25) st = null; // för få dygn gick att hämta: räkna på dagens priser och säg det
+    // Medan dygnen hämtas visas inga belopp: ett enda dygn kan ge en helt annan bild än 30.
+    var hamtar = !last30[s.area + data.today].days;
+    if (st) { smart = st.smart * 1.25; avg = st.avg * 1.25; } else if (hamtar) smart = avg = null;
     renderPerMil(slots, s, smartToday, best, energy, st, data);
     var mine = s.contract === "fixed" ? 2 : s.contract === "month" ? 1 : 0;
     var rows = [
-      { name: "Kvartspris + smart laddning", desc: st ? "Dygnets billigaste kvartar, de senaste 30 dagarna" : "Dygnets billigaste kvartar", price: smart },
-      { name: "Rörligt månadspris", desc: st ? "Snittet de senaste 30 dagarna" : "Ungefär dygnets snittpris", price: avg },
+      { name: "Kvartspris + smart laddning", desc: hamtar ? "Hämtar de senaste 30 dagarnas priser …" : st ? "Dygnets billigaste kvartar, de senaste 30 dagarna" : "Dygnets billigaste kvartar", price: smart },
+      { name: "Rörligt månadspris", desc: hamtar ? "Hämtar de senaste 30 dagarnas priser …" : st ? "Snittet de senaste 30 dagarna" : "Ungefär dygnets snittpris", price: avg },
       { name: "Fast pris", desc: fixedOre == null ? "Välj Fast pris under Elavtal och fyll i ett pris för att jämföra" : mine === 2 ? "Ditt pris" : "Priset du fyllt i under Elavtal",
         price: fixedOre != null ? fixedOre / 100 : null }
     ];
     rows[mine].mine = true;
-    rows.forEach(function (r) { r.month = r.price == null ? null : (r.price + s.fees / 100) * monthKwh; });
+    // Fast pris: elnätets del följer ändå spotpriset, här periodens snitt.
+    rows.forEach(function (r, i) {
+      r.avgift = s.fees / 100 + (i === 2 ? (avg == null ? 0 : natRorligt(s, avg)) : r.price == null ? 0 : natRorligt(s, r.price));
+      r.month = r.price == null ? null : (r.price + r.avgift) * monthKwh;
+    });
     var valid = rows.filter(function (r) { return r.month != null; });
     var maxMonth = Math.max.apply(null, valid.map(function (r) { return Math.max(r.month, 0); }).concat([1]));
     var cheapest = valid.slice().sort(function (a, b) { return a.month - b.month; })[0];
@@ -3637,7 +3686,7 @@
       else {
         // Delarna visas med tiondelar var för sig, så att elpriset inte ändras när avgiften gör det.
         var tenth = function (v) { return Math.round(v * 10 + 1e-6) / 10 + 0; };
-        var elOre = tenth(r.price * 100), feeOre = tenth(s.fees);
+        var elOre = tenth(r.price * 100), feeOre = tenth(r.avgift * 100);
         sub.textContent = r.desc + (r.month == null || !s.milPerMonth ? "" : " · " + kr2(r.month / s.milPerMonth) + "/mil") +
           " · " + num(elOre + feeOre, 1) + "\u00a0öre/kWh" + (s.fees ? " (elpris " + num(elOre) + " + avgifter " + num(feeOre) + ")" : "");
       }
@@ -3656,6 +3705,8 @@
     out.hidden = !monthKwh;
     if (!monthKwh) {
       // Ingen körsträcka: genvägen "körsträckan du angett" i ingressen räcker, så ingen text här.
+    } else if (hamtar) {
+      out.textContent = "Hämtar de senaste 30 dagarnas priser …";
     } else if (smart == null) {
       out.textContent = "Dagens priser behövs för jämförelsen. Försök igen om en stund.";
     } else {
@@ -3669,7 +3720,7 @@
       } else if (other.month != null && rows[0].month <= other.month) {
         var diff = other.month - rows[0].month;
         b1.textContent = "Ca " + krHel(diff) + " billigare";
-        out.append(bigLine(b1, " i månaden med kvartspris."), when + " hade kvartspris med smart laddning kostat så mycket mindre än " + otherName + ". Om alla månader vore likadana blir det " + krHel(diff * 12) + " per år.");
+        out.append(bigLine(b1, " i månaden med kvartspris."), when + " hade kvartspris med smart laddning kostat så mycket mindre än " + otherName + "." + (st ? " Om alla månader vore likadana blir det " + krHel(diff * 12) + " per år." : ""));
       } else if (other.month != null) {
         b1.textContent = "Ca " + krHel(rows[0].month - other.month) + " dyrare";
         out.append(bigLine(b1, " i månaden med kvartspris."), when + " hade kvartspris med smart laddning kostat så mycket mer än " + otherName + ".");
@@ -3689,7 +3740,7 @@
     }
     $("compare-note").textContent = (monthKwh
       ? "Uppskattning för " + num(monthKwh, 0) + " kWh i månaden" + extrasText(s)
-      : "Fyll i din körsträcka under Inställningar, så räknar vi på din månadsförbrukning") + (!monthKwh ? ". " : st ? ", räknat på elpriserna i " + s.area + " de senaste " + st.n + " dagarna. " : ", som om varje dag hade samma priser som idag. ") +
+      : "Fyll i din körsträcka under Inställningar, så räknar vi på din månadsförbrukning") + (!monthKwh || hamtar ? ". " : st ? ", räknat på elpriserna i " + s.area + " de senaste " + st.n + " dagarna. " : ", som om varje dag hade samma priser som idag. ") +
       "Smart laddning betyder att laddaren får starta och stoppa så att bilen laddar under dygnets billigaste kvartar" +
       (monthKwh ? ", ca " + duration(Math.min(24, monthKwh / 30 / s.power)) + " per dygn" : "") + " – laddar du direkt när du kommer hem blir kvartspris dyrare. " +
       (s.fees
@@ -3706,7 +3757,7 @@
   // Kostnad per mil: elbil (smart laddning och ladda nu) mot bensinbil.
   function renderPerMil(slots, s, smartSpot, best, energy, last, data) {
     var now = Date.now();
-    var withVat = { power: s.power, vat: true, fees: 0, hogTid: s.hogTid, fri: s.fri }; // med Nackas högre överföring på dagen
+    var withVat = { power: s.power, vat: true, fees: 0, hogTid: s.hogTid, natAndel: s.natAndel, fri: s.fri }; // med Nackas högre överföring på dagen
     var current = slots.filter(function (sl) {
       return sl.start.getTime() <= now && sl.end.getTime() > now;
     })[0];
@@ -3748,9 +3799,10 @@
         r.perMil = pr != null && use ? pr * use : null;
         r.desc = num(use, 2) + " l/mil" + (pr == null ? " · fyll i ett pris per liter" : " · " + kr2(pr) + "/l");
       } else {
-        r.perMil = r.spot == null ? null : (r.spot + grid) * kwhPerMil;
+        if (r.spot != null && !r.once) r.nat = natRorligt(s, s.contract === "fixed" && last ? last.avg * 1.25 : r.spot); // i ett enda pass är den redan med
+        r.perMil = r.spot == null ? null : (r.spot + grid + (r.nat || 0)) * kwhPerMil;
         r.desc = kwhPerMil.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
-          " kWh/mil" + extrasText(s) + (s.contract === "month" ? " · snittpriset hittills i månaden" : "") + " · " + (r.spot == null ? "–" : ore(r.spot + grid) + "/kWh totalt" + (!r.once && !r.avg30 && hogText(s, stockholmDate(new Date(now)), 0) ? ", och ca " + Math.round(s.hogTid[0] * 100) + "\u00a0öre mer vardagar kl.\u00a0" + s.hogTid[1] + "–" + s.hogTid[2] : "")) + (r.once ? " · gäller bara det laddpasset" : "");
+          " kWh/mil" + extrasText(s) + (s.contract === "month" ? " · snittpriset hittills i månaden" : "") + " · " + (r.spot == null ? "–" : ore(r.spot + grid + (r.nat || 0)) + "/kWh totalt" + (!r.once && !r.avg30 && s.hogTid && hogText(s, stockholmDate(new Date(now)), 0) ? ", och ca " + Math.round(s.hogTid[0] * 100) + "\u00a0öre mer vardagar kl.\u00a0" + s.hogTid[1] + "–" + s.hogTid[2] : "")) + (r.once ? " · gäller bara det laddpasset" : "");
       }
     });
     var valid = rows.filter(function (r) { return r.perMil != null; });
@@ -4034,7 +4086,7 @@
       var lag = Infinity, hog = 0;
       for (var i = 0; rader && i + 16 <= rader.length; i++) {
         var p = 0;
-        for (var j = i; j < i + 16; j++) p += rader[j].spot * 1.25 + FEES_GUESS / 100;
+        for (var j = i; j < i + 16; j++) p += rader[j].spot * 1.25 + stdAvgift(omr) / 100;
         p *= 40 / 16; lag = Math.min(lag, p); hog = Math.max(hog, p);
       }
       if (hog - lag < 5) return;
@@ -4048,7 +4100,7 @@
   $("fees").addEventListener("input", function () { feesEgen = true; });
   // Väljer man nätbolag när det står 80 används bolagets avgift, även om man har skrivit in 80 själv.
   ["effekt", "effekt-bolag"].forEach(function (id) {
-    $(id).addEventListener("input", function () { if ($("fees").value === $("fees").defaultValue) feesEgen = false; });
+    $(id).addEventListener("input", function () { if (arStdAvgift($("fees").value)) feesEgen = false; });
   });
   $("fees").addEventListener("change", function () { // tömt fält: tillbaka till nätbolagets belopp
     if ($("fees").value.trim() === "") { feesEgen = false; render(); }
