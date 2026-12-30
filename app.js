@@ -1190,7 +1190,13 @@
     var iMan = skifte ? " sammanlagt." : " i månaden.", manNamn = function (m) { return MONTHS[Number(m.slice(5)) - 1]; };
     kol.forEach(function (k, i) {
       var v = Math.round(k[1]), l = document.createElement("small"), n = document.createElement("small");
-      $("effekt-h" + (i + 1)).textContent = k[0];
+      $("effekt-h" + (i + 1)).textContent = k[0].replace("(bäst)", "");
+      if (/\(bäst\)$/.test(k[0])) {
+        var bast = document.createElement("span");
+        bast.className = "bast";
+        bast.textContent = "(bäst)";
+        $("effekt-h" + (i + 1)).append(bast);
+      }
       l.textContent = skifte && (par ? par[i] === visad : i === 1) ? "på två fakturor" : "per månad";
       n.textContent = k[2];
       $("effekt-v" + (i + 1)).textContent = k[3] ? "–" : v ? "+" + krHel(v) : krHel(0);
