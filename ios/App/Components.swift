@@ -306,13 +306,31 @@ struct BatteryCard: View {
                     .font(.subheadline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
             }
             BatteryRange(from: $from, to: $to, live: $live)
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Klar senast").font(.subheadline.weight(.semibold))
-                Segments(label: "Klar senast", items: [(0, "Ingen")] + Self.quick.map { ($0, Ready.text($0)) } + [(-1, "Egen")], value: Binding { choice } set: { v in
-                    // Egen börjar på en tid som inte är någon av snabbvalen.
-                    own = v < 0
-                    ready = v == 0 ? nil : v > 0 ? v : 390
-                })
+            VStack(alignment: .leading, spacing: 4) {
+                HStack {
+                    Text("Klar senast").font(.subheadline.weight(.semibold)).accessibilityHidden(true)
+                    Spacer()
+                    Menu {
+                        Picker("Klar senast", selection: Binding { choice } set: { v in
+                            own = v < 0
+                            // Egen börjar på en tid som inte är någon av snabbvalen.
+                            ready = v == 0 ? nil : v > 0 ? v : ready ?? 390
+                        }) {
+                            Text("Ingen tid").tag(0)
+                            ForEach(Self.quick, id: \.self) { Text("Kl. " + Ready.text($0)).tag($0) }
+                            Text("Egen tid").tag(-1)
+                        }
+                    } label: {
+                        HStack(spacing: 6) {
+                            Text(ready.map { "Kl. " + Ready.text($0) } ?? "Ingen tid").monospacedDigit()
+                            Image(systemName: "chevron.up.chevron.down").font(.caption2.weight(.bold)).accessibilityHidden(true)
+                        }
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.brandDark).padding(.horizontal, 14).frame(minHeight: 36).background(Color.brandSoft, in: .capsule)
+                        .frame(minHeight: 44).contentShape(.rect)
+                    }
+                    .accessibilityLabel("Klar senast").accessibilityValue(ready.map { "Klockan " + Ready.text($0) } ?? "Ingen tid")
+                    .sensoryFeedback(.selection, trigger: ready)
+                }
                 if let ready, choice == -1 {
                     DatePicker("Egen tid", selection: Binding { Ready.time(ready, on: .now) } set: { t in
                         let c = Day.calendar.dateComponents([.hour, .minute], from: t)
@@ -323,13 +341,13 @@ struct BatteryCard: View {
                 if ready != nil {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         if late { Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color(.systemOrange)).accessibilityLabel("Observera") }
-                        Text(late ? "Bilen hinner inte bli klar till dess. Välj en senare tid, ladda till en lägre nivå eller starta nu." : (readyText.map { $0 + " " } ?? "") + "Gäller varje dag tills du väljer Ingen.")
+                        Text(late ? "Bilen hinner inte bli klar till dess. Välj en senare tid, ladda till en lägre nivå eller starta nu." : (readyText.map { $0 + " " } ?? "") + "Gäller varje dag tills du väljer Ingen tid.")
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .font(.footnote).foregroundStyle(late ? Color.ink : .muted)
                 }
             }
-            .padding(.top, 2)
+            .padding(.top, -4).padding(.bottom, ready == nil ? -8 : 0)
         }
     }
     private var choice: Int { ready.map { !own && Self.quick.contains($0) ? $0 : -1 } ?? 0 }

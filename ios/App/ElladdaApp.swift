@@ -133,6 +133,10 @@ final class AppModel {
         // Är appen framme länge hämtas elområdet och temperaturen om var tionde minut.
         if -located.timeIntervalSinceNow > 600 { locate(quiet: true) }
         guard let area = settings.area else { return }
+        #if DEBUG
+        // Skärmbilder av sidorna medan priserna hämtas och när de saknas.
+        if let state = UserDefaults.standard.string(forKey: "tillstand") { prices = nil; failed = state == "fel"; return }
+        #endif
         defer { Task { await charging.tick(prices) } }
         do {
             let p = try await PriceService.load(area)

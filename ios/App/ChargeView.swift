@@ -3,15 +3,15 @@ import SwiftUI
 /// Första fliken: när och till vilket pris det är billigast att ladda din bil.
 struct ChargeView: View {
     @Environment(AppModel.self) private var model
-    @State private var sheet: CarSheet?
-    private enum CarSheet: Identifiable { case change, add; var id: Self { self } }
+    @State private var picking = false
+    @State private var adding = false
 
     var body: some View {
         NavigationStack {
             ScrollViewReader { scroll in ScrollView {
                 VStack(spacing: 14) {
                     header
-                    CarHeader(change: { sheet = .change }, add: { sheet = .add })
+                    CarHeader { adding = false; picking = true }
                     if let car = model.car, model.settings.area != nil {
                         if let prices = model.prices {
                             TimelineView(.everyMinute) { t in result(car, prices, now: t.date) }
@@ -26,23 +26,33 @@ struct ChargeView: View {
             }
             .page()
             .refreshable { model.locate(quiet: true); await model.refresh() }
-            .sheet(item: $sheet) { kind in
-                NavigationStack {
-                    CarList {
-                        if kind == .add { model.settings.add($0.id) } else { model.settings.choose($0.id) }
-                        sheet = nil
-                    }
-                    .navigationTitle(kind == .add ? "Lägg till en bil" : "Välj bil").navigationBarTitleDisplayMode(.inline)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button("Stäng") { sheet = nil } }
-                        if kind == .change, model.settings.myCars.count > 1 {
-                            ToolbarItem(placement: .destructiveAction) { Button("Ta bort bilen", role: .destructive) { sheet = nil; model.settings.removeCar() } }
-                        }
-                    }
+            .sheet(isPresented: $picking) { sheet }
+        }
+    }
+
+    /// Byt bil, eller lägg till en till.
+    private var sheet: some View {
+        let mine = model.settings.myCars, more = !mine.isEmpty && mine.count < Settings.maxCars
+        return NavigationStack {
+            CarList {
+                if adding { model.settings.add($0.id) } else { model.settings.choose($0.id) }
+                picking = false
+            }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                if more {
+                    Segments(label: "Vad vill du göra?", items: [(false, "Byt bil"), (true, "Lägg till en bil")], value: $adding).panel(17)
+                        .padding(.horizontal, 16).padding(.vertical, 8).background(Color.bg)
                 }
-                .tint(.brand)
+            }
+            .navigationTitle(adding ? "Lägg till en bil" : mine.isEmpty ? "Välj bil" : "Byt bil").navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Stäng") { picking = false } }
+                if mine.count > 1 {
+                    ToolbarItem(placement: .destructiveAction) { Button("Ta bort bilen", role: .destructive) { picking = false; model.settings.removeCar() } }
+                }
             }
         }
+        .tint(.brand)
     }
 
     private var header: some View {
@@ -52,7 +62,7 @@ struct ChargeView: View {
             Spacer()
             Button { model.tab = .settings } label: {
                 HStack(spacing: 5) {
-                    Image(systemName: model.settings.autoArea ? "location.fill" : "mappin.and.ellipse").font(.caption.weight(.semibold))
+                    Image(systemName: model.settings.autoArea ? "location.fill" : "mappin").font(.caption.weight(.semibold))
                     Text(model.settings.area.map { "\($0.rawValue) \($0.city)" } ?? "Välj elområde").font(.subheadline.weight(.semibold))
                 }
                 .foregroundStyle(Color.brandDark).padding(.horizontal, 13).frame(height: 34).background(Color.brandSoft, in: .capsule)
@@ -82,7 +92,7 @@ struct ChargeView: View {
                       span: hourly && active == nil ? span.map { $0.start...$0.end } : nil,
                       fee: model.settings.houseTooHigh == nil ? c.fee?.times(prices.slots) ?? [] : [],
                       key: active == nil ? key(c, best, span, now) : [],
-                      note: active != nil ? "Öre/kWh med moms, utan nätavgift och skatt. Din laddning är markerad." : chartNote(c, prices, now, best, span))
+                      note: active != nil ? "Öre/kWh med moms, utan nätavgift och skatt. Din laddning är markerad." : chartNote(c, prices, now, best, span)).id("graf")
             if model.settings.feeNetwork || model.settings.wrongNetwork != nil { PowerCard(car: car, plan: plan, prices: prices, now: now).id("effekt") }
             if model.settings.monthly { ContractCard(plan: plan, prices: prices, now: now).id("avtal") }
             MileCard(plan: plan, prices: prices, now: now).id("mil")
@@ -122,7 +132,7 @@ struct ChargeView: View {
 /// Den valda bilen med bild. Ett tryck byter bil.
 private struct CarHeader: View {
     @Environment(AppModel.self) private var model
-    let change, add: () -> Void
+    let change: () -> Void
 
     var body: some View {
         let cars = model.settings.myCars
@@ -137,9 +147,11 @@ private struct CarHeader: View {
                             if !car.brand.isEmpty { Text(car.brand).font(.subheadline.weight(.medium)).foregroundStyle(Color.muted) }
                             Text(car.model).rubrik(23, .title2).foregroundStyle(Color.ink).lineLimit(3).minimumScaleFactor(0.8)
                             Text(["\(Fmt.num(car.kwh)) kWh", car.years()].filter { !$0.isEmpty }.joined(separator: " · ")).font(.footnote).foregroundStyle(Color.muted)
+                            action("Byt bil")
                         } else {
                             Text("Vilken bil kör du?").rubrik(23, .title2).foregroundStyle(Color.ink)
                             Text("Välj bil, så räknar vi ut vad laddningen kostar.").font(.subheadline).foregroundStyle(Color.muted)
+                            action("Välj bil")
                         }
                     }
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
@@ -150,15 +162,14 @@ private struct CarHeader: View {
                 }
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain).accessibilityHint("Välj en annan bil")
-            HStack(spacing: 20) {
-                Button(model.car == nil ? "Välj bil" : "Byt bil", action: change)
-                if !cars.isEmpty, cars.count < Settings.maxCars { Button("Lägg till en bil", action: add) }
-            }
-            .buttonStyle(TextButton())
+            .buttonStyle(.plain).accessibilityHint("Byt bil eller lägg till en")
         }
         .padding(.horizontal, 4)
         .animation(.snappy, value: model.settings.car)
+    }
+    private func action(_ text: String) -> some View {
+        HStack(spacing: 4) { Text(text); Image(systemName: "chevron.right").font(.caption2.weight(.bold)) }
+            .font(.subheadline.weight(.semibold)).foregroundStyle(Color.brand).padding(.top, 3)
     }
 }
 

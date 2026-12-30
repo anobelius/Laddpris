@@ -117,7 +117,7 @@ struct Segments<Value: Hashable>: View {
 struct More<Content: View>: View {
     let title: String
     @ViewBuilder var content: Content
-    @State private var open = false
+    @State private var open = UserDefaults.standard.bool(forKey: "oppet")
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Button { withAnimation(.snappy(duration: 0.25)) { open.toggle() } } label: {

@@ -129,6 +129,8 @@ private struct HistoryBars: View {
                 AxisValueLabel { if let d = v.as(Double.self) { Text(Fmt.num(d, 0)).foregroundStyle(Color.muted) } }
             }
         }
+        // Taket ligger strax över den högsta stapeln, så att halva grafen inte blir tom.
+        .chartYScale(domain: min(0, periods.map(\.ore).min() ?? 0)...max(10, (periods.map(\.ore).max() ?? 10) * 1.06))
         .chartXSelection(value: $selected)
         .environment(\.timeZone, Day.calendar.timeZone).environment(\.calendar, Day.calendar)
         .accessibilityLabel("Elpris i öre per kilowattimme")

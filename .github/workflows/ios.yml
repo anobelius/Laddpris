@@ -50,6 +50,11 @@ jobs:
               valkomst-vald) mer="-valkomst 2" ;;
               elpris-ner) mer="-ner 1" ;;
               elpris-historik) mer="-visa historik" ;;
+              ladda-graf) mer="-natbolag goteborgtid -ner 1 -till graf" ;;
+              ladda-oppet) mer="-natbolag goteborg -ner 1 -till effekt -oppet 1" ;;
+              ladda-hamtar) mer="-tillstand hamtar" ;;
+              ladda-fel) mer="-tillstand fel" ;;
+              bilar-marken) mer="-oppet 1" ;;
               ladda-avtal) mer="-natbolag goteborg -ner 1 -till avtal" ;;
               ladda-mil) mer="-natbolag goteborg -ner 1 -till mil" ;;
               ladda-effekt) mer="-natbolag goteborgtid" ;;
@@ -83,7 +88,7 @@ jobs:
           }
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance $mode
-            for tab in ladda valkomst valkomst-vald ladda-avtal ladda-mil batterier widgetar ladda-paminnelse ladda-effekt ladda-effekt-ner ladda-effekt-panna ladda-tva ladda-tid ladda-fast ladda-bilar ladda-pagar ladda-klar ladda-o elpris elpris-ner elpris-historik karta karta-nara bilar bilar-en installningar installningar-omrade installningar-avtal installningar-temp installningar-huset; do bild $mode-$tab $tab; done
+            for tab in ladda valkomst valkomst-vald ladda-graf ladda-oppet ladda-hamtar ladda-fel bilar-marken ladda-avtal ladda-mil batterier widgetar ladda-paminnelse ladda-effekt ladda-effekt-ner ladda-effekt-panna ladda-tva ladda-tid ladda-fast ladda-bilar ladda-pagar ladda-klar ladda-o elpris elpris-ner elpris-historik karta karta-nara bilar bilar-en installningar installningar-omrade installningar-avtal installningar-temp installningar-huset; do bild $mode-$tab $tab; done
           done
           # Stor text och den minsta telefonen: inget får klippas eller hamna ovanpå något annat.
           xcrun simctl ui "$UDID" appearance light; xcrun simctl ui "$UDID" content_size accessibility-medium

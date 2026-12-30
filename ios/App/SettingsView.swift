@@ -22,6 +22,8 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Color.card).listRowSeparatorTint(Color.line)
             }
+            // Den andra nivån används av förklaringarna: systemets grå är för svag för liten text.
+            .foregroundStyle(Color.ink, Color.muted)
             .scrollContentBackground(.hidden).background(Color.bg)
             #if DEBUG
             .task { if UserDefaults.standard.bool(forKey: "ner") { try? await Task.sleep(for: .seconds(1)); scroll.scrollTo(UserDefaults.standard.string(forKey: "till") ?? "vinter", anchor: .center) } }

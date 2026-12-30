@@ -21,7 +21,7 @@ struct CarList: View {
     @State private var query = ""
     @State private var asking = false
     @State private var battery = ""
-    @State private var open: Set<String> = []
+    @State private var open: Set<String> = UserDefaults.standard.bool(forKey: "oppet") ? Set(CarList.brands.suffix(2).map(\.name)) : []
     @FocusState private var searching: Bool
     /// Med rubrik på fliken Bilar. I bladen står rubriken i navigationsraden.
     var title = false
@@ -74,6 +74,9 @@ struct CarList: View {
             }
             .padding(.horizontal, 16).padding(.bottom, 24)
         }
+        #if DEBUG
+        .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "oppet") ? .bottom : .top)
+        #endif
         .background(Color.bg)
         .scrollDismissesKeyboard(.immediately)
         .alert("Annan bil", isPresented: $asking) {
@@ -301,13 +304,14 @@ struct CarView: View {
 
     private var buttons: some View {
         let s = model.settings, mine = s.car == car.id
-        return VStack(spacing: 8) {
+        return HStack(spacing: 10) {
             if mine {
                 Label("Det här är din valda bil", systemImage: "checkmark.circle.fill").font(.headline).foregroundStyle(Color.brand).frame(maxWidth: .infinity, minHeight: 50)
             } else {
-                Button(s.myCars.contains(car.id) ? "Byt till den här bilen" : "Välj den här bilen") { model.settings.choose(car.id); model.tab = .charge }.buttonStyle(MainButton())
+                Button(s.myCars.contains(car.id) ? "Byt till den här bilen" : "Välj bilen") { model.settings.choose(car.id); model.tab = .charge }.buttonStyle(MainButton())
                 if !s.myCars.isEmpty, s.myCars.count < Settings.maxCars, !s.myCars.contains(car.id) {
-                    Button("Lägg till som en bil till") { model.settings.add(car.id); model.tab = .charge }.buttonStyle(TextButton())
+                    Button("Lägg till") { model.settings.add(car.id); model.tab = .charge }.buttonStyle(QuietButton()).fixedSize(horizontal: true, vertical: false)
+                        .accessibilityHint("Behåller din nuvarande bil också")
                 }
             }
         }

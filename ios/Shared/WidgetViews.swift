@@ -50,7 +50,7 @@ struct ChargeWidgetView: View {
                 Spacer(minLength: 0)
                 if let when {
                     Text(flat ? "Laddningen kostar" : "Billigast").font(.caption).foregroundStyle(Color.djupSvag)
-                    Text(when).font(.rubrik(family == .systemSmall ? 16 : 21, .subheadline, bold: false)).minimumScaleFactor(0.75).lineLimit(3)
+                    Text(when.prefix(1).uppercased() + when.dropFirst()).font(.rubrik(family == .systemSmall ? 16 : 21, .subheadline, bold: false)).minimumScaleFactor(0.75).lineLimit(3)
                     Spacer(minLength: 0)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(cost ?? "").font(.rubrik(22, .title3))
