@@ -47,7 +47,7 @@ final class AppModel {
     private static func key(_ s: Settings) -> String { "\(s.car ?? "") \(s.kw) \(s.ownPower) \(s.altCharger ?? "")" }
     @ObservationIgnored private var opened = Date.distantPast
     let map = MapModel()
-    /// De senaste 30 dygnens priser, för kostnaden per månad med kvartspris.
+    /// De senaste 30 dygnens priser, för jämförelsen av elavtal.
     var month30: [[Double]] = []
     /// Priserna i alla elområden och gårdagens snittpris, för fliken Elpris.
     var others: [Area: Prices] = [:]
@@ -64,7 +64,7 @@ final class AppModel {
         if let t = args.string(forKey: "flik").flatMap(Tab.init) { tab = t }
         if let c = args.string(forKey: "bil") { s.car = c; s.garage = []; s.area = .SE3 }
         if let c = args.string(forKey: "bil2") { s.add(c) }
-        if let n = args.string(forKey: "natbolag") { s.powerFee = true; s.network = n }
+        if let n = args.string(forKey: "natbolag") { s.network = n }
         if let a = args.string(forKey: "avtal").flatMap(Contract.init) { s.contract = a; s.fixedPrice = 90 }
         if args.bool(forKey: "temp") { s.winter = Winter(temperature: 0); s.foundTemp = 0; s.tempTime = .now }
         if let h = args.string(forKey: "varme").flatMap(Heating.init) { s.fuse = 16; s.heating = h }
@@ -83,7 +83,7 @@ final class AppModel {
     }
 
     var car: Car? { settings.chosenCar }
-    /// Dygnens snittpriser, som bara hämtas när elavtalet är månadspris.
+    /// Dygnens snittpriser sedan 2022, för månadspriset, året och historiken.
     var month: MonthFile?
 
     /// Hittar elområdet och temperaturen där man är. Elområdet följer sedan med tills man väljer ett själv.
@@ -134,16 +134,15 @@ final class AppModel {
         if -located.timeIntervalSinceNow > 600 { locate(quiet: true) }
         guard let area = settings.area else { return }
         defer { Task { await charging.tick(prices) } }
-        if settings.contract == .month, let m = await MonthFile.load(), m != month { month = m }
         do {
             let p = try await PriceService.load(area)
             guard area == settings.area else { return }
             if p != prices { prices = p }
             failed = false
-            if settings.contract == .hour {
-                let days = await MonthCost.load(area)
-                if area == settings.area, days != month30 { month30 = days }
-            }
+            // Månadspriset behövs direkt i svaret. Resten är till jämförelserna längre ner.
+            if let m = await MonthFile.load(), m != month { month = m }
+            let days = await MonthCost.load(area)
+            if area == settings.area, !days.isEmpty, days != month30 { month30 = days }
         } catch {
             if area == settings.area, !Task.isCancelled { failed = prices == nil }
         }
@@ -153,18 +152,30 @@ final class AppModel {
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var phase
+    @State private var page: WebPage?
 
     var body: some View {
         @Bindable var model = model
         TabView(selection: $model.tab) {
-            ChargeView().tint(.brand).tabItem { Label("Ladda", systemImage: "bolt.fill") }.tag(AppModel.Tab.charge)
-            PriceView().tint(.brand).tabItem { Label("Elpris", systemImage: "chart.bar.fill") }.tag(AppModel.Tab.price)
-            MapTab(model: model.map).tint(.brand).tabItem { Label("Karta", systemImage: "map.fill") }.tag(AppModel.Tab.map)
-            CarsView().tint(.brand).tabItem { Label("Bilar", systemImage: "car.fill") }.tag(AppModel.Tab.cars)
-            SettingsView().tint(.brand).tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
+            ChargeView().tabItem { Label("Ladda", systemImage: "bolt.fill") }.tag(AppModel.Tab.charge)
+            PriceView().tabItem { Label("Elpris", systemImage: "chart.xyaxis.line") }.tag(AppModel.Tab.price)
+            MapTab(model: model.map).tabItem { Label("Karta", systemImage: "map.fill") }.tag(AppModel.Tab.map)
+            CarsView().tabItem { Label("Bilar", systemImage: "car.fill") }.tag(AppModel.Tab.cars)
+            SettingsView().tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
         }
-        // Bara den valda fliken blir blå: innehållet har kvar appens svartvita färg.
-        .tint(Color(.systemBlue))
+        .tint(.brand)
+        // Länkar öppnas inne i appen i stället för i Safari.
+        .environment(\.openURL, OpenURLAction { url in
+            guard url.scheme == "https" else { return .systemAction }
+            page = WebPage(url: url)
+            return .handled
+        })
+        .sheet(item: $page) { Safari(url: $0.url).ignoresSafeArea() }
+        // Hela talet markeras, så att det nya kan skrivas direkt utan att sudda.
+        .onReceive(NotificationCenter.default.publisher(for: UITextField.textDidBeginEditingNotification)) { n in
+            guard let field = n.object as? UITextField, field.keyboardType == .decimalPad else { return }
+            DispatchQueue.main.async { field.selectAll(nil) }
+        }
         .sensoryFeedback(.selection, trigger: model.tab)
         // Ett tryck på laddningen på låsskärmen öppnar fliken Ladda.
         .onOpenURL { if $0.scheme == "elladda" { model.tab = .charge } }
@@ -191,7 +202,7 @@ private struct BatteryGallery: View {
     private let cases: [(Double, Double, CGFloat)] = [(0, 100, 326), (5, 20, 326), (10, 80, 326), (40, 60, 326), (20, 70, 303), (10, 60, 303), (80, 90, 303), (20, 80, 248), (30, 70, 248), (0, 50, 248), (40, 75, 248)]
     var body: some View {
         VStack(spacing: 3) { ForEach(cases.indices, id: \.self) { i in let (a, b, w) = cases[i]; BatteryRange(from: .constant(a), to: .constant(b), live: .constant(nil)).frame(width: w) } }
-            .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color(.secondarySystemGroupedBackground))
+            .frame(maxWidth: .infinity, maxHeight: .infinity).background(Color.card)
     }
 }
 
@@ -205,10 +216,10 @@ private struct WidgetGallery: View {
                 let charge = ChargeEntry(date: now, car: car.name, advice: Advice(model.settings, car: car, prices: p, month: nil, now: now), note: "20–80 %")
                 let price = PriceEntry(date: now, area: .SE3, prices: PriceHours(p, now: now))
                 VStack(spacing: 16) {
-                    HStack(spacing: 16) { box(170, 170) { ChargeWidgetView(entry: charge, family: .systemSmall) }; box(170, 170) { PriceWidgetView(entry: price, family: .systemSmall) } }
+                    HStack(spacing: 16) { box(170, 170, .djup) { ChargeWidgetView(entry: charge, family: .systemSmall) }; box(170, 170) { PriceWidgetView(entry: price, family: .systemSmall) } }
                     box(364, 170) { PriceWidgetView(entry: price, family: .systemMedium) }
-                    box(364, 150) { LiveCard(charge: ChargeAttributes(car: car.name, start: now.addingTimeInterval(-7200), end: now.addingTimeInterval(5400), from: 20, to: 80, later: false), cost: 62.4, done: false) }
-                    box(364, 170) { ChargeWidgetView(entry: charge, family: .systemMedium) }
+                    box(364, 150, .djup) { LiveCard(charge: ChargeAttributes(car: car.name, start: now.addingTimeInterval(-7200), end: now.addingTimeInterval(5400), from: 20, to: 80, later: false), cost: 62.4, done: false) }
+                    box(364, 170, .djup) { ChargeWidgetView(entry: charge, family: .systemMedium) }
                     HStack(spacing: 12) {
                         ChargeWidgetView(entry: charge, family: .accessoryRectangular).frame(width: 160, height: 72)
                         PriceWidgetView(entry: price, family: .accessoryRectangular).frame(width: 130, height: 72)
@@ -222,8 +233,8 @@ private struct WidgetGallery: View {
         }
         .frame(maxWidth: .infinity).background(Color(.systemGray4)).task { await model.refresh() }
     }
-    private func box(_ w: CGFloat, _ h: CGFloat, @ViewBuilder _ content: () -> some View) -> some View {
-        content().padding(16).frame(width: w, height: h).background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24, style: .continuous))
+    private func box(_ w: CGFloat, _ h: CGFloat, _ color: Color = .card, @ViewBuilder _ content: () -> some View) -> some View {
+        content().padding(16).frame(width: w, height: h).background(color, in: .rect(cornerRadius: 24, style: .continuous))
     }
 }
 #endif

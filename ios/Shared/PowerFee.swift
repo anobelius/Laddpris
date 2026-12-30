@@ -68,6 +68,8 @@ struct House: Equatable {
 struct GridFee: Equatable {
     /// Lägre energiskatt i norr, elpriset som andelen räknas på och ett vanligt påslag.
     static let north = 12.0, spot = 150.0, markup = 9.0, standard = 80.0
+    /// E.ON Syd med 16 A och högst 8 000 kWh om året, 2026.
+    static let eonSmall = 91.75
     let name: String
     let grid, tax: Double
     /// Andelen av elpriset i procent och den fasta delen av nätavgiften.

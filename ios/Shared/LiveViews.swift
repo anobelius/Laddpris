@@ -9,19 +9,20 @@ struct LiveCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label(charge.car, systemImage: "bolt.fill").lineLimit(1)
+                Label(charge.car, systemImage: "bolt.fill").foregroundStyle(Color.djupLjus).lineLimit(1)
                 Spacer(minLength: 12)
-                Text("Beräknat").foregroundStyle(.secondary)
+                Text("Beräknat").foregroundStyle(Color.djupSvag)
             }
             .font(.caption.weight(.semibold))
             HStack(alignment: .firstTextBaseline) {
-                Text(done ? "Klar" : charge.when).font(.system(.title, design: .rounded).bold()).lineLimit(1).minimumScaleFactor(0.6)
+                Text(done ? "Klar" : charge.when).font(.rubrik(28, .title)).lineLimit(1).minimumScaleFactor(0.6)
                 Spacer(minLength: 12)
-                Text(Fmt.kr(cost)).font(.system(.title, design: .rounded).bold()).lineLimit(1).fixedSize()
+                Text(Fmt.kr(cost)).font(.rubrik(28, .title)).lineLimit(1).fixedSize()
             }
             .monospacedDigit()
             LiveBar(charge: charge, done: done)
         }
+        .foregroundStyle(.white)
         .accessibilityElement(children: .combine)
     }
 }
@@ -37,7 +38,7 @@ struct LiveBar: View {
             else { ProgressView(timerInterval: charge.start...charge.end, countsDown: false) { EmptyView() } currentValueLabel: { EmptyView() }.tint(.cheap) }
             Text("\(Int(charge.to)) %")
         }
-        .font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit()
+        .font(.subheadline.weight(.semibold)).monospacedDigit()
     }
 }
 

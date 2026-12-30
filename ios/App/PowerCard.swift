@@ -16,7 +16,7 @@ struct PowerCard: View {
     var body: some View {
         Card {
             let fee = plan.charge.fee ?? PowerFee(s, now: now)
-            Text("Effektavgift" + (fee.map { $0.name.isEmpty ? "" : " hos " + $0.name } ?? "")).font(.headline)
+            CardTitle("Effektavgift" + (fee.map { $0.name.isEmpty ? "" : " hos " + $0.name } ?? ""))
             if let wrong = s.wrongNetwork {
                 note(wrong + " Så länge räknar vi utan effektavgift.")
                 settings
@@ -37,9 +37,9 @@ struct PowerCard: View {
         .onChange(of: "\(car.id) \(s.kw) \(s.ownPower)") { shown = nil }
     }
     private var price: Double? { s.contract == .hour ? nil : s.contractPrice(model.month, prices: prices, now: now) }
-    private var settings: some View { Button("Öppna inställningar") { model.tab = .settings }.font(.headline) }
-    private func note(_ t: String) -> some View { Text(t).font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
-    private func small(_ t: String) -> some View { Text(t).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+    private var settings: some View { Button("Öppna inställningar") { model.tab = .settings }.buttonStyle(QuietButton()) }
+    private func note(_ t: String) -> some View { Text(t).font(.subheadline).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true) }
+    private func small(_ t: String) -> some View { Text(t).note() }
 
     @ViewBuilder private func content(_ c: PowerChoice) -> some View {
         let i = shown.flatMap { p in c.pages.firstIndex { abs($0.power - p) < 0.05 } } ?? c.first
@@ -49,7 +49,7 @@ struct PowerCard: View {
             HStack(alignment: .top, spacing: 12) {
                 if let other {
                     column("Med \(kw(c.chosen.power)) (vald)", c.chosen.fee, c.invoices(c.chosen) != nil, when(c.chosen))
-                    column("Med \(kw(other.power))" + (abs(other.power - c.best.power) < 0.05 && c.best != c.chosen ? " (bäst)" : ""), other.missing ? nil : other.fee, split != nil, when(other))
+                    column("Med \(kw(other.power))", best: abs(other.power - c.best.power) < 0.05 && c.best != c.chosen, other.missing ? nil : other.fee, split != nil, when(other))
                         .id(other.power).transition(.push(from: forward ? .trailing : .leading))
                 } else {
                     column((c.fee.weekdays ? "Vardag från" : "Från") + " kl.\u{a0}17", c.evening, false, "")
@@ -65,23 +65,27 @@ struct PowerCard: View {
         .gesture(DragGesture(minimumDistance: 20).onEnded { g in
             if abs(g.translation.width) > 40, abs(g.translation.width) > 1.5 * abs(g.translation.height) { step(c, i, g.translation.width < 0 ? 1 : -1) }
         })
-        Text(sentence(c, other)).font(.subheadline).fixedSize(horizontal: false, vertical: true)
-        if let other {
-            Button { choose(c, other) } label: { Text("Räkna med \(kw(other.power))").font(.headline).frame(maxWidth: .infinity, minHeight: 30) }
-                .buttonStyle(QuietButton())
-        }
+        Text(sentence(c, other)).font(.body.weight(.semibold)).foregroundStyle(Color.ink).fixedSize(horizontal: false, vertical: true)
+        if let other { Button("Räkna med \(kw(other.power))") { choose(c, other) }.buttonStyle(QuietButton()) }
         charger(c)
-        small(info(c, other, visible, split))
-        if let link = Network.find(s.network)?.lank.flatMap(URL.init) { Link("Nätbolagets prislista", destination: link).font(.caption.weight(.semibold)) }
-        DisclosureGroup { small(method(c)).padding(.top, 6).frame(maxWidth: .infinity, alignment: .leading) } label: { Text("Så räknar vi").font(.caption.weight(.semibold)) }
+        small("Tillkommer utöver laddkostnaden. Pris: \(c.fee.text).")
+        More(title: "Så räknar vi") {
+            VStack(alignment: .leading, spacing: 10) {
+                small(info(c, other, visible, split))
+                small(method(c))
+                if let link = Network.find(s.network)?.lank.flatMap(URL.init) { Link("Nätbolagets prislista", destination: link).buttonStyle(TextButton()) }
+                Link("Så fungerar effektavgiften", destination: Site.url("effektavgift")).buttonStyle(TextButton())
+            }
+        }
+        .padding(.bottom, -10)
     }
 
-    private func column(_ title: String, _ kr: Double?, _ split: Bool, _ note: String) -> some View {
+    private func column(_ title: String, best: Bool = false, _ kr: Double?, _ split: Bool, _ note: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title).font(.caption).foregroundStyle(.secondary).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-            Text(kr.map { ($0 >= 0.5 ? "+" : "") + whole($0) } ?? "–").font(.system(size: 32, weight: .bold, design: .rounded)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
-            Text(split ? "på två fakturor" : "per månad").font(.caption2).foregroundStyle(.secondary)
-            if !note.isEmpty { Text(note).font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            (Text(title) + Text(best ? " (bäst)" : "").foregroundStyle(Color.cheapText).fontWeight(.semibold)).font(.footnote).foregroundStyle(Color.muted).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            Text(kr.map { ($0 >= 0.5 ? "+" : "") + whole($0) } ?? "–").rubrik(30, .title).foregroundStyle(Color.ink).lineLimit(1).minimumScaleFactor(0.6)
+            Text(split ? "på två fakturor" : "per månad").font(.caption).foregroundStyle(Color.muted)
+            if !note.isEmpty { Text(note).font(.caption).foregroundStyle(Color.muted).fixedSize(horizontal: false, vertical: true) }
         }
         .frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
     }
@@ -90,7 +94,7 @@ struct PowerCard: View {
         HStack {
             arrow("chevron.left", c, i, -1)
             Spacer()
-            HStack(spacing: 7) { ForEach(c.pages.indices, id: \.self) { Circle().fill($0 == i ? Color.brand : Color(.systemGray4)).frame(width: 7, height: 7) } }.accessibilityHidden(true)
+            HStack(spacing: 7) { ForEach(c.pages.indices, id: \.self) { Circle().fill($0 == i ? Color.brand : Color.track).frame(width: 7, height: 7) } }.accessibilityHidden(true)
             Spacer()
             arrow("chevron.right", c, i, 1)
         }
@@ -98,7 +102,7 @@ struct PowerCard: View {
     private func arrow(_ icon: String, _ c: PowerChoice, _ i: Int, _ dir: Int) -> some View {
         let next = c.pages[target(c, i, dir)]
         return Button { step(c, i, dir) } label: {
-            Image(systemName: icon).font(.subheadline.weight(.semibold)).frame(width: 44, height: 34).background(Color(.tertiarySystemFill), in: .capsule).contentShape(.rect)
+            Image(systemName: icon).font(.subheadline.weight(.semibold)).foregroundStyle(Color.brandDark).frame(width: 52, height: 44).background(Color.brandSoft, in: .capsule).contentShape(.rect)
         }
         .buttonStyle(.plain).accessibilityLabel(next.evening ? "Jämför med laddning kl. 17" : "Jämför med \(kw(next.power))")
     }
@@ -133,11 +137,11 @@ struct PowerCard: View {
     @ViewBuilder private func charger(_ c: PowerChoice) -> some View {
         if s.version(car) != car, let ac = car.ac, let alt = car.acAlt {
             small("Räknat med bilens laddare på \(kw(alt)).")
-            Button("Räkna med vanlig laddare, \(kw(ac))") { model.settings.useAltCharger(false, car: car) }.font(.caption.weight(.semibold)).buttonStyle(.borderless)
+            Button("Räkna med vanlig laddare, \(kw(ac))") { model.settings.useAltCharger(false, car: car) }.buttonStyle(TextButton())
         } else if let o = c.other {
             let mine = c.chosen.fee.rounded()
             small("Bilen finns med två olika laddare. Med den på \(kw(o.kw)) blir effektavgiften \(o.fee == mine ? "lika stor" : "\(o.fee > 0 ? "+" : "")\(whole(o.fee)) i stället för \(mine > 0 ? "+" : "")\(whole(mine))"), och laddningen tar ca \(Fmt.duration(o.hours)).")
-            Button("Räkna med \(kw(o.kw))-laddaren") { model.settings.useAltCharger(true, car: car) }.font(.caption.weight(.semibold)).buttonStyle(.borderless)
+            Button("Räkna med \(kw(o.kw))-laddaren") { model.settings.useAltCharger(true, car: car) }.buttonStyle(TextButton())
         }
     }
 
@@ -153,12 +157,16 @@ struct PowerCard: View {
     }
     private func sentence(_ c: PowerChoice, _ other: PowerChoice.Option?) -> String {
         let total = c.invoices(other ?? c.chosen) != nil ? " sammanlagt" : " i månaden", clock = s.ready.map { "kl.\u{a0}" + Ready.text($0) }
+        let mil = "\(Fmt.num(s.monthMil, 0)) mil i månaden"
         if let other {
             let with = "Med \(kw(other.power)) "
+            if !c.enough(other.power) { return kw(other.power) + " räcker inte för \(mil), även om bilen laddar dygnet runt." }
+            if !c.enough(c.chosen.power) { return kw(c.chosen.power) + " räcker inte för \(mil). Med \(kw(other.power)) hinner bilen ladda." }
             if other.missing { return with + (clock.map { "hinner bilen inte bli klar till \($0)." } ?? "hinner laddningen inte klart inom de elpriser som finns.") }
             let save = c.saving(other), net = save.fee + save.power
             return with + (abs(net) < 1 ? "blir kostnaden ungefär densamma." : net > 0 ? "sparar du ca \(whole(net))\(total)." : "blir det ca \(whole(-net)) dyrare\(total).")
         }
+        if !c.enough(c.chosen.power) { return kw(c.chosen.power) + " räcker inte för \(mil), även om bilen laddar dygnet runt." }
         let evening = c.evening, good = c.chosen.fee
         if evening > good + 0.5 { return "Du sparar ca \(whole(evening - good))\(total) på att inte ladda kl.\u{a0}17\(c.fee.weekdays ? " på vardagar" : "")." }
         if evening < 0.5 { return "Laddningen höjer inte avgiften." }
@@ -179,6 +187,7 @@ struct PowerCard: View {
         }
         if let other, other.run != nil, c.chosen.run != nil {
             let save = c.saving(other), net = save.fee + save.power
+            t += "Med \(kw(other.power)) tar laddningen ca \(Fmt.duration(c.hours(other))), med \(kw(c.chosen.power)) ca \(Fmt.duration(c.hours(c.chosen))). "
             if abs(save.power) >= 0.5 {
                 t += "Effektavgiften blir \(save.fee == 0 ? "lika stor" : "ca \(whole(abs(save.fee))) \(save.fee > 0 ? "lägre" : "högre")") och elen ca \(whole(abs(save.power))) \(save.power < 0 ? "dyrare" : "billigare") i månaden, räknat på \(passes). "
             }
@@ -191,11 +200,10 @@ struct PowerCard: View {
         }
         let top = c.top(visible), heat = s.heatPower > 0 ? ", värmen" : "", over = top > fee.cap + 0.05
         if top > 0 {
-            t += over ? "Huset\(heat) och bilen drar då högst ca \(kw(fee.cap)) tillsammans, så mycket som säkringen klarar. Laddboxen behöver då lastbalansering, och laddningen kan ta längre tid. "
+            t += over ? "Huset\(heat) och bilen drar då högst ca \(kw(fee.cap)) tillsammans, så mycket som säkringen klarar. Laddboxen behöver då lastbalansering, och laddningen kan ta lite längre tid. "
                 : "Snittet under en timme, som nätbolaget mäter, blir då högst ca \(kw(top)) för huset\(heat) och bilen. "
         }
-        t += "Avgiften tillkommer utöver laddkostnaden. Pris: \(fee.text)."
-        if s.network == "nacka" { t += " Nacka Energi tar också ca 28\u{a0}öre mer per kWh för överföringen vardagar kl.\u{a0}06–22 november–mars. \(s.contract == .hour ? "Det är inräknat i laddkostnaden." : "Den stora laddkostnaden högst upp gäller övriga tider.")" }
+        if s.network == "nacka" { t += " Nacka Energi tar också ca 28\u{a0}öre mer per kWh för överföringen vardagar kl.\u{a0}06–22 november–mars. Det är inräknat i laddkostnaden." }
         if !fee.levels.isEmpty {
             let need = min(max(top, fee.house.top), fee.cap)
             t += " Avtalet har också en effektnivå på 6, 10, 14 eller 43\u{a0}kW som gäller dygnet runt, även när avgiften är 0\u{a0}kr."
@@ -223,32 +231,9 @@ struct PowerCard: View {
         t += (s.houseKw != nil && !house.raised ? "Huset räknas med den högsta effekt du angett, " : "Huset antas dra som mest ") + "\(kw(house.top)), och på natten kl.\u{a0}22–06 \(kw(house.load(0))). "
         if s.heatPower > 0 { t += "Uppvärmningen ingår med \(kw(s.heatPower)) dygnet runt. " }
         if let fuse = s.fuse { t += "Huvudsäkringen på \(Int(fuse))\u{a0}A klarar ca \(kw(fee.cap)) med jämn belastning, så toppen räknas aldrig högre än så. " }
-        if plan.charge.slowerByDay { t += "På dagen blir därför mindre över till bilen, och laddningen tar längre tid. " }
+        if plan.charge.squeezed != nil { t += "Så mycket drar huset bara korta stunder, så laddtiden räknas på att det drar \(kw(house.night)). " }
         if !c.pages.isEmpty { t += "En lägre laddeffekt föreslås bara när bilen hinner bli klar till kl.\u{a0}\(s.ready.map(Ready.text) ?? "7"). " }
         if fee.weekdays { t += "Helger, röda dagar, \(fee.thursday ? "skärtorsdagen, " : "")julafton och nyårsafton \(fee.parts.contains { $0.tider.isEmpty } ? "gäller bara priset för hela dygnet" : "räknas inte"). " }
         return t + (Network.find(s.network)?.lagenhet == true ? "Här betalar även lägenheter effektavgift." : "Bor du i lägenhet betalar du oftast ingen effektavgift.")
-    }
-}
-
-/// Orange triangel när klartiden är på, så att den inte glöms kvar.
-struct ReadyCard: View {
-    @Environment(AppModel.self) private var model
-    let plan: Plan
-    let now: Date
-    var body: some View {
-        if let minutes = model.settings.ready {
-            Card(vertical: 14) {
-                HStack(alignment: .top, spacing: 12) {
-                    Image(systemName: "exclamationmark.triangle.fill").font(.title3).foregroundStyle(Color(.systemOrange)).accessibilityLabel("Observera")
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text("Klar senast \(Ready.text(minutes)) är på").font(.subheadline.weight(.semibold))
-                        Text(plan.late ? "Bilen hinner inte bli klar till dess. Välj en senare tid, ladda till en lägre nivå eller starta nu." : (plan.readyCost(now: now).map { $0 + " " } ?? "") + "Gäller varje dag tills du tar bort den.")
-                            .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer(minLength: 0)
-                    Button("Ta bort") { withAnimation(.snappy) { model.settings.ready = nil } }.font(.subheadline.weight(.semibold)).buttonStyle(.borderless)
-                }
-            }
-        }
     }
 }

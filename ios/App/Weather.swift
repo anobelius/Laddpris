@@ -159,16 +159,16 @@ struct PlaceRow: View {
                     Label {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(!on ? "Hitta elområde och temperatur" : [s.area?.rawValue, s.foundTemp.map { Winter(temperature: $0).name }].compactMap { $0 }.joined(separator: " och ") + " där du är")
-                            Text(!on ? "Efter var du är." : !allowed ? Locator.blocked : (s.tempTime.map { "Hämtat \(when($0)). " } ?? "") + "Uppdateras när du öppnar appen.").font(.caption).foregroundStyle(.secondary)
+                            Text(!on ? "Efter var du är." : !allowed ? Locator.blocked : (s.tempTime.map { "Hämtat \(when($0)). " } ?? "") + "Uppdateras när du öppnar appen.").font(.caption).foregroundStyle(Color.muted)
                         }
                     } icon: { Image(systemName: "location") }
                     Spacer()
-                    if model.place.loading { ProgressView() } else if on { Image(systemName: "checkmark").fontWeight(.semibold) }
+                    if model.place.loading { ProgressView() } else if on { Image(systemName: "checkmark").fontWeight(.semibold).foregroundStyle(Color.brand) }
                 }
                 .contentShape(.rect)
             }
             .disabled(model.place.loading)
-            if let text = model.place.message { Text(text).font(.caption).foregroundStyle(.secondary) }
+            if let text = model.place.message { Text(text).font(.caption).foregroundStyle(Color.muted) }
         }
     }
     private func when(_ t: Date) -> String {
@@ -185,12 +185,12 @@ struct ColdRows: View {
             Toggle(isOn: Binding { model.settings.winter != .off } set: { model.settings.winter = $0 ? Winter(temperature: t) : .off }) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Räkna med temperatur")
-                    Text("\(Winter(temperature: t).name) där du är, från SMHI").font(.caption).foregroundStyle(.secondary)
+                    Text("\(Winter(temperature: t).name) där du är, från SMHI").font(.caption).foregroundStyle(Color.muted)
                 }
             }
             .tint(.green)
         } else {
-            Picker("Vinter", selection: $model.settings.winter) { ForEach(Winter.allCases) { Text($0.name).tag($0) } }.pickerStyle(.segmented)
+            Segments(label: "Vinter", items: Winter.allCases.map { ($0, $0.name) }, value: $model.settings.winter).listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
         }
     }
 }

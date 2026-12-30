@@ -11,7 +11,7 @@ enum Advice: Equatable {
     init(_ s: Settings, car: Car, prices: Prices, month: MonthFile?, now: Date) {
         let c = Charge(car: car, settings: s, now: now)
         if s.contract != .hour {
-            if let price = s.contractPrice(month, prices: prices, now: now) { self = .flat(cost: c.energy * price) }
+            if let price = s.contractPrice(month, prices: prices, now: now) { self = .flat(cost: c.energy * price + (Plan(car: car, settings: s, prices: prices, now: now).best?.extra ?? 0)) }
             else { self = .missing(s.contract == .fixed ? "Fyll i ditt elpris i appen." : "Månadens snittpris kunde inte hämtas.") }
             return
         }
