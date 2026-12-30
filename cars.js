@@ -10,6 +10,7 @@
  * enfas: högsta effekt (kW) från en 1-fasbox för en 2-fasbil som klarar mer än så (32 A på en fas).
  * acAlt: effekt (kW) i en annan version av samma bil, beroende på årsmodell och utrustning
  * (ev-database.org och tillverkarnas uppgifter, dec 2026). Över 7,4 kW är trefas.
+ * acKan: effekt (kW) som andra källor anger för samma bil, när uppgifterna inte går ihop. Ger bara en upplysning.
  * acNar: när eller hur versionen med acAlt säljs, när det är känt.
  * fran, till: åren bilen gick att beställa i Europa (ev-database.org, dec 2026), för bilar utan årtal i
  * modellnamnet. Utan till säljs den fortfarande. Används av sökningen.
@@ -434,7 +435,7 @@ window.VOLTLADD_CARS = [
   { id: "skoda-enyaq-85x", brand: "Škoda", model: "Enyaq 85x", drift: "Fyrhjulsdrift", fran: 2023, kwh: 77, mil: 1.7, ac: 11, dc: 30, bildAr: "modellen från 2025", bild: "skoda-enyaq", andra: [["Före 2025", "skoda-enyaq-iv-suv"]] },
   { id: "skoda-enyaq-coupe-85", brand: "Škoda", model: "Enyaq Coupé 85", fran: 2023, kwh: 77, mil: 1.65, ac: 11, dc: 30, bildAr: "modellen från 2025", bild: "skoda-enyaq-coupe", andra: [["Före 2025", "skoda-enyaq-coupe-85-tidig"]] },
   { id: "skoda-enyaq-coupe-85x", brand: "Škoda", model: "Enyaq Coupé 85x", drift: "Fyrhjulsdrift", fran: 2023, kwh: 77, mil: 1.65, ac: 11, dc: 30, bildAr: "modellen från 2025", bild: "skoda-enyaq-coupe", andra: [["Före 2025", "skoda-enyaq-coupe-85-tidig"]] },
-  { id: "skoda-epiq-40", brand: "Škoda", model: "Epiq 40", fran: 2026, kwh: 38, mil: 1.6, ac: 11, dc: 25, bild: "skoda-epiq" },
+  { id: "skoda-epiq-40", brand: "Škoda", model: "Epiq 40", fran: 2026, kwh: 37, mil: 1.6, ac: 11, dc: 25, bild: "skoda-epiq" },
   { id: "skoda-epiq-55", brand: "Škoda", model: "Epiq 55", fran: 2026, kwh: 52, mil: 1.6, ac: 11, dc: 25, bild: "skoda-epiq" },
   { id: "skoda-peaq-60", brand: "Škoda", model: "Peaq 60", fran: 2026, kwh: 59, mil: 1.65, ac: 11, dc: 25, bild: "skoda-peaq" },
   { id: "skoda-peaq-90", brand: "Škoda", model: "Peaq 90", fran: 2026, kwh: 86, mil: 1.7, ac: 11, dc: 30, bild: "skoda-peaq" },
@@ -510,7 +511,7 @@ window.VOLTLADD_CARS = [
   { id: "volkswagen-id-4-gtx-2023", brand: "Volkswagen", model: "ID.4 GTX (2023–2026)", drift: "340 hk", kwh: 77, mil: 1.85, ac: 11, dc: 30, bild: "volkswagen-id-4-gtx" },
   { id: "volkswagen-id-4-pro", brand: "Volkswagen", model: "ID.4 Pro", fran: 2020, till: 2026, kwh: 77, mil: 1.8, ac: 11, dc: 30, popular: true, bild: "volkswagen-id-4" },
   { id: "volkswagen-id-4-pure", brand: "Volkswagen", model: "ID.4 Pure (2021–2023)", kwh: 52, mil: 1.8, ac: 7.2, fas: 2, enfas: 7.2, dc: 50, bild: "volkswagen-id-4" },
-  { id: "volkswagen-id-4-pure-2023", brand: "Volkswagen", model: "ID.4 Pure (2023–2026)", kwh: 52, mil: 1.8, ac: 11, dc: 25, bild: "volkswagen-id-4" },
+  { id: "volkswagen-id-4-pure-2023", brand: "Volkswagen", model: "ID.4 Pure (2023–2026)", kwh: 52, mil: 1.8, ac: 11, acKan: 7.2, dc: 25, bild: "volkswagen-id-4" },
   { id: "volkswagen-id-4-pure-58-kwh", brand: "Volkswagen", model: "ID.4 Pure (2026)", kwh: 58, mil: 1.7, ac: 11, dc: 25, bild: "volkswagen-id-4" },
   { id: "volkswagen-id-5-gtx", brand: "Volkswagen", model: "ID.5 GTX (2021–2023)", drift: "299 hk", kwh: 77, mil: 1.9, ac: 11, dc: 35, bild: "volkswagen-id-5-gtx" },
   { id: "volkswagen-id-5-gtx-2023", brand: "Volkswagen", model: "ID.5 GTX (2023–2025)", drift: "340 hk", kwh: 77, mil: 1.8, ac: 11, dc: 30, bild: "volkswagen-id-5-gtx" },

@@ -1026,7 +1026,7 @@ const INDEX_FAQ = [
   ["När kommer morgondagens elpris?",
     `Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar ${NAME} även de billigaste tiderna i natt och imorgon. <a href="elpris-imorgon.html">Se elpriset imorgon →</a>`],
   ["Ingår nätavgift och skatt i priserna?",
-    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). I SE1, där alla hushåll har rätt till det, är förvalet därför 68 öre. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.`]
+    `Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). I SE1, där alla hushåll har rätt till det, är förvalet därför 68 öre. Väljer du ditt elnätsbolag räknar den med bolagets nätavgift. Under &rdquo;Elavtal och elnät&rdquo; i inställningarna kan du också skriva in beloppet från din elräkning.`]
 ];
 
 const areaFaq = (area, info) => [
@@ -1194,7 +1194,7 @@ for (const c of CARS) {
   const dcKw = c.dc ? c.kwh * 0.7 / (c.dc / 60) : 0;
   const dcTxt = (c.dcNot ? ` ${c.dcNot}` : "") + (c.dcVal ? ` Det gäller bara bilar med uttag för snabbladdning (${c.uttag || "CCS"}), som är tillval.` : "") +
     (dcKw >= 250 ? ` Så kort tid kräver en laddare som klarar minst ${fmt(Math.ceil(dcKw / 10) * 10)} kW i snitt.` : "");
-  const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, ${c.acNar || "beroende på årsmodell och utrustning"} – kontrollera vilken din har. I kalkylatorn byter du laddare under Laddeffekt i inställningarna.` : "";
+  const altTxt = c.acAlt ? ` Bilen finns även med ${kwTxt(c.acAlt)}, ${c.acNar || "beroende på årsmodell och utrustning"} – kontrollera vilken din har. I kalkylatorn byter du laddare under Laddeffekt i inställningarna.` : c.acKan ? ` Uppgifterna skiljer sig: det finns också källor som anger ${kwTxt(c.acKan)} för den här bilen. Då tar 20–80 % ungefär ${hrs(e2080 / c.acKan)}. Kontrollera vad som gäller för din.` : "";
   const faq = [
     [`Vad kostar det att ladda en ${kort}?`,
       `Att ladda en ${name} från 20 till 80 procent kräver ungefär ${fmt(e2080)} kWh från elnätet, inklusive laddförluster. Med ett totalt elpris på ${EXPRIS_TXT} per kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kronor. En full laddning från tomt kostar cirka ${fmt(eFull * EXPRIS)} kronor vid samma pris. Det är räknat utan vinterpåslag. Vad det kostar med dagens elpris och dina egna val ser du i rutan överst på sidan.`],
@@ -2195,7 +2195,7 @@ written.push(page({
   title: `Effektavgift och elbil – Så påverkas din nätavgift | ${NAME}`,
   description: "Vad är effektavgift och hur påverkar den laddningen av elbilen? Räkna ut vad laddningen kostar i effektavgift och se hur du håller nere dina effekttoppar.",
   active: "guide",
-  scripts: `\n  <script src="${ver("effekt.js")}"></script>`,
+  scripts: `\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("effekt.js")}"></script>`,
   jsonld: {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -2245,9 +2245,9 @@ written.push(page({
         </div>
         <label class="toggle check" style="grid-column: 1 / -1"><span>Nattimmar räknas till halva effekten</span><input type="checkbox" role="switch" id="ef-night"></label>
       </form>
-      <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista. Beloppen gäller om månadens högsta timme avgör. Räknar ditt nätbolag snittet av tre dygn ger en enda laddning ungefär en tredjedel.</p>
+      <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista. Beloppen gäller om månadens högsta timme avgör. Räknar ditt nätbolag snittet av tre dygn byter en ny topp ut den lägsta av de tre, och avgiften ökar med en tredjedel av skillnaden. Exempel: var topparna 8, 7 och 6 kW och den nya blir 12 kW ökar snittet från 7 till 9 kW.</p>
       <ul class="cmp-rows" id="ef-rows"></ul>
-      <p class="hint">Förenklat exempel: utgår från att huset drar ungefär 1 kW på natten, eller mindre om husets högsta effekt är lägre än så. Räknas snittet av flera dygn kan en laddning över midnatt höja två av dem. Årsbeloppet räknar med samma pris varje månad, men många nätbolag har lägre pris eller ingen avgift på sommaren. Slå bara på halverade nattimmar om det står i ditt nätbolags prislista. I <a href="./">kalkylatorn</a> kan du välja nätbolag under Fler inställningar.</p>
+      <p class="hint">Förenklat exempel: utgår från att huset drar ungefär 1 kW på natten, eller mindre om husets högsta effekt är lägre än så. Räknas snittet av flera dygn kan en laddning över midnatt höja två av dem. Årsbeloppet räknar med samma pris varje månad, men många nätbolag har lägre pris eller ingen avgift på sommaren. Slå bara på halverade nattimmar om det står i ditt nätbolags prislista. I <a href="./">kalkylatorn</a> kan du välja nätbolag under Elavtal.</p>
     </div>
 
     <h2 id="tips">Så håller du nere effekttopparna</h2>
@@ -2562,11 +2562,11 @@ written.push(page({
     <p class="lead">${NAME} är ett gratis verktyg som hjälper dig att ladda elbilen när elen är som billigast.</p>
 
     <h2>Så fungerar det</h2>
-    <p>Varje dag hämtar sajten dagens spotpriser för ditt elområde (SE1–SE4) och, när de har publicerats runt kl. 13, även morgondagens priser. Utifrån bilens batteristorlek, laddnivåerna du väljer och laddeffekten räknar ${NAME} ut hur mycket energi som behövs, vad det kostar att börja ladda direkt och vilket sammanhängande laddfönster som blir billigast idag och i natt. Har du månadspris eller fast pris i stället för kvartspris kan du välja det, så räknar kalkylatorn med ditt pris och visar vad samma laddning hade kostat med kvartspris.</p>
+    <p>Varje dag hämtar sajten dagens spotpriser för ditt elområde (SE1–SE4) och, när de har publicerats runt kl. 13, även morgondagens priser. Utifrån bilens batteristorlek, laddnivåerna du väljer och laddeffekten räknar ${NAME} ut hur mycket energi som behövs, vad det kostar att börja ladda direkt och vilket sammanhängande laddfönster som blir billigast. Finns morgondagens priser kan det vara imorgon, även på kvällen, och dagen står alltid vid tiden. Har du månadspris eller fast pris i stället för kvartspris kan du välja det, så räknar kalkylatorn med ditt pris och visar vad samma laddning hade kostat med kvartspris.</p>
     <p>Elpriserna sätts numera per kvart. ${NAME} räknar med kvartspriserna. Laddningen får börja när en kvart börjar, eller så att den slutar när en kvart slutar om det sparar minst 10 öre.</p>
 
     <h2>Var kommer elpriserna ifrån?</h2>
-    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och ett förvalt belopp på 80 öre/kWh för nätavgift, energiskatt och påslag. Under &rdquo;Laddning&rdquo; i inställningarna kan du ändra det till det som står på din elräkning.</p>
+    <p>Priserna hämtas från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>, som i sin tur hämtar dem från den europeiska transparensplattformen ENTSO-E. Det är spotpriser utan moms, nätavgift, energiskatt och elhandlarens påslag. Kalkylatorn räknar kostnaden med moms och ett förvalt belopp på 80 öre/kWh för nätavgift, energiskatt och påslag. Väljer du ditt elnätsbolag räknar den med bolagets nätavgift. Under &rdquo;Elavtal och elnät&rdquo; i inställningarna kan du också skriva in beloppet från din elräkning.</p>
 
     <h2>Hur exakt är det?</h2>
     <p>Beräkningarna är uppskattningar. Bilarnas förbrukning är ungefärliga värden för blandad körning, räknade från batteriet. De innehåller inte laddförluster (det gör tillverkarnas WLTP-värden), så förlusterna läggs på en gång, inte två. Batteristorlekarna är ungefärliga, laddförlusterna varierar och bilen laddar ofta långsammare när batteriet närmar sig fullt. Se resultatet som en vägledning, inte som en exakt kostnad.</p>

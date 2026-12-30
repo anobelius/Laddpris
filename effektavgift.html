@@ -219,7 +219,7 @@
     })();
   </script>
   <link rel="preload" href="typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=4b11c0b5">
+  <link rel="stylesheet" href="style.css?v=5e7f6bd0">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -336,9 +336,9 @@
         </div>
         <label class="toggle check" style="grid-column: 1 / -1"><span>Nattimmar räknas till halva effekten</span><input type="checkbox" role="switch" id="ef-night"></label>
       </form>
-      <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista. Beloppen gäller om månadens högsta timme avgör. Räknar ditt nätbolag snittet av tre dygn ger en enda laddning ungefär en tredjedel.</p>
+      <p class="hint">Fyll i ditt nätbolags pris per kW och ungefär hur mycket huset drar under de mest belastade timmarna utan elbil (kW). Står priset inte på fakturan finns det i nätbolagets prislista. Beloppen gäller om månadens högsta timme avgör. Räknar ditt nätbolag snittet av tre dygn byter en ny topp ut den lägsta av de tre, och avgiften ökar med en tredjedel av skillnaden. Exempel: var topparna 8, 7 och 6 kW och den nya blir 12 kW ökar snittet från 7 till 9 kW.</p>
       <ul class="cmp-rows" id="ef-rows"></ul>
-      <p class="hint">Förenklat exempel: utgår från att huset drar ungefär 1 kW på natten, eller mindre om husets högsta effekt är lägre än så. Räknas snittet av flera dygn kan en laddning över midnatt höja två av dem. Årsbeloppet räknar med samma pris varje månad, men många nätbolag har lägre pris eller ingen avgift på sommaren. Slå bara på halverade nattimmar om det står i ditt nätbolags prislista. I <a href="./">kalkylatorn</a> kan du välja nätbolag under Fler inställningar.</p>
+      <p class="hint">Förenklat exempel: utgår från att huset drar ungefär 1 kW på natten, eller mindre om husets högsta effekt är lägre än så. Räknas snittet av flera dygn kan en laddning över midnatt höja två av dem. Årsbeloppet räknar med samma pris varje månad, men många nätbolag har lägre pris eller ingen avgift på sommaren. Slå bara på halverade nattimmar om det står i ditt nätbolags prislista. I <a href="./">kalkylatorn</a> kan du välja nätbolag under Elavtal.</p>
     </div>
 
     <h2 id="tips">Så håller du nere effekttopparna</h2>
@@ -413,7 +413,8 @@
       <p class="footer-copy">© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
     </div>
   </footer>
-  <script src="effekt.js?v=23be5dbc"></script>
+  <script src="bilsok.js?v=4e3b9b41"></script>
+  <script src="effekt.js?v=f7d00627"></script>
   <script src="siffror.js?v=5af38696"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad är effektavgift?","acceptedAnswer":{"@type":"Answer","text":"En effektavgift är en del av elnätsavgiften som beror på hur mycket el du använder samtidigt, mätt i kilowatt (kW), i stället för bara hur mycket el du använder totalt (kWh). Ofta räknas den på medelvärdet av dina högsta timmar under månaden."}},{"@type":"Question","name":"Har alla nätbolag effektavgift?","acceptedAnswer":{"@type":"Answer","text":"Nej. Kravet på att alla elnätsbolag skulle införa effektavgift till 2027 stoppades i mars 2026, och föreskrifterna upphävdes i juni. Nu bestämmer varje nätbolag själv. Vissa har effektavgift, andra har tagit bort den eller aldrig infört den. Kontrollera ditt nätbolags prislista."}},{"@type":"Question","name":"Kan jag byta nätbolag för att slippa effektavgift?","acceptedAnswer":{"@type":"Answer","text":"Nej. Elnätet är ett monopol – nätbolaget bestäms av var du bor. Du kan däremot byta elhandelsbolag fritt, men det påverkar inte nätavgiften."}},{"@type":"Question","name":"Hur mycket dyrare blir det att ladda elbilen med effektavgift?","acceptedAnswer":{"@type":"Answer","text":"Det beror på när du laddar. Laddar du med 11 kW samtidigt som husets övriga förbrukning är som högst kan avgiften öka med flera hundra kronor i månaden. Laddar du på natten, eller med lägre effekt, blir ökningen ofta liten eller ingen."}},{"@type":"Question","name":"Hjälper lastbalansering mot effektavgiften?","acceptedAnswer":{"@type":"Answer","text":"Ja, delvis. Lastbalansering sänker laddeffekten när huset drar mycket ström. Det skyddar huvudsäkringen och håller topparna nere. Ännu bättre är att schemalägga laddningen till natten."}}]}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"Effektavgift","item":"https://www.elladda.nu/effektavgift"}]}</script>
