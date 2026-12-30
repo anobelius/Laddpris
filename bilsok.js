@@ -99,8 +99,8 @@
     }
     // "EV 6" ska inte ge EV2 61 kWh: slutar sökningen på en siffra går modellnamnet före.
     if (qw.length > 1 && /^\d/.test(qw[qw.length - 1]) && hits.some(function (h) { return h.start || h.ord; })) hits = hits.filter(function (h) { return h.start || h.ord; });
-    // Lika bra träffar: bilar som säljs nu först, den senaste överst.
-    hits.sort(function (a, b) { return b.score - a.score || b.senast - a.senast || !!b.car.popular - !!a.car.popular || a.i - b.i; });
+    // Lika bra träffar: bilar som sålts i Sverige före dem som inte har det, sedan bilar som säljs nu med den senaste överst.
+    hits.sort(function (a, b) { return b.score - a.score || (a.car.se === "nej") - (b.car.se === "nej") || b.senast - a.senast || !!b.car.popular - !!a.car.popular || a.i - b.i; });
     return hits.map(function (h) { return h.car; });
   }
   // Alla bilar som matchar sökningen, eller null om den är tom. Används av listan på bilar.html.
@@ -210,6 +210,7 @@
         name.className = "sug-name";
         name.textContent = window.voltladdOppet(window.voltladdName(c));
         if (c.drift) name.append(Object.assign(document.createElement("small"), { textContent: c.drift }));
+      if (c.se) name.append(Object.assign(document.createElement("small"), { textContent: window.voltladdSe(c) }));
         var kwh = document.createElement("span");
         kwh.className = "sug-kwh";
         kwh.textContent = c.kwh.toLocaleString("sv-SE") + " kWh" + (yearText(c) ? " · " + yearText(c) : "");
