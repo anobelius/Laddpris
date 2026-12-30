@@ -456,7 +456,7 @@ function footer(abs) {
     <div class="wrap">
       <a class="footer-logo" href="${p || "./"}">${LOGO}${LOGO_NAME}</a>
       <div class="footer-fine">
-        <p class="footer-vem">${NAME} drivs av Alfred Nobelius. <a href="${p}om.html#kontakt">Kontakt</a></p>
+        <p class="footer-vem"><a href="${p}om.html#kontakt">Kontakta oss</a></p>
         <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte väljer nätbolag eller ändrar det. Beräkningarna är uppskattningar.</p>
 ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. <a href="${p}om.html#annonslankar">Läs mer</a>.</p>
 ` : ""}      </div>
