@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Alla elbilar med bild, sorterade efter märke.
+/// Alla elbilar, sorterade efter märke.
 struct CarsView: View {
     @State private var path: [Car] = []
     var body: some View {
@@ -57,7 +57,7 @@ struct CarList: View {
                     }
                     .panel()
                     other
-                    Text("Batteristorleken är den del som går att använda. Årtalen är ungefär när bilen har gått att köpa i Europa.\nBilderna är AI-genererade illustrationer.").note().padding(.horizontal, 4).padding(.top, 4)
+                    Text("Batteristorleken är den del som går att använda. Årtalen är ungefär när bilen har gått att köpa i Europa.").note().padding(.horizontal, 4).padding(.top, 4)
                 } else if hits.isEmpty {
                     VStack(spacing: 6) {
                         Text("Ingen bil hittades").rubrik(20, .headline).foregroundStyle(Color.ink)
@@ -133,7 +133,6 @@ struct CarList: View {
     private func row(_ car: Car, full: Bool) -> some View {
         Button { car.isCustom ? ask() : pick(car) } label: {
             HStack(spacing: 14) {
-                CarPicture(name: car.bild, small: true).frame(width: 84, height: 35)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(full ? car.name : car.model).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Text(["\(Fmt.num(car.kwh)) kWh", car.detail()].filter { !$0.isEmpty }.joined(separator: " · ")).font(.footnote).foregroundStyle(Color.muted)
@@ -142,14 +141,13 @@ struct CarList: View {
                 Spacer(minLength: 0)
                 if car.id == marked { Image(systemName: "checkmark.circle.fill").font(.title3).foregroundStyle(Color.brand).accessibilityLabel("Vald") }
             }
-            .padding(.horizontal, 16).padding(.vertical, 11).frame(minHeight: 58).contentShape(.rect)
+            .padding(.horizontal, 20).padding(.vertical, 11).frame(minHeight: 58).contentShape(.rect)
         }
         .buttonStyle(.plain).accessibilityElement(children: .combine)
     }
     private func tile(_ car: Car) -> some View {
         Button { pick(car) } label: {
             VStack(alignment: .leading, spacing: 2) {
-                CarPicture(name: car.bild).frame(maxWidth: .infinity).padding(.bottom, 6)
                 Text(car.brand).font(.caption).foregroundStyle(Color.muted)
                 Text(car.model).font(.rubrik(15, .subheadline)).foregroundStyle(Color.ink).lineLimit(2).multilineTextAlignment(.leading)
                 Spacer(minLength: 2)
@@ -190,8 +188,6 @@ struct CarList: View {
 struct CarView: View {
     @Environment(AppModel.self) private var model
     let car: Car
-    /// Bilden som visas, när bilen har haft flera utseenden.
-    @State private var look: String?
 
     var body: some View {
         let s = model.settings, use = car.mil * s.winter.use(car), range = car.kwh / use
@@ -201,9 +197,6 @@ struct CarView: View {
                     if !car.brand.isEmpty { Text(car.brand).font(.subheadline.weight(.semibold)).foregroundStyle(Color.brand) }
                     Text(car.model).rubrik(30, .largeTitle).foregroundStyle(Color.ink).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                     Text([car.detail(), car.sweden].filter { !$0.isEmpty }.joined(separator: "\n")).font(.subheadline).foregroundStyle(Color.muted).multilineTextAlignment(.center)
-                    CarPicture(name: look ?? car.bild).frame(maxWidth: 360).padding(.top, 8)
-                    if car.bild != nil { Text("AI-genererad illustration" + (look == nil ? car.bildAr.map { ", " + $0 } ?? "" : "")).font(.caption2).foregroundStyle(Color.muted) }
-                    looks
                 }
                 HStack(alignment: .top) {
                     Stat(title: "Räckvidd", value: Fmt.num(range, 0), unit: "mil")
@@ -223,30 +216,6 @@ struct CarView: View {
         .toolbar { ToolbarItem(placement: .principal) { Text("") } }
         .safeAreaInset(edge: .bottom, spacing: 0) { buttons }
         .sensoryFeedback(.success, trigger: s.car == car.id)
-    }
-
-    /// Samma bil före och efter en ansiktslyftning.
-    @ViewBuilder private var looks: some View {
-        if let first = car.bild, let more = car.andra?.filter({ $0.count > 1 }), !more.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 8) {
-                    ForEach([["Nyast", first]] + more, id: \.[1]) { l in
-                        let on = (look ?? first) == l[1]
-                        Button { withAnimation(.easeInOut(duration: 0.2)) { look = l[1] == first ? nil : l[1] } } label: {
-                            VStack(spacing: 4) {
-                                CarPicture(name: l[1], small: true).frame(width: 84, height: 35)
-                                Text(l[1] == first ? car.bildAr.map { $0.replacingOccurrences(of: "modellen ", with: "").capitalizedFirst } ?? "Vald bild" : l[0]).font(.caption2.weight(.medium)).foregroundStyle(on ? Color.ink : .muted)
-                            }
-                            .padding(8).background(Color.card, in: .rect(cornerRadius: 14, style: .continuous))
-                            .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(on ? Color.brand : .line, lineWidth: on ? 2 : 1) }
-                        }
-                        .buttonStyle(.plain).accessibilityLabel("Bild: " + l[0]).accessibilityAddTraits(on ? .isSelected : [])
-                    }
-                }
-                .padding(.horizontal, 2).padding(.vertical, 6)
-            }
-            .frame(maxWidth: CGFloat(more.count + 1) * 108)
-        }
     }
 
     /// Vad laddningen kostar i dag, med dina val.

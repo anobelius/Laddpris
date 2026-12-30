@@ -31,10 +31,6 @@ struct Car: Codable, Identifiable, Hashable {
     private(set) var acKan: Double?
     /// "nej" när versionen inte har sålts ny i Sverige, eller året då den väntas hit.
     private(set) var se: String?
-    /// Bilens bild, vilken årsmodell den visar, och samma bil med andra utseenden som [när, bild].
-    private(set) var bild: String?
-    private(set) var bildAr: String?
-    private(set) var andra: [[String]]?
     var sweden: String { se.map { $0 == "nej" ? "Ej såld ny i Sverige" : "Väntas till Sverige \($0)" } ?? "" }
     var dcNote: String {
         (dcNot.map { " Snabbladdningstiden: \($0)" } ?? "") + (dcVal == true ? " Snabbladdning kräver CCS-uttag, som var tillval." : "")

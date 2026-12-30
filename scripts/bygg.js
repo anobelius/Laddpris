@@ -194,7 +194,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
   <link rel="manifest" href="${p}site.webmanifest">
   <script>
     (function () {
-      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#(bil=|dela&)/.test(location.hash)) document.documentElement.classList.add("ater", "har-bil"); } catch (e) {}
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#(bil=|dela&)/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
       var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
       function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
       function apply(t) {
@@ -398,18 +398,7 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
 </head>`;
 }
 
-// Kugghjul med sex mjuka kuggar, i rutan 24 × 24. Radien går i en rundad våg runt navet, och
-// kurvan dras genom mittpunkterna så att den blir jämn med få punkter.
-const KUGG = (() => {
-  const p = Array.from({ length: 60 }, (_, i) => {
-    const a = i * Math.PI / 30, radie = 8.5 + 1.45 * Math.tanh(1.6 * Math.cos(6 * a)) / Math.tanh(1.6);
-    return [12 + radie * Math.sin(a), 12 - radie * Math.cos(a)];
-  });
-  const t = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`, mitt = (i) => p[i].map((v, j) => (v + p[(i + 1) % 60][j]) / 2);
-  return `M${t(mitt(59))}Q${p.map((q, i) => `${t(q)} ${t(mitt(i))}`).join(" ")}Z`;
-})();
-// kugg: kugghjulet till inställningarna, på sidorna med kalkylatorn.
-function header(active, abs, kugg) {
+function header(active, abs) {
   const p = abs ? "/" : "";
   // Startsidan länkas som ./ (eller /) så att adressfältet visar www.elladda.nu/ utan index.html.
   // bred: länken visas bara när toppen är bred nog. På mobilen finns den i menyn.
@@ -425,10 +414,7 @@ function header(active, abs, kugg) {
         ${link("bilar.html", "Elbilar", "bilar", "bred")}
         ${link("guide.html", "Guider", "guide", "bred")}
         ${link("laddstationer.html", "Karta", "karta")}
-      </nav>${kugg ? `
-      <button class="kugg" id="kugg" type="button" aria-label="Inställningar" aria-expanded="false">
-        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="${KUGG}"/><circle cx="12" cy="12" r="3.1"/></svg>
-      </button>` : ""}
+      </nav>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
         <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
       </button>
@@ -514,7 +500,7 @@ function page({ file, title, description, active, body, scripts = "", abs = fals
   const ld = lds.map((j) => `\n  <script type="application/ld+json">${JSON.stringify(j)}</script>`).join("");
   const html = `${head({ title, description, file, abs, ogImage, css })}
 <body>
-  ${header(active || { "elpris-imorgon.html": "imorgon", "bilar.html": "bilar" }[file], abs, body.includes('id="settings-summary"'))}
+  ${header(active || { "elpris-imorgon.html": "imorgon", "bilar.html": "bilar" }[file], abs)}
 
 ${body}
 
@@ -593,7 +579,7 @@ function calculator(area) {
             <p class="ss-title">Inställningar</p>
             <p class="ss-line" id="settings-summary-text"></p>
           </div>
-          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-label="Ändra inställningar" aria-expanded="false" aria-controls="area-card car-card more-card" aria-describedby="settings-summary-text"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="${KUGG}"/><circle cx="12" cy="12" r="3.1"/></svg>Ändra</button>
+          <button type="button" class="btn btn-secondary ss-edit" id="settings-edit" aria-label="Ändra inställningar" aria-expanded="false" aria-controls="area-card car-card more-card" aria-describedby="settings-summary-text">Ändra</button>
         </div>
 
         <div class="card settings-card settings-panel collapsible" id="car-card" tabindex="-1">

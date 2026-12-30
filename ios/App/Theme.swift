@@ -184,28 +184,6 @@ struct CompareRow: View {
     }
 }
 
-/// Bilens bild. Bilderna är genomskinliga och ligger direkt på bakgrunden, som på sajten.
-struct CarPicture: View {
-    let name: String?
-    var small = false
-    private static let cache = NSCache<NSString, UIImage>()
-    var body: some View {
-        if let image = Self.load(name, small: small) {
-            Image(uiImage: image).resizable().interpolation(.high).aspectRatio(contentMode: .fit).accessibilityHidden(true)
-        } else {
-            Image(systemName: "car.side").resizable().aspectRatio(contentMode: .fit).fontWeight(.ultraLight).foregroundStyle(Color.track).padding(small ? 6 : 18).aspectRatio(2.4, contentMode: .fit).accessibilityHidden(true)
-        }
-    }
-    private static func load(_ name: String?, small: Bool) -> UIImage? {
-        guard let name else { return nil }
-        let key = name + (small ? "-liten" : "")
-        if let hit = cache.object(forKey: key as NSString) { return hit }
-        guard let url = CarImage.url(key), let image = UIImage(contentsOfFile: url.path) else { return nil }
-        cache.setObject(image, forKey: key as NSString)
-        return image
-    }
-}
-
 /// Sidor på elladda.nu öppnas inne i appen.
 struct WebPage: Identifiable { let url: URL; var id: URL { url } }
 struct Safari: UIViewControllerRepresentable {

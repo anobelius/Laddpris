@@ -22,8 +22,6 @@ struct SettingsView: View {
                 }
                 .listRowBackground(Color.card).listRowSeparatorTint(Color.line)
             }
-            // Den andra nivån används av förklaringarna: systemets grå är för svag för liten text.
-            .foregroundStyle(Color.ink, Color.muted)
             .scrollContentBackground(.hidden).background(Color.bg)
             #if DEBUG
             .task { if UserDefaults.standard.bool(forKey: "ner") { try? await Task.sleep(for: .seconds(1)); scroll.scrollTo(UserDefaults.standard.string(forKey: "till") ?? "vinter", anchor: .center) } }
@@ -79,13 +77,13 @@ private struct AboutView: View {
                         }
                     }
                     .textCase(nil).padding(.vertical, 10)
-                } footer: { Text("Gratis och utan konto. Dina val sparas bara i telefonen. Beloppen i appen är uppskattningar.") }
+                } footer: { Group { Text("Gratis och utan konto. Dina val sparas bara i telefonen. Beloppen i appen är uppskattningar.") }.foregroundStyle(Color.muted) }
                 Section {
                     LinkRow(title: "Elpriser från Elpriset just nu.se", url: URL(string: "https://www.elprisetjustnu.se")!)
                     LinkRow(title: "Väderdata från SMHI, CC BY 4.0", url: URL(string: "https://www.smhi.se/")!)
                     LinkRow(title: "Laddstationer © OpenStreetMap contributors", url: URL(string: "https://www.openstreetmap.org/copyright")!)
                     LinkRow(title: "Typsnitt: Schibsted Grotesk, SIL Open Font License", url: URL(string: "https://github.com/schibsted/schibsted-grotesk")!)
-                } header: { SectionTitle("Källor") } footer: { Text("Bilderna på bilarna är AI-genererade illustrationer. Detaljer kan skilja sig från den riktiga bilen. Elladda är fristående och har ingen koppling till något bilmärke.") }
+                } header: { SectionTitle("Källor") } footer: { Group { Text("Elladda är fristående och har ingen koppling till något bilmärke.") }.foregroundStyle(Color.muted) }
             }
             .listRowBackground(Color.card).listRowSeparatorTint(Color.line)
         }
@@ -99,9 +97,9 @@ private extension SettingsView {
         Section {
             AreaPicker().listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
             PlaceRow()
-        } header: { SectionTitle("Elområde") } footer: {
+        } header: { SectionTitle("Elområde") } footer: { Group {
             Text((model.settings.autoArea ? "Välj ett elområde ovanför om du hellre vill ha samma hela tiden. " : "") + "Din plats skickas bara till SMHI, avrundad till ungefär en kilometer, och sparas inte.")
-        }
+        }.foregroundStyle(Color.muted) }
     }
 
     // MARK: Elavtal och elnät
@@ -111,13 +109,13 @@ private extension SettingsView {
         Section {
             Segments(label: "Elavtal", items: Contract.allCases.map { ($0, $0.name) }, value: $model.settings.contract).listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
             if model.settings.contract == .fixed { NumberRow(title: "Ditt elpris", unit: "öre/kWh", hint: "t.ex. 120", limit: 0...1000, value: $model.settings.fixedPrice, editing: $editing) }
-        } header: { SectionTitle("Elavtal och elnät") } footer: {
+        } header: { SectionTitle("Elavtal och elnät") } footer: { Group {
             switch model.settings.contract {
             case .hour: Text("Priset ändras varje kvart. Appen visar när det är billigast att ladda.")
             case .month: Text("Räknas på månadens snittpris hittills. Elbolagen viktar snittet, så ditt pris kan skilja några öre.")
             case .fixed: Text("Elpriset per kWh i ditt avtal, med moms. Ingår påslaget redan, dra av det från priset, annars räknas det två gånger.")
             }
-        }
+        }.foregroundStyle(Color.muted) }
         Section {
             Picker("Elnätsbolag", selection: $model.settings.network) {
                 Text("Välj").tag(String?.none)
@@ -141,7 +139,7 @@ private extension SettingsView {
                     Button(c.title) { withAnimation(.snappy) { model.settings.ownFees = c.ore } }.buttonStyle(TextButton())
                 }
             }
-        } footer: { Text(model.settings.wrongNetwork ?? feeNote) }
+        } footer: { Group { Text(model.settings.wrongNetwork ?? feeNote) }.foregroundStyle(Color.muted) }
     }
     /// Avgifterna när man inte har skrivit in ett eget belopp.
     var automatic: Double { var s = model.settings; s.ownFees = nil; return s.fees() }
@@ -187,12 +185,12 @@ private extension SettingsView {
                 Text("Vet inte").tag(Double?.none)
                 ForEach([16.0, 20, 25, 35], id: \.self) { Text("\(Int($0)) A").tag(Optional($0)) }
             }
-        } header: { SectionTitle("Laddning hemma") } footer: {
+        } header: { SectionTitle("Laddning hemma") } footer: { Group {
             Text((!model.settings.ownPower ? "" : model.settings.chosenCar?.fas == nil ? "Trefas: 6 A ger 4,1 kW, 8 A 5,5 kW, 10 A 6,9 kW, 13 A 9 kW och 16 A 11 kW. "
                     : "En fas: 10 A ger 2,3 kW, 13 A 3 kW, 16 A 3,7 kW" + ((model.settings.fuse ?? 63) < 32 ? ". " : ", 20 A 4,6 kW, 25 A 5,8 kW och 32 A 7,4 kW. "))
                  + (model.settings.fuse.map { "Med din huvudsäkring på \(Int($0)) A går det att välja högst \(model.settings.ownPower ? Fmt.num(model.settings.maxOwnKw) + " kW" : $0 < 32 ? "en laddbox på 16 A, så 7,4 och 22 kW går inte att välja" : "en laddbox på 32 A")." }
                     ?? "Säkringen står på fakturan för elnätet. Huset och bilen kan inte dra mer än den klarar."))
-        }
+        }.foregroundStyle(Color.muted) }
     }
 
     // MARK: Temperatur och körsträcka
@@ -202,7 +200,7 @@ private extension SettingsView {
         return Section {
             ColdRows()
             Toggle("Räkna med laddförluster", isOn: $model.settings.losses).tint(.green)
-        } header: { SectionTitle("Temperatur och laddförluster") } footer: { Text(coldNote + " Laddförluster är ca 10 procent av elen, upp till 18 procent i kyla.") }
+        } header: { SectionTitle("Temperatur och laddförluster") } footer: { Group { Text(coldNote + " Laddförluster är ca 10 procent av elen, upp till 18 procent i kyla.") }.foregroundStyle(Color.muted) }
     }
     var driving: some View {
         @Bindable var model = model
@@ -212,10 +210,10 @@ private extension SettingsView {
                 NumberRow(title: "Körsträcka", unit: "mil/månad", hint: "125", limit: 1...3000, slider: 25...400, step: 25,
                           value: Binding(get: { model.settings.mil }, set: { if let v = $0 { model.settings.mil = v } }), editing: $editing)
             }
-        } header: { SectionTitle("Körsträcka") } footer: {
+        } header: { SectionTitle("Körsträcka") } footer: { Group {
             Text(model.settings.monthly ? "Används för kostnaden per månad och för effektavgiften. \(Fmt.num(model.settings.mil, 0)) mil i månaden är \(Fmt.num(model.settings.mil * 12, 0)) mil om året."
                  : "Kostnaden per månad visas inte. Effektavgiften räknas på 125 mil i månaden.")
-        }
+        }.foregroundStyle(Color.muted) }
     }
 
     // MARK: Huset
@@ -239,7 +237,7 @@ private extension SettingsView {
                     NumberRow(title: "Husets högsta effekt", unit: "kW", hint: Fmt.num(5 + model.settings.heatPower), limit: 0.5...50, value: $model.settings.houseKw, editing: $editing)
                     powers
                 }
-            } header: { SectionTitle("Huset") } footer: { Text([model.settings.fuse == nil ? "" : heatNote, houseNote].filter { !$0.isEmpty }.joined(separator: "\n\n")) }
+            } header: { SectionTitle("Huset") } footer: { Group { Text([model.settings.fuse == nil ? "" : heatNote, houseNote].filter { !$0.isEmpty }.joined(separator: "\n\n")) }.foregroundStyle(Color.muted) }
             .id("huset")
         }
     }
