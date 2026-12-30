@@ -1650,3 +1650,201 @@ html[data-theme="dark"] .ls-pop .ls-pop-kind.fast { color: #fdba74; }
 html[data-theme="dark"] .ls-map .maplibregl-ctrl-attrib.maplibregl-compact { background: rgba(58, 58, 60, .9); color: #f5f5f7; }
 html[data-theme="dark"] .ls-map .maplibregl-ctrl-attrib a { color: #f5f5f7; }
 html[data-theme="dark"] .ls-map .maplibregl-ctrl-attrib-button { background-color: transparent; filter: invert(1); }
+
+/* ==========================================================================
+   Elladda 2027: ett eget typsnitt, djupgrönt för svaret och två spalter på dator.
+   ========================================================================== */
+@font-face {
+  font-family: "Schibsted Grotesk"; font-weight: 500 800; font-style: normal; font-display: swap;
+  src: url("typsnitt/schibsted-grotesk.woff2") format("woff2");
+}
+:root {
+  --rubrik: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bg: #f2f5f4; --text: #10211e; --muted: #56635f; --line: #dfe6e4; --track: #d5dddb; --fill: #f2f5f4;
+  --djup: #0a3b36;        /* svaret och sidfoten */
+  --djup-text: #fff; --djup-svag: #a9cdc6; --djup-linje: #24564f; --djup-ljus: #7fe8d3;
+  --kant: 0 0 0 1px rgba(16, 33, 30, .055), 0 1px 2px rgba(16, 33, 30, .04), 0 10px 30px -18px rgba(16, 33, 30, .18);
+}
+html[data-theme="dark"] {
+  --bg: #000; --text: #f5f5f7; --muted: #a1a1a6; --line: #38383a; --track: #48484a; --fill: #2c2c2e;
+  --djup: #0b302c; --djup-svag: #9cc4bc; --djup-linje: #1f4a44;
+  --kant: none;
+}
+
+/* Typografi: rubriker, namn och stora siffror i det egna typsnittet, brödtext i enhetens. */
+h1, h2, h3, .big, .logo, .panel-title, .step-n, .car-specs dd, .stats3 strong, .pg-head strong, .summary-lead, .two-cost,
+.cmp-top strong, .steps > li::before, .steps-swipe > li > strong, .area-name b, #hero-car-name, .car-model, .svar-rad b, .big404 { font-family: var(--rubrik); }
+.intro h1, .prose h1 { letter-spacing: -.03em; font-weight: 700; }
+:is(.stat, .car-price) .big { letter-spacing: -.035em; }
+.car-specs dd, .stats3 strong, .pg-head strong { letter-spacing: -.02em; }
+.car-specs dd i { margin-left: 1px; }
+.faq p { max-width: 72ch; }
+.hint { font-size: .86rem; line-height: 1.5; }
+.wrap.prose > p, .wrap.prose > ul { line-height: 1.65; }
+
+/* Rutor: en tunn kant, så att de syns även på ljusa skärmar */
+.card, .area-card, .steps:not(.steps-swipe), .steps.steps-swipe > li, .prose .table-scroll:not(.card):not(.card *), .more .table-scroll:not(.card):not(.card *) { box-shadow: var(--kant); }
+.table-scroll { scrollbar-width: thin; }
+.toc a { box-shadow: var(--kant); }
+.steps.steps-swipe { padding-top: 2px; padding-bottom: 22px; margin-bottom: 0; }
+
+/* Svaret: den enda mörka rutan på sidan, så att blicken hamnar där. */
+#result-card, .car-price { background: var(--djup); color: var(--djup-text); box-shadow: none; padding: 24px 20px; }
+:is(#result-card, .car-price) :is(.stat-head h2, h2, .per-mil, .sub, .hint, .car-price-label) { color: var(--djup-svag); }
+:is(#result-card, .car-price) .best-time, html[data-theme="dark"] :is(#result-card, .car-price) .best-time { background: var(--djup-ljus); color: #06302b; }
+#result-card .stat:not([hidden]) + .stat { border-color: var(--djup-linje); }
+#result-card .level-low { color: #7ee2a0; }
+#result-card .level-mid { color: #ffb84d; }
+#result-card .level-high { color: #ff9d97; }
+#result-card :is(.num-up, .num-up::after) { animation-name: num-up-dark; }
+.car-price .btn, html[data-theme="dark"] .car-price .btn { background: #fff; color: var(--djup); }
+.car-price .btn:hover { background: var(--djup-ljus); }
+.car-price .segmented span { background: var(--djup-linje); }
+.car-price .segmented small { color: var(--djup-svag); }
+.car-price .cp-area p { color: #fff; font-family: var(--rubrik); }
+.car-price a:not(.btn) { color: var(--djup-ljus); }
+
+.pick-card { background: var(--djup); color: #fff; box-shadow: none; }
+.pick-card p { color: var(--djup-svag); }
+/* Startläget: rutan där svaret kommer */
+main:has(#results[hidden]) #status:not(.error):not(:empty) { padding: 22px 20px; border-radius: var(--radius); background: var(--djup); color: #fff; font-family: var(--rubrik); font-size: 1.15rem; font-weight: 600; line-height: 1.35; letter-spacing: -.015em; }
+
+/* Guidernas länklista som kort */
+.prose .guide-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; padding: 0; margin: 14px 0; list-style: none; }
+.prose .guide-list li { margin: 0; }
+.guide-list a { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 100%; min-height: 60px; padding: 14px 18px; border-radius: 18px; background: var(--card); box-shadow: var(--kant); color: var(--text); font-weight: 600; line-height: 1.3; text-decoration: none; }
+.guide-list a::after { content: ""; flex: none; width: 7px; height: 7px; border: solid var(--brand); border-width: 2px 2px 0 0; transform: rotate(45deg); transition: translate .25s; }
+@media (hover: hover) { .guide-list a:hover::after { translate: 3px 0; } }
+
+/* Bilkorten: pilen ska aldrig hamna ensam på en rad */
+.area-card small { white-space: nowrap; font-size: .8rem; letter-spacing: -.01em; }
+.area-card.car-card small { margin-top: auto; padding-top: 8px; }
+
+/* Sidfoten */
+.site-footer { margin-top: 72px; padding: 40px 0 36px; background: var(--djup); color: var(--djup-svag); }
+.site-footer .wrap { display: flex; flex-direction: column; }
+.footer-logo { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; margin-bottom: 14px; color: #fff; font: 700 1.3rem/1 var(--rubrik); letter-spacing: -.02em; text-decoration: none; }
+.footer-logo :is(.logo-mark, svg) { width: 30px; height: 30px; color: var(--djup-ljus); }
+.footer-logo .logo-nu { color: var(--djup-svag); -webkit-text-fill-color: currentColor; }
+.site-footer .footer-col h2, .site-footer .fold .footer-col button { color: #fff; font-family: var(--rubrik); }
+.site-footer .footer-col a { color: var(--djup-svag); }
+.site-footer .footer-col a:hover, .site-footer .footer-col a:focus-visible, .footer-fine a:hover { color: #fff; }
+.footer-fine { order: 2; margin: 8px 0 0; padding: 18px 0 8px; border-color: var(--djup-linje); border-width: 1px 0 0; }
+.footer-fine p { max-width: 80ch; }
+.footer-copy { order: 3; }
+.site-footer .fold .footer-col { border-color: var(--djup-linje); }
+.site-footer .fold { border-top: 1px solid var(--djup-linje); }
+.site-footer .fold .footer-col button::after { border-color: var(--djup-svag); }
+.site-footer :focus-visible { outline-color: var(--djup-ljus) !important; }
+@media (max-width: 760px) { .site-footer .footer-nav.fold { margin-bottom: 0; } .site-footer .fold .footer-col:last-child { border-bottom: 0; } }
+
+/* Mobil: svaret följer med längst ner medan man väljer */
+.svar-rad {
+  position: fixed; z-index: 9; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; padding: 8px 18px;
+  border-radius: 18px; background: var(--djup); color: #fff; text-decoration: none; box-shadow: 0 12px 32px -8px rgba(4, 30, 27, .55);
+  transform: translateY(calc(100% + 40px)); visibility: hidden; transition: transform .4s cubic-bezier(.2, .8, .2, 1), visibility .4s; -webkit-tap-highlight-color: transparent;
+}
+html[data-theme="dark"] .svar-rad { box-shadow: 0 0 0 1px var(--djup-linje), 0 12px 32px rgba(0, 0, 0, .6); }
+.svar-rad.syns { transform: none; visibility: visible; }
+.svar-rad span { min-width: 0; color: var(--djup-ljus); font-size: .95rem; font-weight: 600; line-height: 1.25; }
+.svar-rad b { flex: none; font-size: 1.4rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.menu-open .svar-rad { display: none; }
+@media (prefers-reduced-motion: reduce) { .svar-rad { transition: none; } }
+#result-card { scroll-margin-top: 64px; }
+
+.header-inner > nav a.bred { display: none; }
+
+/* ---------- Surfplatta och dator ---------- */
+@media (min-width: 860px) {
+  .header-inner > nav a.bred { display: flex; }
+  .header-inner { height: 60px; }
+  .header-inner > nav { gap: 6px; }
+  .header-inner > nav a, .header-inner > nav a:hover { padding: 0 12px; font-size: .95rem; }
+  .header-inner > nav a[aria-current] { box-shadow: inset 0 -2px 0 var(--brand); border-radius: 0; min-height: 60px; }
+  .header-inner, .site-footer .wrap { max-width: 1160px; padding: 0 24px; }
+  .site-menu { right: 12px; width: min(820px, calc(100vw - 24px)); padding: 26px 28px 18px; }
+  .menu-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .menu-nav .footer-col h2 { font-family: var(--rubrik); color: var(--text); font-size: .95rem; font-weight: 700; }
+  .menu-nav .footer-col a { color: var(--muted); }
+}
+@media (min-width: 1000px) {
+  .svar-rad { display: none; }
+  .intro { padding: 56px 0 28px; }
+
+  /* Kalkylatorn: val till vänster, svar till höger */
+  main:has(> .calc-settings) { max-width: 1160px; padding: 0 24px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr; column-gap: 28px; }
+  main:has(> .calc-settings) > * { grid-column: 1 / -1; min-width: 0; }
+  main > .calc-settings { grid-column: 1; grid-row: 3 / span 2; align-self: start; position: sticky; top: var(--fast, 72px); margin: 0; }
+  main:has(> .calc-settings) > .intro { grid-row: 1; }
+  #results + * { grid-row: 5; } #results + * + * { grid-row: 6; } #results + * + * + * { grid-row: 7; } #results + * + * + * + * { grid-row: 8; } #results + * + * + * + * + * { grid-row: 9; }
+  main:has(> .calc-settings) > #status { grid-column: 2; grid-row: 2; margin: 0 0 16px; }
+  main:has(> .calc-settings) > #results { grid-column: 2; grid-row: 3 / span 2; }
+  main:has(> .calc-settings):has(#results[hidden]) > #status:not(:empty) { grid-row: 3; margin-top: 48px; align-self: start; }
+  main:has(#results[hidden]) #status:not(.error):not(:empty) { display: flex; align-items: flex-end; min-height: 230px; padding: 32px; font-size: 1.9rem; line-height: 1.18; letter-spacing: -.03em; text-wrap: balance; }
+  #results > :first-child, #results > [hidden]:first-child ~ .pick-card:not([hidden]), #results > #result-card { margin-top: 0; }
+  main:not(.tva) > #results { padding-top: 48px; }
+  main > .calc-settings .step-n { margin-left: 0; }
+  main > .calc-settings #area-card > .step-n { margin-top: 0; }
+  main > .calc-settings #area-card { margin-top: 0; }
+  /* När inställningarna är sparade: rubriken och bilen också till vänster, så att svaret står överst */
+  main.tva > .intro { grid-column: 1; grid-row: 3; padding: 40px 0 20px; text-align: left; }
+  main.tva > .calc-settings { grid-row: 4; }
+  main.tva > #status { grid-row: 2; margin-top: 24px; grid-column: 1 / -1; }
+  main.tva > #results { grid-row: 3 / span 2; padding-top: 40px; }
+  main.tva > .intro h1 { font-size: 2.5rem; }
+  main.tva { grid-template-rows: auto auto auto 1fr; }
+
+  .calc-settings .area-pick { grid-template-columns: minmax(0, 1fr) auto; }
+  .calc-settings .area-map { height: 210px; }
+  .calc-settings .power-seg { --n: 3; --rows: 2; }
+  .calc-settings .power-seg:has(label:nth-child(4) input:checked) { --idx: 0; --row: 1; }
+  .calc-settings .power-seg:has(label:nth-child(5) input:checked) { --idx: 1; --row: 1; }
+  .calc-settings .power-seg:has(label:nth-child(6) input:checked) { --idx: 2; --row: 1; }
+
+  #result-card { padding: 32px; }
+  #results > .card:not(#result-card) { padding: 26px 28px; }
+
+  /* Bilsidorna: bilen och fakta till vänster, priset följer med till höger */
+  main:has(> .car-price) { max-width: 1160px; padding: 0 24px; display: grid; grid-template-columns: minmax(0, 1fr) 372px; column-gap: 48px; align-items: start; }
+  main:has(> .car-price) > * { grid-column: 1; min-width: 0; }
+  main:has(> .car-price) > .car-price { grid-column: 2; grid-row: 1 / span 12; position: sticky; top: 84px; margin-top: 56px; padding: 28px; }
+  main:has(> .car-price) .car-price .big { font-size: 3.7rem; }
+  main:has(> .car-price) .intro h1 { font-size: 3rem; }
+  main:has(> .car-price) .area-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .intro-car .car-img { max-width: 560px; }
+  .swipe-stage { -webkit-mask-image: none; mask-image: none; overflow: clip; }
+  .swipe-nav.prev { left: 0; } .swipe-nav.next { right: 0; }
+
+  /* Guiderna: innehållet följer med i en egen spalt */
+  .wrap.prose:has(> .toc) { max-width: 1160px; padding: 0 24px 0 344px; }
+  .wrap.prose:has(> .toc) > :is(h1, .lead, .updated) { text-align: left; }
+  .wrap.prose:has(> .toc) > h1 { margin-top: 56px; font-size: 3.2rem; }
+  .prose > .toc { float: left; position: sticky; top: 92px; width: 240px; margin: 14px 0 0 -320px; display: grid; justify-content: stretch; gap: 0; border-left: 2px solid var(--line); }
+  .prose > .toc a { padding: 9px 16px; margin-left: -2px; border-left: 2px solid transparent; border-radius: 0; background: none; box-shadow: none; color: var(--muted); font-size: .95rem; line-height: 1.3; transition: color .2s, border-color .2s; }
+  .prose > .toc a:hover { color: var(--text); }
+  .prose > .toc a.har { color: var(--text); border-color: var(--brand); font-weight: 600; }
+
+  /* Alla elbilar: märkena i tre spalter, det öppna märket över hela bredden */
+  main:has(> .brand-group) { max-width: 1160px; padding: 0 24px; }
+  .car-filter { max-width: 560px; }
+  .brand-list.card { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: dense; gap: 10px; align-items: start; background: none; box-shadow: none; overflow: visible; }
+  .brand, .brand:first-child { border: 0; border-radius: 16px; background: var(--card); box-shadow: var(--kant); overflow: hidden; }
+  .brand[open] { grid-column: 1 / -1; }
+  .brand > summary { min-height: 62px; }
+  .brand > ul { display: grid; grid-template-columns: 1fr 1fr; }
+  .brand li:nth-child(even) { border-left: 1px solid var(--line); }
+
+  /* Elpris imorgon: elområdet till vänster, priserna till höger */
+  main:has(> .card > #prices-form) { max-width: 1160px; padding: 0 24px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: 28px; align-items: start; }
+  main:has(> .card > #prices-form) > * { grid-column: 2; min-width: 0; margin-top: 0; }
+  main:has(> .card > #prices-form) > :is(.intro, .more) { grid-column: 1 / -1; }
+  main:has(> .card > #prices-form) > .more { margin-top: 56px; }
+  main:has(> .card > #prices-form) > .card:has(#prices-form) { grid-column: 1; grid-row: 2 / span 6; position: sticky; top: 84px; }
+  main:has(> .card > #prices-form) .area-pick { grid-template-columns: minmax(0, 1fr) auto; }
+  main:has(> .card > #prices-form) .area-map { height: 210px; }
+
+  main:has(> .ls-card) { max-width: 1160px; padding: 0 24px; }
+  main > .ls-card .ls-map { max-height: 720px; }
+  .site-footer { margin-top: 104px; padding: 56px 0 40px; }
+}
