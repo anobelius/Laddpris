@@ -221,8 +221,8 @@ struct Settings: Codable, Equatable {
     /// Sparade bilar i den ordning de lades till. car är den som är vald.
     var garage: [String] = []
     var box: Double = 11
-    /// Nätavgift, energiskatt och påslag i öre/kWh.
-    var fees: Double = 80
+    /// Eget belopp för nätavgift, energiskatt och påslag i öre/kWh. nil = följer nätbolaget, se fees(at:).
+    var ownFees: Double?
     /// En del av elen blir värme i laddaren och når aldrig batteriet.
     var losses = true
     var winter: Winter = .off
@@ -244,7 +244,7 @@ struct Settings: Codable, Equatable {
     var ownKw: Double = 6.9
     /// Batteriet i "Annan bil", i kWh.
     var battery: Double = 60
-    var powerFee = false
+    /// Elnätsbolaget styr både nätavgiften och effektavgiften.
     var network: String?
     /// kr/kW för "Annat nätbolag".
     var ownFee: Double?
@@ -303,6 +303,7 @@ struct Settings: Codable, Equatable {
 }
 
 extension Settings {
+    private enum Old: CodingKey { case fees, powerFee }
     /// Varje fält läses för sig, så att val från äldre versioner av appen följer med när nya fält tillkommer.
     init(from decoder: Decoder) throws {
         self.init()
@@ -310,11 +311,16 @@ extension Settings {
         func read<T: Decodable>(_ key: CodingKeys, _ value: inout T) { if let v = try? c.decode(T.self, forKey: key) { value = v } }
         area = try? c.decode(Area.self, forKey: .area)
         car = try? c.decode(String.self, forKey: .car)
-        read(.box, &box); read(.garage, &garage); read(.fees, &fees); read(.losses, &losses); read(.winter, &winter); read(.mil, &mil); read(.monthly, &monthly); read(.from, &from); read(.to, &to)
-        read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.powerFee, &powerFee); read(.autoArea, &autoArea)
+        read(.box, &box); read(.garage, &garage); read(.losses, &losses); read(.winter, &winter); read(.mil, &mil); read(.monthly, &monthly); read(.from, &from); read(.to, &to)
+        read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.autoArea, &autoArea)
         fixedPrice = try? c.decode(Double.self, forKey: .fixedPrice)
         tempTime = try? c.decode(Date.self, forKey: .tempTime)
         network = try? c.decode(String.self, forKey: .network)
+        ownFees = try? c.decode(Double.self, forKey: .ownFees)
+        // Före december 2026 fanns ett reglage för effektavgiften, och 80 öre var förvalet för avgifterna.
+        let old = try decoder.container(keyedBy: Old.self)
+        if (try? old.decode(Bool.self, forKey: .powerFee)) == false { network = nil }
+        if ownFees == nil, let v = try? old.decode(Double.self, forKey: .fees), !GridFee.isStandard(v) { ownFees = v }
         ownFee = try? c.decode(Double.self, forKey: .ownFee)
         fuse = try? c.decode(Double.self, forKey: .fuse)
         heating = try? c.decode(Heating.self, forKey: .heating)

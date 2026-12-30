@@ -15,7 +15,7 @@ struct Run: Equatable {
     let end: Date
     /// Så mycket ökar passet månadens effektavgift, i kr.
     var fee: Double = 0
-    /// Den högre överföringsavgiften på dagtid som ingår i cost, i kr.
+    /// Den del av cost som beror på när man laddar även med samma elpris dygnet runt, i kr. Se GridExtra.
     var extra: Double = 0
     /// Effektnivån i avtalet som passet behöver.
     var level: Double = 0
@@ -45,8 +45,8 @@ struct Charge {
     private(set) var unfused: Double
     /// Huvudsäkringen, inte bilen eller laddboxen, sätter gränsen för effekten.
     var fuseLimits: Bool { power < unfused - 0.05 }
-    /// På dagen drar huset mer, så då räcker säkringen till mindre.
-    var slowerByDay: Bool { draw.byHour != nil }
+    /// Det som säkringen lämnar till bilen när huset drar som mest. nil när laddningen inte behöver sänkas.
+    var squeezed: Double? { draw.byHour.flatMap { full ? nil : $0[12] } }
     /// Huset tar hela säkringen, även på natten.
     private(set) var full = false
     let phases: Int
@@ -58,8 +58,8 @@ struct Charge {
     private(set) var passes = 1.0
     /// Fast pris eller månadspris: elen är lika dyr hela dygnet och bara nätavgiften skiljer tiderna åt.
     var flat = false
-    /// Högre överföringsavgift på vardagar november–mars: kr/kWh, från och till timme.
-    private var dayFee: [Double]?
+    /// Nätavgiften som beror på tiden.
+    private(set) var extra: GridExtra?
     /// Det som säkringen lämnar till bilen varje timme.
     private var free: [Double]?
 
@@ -74,7 +74,7 @@ struct Charge {
         gridPerMil = car.mil * winter.use(car) / loss
     }
     init(car: Car, settings s: Settings, now: Date) {
-        self.init(car: s.version(car), box: s.kw, own: s.ownPower, fees: s.fees, losses: s.losses, winter: s.winter, from: s.from, to: s.to)
+        self.init(car: s.version(car), box: s.kw, own: s.ownPower, fees: s.fees(at: now), losses: s.losses, winter: s.winter, from: s.from, to: s.to)
         // Huset och uppvärmningen, jämnt på tre faser, delar säkringen med bilen. Samma regel som sattEffekt i app.js.
         if let fuse = s.fuse {
             let house = s.house, f = Double(phases), hours = (0..<24).map { f * max(0, fuse * 0.23 - house.load($0) / 3) }
@@ -85,9 +85,10 @@ struct Charge {
         // Räknas snittet av tre dygn höjer en laddning på ett dygn det med en tredjedel, och utan körsträcka blir det ingen avgift alls.
         passes = energy > 0 ? s.monthMil * gridPerMil / energy : 0
         if var f = PowerFee(s, now: now) {
-            dayFee = Network.find(s.network)?.hogTid
+            extra = Network.find(s.network)?.hogTid.map { GridExtra(day: $0) }
             if f.applies, passes > 0 { f.passes = passes; fee = f }
         }
+        if s.ownFees == nil, let g = s.grid(at: now), g.quarterly { extra = GridExtra(day: extra?.day, share: g.share / 100) }
     }
     private mutating func set(_ power: Double) {
         draw = Draw(power: power)
@@ -121,23 +122,20 @@ struct Charge {
         // Priserna ligger i tidsordning: hoppa direkt till det första som gäller.
         var low = 0, high = slots.count
         while low < high { let m = (low + high) / 2; if slots[m].end > start { high = m } else { low = m + 1 } }
-        var left = energy, t = start, cost = 0.0, extra = 0.0
+        var left = energy, t = start, cost = 0.0, more = 0.0
         for slot in slots[low...] where slot.end > t {
             let from = max(t, slot.start)
             if from.timeIntervalSince(t) > 1 { return nil } // lucka i priserna
-            let kw = draw.kw(at: from), e = min(left, slot.end.timeIntervalSince(from) / 3600 * kw)
+            let e = min(left, slot.end.timeIntervalSince(from) / 3600 * power)
             cost += e * price(slot.spot)
-            if let d = dayFee {
-                let i = HourInfo.at(slot.start), m = i.month % 12 == 0 ? 12 : i.month % 12
-                if (m >= 11 || m <= 3) && !i.off && Double(i.h) >= d[1] && Double(i.h) < d[2] { extra += e * d[0] }
-            }
+            if let extra { more += e * extra.kr(slot) }
             left -= e
             if left <= 1e-9 {
-                let end = kw > 0 ? from.addingTimeInterval(e / kw * 3600) : from
+                let end = from.addingTimeInterval(e / power * 3600)
                 let add = fee?.increase(from: start, to: end, draw) ?? 0, level = fee?.level(from: start, to: end, draw) ?? 0
                 // En lägre effektnivå väljs om den kostar högst en krona mer per laddning.
-                return Run(cost: cost + extra, start: start, end: end, fee: add, extra: extra, level: level,
-                           rank: (flat ? extra : cost + extra) + add / (passes > 0 ? passes : 1) + level)
+                return Run(cost: cost + more, start: start, end: end, fee: add, extra: more, level: level,
+                           rank: (flat ? more : cost + more) + add / (passes > 0 ? passes : 1) + level)
             }
             t = slot.end
         }
@@ -159,7 +157,7 @@ struct Charge {
         let quarter = best, rest = hours.truncatingRemainder(dividingBy: 1)
         best = nil
         for end in slots.map(\.end) + (deadline.map { [$0] } ?? []) {
-            if let s = draw.start(energy, until: end) { test(s.floored(to: 60)) }
+            test(draw.start(energy, until: end).floored(to: 60))
             // Effektavgiften räknas per hel timme: delas det som inte fyller en timme lika på den första och den sista blir toppen lägst.
             guard fee != nil, abs(end.timeIntervalSince(end.floored(to: 3600))) < 0.001 else { continue }
             test(end.addingTimeInterval(-rest * 1800).floored(to: 60))
@@ -175,6 +173,12 @@ struct Charge {
             }
         }
         return best
+    }
+
+    /// Den dyraste starten på en hel timme bland priserna som finns. Som dyrasteStart i app.js.
+    func dearest(_ slots: [Slot], now: Date) -> Run? {
+        slots.lazy.filter { $0.start > now && $0.start == $0.start.floored(to: 3600) }.compactMap { run(slots, at: $0.start) }
+            .reduce(nil) { a, b in a == nil || b.cost > a!.cost ? b : a }
     }
 
     func span(_ slots: [Slot], now: Date, best: Run?, deadline: Date? = nil) -> Span? {
@@ -217,7 +221,7 @@ struct Ready: Equatable {
         var t = Self.time(minutes, on: now)
         if t <= now { t = Self.time(minutes, on: Day.adding(1, to: now)) }
         at = t
-        late = charge.draw.start(charge.energy, until: t).map { $0 < now.addingTimeInterval(-1) } ?? true
+        late = charge.draw.start(charge.energy, until: t) < now.addingTimeInterval(-1)
     }
     /// Klockslaget följer klockan när den ställs om. Finns tiden två gånger gäller den första.
     static func time(_ minutes: Int, on day: Date) -> Date {
@@ -248,7 +252,7 @@ struct Plan {
         best = c.cheapest(slots, now: now, deadline: end, onlyNow: late)
         span = late || c.flat ? nil : c.span(slots, now: now, best: best, deadline: end)
     }
-    /// Laddtiden i förslaget. Den är längre än energin delad med effekten när huset tar en del av säkringen på dagen.
+    /// Laddtiden i förslaget.
     var hours: Double { (best ?? nowRun)?.hours ?? charge.hours }
 
     /// Klartiden ligger före slutet på det billigaste passet: vad det kostar. nil när det inte spelar någon roll. Som klartidText i app.js.

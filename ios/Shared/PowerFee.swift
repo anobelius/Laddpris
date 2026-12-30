@@ -25,6 +25,9 @@ struct Network: Decodable, Identifiable {
     /// Kr/kWh extra för överföringen, från och till vilken timme på vardagar november–mars.
     let hogTid: [Double]?
     let lagenhet, alternativ: Bool?
+    /// Nätavgiften i öre/kWh och andelen av elpriset i procent, för 2026 och 2027. kvart: andelen följer varje kvarts pris.
+    let nat, andel: [Double]?
+    let kvart: Bool?
 
     static let other = "annat"
     static let all: [Network] = {
@@ -61,33 +64,67 @@ struct House: Equatable {
     func load(_ h: Int) -> Double { h >= 22 || h < 6 ? min(night, top) : top }
 }
 
-/// Effekten som bilen laddar med: samma hela dygnet, eller olika per klockslag när huset tar en del av säkringen.
-struct Draw: Codable, Equatable {
+/// Nätavgift, energiskatt och påslag hos ett nätbolag, i öre/kWh med moms. Samma som natAvgift i app.js.
+struct GridFee: Equatable {
+    /// Lägre energiskatt i norr, elpriset som andelen räknas på och ett vanligt påslag.
+    static let north = 12.0, spot = 150.0, markup = 9.0, standard = 80.0
+    let name: String
+    let grid, tax: Double
+    /// Andelen av elpriset i procent och den fasta delen av nätavgiften.
+    let share, fixed: Double
+    let quarterly: Bool
+    var total: Double { ((grid + tax + Self.markup) * 10).rounded() / 10 }
+
+    init?(_ n: Network?, area: Area?, now: Date) {
+        guard let n, let nat = n.nat else { return nil }
+        let i = Day.year(now) >= 2027 ? 1 : 0, m = Day.calendar.component(.month, from: now)
+        var kr = nat[i]
+        if n.id == "btea" { kr = m == 12 || m < 3 ? 5 : m == 3 || m == 11 ? 3.75 : 2.5 }
+        if n.id == "eon", area == .SE4 { kr = 32.3 } // Syd. Stockholm och Nord har 26,3
+        fixed = nat[i]
+        share = n.andel?[i] ?? 0
+        grid = kr + share / 100 * Self.spot
+        tax = (i == 1 ? 45.25 : 45) - (n.id == "btea" || area == .SE1 ? Self.north : 0)
+        name = n.namn
+        quarterly = n.kvart == true
+    }
+    /// Förvalet när inget nätbolag är valt.
+    static func standard(_ area: Area?) -> Double { standard - (area == .SE1 ? north : 0) }
+    static func isStandard(_ v: Double) -> Bool { v == standard || v == standard - north }
+}
+
+/// Det som nätavgiften kostar utöver beloppet per kWh, i kr/kWh: den högre avgiften på dagtid (Nacka) och den del som följer elpriset (Växjö).
+struct GridExtra: Codable, Equatable {
+    /// Kr/kWh, från och till vilken timme på vardagar november–mars.
+    var day: [Double]?
+    /// Andel av elpriset, som 0,0932.
+    var share = 0.0
+    func kr(_ slot: Slot) -> Double {
+        var out = share == 0 ? 0 : variable(slot.spot * 1.25)
+        if let d = day {
+            let i = HourInfo.at(slot.start), m = i.month % 12 == 0 ? 12 : i.month % 12
+            if (m >= 11 || m <= 3) && !i.off && Double(i.h) >= d[1] && Double(i.h) < d[2] { out += d[0] }
+        }
+        return out
+    }
+    /// Skillnaden mot snittpriset som beloppet är räknat på. price: elpriset med moms i kr/kWh.
+    func variable(_ price: Double) -> Double { share * (price - GridFee.spot / 100) }
+}
+
+/// Effekten som bilen laddar med. Laddtiden räknas på power. byHour är det som säkringen lämnar till bilen när huset drar som mest,
+/// och används bara för månadens högsta timme i effektavgiften. Samma som kwTopp och bilensTimme i app.js.
+struct Draw: Equatable {
     var power: Double
     var byHour: [Double]?
-    func kw(_ h: Int) -> Double { byHour?[h] ?? power }
-    func kw(at t: Date) -> Double { byHour == nil ? power : kw(HourInfo.at(t).h) }
-
-    func end(_ energy: Double, from start: Date) -> Date {
-        guard byHour != nil else { return start.addingTimeInterval(energy / power * 3600) }
-        var left = energy, t = start
-        for _ in 0..<96 {
-            let next = t.floored(to: 3600).addingTimeInterval(3600), k = kw(at: t), e = k * next.timeIntervalSince(t) / 3600
-            if e >= left { return t.addingTimeInterval(left / k * 3600) }
-            left -= e; t = next
-        }
-        return start.addingTimeInterval(energy / power * 3600)
-    }
-    /// Senaste starten för att bli klar till end. Samma som startFor i app.js.
-    func start(_ energy: Double, until end: Date) -> Date? {
-        guard byHour != nil else { return end.addingTimeInterval(-energy / power * 3600) }
-        var left = energy, t = end
-        for _ in 0..<96 {
-            let from = t.ceiled(to: 3600).addingTimeInterval(-3600), k = kw(at: from), e = k * t.timeIntervalSince(from) / 3600
-            if e >= left { return t.addingTimeInterval(-left / k * 3600) }
-            left -= e; t = from
-        }
-        return nil
+    func end(_ energy: Double, from start: Date) -> Date { start.addingTimeInterval(energy / power * 3600) }
+    /// Senaste starten för att bli klar till end.
+    func start(_ energy: Double, until end: Date) -> Date { end.addingTimeInterval(-energy / power * 3600) }
+    /// Bilens kWh under en timme. part: så stor del av timmen som den laddar utan sänkning. room: från det att den börjar till timmens slut.
+    /// Sänker lastbalanseringen effekten fortsätter laddningen längre in i timmen, och resten tas igen timmen efter.
+    func hour(_ h: Int, part: Double, room: Double, rest: Double) -> (kwh: Double, rest: Double) {
+        guard let byHour else { return (part * power, 0) }
+        let most = min(power, byHour[h]) * room
+        return (min(most, part * power + rest), max(0, part * power - most))
     }
 }
 
@@ -118,7 +155,7 @@ struct PowerFee {
         if HourInfo.at(tomorrow).month != month { next = PowerFee(s, on: tomorrow).map { [$0] } ?? [] }
     }
     private init?(_ s: Settings, on now: Date) {
-        guard s.powerFee, s.wrongNetwork == nil else { return nil } // fel elområde: ingen avgift förrän nätbolaget stämmer
+        guard s.wrongNetwork == nil else { return nil } // fel elområde: ingen avgift förrän nätbolaget stämmer
         month = HourInfo.at(now).month
         let m = Day.calendar.component(.month, from: now), year = Day.year(now)
         cap = s.fuse.map { $0 * 0.69 } ?? .infinity
@@ -189,11 +226,12 @@ struct PowerFee {
     /// Timmarna i ett laddpass. Toppen är medeleffekten under en hel timme.
     func hours(from start: Date, to end: Date, _ draw: Draw) -> [Hour] {
         var out: [Hour] = []
-        var t = start.floored(to: 3600)
+        var t = start.floored(to: 3600), rest = 0.0
         while t < end.addingTimeInterval(-1) {
-            let next = t.addingTimeInterval(3600), i = HourInfo.at(t)
-            let part: Double = min(end, next).timeIntervalSince(max(start, t)) / 3600
-            out.append(Hour(day: i.day, h: i.h, off: thursday ? i.offThursday : i.off, load: house.load(i.h) + part * draw.kw(i.h), nextMonth: i.month != month, shift: i.offset))
+            let next = t.addingTimeInterval(3600), i = HourInfo.at(t), from = max(start, t)
+            let x = draw.hour(i.h, part: min(end, next).timeIntervalSince(from) / 3600, room: next.timeIntervalSince(from) / 3600, rest: rest)
+            rest = x.rest
+            out.append(Hour(day: i.day, h: i.h, off: thursday ? i.offThursday : i.off, load: house.load(i.h) + x.kwh, nextMonth: i.month != month, shift: i.offset))
             t = next
         }
         return out
@@ -212,11 +250,12 @@ struct PowerFee {
 
     /// Samma sak för en laddning som börjar en viss timme en vanlig vardag, till exempel kl. 17. Som lastTimmar i app.js.
     func increase(startingAt hour: Int, energy: Double, _ draw: Draw) -> Double {
-        var left = energy, out: [Hour] = []
+        var left = energy, rest = 0.0, out: [Hour] = []
         for k in 0..<48 where left > 1e-9 {
-            let h = (hour + k) % 24, kwh = min(left, max(0, draw.kw(h)))
-            left -= kwh
-            out.append(Hour(day: (hour + k) / 24, h: h, off: false, load: house.load(h) + kwh, nextMonth: hour + k >= 24, shift: nil))
+            let h = (hour + k) % 24, part = min(1, left / draw.power), x = draw.hour(h, part: part, room: 1, rest: rest)
+            rest = x.rest
+            left -= part * draw.power
+            out.append(Hour(day: (hour + k) / 24, h: h, off: false, load: house.load(h) + x.kwh, nextMonth: hour + k >= 24, shift: nil))
         }
         return sum(out, passes: passes)
     }
@@ -306,31 +345,37 @@ extension Settings {
         ownKw = min(ownKw, maxOwnKw)
     }
 
+    /// Nätbolagets avgifter, eller nil när inget är valt eller när det inte hör till elområdet.
+    func grid(at now: Date = .now) -> GridFee? { wrongNetwork == nil ? GridFee(Network.find(network), area: area, now: now) : nil }
+    /// Nätavgift, energiskatt och påslag i öre/kWh: det egna beloppet, nätbolagets eller ett ungefärligt snitt.
+    func fees(at now: Date = .now) -> Double { ownFees ?? grid(at: now)?.total ?? GridFee.standard(area) }
+
     var feeNetwork: Bool { network == Network.other || Network.find(network)?.delar.isEmpty == false }
     /// Temperaturen som uppvärmningen räknas på, annars ungefär årssnittet i södra Sverige.
     var heatTemp: Int { winter == .off ? 7 : winter.temperature ?? (winter == .cold ? -10 : winter == .harsh ? -20 : 0) }
     var heatPower: Double { heating.map { h in h == .fjarr ? 0 : heatKw.flatMap { $0 > 0 ? $0 : nil } ?? h.kw(at: heatTemp) } ?? 0 }
     /// Husets last. Samma regler som husProfil i app.js.
     var house: House {
-        let v = heatPower, night = 1 + v, own = powerFee && feeNetwork ? houseKw.flatMap { $0 > 0 ? $0 : nil } : nil
+        let v = heatPower, night = 1 + v, own = feeNetwork ? houseKw.flatMap { $0 > 0 ? $0 : nil } : nil
         guard let own else { return House(top: 5 + v, night: night) }
         let top = v > 0 && (heatKw ?? 0) > 0 ? max(own, night) : own
         return House(top: top, night: min(night, top), raised: top > own)
     }
     /// Husets högsta effekt kan inte vara större än vad huvudsäkringen släpper igenom.
     var houseTooHigh: String? {
-        guard powerFee, feeNetwork, let fuse, let own = houseKw, own > fuse * 0.69 + 0.05 else { return nil }
+        guard feeNetwork, let fuse, let own = houseKw, own > fuse * 0.69 + 0.05 else { return nil }
         return "Husets högsta effekt på \(Fmt.num(own))\u{a0}kW är mer än en huvudsäkring på \(Int(fuse))\u{a0}A klarar, ca \(Fmt.num(fuse * 0.69))\u{a0}kW. Ett av värdena stämmer inte."
     }
 
     /// Nätbolaget och elområdet hör inte ihop: troligen har fel nätbolag blivit valt.
     var wrongNetwork: String? {
-        guard powerFee, let area, let n = Network.find(network), let omr = n.omr, omr != area.rawValue else { return nil }
+        guard let area, let n = Network.find(network), let omr = n.omr, omr != area.rawValue else { return nil }
         return "\(n.namn) har sitt elnät i \(omr), men du har valt \(area.rawValue). Kontrollera att nätbolaget stämmer."
     }
 
     /// Priset per kWh i kr med avgifter, för den som har samma pris dygnet runt. nil när det inte går att räkna än.
     func contractPrice(_ month: MonthFile?, prices: Prices?, now: Date) -> Double? {
+        let fees = fees(at: now)
         switch contract {
         case .hour: return nil
         case .fixed: return fixedPrice.map { ($0 + fees) / 100 }

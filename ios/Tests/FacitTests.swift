@@ -13,16 +13,17 @@ final class FacitTests: XCTestCase {
             let tid: String; let kostnad: String?; let perMil: Double; let rackvidd: String
         }
         struct Extra: Decodable {
-            let omr: Area; let forluster: Bool; let mil: Double; let serie: Int; let now: Double; let bil: String; let batteri, box: Double; let egen: Bool; let fees: Double; let vinter: Winter
+            let omr: Area; let forluster: Bool; let mil: Double; let serie: Int; let now: Double; let bil: String; let batteri, box: Double; let egen: Bool; let fees: Double; let eget: Double?; let vinter: Winter
             let from, to: Double; let avtal: Contract; let fast: Double; let bolag: String; let sakring: Double?; let egenAvgift, power, energy: Double
-            let best, lika: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
+            let best, lika, dyrast: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
             let varme: Heating?; let varmeKw, hus: Double?; let klar: String?; let sen, ver, forHogt: Bool; let frist: Double?; let tider: [Avgiftstid]
         }
         struct Smart: Decodable { let kwh, power, pris: Double }
+        struct Nat: Decodable { let bolag: String; let omr: Area; let dag: String; let nat, skatt, summa: Double }
         struct Plats: Decodable { let lat, lon: Double; let omr: Area; let km, nara: Double }
         struct Avgiftstid: Decodable { let start, end, level: Double }
         struct Kort: Decodable { let start, end: Double }
-        let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]; let smart: [Smart]; let platser: [Plats]
+        let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]; let smart: [Smart]; let platser: [Plats]; let natavgifter: [Nat]
     }
 
     /// Elavtal, effektavgift, egen laddeffekt och annan bil.
@@ -32,19 +33,25 @@ final class FacitTests: XCTestCase {
         XCTAssertGreaterThan(facit.extra.count, 100)
         let days = facit.serier.map { Array($0.spot.prefix(96)) }
         for f in facit.smart { XCTAssertEqual(MonthCost.smart(days, kwhPerDay: f.kwh, power: f.power) ?? 0, f.pris, accuracy: 1e-9) }
+        for f in facit.natavgifter {
+            let p = f.dag.split(separator: "-").compactMap { Int($0) }, now = try XCTUnwrap(Day.calendar.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 9)))
+            let g = try XCTUnwrap(GridFee(Network.find(f.bolag), area: f.omr, now: now)), id = "\(f.bolag) \(f.omr) \(f.dag)"
+            XCTAssertEqual(g.grid, f.nat, accuracy: 1e-9, id); XCTAssertEqual(g.tax, f.skatt, accuracy: 1e-9, id); XCTAssertEqual(g.total, f.summa, accuracy: 1e-9, id)
+        }
         func date(_ ms: Double) -> Date { Date(timeIntervalSince1970: ms / 1000) }
         for (i, f) in facit.extra.enumerated() {
             let serie = facit.serier[f.serie], now = date(f.now), id = "\(i) \(f.bil) \(f.bolag) \(serie.today)"
             let slots = zip(serie.start, serie.spot).map { Slot(start: date($0), end: date($0 + 9e5), spot: $1) }
             var s = Settings()
-            s.area = f.omr; s.car = f.bil; s.battery = f.batteri; s.fees = f.fees; s.losses = f.forluster; s.winter = f.vinter; s.foundTemp = f.vinter.temperature; s.from = f.from; s.to = f.to
+            s.area = f.omr; s.car = f.bil; s.battery = f.batteri; s.ownFees = f.eget; s.losses = f.forluster; s.winter = f.vinter; s.foundTemp = f.vinter.temperature; s.from = f.from; s.to = f.to
             if f.egen { s.ownPower = true; s.ownKw = f.box } else { s.box = f.box }
-            s.contract = f.avtal; s.fixedPrice = f.fast; s.powerFee = true; s.network = f.bolag; s.ownFee = f.egenAvgift; s.fuse = f.sakring; s.mil = f.mil
+            s.contract = f.avtal; s.fixedPrice = f.fast; s.network = f.bolag; s.ownFee = f.egenAvgift; s.fuse = f.sakring; s.mil = f.mil
             s.heating = f.varme; s.heatKw = f.varmeKw; s.houseKw = f.hus; s.altCharger = f.ver ? f.bil : nil
             s.ready = f.klar.map { let p = $0.split(separator: ":").compactMap { Int($0) }; return p[0] * 60 + p[1] }
             // Valen ska överleva att sparas och läsas igen.
             XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s)), s, id)
             let c = Charge(car: try XCTUnwrap(s.chosenCar), settings: s, now: now), left = slots.filter { $0.end > now }
+            XCTAssertEqual(c.fees, f.fees, accuracy: 1e-9, id)
             XCTAssertEqual(c.power, f.power, accuracy: 1e-9, id)
             XCTAssertEqual(c.energy, f.energy, accuracy: 1e-9, id)
             let ready = Ready(s.ready, charge: c, now: now), end = ready?.late == true ? nil : ready?.at
@@ -60,6 +67,8 @@ final class FacitTests: XCTestCase {
                 XCTAssertEqual(run == nil, f.lika == nil, id)
                 if let run, let l = f.lika { XCTAssertEqual(run.start.timeIntervalSince(date(l.start)), 0, accuracy: 0.01, id) }
             }
+            let dear = c.dearest(left, now: now)
+            XCTAssertEqual(dear?.cost ?? 0, f.dyrast?.cost ?? 0, accuracy: 1e-6, id)
             let times = PowerFee(s, now: now)?.times(left) ?? []
             XCTAssertEqual(times.count, f.tider.count, id)
             for (a, b) in zip(times, f.tider) { XCTAssertTrue(a.start == date(b.start) && a.end == date(b.end) && a.strong == (b.level == 1), id) }
@@ -212,7 +221,7 @@ final class FacitTests: XCTestCase {
             let t = day.addingTimeInterval(Double(i) * 900), h = Day.hour(t)
             return Slot(start: t, end: t.addingTimeInterval(900), spot: h < 6 || h >= 22 ? 1 : 2)
         }
-        var s = Settings(); s.box = 11; s.fees = 0
+        var s = Settings(); s.box = 11; s.ownFees = 0
         let car = try XCTUnwrap(Car.find("volvo-ex30-extended-range")), c = Charge(car: car, settings: s, now: day)
         let start = Day.adding(1, to: day).addingTimeInterval(1800)
         let x = try XCTUnwrap(ChargeSession(charge: c, settings: s, area: .SE3, start: start, slots: slots, flat: nil))
@@ -267,6 +276,12 @@ final class FacitTests: XCTestCase {
         XCTAssertTrue(s.monthly)
         XCTAssertEqual(s.contract, .hour)
         XCTAssertEqual(s.ownPower, false)
+        XCTAssertEqual(s.ownFees, 65)
+        // Reglaget för effektavgiften är borta: var den avslagen är inget nätbolag valt. 80 öre var förvalet, inte ett eget belopp.
+        func read(_ json: String) throws -> Settings { try JSONDecoder().decode(Settings.self, from: Data(json.utf8)) }
+        XCTAssertNil(try read(#"{"network":"goteborg","powerFee":false,"fees":80}"#).network)
+        let on = try read(#"{"area":"SE3","network":"goteborg","powerFee":true,"fees":80}"#)
+        XCTAssertEqual(on.network, "goteborg"); XCTAssertNil(on.ownFees)
     }
 
     /// Elområdet där man är ska bli samma som på sajten.
@@ -285,7 +300,7 @@ final class FacitTests: XCTestCase {
     /// Ett laddpass över midnatt kan ge två av månadens tre dygnstoppar.
     func testEffektavgiftOverMidnatt() throws {
         func date(_ s: String) -> Date { ISO8601DateFormatter().date(from: "2026-12-\(s):00+01:00")! }
-        var s = Settings(); s.area = .SE3; s.powerFee = true; s.network = "goteborg"
+        var s = Settings(); s.area = .SE3; s.network = "goteborg"
         var fee = try XCTUnwrap(PowerFee(s, now: date("28T17:00")))
         fee.passes = 1
         XCTAssertEqual(fee.increase(from: date("28T23:30"), to: date("29T06:10"), power: 11), 138.83, accuracy: 0.01)
@@ -340,7 +355,7 @@ final class FacitTests: XCTestCase {
         let slots = (0..<192).map { i in Slot(start: start.addingTimeInterval(Double(i) * 900), end: start.addingTimeInterval(Double(i + 1) * 900), spot: 0.4 + 0.3 * sin(Double(i) / 15)) }
         let prices = Prices(area: .SE3, slots: slots, day: start, hasTomorrow: true, fetched: start), now = start.addingTimeInterval(17 * 3600)
         var s = Settings()
-        s.area = .SE3; s.powerFee = true; s.fuse = 20; s.heating = .berg
+        s.area = .SE3; s.fuse = 20; s.heating = .berg
         for network in ["goteborg", "goteborgtid", "nacka", Network.other] {
             s.network = network; s.ownFee = 60
             for car in Car.all.enumerated().filter({ $0.offset % 40 == 0 }).map(\.element) {
@@ -357,7 +372,7 @@ final class FacitTests: XCTestCase {
 
     func testHuvudsakring() {
         var s = Settings()
-        s.box = 22; s.powerFee = true; s.network = Network.other; s.fuse = 35
+        s.box = 22; s.network = Network.other; s.fuse = 35
         s.holdPower()
         XCTAssertEqual(s.box, 22)
         s.fuse = 16; s.ownPower = true; s.ownKw = 22
@@ -369,7 +384,7 @@ final class FacitTests: XCTestCase {
         s.holdPower()
         XCTAssertEqual(s.box, 3.7)
         // Säkringen gäller även utan effektavgift.
-        s.powerFee = false
+        s.network = nil
         XCTAssertEqual(s.allowedBoxes, [2.3, 3.7, 11])
         s.fuse = nil
         XCTAssertEqual(s.allowedBoxes, Settings.boxes)

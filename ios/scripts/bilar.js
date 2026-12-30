@@ -26,14 +26,17 @@ const fn = (name) => {
 // Nätbolagens effektavgifter, som i sajtens lista.
 const ta = (a, b) => app.slice(app.indexOf("\n  var " + a + " ="), app.indexOf("\n  " + b, app.indexOf("\n  var " + a + " =")));
 const nat = {};
-vm.runInNewContext(ta("EFFEKT", "var HUS_TOPP") + "\nout.har = EFFEKT; out.ingen = EFFEKT_INGEN;", { out: nat });
+const listor = ta("FEES_GUESS", "function stdAvgift") + ta("EFFEKT", "function initEffekt");
+vm.runInNewContext(listor + "\nout.har = EFFEKT; out.ingen = EFFEKT_INGEN; out.over = OVERFORING; out.andel = OVERFORING_ANDEL; out.kvart = ANDEL_KVART;", { out: nat });
+// Nätavgiften i öre/kWh och andelen av elpriset i procent, båda för 2026 och 2027. kvart: andelen följer varje kvarts pris.
+const avgift = (id) => ({ nat: nat.over[id], andel: nat.andel[id], kvart: nat.kvart[id] });
 const delar = (d) => d.map((x) => ({ vinter: x[0], sommar: x[1], tider: x.slice(2) }));
 const natbolag = Object.keys(nat.har).map((id) => {
   const b = nat.har[id];
   return { id, omr: b.omr, namn: b.namn, delar: delar(b.delar), text: b.text, n: b.n || 0, vardag: !!b.vardag, skar: !!b.skar, sammaDygn: !!b.sammaDygn, normaltid: !!b.normaltid, sommarHelaDygnet: !!b.sommarHelaDygnet,
     lank: b.lank, nivaer: b.nivaer, hogTid: b.hogTid, lagenhet: b.lagenhet, alternativ: b.alternativ,
-    nytt: b.nytt && { delar: delar(b.nytt.delar), text: b.nytt.text } };
-}).concat(Object.keys(nat.ingen).map((id) => ({ id, namn: nat.ingen[id], delar: [], text: "", n: 0, vardag: false, skar: false, sammaDygn: false, normaltid: false, sommarHelaDygnet: false })));
+    ...avgift(id), nytt: b.nytt && { delar: delar(b.nytt.delar), text: b.nytt.text } };
+}).concat(Object.keys(nat.ingen).map((id) => ({ id, ...avgift(id), namn: nat.ingen[id], delar: [], text: "", n: 0, vardag: false, skar: false, sammaDygn: false, normaltid: false, sommarHelaDygnet: false })));
 fs.writeFileSync(I + "Shared/natbolag.json", "[\n" + natbolag.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n");
 
 const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "sakringKw", "husLast", "husProfil", "snittOkning", "dygnToppar", "toppOkning", "tvaOkning", "lastTimmar", "effektOkning", "felOmrade", "effektPris", "harPris", "ledigDag", "passTimmar", "foljdTimmar", "bilensTimme", "passOkning", "hogTidPris", "passFor", "medEffekt",
@@ -42,8 +45,8 @@ const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useF
 const NOW = { t: 0 };
 const FakeDate = class extends Date { constructor(...a) { a.length ? super(...a) : super(NOW.t); } static now() { return NOW.t; } };
 const ctx = { Date: FakeDate, Intl, Math, Number, String, Object, isFinite, out: {}, window: win };
-vm.runInNewContext('var TZ = "Europe/Stockholm", SPAN_ORE = 3, HUS_TOPP = 5, HUS_NATT = 1, LOSS_FACTOR = .9, timInfo = {}, hogInfo = {}, klockTim = {}, monthFile = null, bilVer = "";\n' +
-  ta("EFFEKT", "var HUS_TOPP") + "\nfunction findCar(id) { return window.VOLTLADD_CARS.filter(function (c) { return c.id === id; })[0] || null; }\nout.manad = function (f) { monthFile = f; };\nout.version_ = function (v) { bilVer = v; };\n" + names.concat("dayWord").map(fn).join("\n") +
+vm.runInNewContext('var TZ = "Europe/Stockholm", SPAN_ORE = 3, LOSS_FACTOR = .9, timInfo = {}, hogInfo = {}, monthFile = null, bilVer = "";\n' +
+  listor + "\nfunction findCar(id) { return window.VOLTLADD_CARS.filter(function (c) { return c.id === id; })[0] || null; }\nout.manad = function (f) { monthFile = f; };\nout.version_ = function (v) { bilVer = v; };\n" + names.concat("dayWord").map(fn).join("\n") +
   "\n" + names.map((n) => `out.${n} = ${n};`).join(""), ctx);
 const F = ctx.out;
 
@@ -91,9 +94,11 @@ F.manad(manad);
   Object.keys(nat.har).concat("vattenfall", "annat").forEach((bolag, bi) => [7.3, 16.6].forEach((h, hi) => {
     const c = egna[(bi + di + hi) % egna.length], vinter = VINTER[(bi + di + hi) % 11], mil = [125, 20, 310][(bi + hi) % 3], batteri = 47.5, sakring = [null, 16, 20, 25][(bi + di * 3 + hi) % 4];
     const box = c && c.acAlt && hi ? c.acAlt : [11, 6.9, 7.4, 3.7, 4.1][(bi + di) % 5], egen = ![11, 7.4, 3.7].includes(box) || !!(c && c.acAlt && hi);
-    const from = [20, 40][hi], to = [80, 100][(bi + di) % 2], avtal = ["hour", "fixed", "month"][(bi + di) % 3], fees = 80, forluster = (bi + di + hi) % 5 !== 0;
+    const from = [20, 40][hi], to = [80, 100][(bi + di) % 2], avtal = ["hour", "fixed", "month"][(bi + di) % 3], forluster = (bi + di + hi) % 5 !== 0;
+    // Hälften följer nätbolagets avgift och hälften har ett eget belopp.
+    const eget = extra.length % 2 ? 80 : null, omr = (nat.har[bolag] || {}).omr || "SE3", fees = eget != null ? eget : (F.natAvgift(bolag, omr, dag) || { summa: F.stdAvgift(omr) }).summa;
     const s = { vat: true, area: "SE3", fees, losses: forluster, winter: !!vinter, winterLevel: vinter, car: c ? c.id : "custom", kwhPerMil: c ? c.mil : 1.8, milPerMonth: mil, power: F.carPower(box, c, egen),
-      contract: avtal, contractFixed: 91.5, effekt: true, effektBolag: bolag, effektEgen: 41.25, effektSakring: sakring, feesEgen: true }; // 80 öre är ett eget belopp här
+      contract: avtal, contractFixed: 91.5, effekt: true, effektBolag: bolag, effektEgen: 41.25, effektSakring: sakring, feesEgen: eget != null };
     // Uppvärmning, husets egen topp, klartid och bilens andra laddare med en lägre effekt.
     const nr = extra.length, varme = VARME[nr % 7], varmeKw = varme && varme !== "fjarr" && nr % 4 === 1 ? 2.5 : null, hus = nr % 5 === 2 ? 8 : nr % 11 === 3 ? 2 : null;
     const klar = nr % 3 === 1 ? ["07:00", "05:20", "23:15", "12:00"][nr % 4] : null, ver = !!(c && c.acAlt && egen && nr % 2);
@@ -102,16 +107,21 @@ F.manad(manad);
     F.sattEffekt(s, c, box, egen, false);
     const now = rader[0].start + Math.round(h * 3.6e6), energy = (c ? c.kwh : batteri) * (to - from) / 100 / F.lossFactor(s);
     NOW.t = now;
-    s.area = (nat.har[bolag] || {}).omr || "SE3"; // nätbolagets eget elområde
+    s.area = omr; // nätbolagets eget elområde
     const p = F.medEffekt(s, dag, energy), kvar = slots.filter((x) => +x.end > now), fran = (t) => p ? F.effektOkning(p, [{ power: s.power, hours: energy / s.power, kw: F.kwFor(s) }], t, s.pass) : 0,
       frist = klar ? F.readyDeadline(now, klar, (t) => F.startFor(t, energy, s)) : null, sen = !!(frist && frist.tooLate), till = frist && !sen ? frist.at : null;
     const nu = F.simulate(kvar, now, energy, s), best = F.cheapestRun(kvar, s, now, energy, nu, till, sen), span = sen ? null : F.cheapSpan(kvar, s, now, best, energy, till);
     const j = Object.assign({}, s, { jamnt: true }), lika = avtal === "hour" ? null : F.cheapestRun(kvar, j, now, energy, F.simulate(kvar, now, energy, j), till, sen);
-    extra.push({ omr: s.area, forluster, mil, serie, now, bil: s.car, batteri, box, egen, fees, vinter: vinter || "none", from, to, avtal, fast: 91.5, bolag, egenAvgift: 41.25, sakring, power: s.power, energy,
+    extra.push({ omr: s.area, forluster, mil, serie, now, bil: s.car, batteri, box, egen, fees, eget, vinter: vinter || "none", from, to, avtal, fast: 91.5, bolag, egenAvgift: 41.25, sakring, power: s.power, energy,
       best: pass(best) || undefined, avgift: best ? best.avgift : 0, avgiftNu: nu ? nu.avgift : 0, varme, varmeKw, hus, klar, sen, ver, frist: frist ? +frist.at : undefined, lika: pass(lika) || undefined, tider: p && kvar.length ? F.avgiftTider(kvar, p).map((x) => ({ start: +x.start, end: +x.end, level: x.level })) : [], forHogt: !!F.husForHogt(s), fran17: fran(17), fran22: fran(22),
-      span: span ? { start: +span.start, end: +span.end } : undefined, avtalspris: avtal === "hour" ? undefined : F.contractPrice(s, { today: dag, slots }) });
+      dyrast: pass(F.dyrasteStart(kvar, s, now, energy)) || undefined, span: span ? { start: +span.start, end: +span.end } : undefined, avtalspris: avtal === "hour" ? undefined : F.contractPrice(s, { today: dag, slots }) });
   }));
 });
+// Nätavgiften i alla elområden, 2026 och 2027.
+const natavgifter = Object.keys(nat.har).concat(Object.keys(nat.ingen)).flatMap((bolag) => ["SE1", "SE2", "SE3", "SE4"].flatMap((omr) => ["2026-07-06", "2026-11-10", "2026-12-28", "2027-01-05"].map((dag) => {
+  const a = F.natAvgift(bolag, omr, dag);
+  return { bolag, omr, dag, nat: a.nat, skatt: a.skatt, summa: a.summa };
+})));
 // Kostnaden per månad: snittet av de billigaste kvartarna varje dygn.
 const dagar = serier.map((d) => d.slots.slice(0, 96)), smart = [[2, 2.3], [7, 11], [31.5, 3.7], [60, 2.3]].map(([kwh, power]) =>
   ({ kwh, power, pris: F.contractStats(dagar.map((d) => d.map((x) => ({ start: x.start, end: x.start + 9e5, spot: x.spot }))), kwh, power).smart }));
@@ -123,5 +133,5 @@ for (let lat = 54.5; lat < 70; lat += .7) for (let lon = 10.3; lon < 25; lon += 
   const n = kx.areaAt(lon, lat, ringar);
   platser.push({ lat, lon, omr: n[0].area, km: n[0].km, nara: n[1].km });
 }
-fs.writeFileSync(I + "Tests/facit.json", JSON.stringify({ platser, smart, manad, extra, serier: serier.map((d) => ({ today: d.today, start: d.slots.map((x) => x.start), spot: d.slots.map((x) => x.spot) })), cases }) + "\n");
+fs.writeFileSync(I + "Tests/facit.json", JSON.stringify({ platser, natavgifter, smart, manad, extra, serier: serier.map((d) => ({ today: d.today, start: d.slots.map((x) => x.start), spot: d.slots.map((x) => x.spot) })), cases }) + "\n");
 console.log(CARS.length + " bilar, " + cases.length + " uträkningar, " + extra.length + " med avtal och effektavgift, " + cases.filter((c) => c.span).length + " med billig tid, " + cases.filter((c) => !c.best).length + " som inte hinner klart");
