@@ -370,6 +370,38 @@ final class FacitTests: XCTestCase {
         }
     }
 
+    /// Avtalen, milkostnaden och historiken, räknade för hand.
+    func testJamforelser() throws {
+        let now = try XCTUnwrap(Day.calendar.date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 9)))
+        var s = Settings()
+        s.area = .SE3; s.car = "volvo-ex30-extended-range"; s.fixedPrice = 100
+        let car = try XCTUnwrap(s.chosenCar), c = Charge(car: car, settings: s, now: now), t0 = Day.start(now)
+        XCTAssertEqual(c.fees, 80)
+        XCTAssertEqual(c.gridPerMil, 2, accuracy: 1e-9)
+        // Halva dygnet kostar 40 öre och halva 120 öre, utan moms.
+        let day = (0..<24).map { $0 < 12 ? 0.4 : 1.2 }
+        let prices = Prices(area: .SE3, slots: day.enumerated().map { Slot(start: t0.addingTimeInterval(Double($0) * 3600), end: t0.addingTimeInterval(Double($0 + 1) * 3600), spot: $1) }, day: t0, hasTomorrow: false, fetched: now)
+        let x = try XCTUnwrap(ContractComparison(s, charge: c, month30: Array(repeating: day, count: 30), prices: prices, now: now))
+        XCTAssertEqual(x.kwh, 250, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(x[.hour].month), 250 * 1.3, accuracy: 1e-6)
+        XCTAssertEqual(try XCTUnwrap(x[.month].month), 250 * 1.8, accuracy: 1e-6)
+        XCTAssertEqual(try XCTUnwrap(x[.fixed].month), 250 * 1.8, accuracy: 1e-6)
+        XCTAssertTrue(x[.hour].cheapest && x[.hour].mine)
+        XCTAssertEqual(try XCTUnwrap(x.saving).kr, 125, accuracy: 1e-6)
+        XCTAssertEqual(ContractComparison(s, charge: c, month30: [day], prices: prices, now: now)?.days, 0, "Ett enda dygn räcker inte för 30 dygns snitt")
+        // Ett år med 100 öre utan moms: 2 kWh/mil x (1,25 + 0,80) kr.
+        let file = MonthFile(start: "2025-12-01", SE1: nil, SE2: nil, SE3: Array(repeating: 100, count: 400), SE4: nil)
+        let m = MileCost(s, charge: c, best: nil, nowRun: nil, month30: [], month: file, prices: prices, now: now)
+        XCTAssertEqual(m.rows.map(\.id), [.petrol, .diesel])
+        XCTAssertEqual(m.rows[0].perMil, 11.96, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(m.year).lowerBound, ((11.96 - 4.1) * 150).rounded() * 10, accuracy: 0.1)
+        let days = file.daily(.SE3, now: now), months = MonthFile.grouped(days, by: .month)
+        XCTAssertEqual(days.count, 392)
+        XCTAssertEqual(months.count, 13)
+        XCTAssertEqual(months.last?.days, 27)
+        XCTAssertEqual(MonthFile.grouped(days, by: .year).map(\.ore), [125, 125])
+    }
+
     func testHuvudsakring() {
         var s = Settings()
         s.box = 22; s.network = Network.other; s.fuse = 35
@@ -392,6 +424,8 @@ final class FacitTests: XCTestCase {
     }
 
     func testBilar() {
+        // Alla bilar har en bild i appen, även de med andra utseenden.
+        for c in Car.all { for b in [c.bild].compactMap({ $0 }) + (c.andra ?? []).map({ $0[1] }) { XCTAssertNotNil(CarImage.url(b), "\(c.id) \(b)") } }
         XCTAssertGreaterThan(Car.all.count, 480)
         XCTAssertEqual(Set(Car.all.map(\.id)).count, Car.all.count)
         func first(_ q: String) -> [String] { Car.search(q, in: Car.all).map(\.name) }

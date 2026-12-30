@@ -27,6 +27,15 @@ struct Car: Codable, Identifiable, Hashable {
     /// Snabbladdning var tillval, och villkoret för laddtiden.
     let dcVal: Bool?
     let dcNot: String?
+    /// En annan effekt som en del källor anger för bilens laddare.
+    private(set) var acKan: Double?
+    /// "nej" när versionen inte har sålts ny i Sverige, eller året då den väntas hit.
+    private(set) var se: String?
+    /// Bilens bild, vilken årsmodell den visar, och samma bil med andra utseenden som [när, bild].
+    private(set) var bild: String?
+    private(set) var bildAr: String?
+    private(set) var andra: [[String]]?
+    var sweden: String { se.map { $0 == "nej" ? "Ej såld ny i Sverige" : "Väntas till Sverige \($0)" } ?? "" }
     var dcNote: String {
         (dcNot.map { " Snabbladdningstiden: \($0)" } ?? "") + (dcVal == true ? " Snabbladdning kräver CCS-uttag, som var tillval." : "")
     }
@@ -244,6 +253,8 @@ struct Settings: Codable, Equatable {
     var ownKw: Double = 6.9
     /// Batteriet i "Annan bil", i kWh.
     var battery: Double = 60
+    /// Bensin- och dieselbilen i "Vad kostar en mil?": kr per liter och liter per mil. Samma förval som på sajten.
+    var petrol = 18.4, petrolUse = 0.65, diesel = 22.8, dieselUse = 0.55
     /// Elnätsbolaget styr både nätavgiften och effektavgiften.
     var network: String?
     /// kr/kW för "Annat nätbolag".
@@ -313,6 +324,7 @@ extension Settings {
         car = try? c.decode(String.self, forKey: .car)
         read(.box, &box); read(.garage, &garage); read(.losses, &losses); read(.winter, &winter); read(.mil, &mil); read(.monthly, &monthly); read(.from, &from); read(.to, &to)
         read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.autoArea, &autoArea)
+        read(.petrol, &petrol); read(.petrolUse, &petrolUse); read(.diesel, &diesel); read(.dieselUse, &dieselUse)
         fixedPrice = try? c.decode(Double.self, forKey: .fixedPrice)
         tempTime = try? c.decode(Date.self, forKey: .tempTime)
         network = try? c.decode(String.self, forKey: .network)

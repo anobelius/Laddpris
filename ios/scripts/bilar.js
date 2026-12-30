@@ -1,4 +1,4 @@
-// Skriver ios/Shared/cars.json (bilarna från cars.js, utan bilder) och ios/Tests/facit.json:
+// Skriver ios/Shared/cars.json (bilarna från cars.js) och ios/Tests/facit.json:
 // uträkningar gjorda med sajtens egen kod i app.js, som appens Swift-kod ska ge samma svar som.
 // Kör: node ios/scripts/bilar.js
 const fs = require("fs"), path = require("path"), vm = require("vm");
@@ -6,11 +6,12 @@ const R = path.join(__dirname, "..", "..") + "/", I = R + "ios/";
 const src = fs.readFileSync(R + "cars.js", "utf8"), win = {};
 vm.runInNewContext(src, { window: win });
 const CARS = win.VOLTLADD_CARS;
-const falt = ["id", "brand", "fran", "till", "kwh", "mil", "ac", "acAlt", "fas", "enfas", "dc", "vp", "popular", "prel", "drift", "sok", "dcVal", "dcNot"];
+const falt = ["id", "brand", "fran", "till", "kwh", "mil", "ac", "acAlt", "fas", "enfas", "dc", "vp", "popular", "prel", "drift", "sok", "dcVal", "dcNot", "acKan", "bild", "bildAr", "andra"];
 // Samma ordning som i sajtens listor inom varje märke: bilar som säljs nu först, den senaste överst.
 const rows = [...new Set(CARS.map((c) => c.brand))].flatMap((b) => win.voltladdOrdning(CARS.filter((c) => c.brand === b))).map((c) => {
   const o = { name: win.voltladdName(c, true), extra: win.voltladdExtra(c) };
   falt.forEach((k) => { if (c[k] !== undefined) o[k] = c[k]; });
+  if (c.se) o.se = String(c.se);
   return JSON.stringify(o);
 });
 fs.writeFileSync(I + "Shared/cars.json", "[\n" + rows.join(",\n") + "\n]\n");

@@ -295,8 +295,7 @@ struct MonthFile: Codable, Equatable {
 
     /// Månadens snitt hittills i kr/kWh utan moms, som på sajten.
     func average(_ area: Area, prices: Prices?, now: Date) -> Double? {
-        let row = [Area.SE1: SE1, .SE2: SE2, .SE3: SE3, .SE4: SE4][area] ?? nil
-        return Self.average(row ?? [], start: start, prices: prices, now: now)
+        Self.average(row(area), start: start, prices: prices, now: now)
     }
     static func average(_ row: [Double?], start: String, prices: Prices?, now: Date) -> Double? {
         let p = start.split(separator: "-").compactMap { Int($0) }

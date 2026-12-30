@@ -36,6 +36,11 @@ struct PowerChoice {
     private let charge: Charge
     private let ready: Ready?
 
+    /// Effekten som krävs för att hinna med månadens körsträcka även om bilen laddar dygnet runt.
+    var needed: Double { passes * charge.energy / 720 }
+    func enough(_ power: Double) -> Bool { power >= needed - 0.01 }
+    func hours(_ o: Option) -> Double { charge.energy / o.power }
+
     /// Så mycket mindre kostar en annan effekt än den valda, effektavgift och el för sig i kr per månad.
     func saving(_ o: Option) -> (fee: Double, power: Double) {
         o.missing ? (0, 0) : (chosen.fee.rounded() - o.fee.rounded(), chosen.run != nil && o.run != nil ? passes * (chosen.cost - o.cost) : 0)
@@ -106,6 +111,8 @@ struct PowerChoice {
             if power < c.power && (ready != nil || !shown) && energy / power > Double(((ready.map { Day.hour($0.at) } ?? 7) + 2) % 24) { return nil }
             return Option(power: power, fee: fee.increase(startingAt: 22, energy: energy, x.draw))
         }
+        let needed = c.passes * energy / 720
+        func enough(_ power: Double) -> Bool { power >= needed - 0.01 }
         func month(_ o: Option) -> Double { o.fee + c.passes * o.cost }
         /// Effekten som bilen får av en inställning, med huvudsäkringen inräknad. nil när bilen inte klarar den.
         func power(_ box: Double) -> (car: Double, fused: Double) {
@@ -123,7 +130,7 @@ struct PowerChoice {
                 o.box = box; o.amps = amps
                 // En lägre effekt föreslås bara när bilen blir klar till morgonen.
                 if o.power < c.power, ready == nil, let a = o.run, let b = chosen.run, a.end > Self.morning(after: b.end).addingTimeInterval(1) { continue }
-                if (o.run == nil) == (chosen.run == nil), month(o) < month(best) - 10 { best = o }
+                if (o.run == nil) == (chosen.run == nil) || !enough(chosen.power), enough(o.power), !enough(best.power) || month(o) < month(best) - 10 { best = o }
             }
         }
         var pages: [Option] = []
