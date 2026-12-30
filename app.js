@@ -2104,6 +2104,17 @@
     return best;
   }
 
+  // Den dyraste starten på en hel timme bland priserna som finns.
+  function dyrasteStart(slots, s, now, energy) {
+    var ut = null;
+    slots.forEach(function (sl) {
+      if (sl.start.getTime() <= now || sl.start.getMinutes()) return;
+      var p = simulate(slots, sl.start.getTime(), energy, s);
+      if (p && (!ut || p.cost > ut.cost)) ut = p;
+    });
+    return ut;
+  }
+
   function hourly(slots, s) {
     var map = {}, order = [];
     slots.forEach(function (sl) {
@@ -2537,6 +2548,7 @@
   }
   var areaFound = false;
 
+  var askWinter = false; // kom hit för att räkna med vinter: då visas alla inställningar direkt
   function render() {
     renderPhoto();
     renderHero();
@@ -2557,6 +2569,8 @@
     form.querySelectorAll("[data-collapse]").forEach(function (b) { b.hidden = noCar; });
     $("results").classList.toggle("no-car", noCar);
     $("pick-card").hidden = !noCar;
+    // Första besöket visar bara de två stegen. Batteriet och resten kommer när bilen är vald.
+    form.classList.toggle("ny", noCar && !askWinter);
     if ($("car-clear")) $("car-clear").hidden = noCar;
     if ($("ready-clear")) $("ready-clear").hidden = !s.ready;
     if ($("klar-rad")) {
@@ -2857,6 +2871,13 @@
         setSingle(true);
         $("best-title").textContent = ready && ready.tooLate ? "Ladda nu – snabbast klar" : unsure ? "Billigast resten av dagen" : "Ladda nu";
         $("best-level").hidden = !!(ready && ready.tooLate) || unsure;
+        // Det finns inget att vinna på att vänta: säg i stället vad det kostar att ladda när elen är som dyrast.
+        var dyrast = s.jamnt || tooLate ? null : dyrasteStart(slots, s, now, energy);
+        if (dyrast && dyrast.cost - best.cost >= 5 && dyrast.cost >= best.cost * 1.1) {
+          b2 = document.createElement("strong");
+          b2.textContent = krHel(dyrast.cost - best.cost);
+          big = leadLine("Ca ", b2, " billigare än att börja ladda " + dayWord(dyrast.start, data.today) + " kl.\u00a0" + hm(dyrast.start) + ", när det är som dyrast.");
+        }
       }
       if (s.avgift && !tooLate) {
         var utan = cheapestRun(slots, Object.assign({}, s, { avgift: null }), now, energy, simulate(slots, now, energy, Object.assign({}, s, { avgift: null })), deadline, false);
@@ -3377,7 +3398,7 @@
   function renderStamp(data) {
     var el = $("price-stamp");
     if (!el) return;
-    el.textContent = "Hämtat kl. " + hm(new Date(data.fetched || Date.now())) + ". " +
+    el.textContent = "Hämtat kl. " + hm(new Date(data.fetched || Date.now())) + " från Elpriset just nu.se. " +
       (data.hasTomorrow ? "Morgondagens priser är med." : "Morgondagens priser kommer runt kl. 13.");
   }
 
@@ -3862,7 +3883,7 @@
   });
   showChosen();
   // Länken "Räkna med vinter" (./#vinter) från vintersidan: slå på vinterläget och visa temperaturrutan.
-  var askWinter = location.hash === "#vinter";
+  askWinter = location.hash === "#vinter";
   if (askWinter) { $("winter").checked = true; startCollapsed = false; }
   // Fler inställningar är hopfällda, utom när något där är ändrat: då ska det synas.
   $("more-set").open = Array.prototype.some.call($("more-set").querySelectorAll("input"), function (i) {
@@ -3953,8 +3974,34 @@
   });
   form.addEventListener("change", function (e) {
     if (e.target.id === "from") toBefore = null; // släppt
-    if (e.target.name === "area") refresh(false);
+    if (e.target.name === "area") { refresh(false); visaIdag(); tillBilen(); }
   });
+  // Första besöket: när elområdet är valt rullar sidan fram till bilen, om den inte redan syns.
+  function tillBilen() {
+    var kort = $("car-card"), ruta = kort.querySelector(".car-search-wrap").getBoundingClientRect();
+    if ($("car").value || innerWidth >= 1000 || ruta.bottom < innerHeight - 40) return;
+    scrollBy({ top: kort.getBoundingClientRect().top - 130, behavior: smooth() });
+  }
+  // Raden under rubriken: vad en vanlig laddning (40 kWh på fyra timmar) kostar idag som billigast och som dyrast.
+  function visaIdag() {
+    var el = $("intro-idag");
+    if (!el || $("car").value) return;
+    var omr = (form.querySelector('input[name="area"]:checked') || {}).value || "SE3";
+    fetchDay(omr, stockholmDate(new Date())).then(function (rader) {
+      var lag = Infinity, hog = 0;
+      for (var i = 0; rader && i + 16 <= rader.length; i++) {
+        var p = 0;
+        for (var j = i; j < i + 16; j++) p += rader[j].spot * 1.25 + FEES_GUESS / 100;
+        p *= 40 / 16; lag = Math.min(lag, p); hog = Math.max(hog, p);
+      }
+      if (hog - lag < 5) return;
+      var b = document.createElement("strong");
+      b.textContent = Math.round(lag) + "\u00a0till\u00a0" + krHel(hog);
+      el.textContent = "";
+      el.append("Att ladda 40\u00a0kWh i " + omr + " kostar idag ", b, ", beroende på när du laddar.");
+    }).catch(function () {});
+  }
+  visaIdag();
   form.addEventListener("submit", function (e) { e.preventDefault(); });
   startBatt();
   $("area-here").addEventListener("click", function () { findArea(); });

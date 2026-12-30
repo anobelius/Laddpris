@@ -155,7 +155,7 @@ nav a[aria-current="page"] { color: var(--brand); font-weight: 600; }
 }
 .intro p { margin: 0; color: var(--muted); font-size: 1.06rem; text-wrap: balance; }
 /* Instruktionen under rubriken behövs inte när inställningarna är sparade och ihopfällda. */
-main:has(#settings.collapsed) :is(.intro-how, .intro-trust) { display: none; }
+main:has(#settings.collapsed) :is(.intro-how, .intro-trust, .intro-idag) { display: none; }
 .intro .intro-trust { margin-top: 10px; font-size: .85rem; }
 .intro .area-today { margin: 6px 0 10px; color: var(--text); }
 
@@ -1729,6 +1729,7 @@ main:has(#results[hidden]) #status:not(.error):not(:empty) { padding: 22px 20px;
 /* Sidfoten */
 .site-footer { margin-top: 72px; padding: 40px 0 36px; background: var(--djup); color: var(--djup-svag); }
 .site-footer .wrap { display: flex; flex-direction: column; }
+.site-footer .footer-vem { margin-bottom: 12px; color: #fff; }
 .footer-logo { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; min-height: 44px; margin-bottom: 14px; color: #fff; font: 700 1.3rem/1 var(--rubrik); letter-spacing: -.02em; text-decoration: none; }
 .footer-logo :is(.logo-mark, svg) { width: 30px; height: 30px; color: var(--djup-ljus); }
 .footer-logo .logo-nu { color: var(--djup-svag); -webkit-text-fill-color: currentColor; }
@@ -1891,3 +1892,12 @@ html[data-theme="dark"] .ls-kort .ls-pop-kind.slow { color: #30d158; }
 .ls-kort .ls-pop-dir { justify-self: start; display: inline-flex; align-items: center; min-height: 40px; margin-top: 4px; padding: 0 16px; border-radius: 999px; background: var(--brand-soft); color: var(--brand-dark); text-decoration: none; }
 .ls-kort-stang { position: sticky; float: right; top: 0; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; margin: -2px -4px 0 8px; padding: 0; border: 0; border-radius: 50%; background: var(--fill); color: var(--muted); cursor: pointer; }
 .ls-kort-stang:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* Första besöket: bara elområde och bil. Resten visas när bilen är vald (klassen ny tas bort i app.js). */
+.settings.ny :is(#batt-card, #more-card, .area-vat, .area-note) { display: none; }
+main:has(#settings:not(.ny)) .intro-idag { display: none; }
+.intro .intro-idag { min-height: 3em; margin-top: 12px; color: var(--text); font-size: 1rem; line-height: 1.5; }
+.intro .intro-idag strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+.intro .intro-trust { text-wrap: pretty; }
+@media (min-width: 700px) { .intro .intro-idag { min-height: 1.5em; } }
+@media (min-width: 1000px) { main > .calc-settings:has(.settings.ny) { position: static; } } /* kort spalt: ska inte följa med ner över nästa ruta */
