@@ -156,7 +156,7 @@ private struct CarHeader: View {
                     }
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                     VStack(spacing: 2) {
-                        CarPicture(name: model.car?.bild).frame(width: 178)
+                        CarPicture(name: model.car?.bild).frame(width: UIScreen.main.bounds.width < 380 ? 140 : 178)
                         if model.car?.bild != nil { Text("AI-genererad illustration").font(.system(size: 10)).foregroundStyle(Color.muted) }
                     }
                 }

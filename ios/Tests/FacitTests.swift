@@ -105,7 +105,7 @@ final class FacitTests: XCTestCase {
             XCTAssertEqual(c.power, f.power, accuracy: 1e-9, id)
             XCTAssertEqual(c.energy, f.energy, accuracy: 1e-9, id)
             XCTAssertEqual(c.gridPerMil, f.perMil, accuracy: 1e-9, id)
-            XCTAssertEqual(Fmt.duration(c.hours), f.tid, id)
+            XCTAssertEqual(Fmt.duration(c.hours).replacingOccurrences(of: "\u{a0}", with: " "), f.tid, id)
             XCTAssertEqual(Fmt.num(car.kwh / (car.mil * f.vinter.use(car)), 0), f.rackvidd, id)
             func same(_ a: Run?, _ b: Facit.Pass?) {
                 XCTAssertEqual(a == nil, b == nil, id)

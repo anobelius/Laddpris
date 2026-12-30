@@ -409,7 +409,7 @@ private struct NearestList: View {
                         }
                         .buttonStyle(.plain).listRowBackground(Color.card)
                     }
-                } header: { Text(model.fromHere ? "Från din plats" : "Från kartans mitt") } footer: { Text("Laddstationer © OpenStreetMap contributors. Nya stationer kan saknas.") }
+                } header: { Text(model.fromHere ? "Från din plats" : "Från kartans mitt") } footer: { Group { Text("Laddstationer © OpenStreetMap contributors. Nya stationer kan saknas.") }.foregroundStyle(Color.muted) }
             }
             .scrollContentBackground(.hidden).background(Color.bg)
             .overlay {

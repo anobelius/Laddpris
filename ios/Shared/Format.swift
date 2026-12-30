@@ -59,7 +59,7 @@ enum Fmt {
     static func minutes(_ hours: Double) -> Int { hours > 0 ? max(1, Int((hours * 60 + 1e-4).rounded())) : 0 }
     static func duration(_ hours: Double) -> String {
         let m = minutes(hours)
-        return m < 60 ? "\(m) min" : m % 60 == 0 ? "\(m / 60) h" : "\(m / 60) h \(m % 60) min"
+        return m < 60 ? "\(m)\u{a0}min" : m % 60 == 0 ? "\(m / 60)\u{a0}h" : "\(m / 60)\u{a0}h\u{a0}\(m % 60)\u{a0}min"
     }
     /// Sluttiden är starttiden plus laddtiden i hela minuter, så att den stämmer med duration.
     static func end(_ end: Date, from start: Date) -> Date {

@@ -268,7 +268,7 @@ private struct ChargeList: View {
                     }
                     .onDelete { i in i.map { list[$0] }.forEach(model.charging.remove) }
                     .listRowBackground(Color.card)
-                } footer: { Text("Beloppen är beräknade. Besparingen jämförs med samma laddning från kl.\u{a0}17, utan effektavgift. Laddningarna sparas bara i din telefon. Svep åt vänster för att ta bort en.") }
+                } footer: { Group { Text("Beloppen är beräknade. Besparingen jämförs med samma laddning från kl.\u{a0}17, utan effektavgift. Laddningarna sparas bara i din telefon. Svep åt vänster för att ta bort en.") }.foregroundStyle(Color.muted) }
             }
             .scrollContentBackground(.hidden).background(Color.bg)
             .overlay { if list.isEmpty { ContentUnavailableView("Inga laddningar", systemImage: "bolt") } }
