@@ -105,6 +105,7 @@
         : alt > car.ac ? "."
         : ", och en laddbox med högre effekt än så gör ingen skillnad.") +
       (car.acAlt ? " Bilen finns även med " + car.acAlt.toLocaleString("sv-SE") + " kW, som står på en egen rad ovan. Kontrollera vilken din har." : "") +
+      (car.acKan ? " Uppgifterna skiljer sig: det finns också källor som anger " + car.acKan.toLocaleString("sv-SE") + " kW för den här bilen. Då tar 20–80 % ungefär " + dur(energy / car.acKan) + ". Kontrollera vad som gäller för din." : "") +
       (w ? " Räknat med " + w.text + ", som du valt på startsidan." : "");
   }
   sel.addEventListener("change", render);

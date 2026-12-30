@@ -666,6 +666,7 @@ html[data-theme="dark"] .app-mork { display: block; }
 .cmp-form .field:has([aria-invalid="true"]) { flex-wrap: wrap; row-gap: 0; }
 .cmp-form input[aria-invalid="true"] { color: var(--high-text); }
 .falt-fel { display: block; flex-basis: 100%; margin: -6px 0 10px; text-align: right; font-size: .8rem; line-height: 1.35; color: var(--high-text); }
+form:not(.cmp-form) .falt-fel { margin: 6px 0 0; text-align: left; }
 /* Knappen sist på sidorna: så bred som texten, i mitten, samma djupa gröna i ljust och mörkt läge. */
 .cta-row .btn { width: auto; max-width: 100%; white-space: normal; text-wrap: balance; padding-block: 8px; min-height: 44px; font-weight: 600; letter-spacing: -.01em; }
 html[data-theme="dark"] .cta-row .btn { background: #0f766e; color: #fff; }

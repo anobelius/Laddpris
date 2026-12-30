@@ -357,7 +357,7 @@
 {"name":"Škoda Elroq 60","extra":"","id":"skoda-elroq-60","brand":"Škoda","fran":2026,"kwh":58,"mil":1.7,"ac":11,"dc":25},
 {"name":"Škoda Elroq RS","extra":"","id":"skoda-elroq-rs","brand":"Škoda","fran":2026,"kwh":77,"mil":1.75,"ac":11,"dc":30,"drift":"Fyrhjulsdrift"},
 {"name":"Škoda Enyaq 60","extra":"","id":"skoda-enyaq-60-2026","brand":"Škoda","fran":2026,"kwh":58,"mil":1.65,"ac":11,"dc":25},
-{"name":"Škoda Epiq 40","extra":"","id":"skoda-epiq-40","brand":"Škoda","fran":2026,"kwh":38,"mil":1.6,"ac":11,"dc":25},
+{"name":"Škoda Epiq 40","extra":"","id":"skoda-epiq-40","brand":"Škoda","fran":2026,"kwh":37,"mil":1.6,"ac":11,"dc":25},
 {"name":"Škoda Epiq 55","extra":"","id":"skoda-epiq-55","brand":"Škoda","fran":2026,"kwh":52,"mil":1.6,"ac":11,"dc":25},
 {"name":"Škoda Peaq 60","extra":"","id":"skoda-peaq-60","brand":"Škoda","fran":2026,"kwh":59,"mil":1.65,"ac":11,"dc":25},
 {"name":"Škoda Peaq 90","extra":"","id":"skoda-peaq-90","brand":"Škoda","fran":2026,"kwh":86,"mil":1.7,"ac":11,"dc":30},

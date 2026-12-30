@@ -12,6 +12,10 @@
   function kw(v) { return v.toLocaleString("sv-SE", { maximumFractionDigits: 2 }) + "\u00a0kW"; }
 
   function render() {
+    if (!window.voltladdGiltiga($("ef-form"))) {
+      $("ef-rows").textContent = "";
+      return;
+    }
     var price = num("ef-price", 50);
     var top = num("ef-top", 5);
     var charge = parseFloat($("ef-power").value);
@@ -19,7 +23,7 @@
     var base0 = Math.min(NIGHT_BASE, top); // huset drar aldrig mer på natten än sin egen topp
     var nightPeak = (base0 + charge) * (night ? 0.5 : 1);
     var rows = [
-      ["Utan elbil", top, "Husets egna topp"],
+      ["Utan elbil", top, "Husets egen topp"],
       ["Laddar samtidigt som husets topp", top + charge, "T.ex. direkt när du kommer hem, medan spis och tvätt är igång"],
       ["Laddar på natten", Math.max(top, nightPeak),
         night ? "Nattimmar räknas till halva effekten" : "Natten räknas som vanliga timmar"],
