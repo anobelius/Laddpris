@@ -35,7 +35,7 @@ const natbolag = Object.keys(nat.har).map((id) => {
 }).concat(Object.keys(nat.ingen).map((id) => ({ id, namn: nat.ingen[id], delar: [], text: "", n: 0, vardag: false, skar: false, sammaDygn: false, normaltid: false, sommarHelaDygnet: false })));
 fs.writeFileSync(I + "Shared/natbolag.json", "[\n" + natbolag.map((b) => JSON.stringify(b)).join(",\n") + "\n]\n");
 
-const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "sakringKw", "husLast", "husProfil", "snittOkning", "dygnToppar", "toppOkning", "tvaOkning", "lastTimmar", "effektOkning", "felOmrade", "effektPris", "harPris", "ledigDag", "passTimmar", "foljdTimmar", "passOkning", "hogTidPris", "passFor", "medEffekt",
+const names = ["stockholmDate", "stockholmHour", "winterOf", "lossFactor", "useFactor", "sakringKw", "husLast", "husProfil", "snittOkning", "dygnToppar", "toppOkning", "tvaOkning", "lastTimmar", "effektOkning", "felOmrade", "effektPris", "harPris", "ledigDag", "passTimmar", "foljdTimmar", "bilensTimme", "passOkning", "hogTidPris", "passFor", "medEffekt",
   "monthAvgSpot", "contractStats", "contractPrice", "addDays", "hm", "hourOf", "shownEnd", "endAt", "clockAt", "kr", "krHel", "wholeMinutes", "duration", "num",
   "version", "carPower", "faser", "varmeTemp", "varmeEffekt", "sakradEffekt", "kwTopp", "startFor", "effectivePrice", "simulate", "cheapestRun", "cheapSpan", "extraKr", "spanText"];
 const NOW = { t: 0 };
@@ -92,7 +92,7 @@ F.manad(manad);
     const box = c && c.acAlt && hi ? c.acAlt : [11, 6.9, 7.4, 3.7, 4.1][(bi + di) % 5], egen = ![11, 7.4, 3.7].includes(box) || !!(c && c.acAlt && hi);
     const from = [20, 40][hi], to = [80, 100][(bi + di) % 2], avtal = ["hour", "fixed", "month"][(bi + di) % 3], fees = 80, forluster = (bi + di + hi) % 5 !== 0;
     const s = { vat: true, area: "SE3", fees, losses: forluster, winter: !!vinter, winterLevel: vinter, car: c ? c.id : "custom", kwhPerMil: c ? c.mil : 1.8, milPerMonth: mil, power: F.carPower(box, c, egen),
-      contract: avtal, contractFixed: 91.5, effekt: true, effektBolag: bolag, effektEgen: 41.25, effektSakring: sakring };
+      contract: avtal, contractFixed: 91.5, effekt: true, effektBolag: bolag, effektEgen: 41.25, effektSakring: sakring, feesEgen: true }; // 80 öre är ett eget belopp här
     s.power = F.sakradEffekt(s, s.power, box, c, egen);
     const now = rader[0].start + Math.round(h * 3.6e6), energy = (c ? c.kwh : batteri) * (to - from) / 100 / F.lossFactor(s);
     NOW.t = now;
