@@ -1310,6 +1310,8 @@ html[data-theme="dark"] .toggle input:checked { background: #30d158; }
 .effekt-bast b { font-size: 1.15rem; white-space: nowrap; }
 .effekt-sakring .hint { line-height: 1.5; }
 .effekt-cols h3 { margin: 0 0 4px; color: var(--muted); font-size: .95rem; font-weight: 600; }
+.effekt-cols .bast { color: #1d7a36; }
+html[data-theme="dark"] .effekt-cols .bast { color: #30d158; }
 .effekt-cols p { margin: 0; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .effekt-cols small { display: block; margin-top: 4px; color: var(--muted); font-size: .8rem; font-weight: 400; letter-spacing: 0; }
 #effekt-card .two-low { margin-bottom: 10px; }
