@@ -250,6 +250,58 @@ final class FacitTests: XCTestCase {
         XCTAssertEqual(try JSONDecoder().decode(ChargeLog.self, from: JSONEncoder().encode(log)), log)
     }
 
+    func testStatistik() throws {
+        let day = Day.start(ISO8601DateFormatter().date(from: "2026-12-27T12:00:00Z")!), now = Day.adding(3, to: day)
+        let slots = (0..<192).map { i -> Slot in
+            let t = day.addingTimeInterval(Double(i) * 900), h = Day.hour(t)
+            return Slot(start: t, end: t.addingTimeInterval(900), spot: h < 6 || h >= 22 ? 1 : 2)
+        }
+        let terms = ChargeTerms(area: .SE3, fees: 80, extra: nil, flat: nil, perMil: 2)
+        let night = Day.adding(1, to: day)
+        // 40 kWh på fyra timmar kl. 01–05: 1,25 kr + 0,80 kr. Från kl. 17 hade det kostat 2,50 kr + 0,80 kr.
+        var e = ChargeEntry(car: "Bil", start: night.addingTimeInterval(3600), end: night.addingTimeInterval(5 * 3600), energy: 40, terms: terms, checked: true)
+        XCTAssertNil(e.problem(now: now)); XCTAssertEqual(e.days.count, 2)
+        let r = try XCTUnwrap(e.record(slots))
+        XCTAssertEqual(r.cost, 40 * 2.05, accuracy: 1e-6); XCTAssertEqual(try XCTUnwrap(r.saved), 40 * 1.25, accuracy: 1e-6); XCTAssertEqual(r.mil, 20)
+        // Laddboxens siffra ändrar kostnaden lika mycket.
+        e.energy = 44; XCTAssertEqual(try XCTUnwrap(e.record(slots)).cost, 44 * 2.05, accuracy: 1e-6)
+        XCTAssertNil(e.record(Array(slots.suffix(96)))) // kvällen före saknas
+        // Laddningar som inte kan stämma.
+        e.energy = 0; XCTAssertNotNil(e.problem(now: now)); XCTAssertNil(e.record(slots))
+        e.energy = 400; XCTAssertNotNil(e.problem(now: now))
+        e.energy = 40; XCTAssertNotNil(e.problem(now: e.start))
+        let end = e.end; e.end = e.start; XCTAssertNotNil(e.problem(now: now)); XCTAssertNil(e.record(slots)); e.end = end
+        // Fast pris: ingen besparing och inga priser att hämta.
+        e.terms.flat = 1.5; XCTAssertEqual(e.days, [])
+        let flat = try XCTUnwrap(e.record([])); XCTAssertEqual(flat.cost, 60, accuracy: 1e-6); XCTAssertNil(flat.saved)
+
+        let sum = ChargeStats([r, flat])
+        XCTAssertEqual(sum.count, 2); XCTAssertEqual(sum.cost, 142, accuracy: 1e-6); XCTAssertEqual(try XCTUnwrap(sum.saved), 50, accuracy: 1e-6)
+        XCTAssertEqual(try XCTUnwrap(sum.mil), 40, accuracy: 1e-6); XCTAssertEqual(sum.checked, 2)
+        var s = Settings(); s.petrol = 20; s.petrolUse = 0.5
+        XCTAssertEqual(try XCTUnwrap(sum.petrol(s)), 400, accuracy: 1e-6)
+        XCTAssertNil(ChargeStats([flat]).saved); XCTAssertNil(ChargeStats([]).mil)
+
+        // Månaderna: december räknas i svensk tid, och tomma månader finns med.
+        let months = ChargeStats.months([r, flat], now: now)
+        XCTAssertEqual(months.count, 12); XCTAssertEqual(months.last?.stats.count, 2); XCTAssertEqual(months.first?.stats.count, 0)
+        XCTAssertEqual(Day.iso(months[0].id), "2026-01-01"); XCTAssertEqual(Day.iso(ChargeStats.month(ISO8601DateFormatter().date(from: "2026-12-31T23:30:00Z")!)), "2027-01-01")
+
+        XCTAssertEqual(ChargeStats.about(148), "ca 150\u{a0}kr"); XCTAssertEqual(ChargeStats.about(-23), "ca 25\u{a0}kr"); XCTAssertEqual(ChargeStats.about(3.4), "ca 3\u{a0}kr"); XCTAssertNil(ChargeStats.about(0.3))
+
+        // En laddning som sparades av en äldre version går att läsa, och bilens namn ger sträckan.
+        let old = #"{"records":[{"id":"6B29FC40-CA47-1067-B31D-00DD010662DA","car":"Volvo EX30 Extended Range","start":0,"end":3600,"energy":10,"cost":20,"saved":5}],"pending":[]}"#
+        let log = try JSONDecoder().decode(ChargeLog.self, from: Data(old.utf8))
+        XCTAssertNil(log.records[0].checked); XCTAssertNotNil(log.records[0].mil)
+
+        // Avgifterna och månadspriset som gällde när bilen laddade.
+        s.area = .SE3; s.contract = .fixed; s.fixedPrice = 90; s.ownFees = 60
+        let car = try XCTUnwrap(Car.find("volvo-ex30-extended-range")), t = try XCTUnwrap(ChargeTerms(s, car: car, at: day, month: nil, prices: nil))
+        XCTAssertEqual(try XCTUnwrap(t.flat), 1.5, accuracy: 1e-9); XCTAssertEqual(t.fees, 60)
+        s.contract = .month; XCTAssertNil(ChargeTerms(s, car: car, at: day, month: nil, prices: nil))
+        s.contract = .hour; XCTAssertNil(try XCTUnwrap(ChargeTerms(s, car: car, at: day, month: nil, prices: nil)).flat)
+    }
+
     func testDagensLage() {
         let day = Day.start(ISO8601DateFormatter().date(from: "2026-12-27T12:00:00Z")!)
         func text(_ spot: (Int) -> Double, at hour: Int, hourly: Bool = true) -> String {

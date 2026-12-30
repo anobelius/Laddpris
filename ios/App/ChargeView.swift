@@ -5,6 +5,7 @@ struct ChargeView: View {
     @Environment(AppModel.self) private var model
     @State private var picking = false
     @State private var adding = false
+    @State private var stats = false
 
     var body: some View {
         NavigationStack {
@@ -25,6 +26,10 @@ struct ChargeView: View {
             #endif
             }
             .page()
+            .sheet(isPresented: $stats) { StatsView() }
+            #if DEBUG
+            .onAppear { if UserDefaults.standard.string(forKey: "visa")?.hasPrefix("statistik") == true { stats = true } }
+            #endif
             .refreshable { model.locate(quiet: true); await model.refresh() }
             .sheet(isPresented: $picking) { sheet }
         }
@@ -86,7 +91,8 @@ struct ChargeView: View {
                 AnswerCard(car: car, plan: plan, prices: prices, now: now)
                 SettingsLine()
             }
-            SavedCard(now: now)
+            let followed = !model.charging.log.records.isEmpty
+            if followed { StatsCard(now: now) { stats = true } }
             let hourly = model.settings.contract == .hour
             ChartCard(slots: prices.slots, now: now, best: active != nil ? active.flatMap { during($0, prices) } : hourly ? best.map { $0.start...$0.end } : nil,
                       span: hourly && active == nil ? span.map { $0.start...$0.end } : nil,
@@ -96,6 +102,8 @@ struct ChargeView: View {
             if model.settings.feeNetwork || model.settings.wrongNetwork != nil { PowerCard(car: car, plan: plan, prices: prices, now: now).id("effekt") }
             if model.settings.monthly { ContractCard(plan: plan, prices: prices, now: now).id("avtal") }
             MileCard(plan: plan, prices: prices, now: now).id("mil")
+            // Den som inte har följt någon laddning än hittar statistiken längst ner.
+            if !followed { StatsCard(now: now) { stats = true } }
         }
     }
 
