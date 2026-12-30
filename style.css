@@ -1796,7 +1796,10 @@ html[data-theme="dark"] .svar-rad { box-shadow: 0 0 0 1px var(--djup-linje), 0 1
   /* Kalkylatorn: val till vänster, svar till höger */
   main:has(> .calc-settings) { max-width: 1160px; padding: 0 24px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr; column-gap: 28px; }
   main:has(> .calc-settings) > * { grid-column: 1 / -1; min-width: 0; }
-  main > .calc-settings { grid-column: 1; grid-row: 3 / span 2; align-self: start; position: sticky; top: var(--fast, 72px); margin: 0; }
+  /* Sektionen är lika hög som svaret bredvid, och formuläret följer med inuti den. Är sektionen själv sticky
+     glider den ner över nästa ruta, eftersom den då bara stannar vid slutet av hela sidan. */
+  main > .calc-settings { grid-column: 1; grid-row: 3 / span 2; margin: 0; }
+  main > .calc-settings > .settings { position: sticky; top: var(--fast, 72px); }
   main:has(> .calc-settings) > .intro { grid-row: 1; }
   #results + * { grid-row: 5; } #results + * + * { grid-row: 6; } #results + * + * + * { grid-row: 7; } #results + * + * + * + * { grid-row: 8; } #results + * + * + * + * + * { grid-row: 9; }
   main:has(> .calc-settings) > #status { grid-column: 2; grid-row: 2; margin: 0 0 16px; }
@@ -1900,4 +1903,3 @@ main:has(#settings:not(.ny)) .intro-idag { display: none; }
 .intro .intro-idag strong { font-weight: 700; font-variant-numeric: tabular-nums; }
 .intro .intro-trust { text-wrap: pretty; }
 @media (min-width: 700px) { .intro .intro-idag { min-height: 1.5em; } }
-@media (min-width: 1000px) { main > .calc-settings:has(.settings.ny) { position: static; } } /* kort spalt: ska inte följa med ner över nästa ruta */

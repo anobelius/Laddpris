@@ -130,7 +130,7 @@ const logoSize = (brand) => {
   return [72, 72];
 };
 // Bilbilderna är AI-genererade och ser äkta ut. De ska märkas där de visas (EU:s AI-förordning, artikel 50): AI_NOTE.
-const AI_NOTE = `<small class="ai-note">AI-genererad bild</small>`;
+const AI_NOTE = `<small class="ai-note">AI-genererad illustration</small>`;
 // bildAr i cars.js: vad bilden visar, när bilen har sålts med flera utseenden.
 const aiNote = (c) => c.andra ? AI_NOTE.replace("genererad bild</", `genererade bilder. Den stora visar ${c.bildAr}.</`) : c.bildAr ? AI_NOTE.replace("bild</", `bild. Visar ${c.bildAr}.</`) : AI_NOTE;
 // Alt-texten säger vad bilden visar, inte bara vilken bil sidan handlar om.
@@ -175,7 +175,7 @@ const otherLooks = (c) => !c.andra ? "" : `
   if (!fs.existsSync(path.join(ROOT, f))) throw new Error(`Bilden ${f} saknas (${c.id})`);
   return `<li data-fran="${lookYears(when)[0]}" data-till="${lookYears(when)[1]}"><img src="${f}" width="600" height="250" alt="${esc(`${carName(c)}, ${when.toLowerCase()}`)}" loading="lazy"><small>${when}</small></li>`;
 }).join("")}</ul>${LOOK_SCRIPT}`;
-const AI_NOTES = `<p class="ai-note">Bilderna är AI-genererade.</p>`;
+const AI_NOTES = `<p class="ai-note">Illustrationerna är AI-genererade.</p>`;
 // Bilbilder i bilder/ (från användaren), angivna med "bild" i cars.js. Bygget stannar om en fil saknas.
 const carImg = (c, small, attrs) => {
   if (!c.bild) return "";
@@ -646,7 +646,7 @@ function calculator(area) {
           <figure class="calc-photo" id="car-photo" hidden>
             ${CAR_OUTLINE("car-outline")}
             <img id="car-photo-img" class="car-img" width="600" height="250" alt="" hidden>
-            <small class="ai-note" id="car-photo-ai" hidden>AI-genererad bild</small>
+            <small class="ai-note" id="car-photo-ai" hidden>AI-genererad illustration</small>
           </figure>
         </div>
 
@@ -867,7 +867,7 @@ function calculator(area) {
             <select id="car2"></select>
           </div>
           <div class="two-cols" id="two-cols"></div>
-          <small class="ai-note" id="two-ai" hidden>Bilderna är AI-genererade.</small>
+          <small class="ai-note" id="two-ai" hidden>Illustrationerna är AI-genererade.</small>
           <p class="two-low" id="two-low"></p>
           <div class="two-both" id="two-both">
             <h3>Ladda båda efter varandra</h3>
