@@ -732,7 +732,7 @@
       });
       if (karta) karta.uppdatera();
       if (!origin) {
-        setStatus(all.length.toLocaleString("sv-SE") + " laddstationer i Sverige. Sök på en ort eller tryck på Nära mig.");
+        setStatus(all.length.toLocaleString("sv-SE") + " laddstationer i Sverige");
       }
       return all;
     });

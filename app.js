@@ -4159,14 +4159,10 @@
       var finns = kort.getClientRects().length > 0 && /\d/.test(pris);
       radTid.textContent = $("best-time").hidden ? $("best-title").textContent : $("best-time").textContent;
       radPris.textContent = pris;
-      var syns = finns && kort.getBoundingClientRect().top > innerHeight - 120;
-      rad.classList.toggle("syns", syns);
-      // Fältet längst ner i Safari får sidans färg i stället för radens gröna, tills raden har glidit undan (.bott-farg i style.css).
-      clearTimeout(visaRad.t);
-      if (syns) document.documentElement.classList.add("med-rad");
-      else visaRad.t = setTimeout(function () { document.documentElement.classList.remove("med-rad"); }, 450);
+      rad.classList.toggle("syns", finns && kort.getBoundingClientRect().top > innerHeight - 120);
     };
     new IntersectionObserver(visaRad, { rootMargin: "0px 0px -120px 0px" }).observe($("result-card"));
+    addEventListener("scrollend", visaRad); // ett hopp förbi svaret märks inte ovanför
     new MutationObserver(visaRad).observe($("results"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });
     rad.addEventListener("click", function (e) {
       e.preventDefault();

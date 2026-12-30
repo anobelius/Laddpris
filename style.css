@@ -1617,14 +1617,22 @@ html[data-theme="dark"] :is(.ls-here, .ls-map .maplibregl-ctrl-group) { backgrou
 .ls-chip:focus-visible, .ls-chip:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
 .ls-here { position: absolute; z-index: 4; bottom: 14px; left: 50%; transform: translateX(-50%); }
 .ls-here[hidden] { display: none; }
-.ls-under { padding: 14px 16px 16px; color: var(--muted); font-size: .85rem; line-height: 1.45; }
+.ls-under { padding: 16px; color: var(--muted); font-size: .85rem; line-height: 1.45; }
 .ls-under p { margin: 0; }
-.ls-under .ls-status { color: var(--text); font-size: .98rem; }
+.ls-under .ls-status { color: var(--text); font-size: 1rem; font-weight: 600; letter-spacing: -.01em; }
 .ls-under .ls-status.error { color: var(--high-text); }
-.ls-under a { color: inherit; }
-.ls-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 10px 0 4px; padding: 0; list-style: none; }
-.ls-legend li { display: inline-flex; align-items: center; gap: 6px; }
-.ls-legend .ls-dot, .ls-legend .ls-dot.fast { width: 10px; height: 10px; margin: 0; border: 0; box-shadow: none; }
+.ls-under a { color: inherit; text-decoration: none; }
+.ls-under a:hover { text-decoration: underline; }
+.ls-legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 12px 0 14px; padding: 0; list-style: none; }
+.ls-legend li { display: inline-flex; align-items: center; gap: 7px; color: var(--text); }
+/* Samma nålar som på kartan: storlek, blixt och Apples toning från ljust till mörkt */
+.ls-legend .ls-dot, .ls-legend .ls-dot.fast { position: relative; top: -1px; display: grid; place-items: center; width: 24px; height: 24px; margin: 0; border: 0; box-shadow: none; color: #fff; }
+.ls-med-apple .ls-legend .ls-dot:not(.fast) { background: linear-gradient(#2cac55, #186b2d); }
+.ls-med-apple .ls-legend .ls-dot.fast { background: linear-gradient(#d1510f, #ac2a08); }
+html[data-theme="dark"] .ls-med-apple .ls-legend .ls-dot:not(.fast) { background: linear-gradient(#3cdd6e, #1fc039); color: #04210c; }
+.ls-under .ls-source { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; padding-top: 6px; border-top: 1px solid var(--line); font-size: .8rem; }
+.ls-under .ls-source a { display: inline-flex; align-items: center; min-height: 32px; }
+.ls-under .ls-source a[href="#fragor"] { color: var(--brand); font-weight: 600; }
 /* Listan: rader med tunna linjer i stället för rutor i rutan */
 .ls-list { list-style: none; margin: 0; padding: 0; }
 .ls-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--line); }
@@ -1734,12 +1742,9 @@ main:has(#results[hidden]) #status:not(.error):not(:empty) { padding: 22px 20px;
 .site-footer .fold { border-top: 1px solid var(--djup-linje); }
 .site-footer .fold .footer-col button::after { border-color: var(--djup-svag); }
 /* Safari på iPhone färgar fältet längst ner efter det fasta som ligger närmast kanten. När sidfoten syns får fältet
-   samma gröna, och när svarsraden syns får det sidans färg, annars blir hela fältet grönt under raden. Klasserna
-   sätts i sidhuvudet (scripts/bygg.js) och i app.js. */
-.bott-farg { display: none; position: fixed; bottom: -8px; left: 0; width: 100%; height: 16px; z-index: 10; background-color: var(--bg); pointer-events: none; }
-html.med-rad:not(.menu-open) .bott-farg { display: block; }
-html.vid-fot:not(.menu-open) .bott-farg { display: block; background-color: var(--djup); }
-@media (min-width: 1000px) { html.med-rad:not(.vid-fot) .bott-farg { display: none; } }
+   samma gröna. Annars finns inget där, så att sidan syns bakom adressraden. Klassen sätts i sidhuvudet (scripts/bygg.js). */
+.bott-farg { display: none; position: fixed; bottom: -8px; left: 0; width: 100%; height: 16px; z-index: 10; background-color: var(--djup); pointer-events: none; }
+html.vid-fot:not(.menu-open) .bott-farg { display: block; }
 /* Drar man förbi slutet visar Safari sidans egen bakgrund. Den blir grön när sidfoten syns, och sidans vanliga
    färg ligger på ett eget lager bakom innehållet. */
 body { position: relative; isolation: isolate; }
@@ -1751,14 +1756,17 @@ html.vid-fot, html.vid-fot body { background: var(--djup); }
 @media (max-width: 760px) { .site-footer .footer-nav.fold { margin-bottom: 0; } .site-footer .fold .footer-col:last-child { border-bottom: 0; } }
 
 /* Mobil: svaret följer med längst ner medan man väljer */
+/* Raden tonas fram på plats. Den får inte glida in nerifrån: Safari på iPhone läser av färgen vid skärmens nederkant,
+   minns den, och färgar då hela fältet bakom adressraden grönt. Oskärpan gör att Safari hoppar över raden. */
 .svar-rad {
   position: fixed; z-index: 9; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
   display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 56px; padding: 8px 18px;
   border-radius: 18px; background: var(--djup); color: #fff; text-decoration: none; box-shadow: 0 12px 32px -8px rgba(4, 30, 27, .55);
-  transform: translateY(calc(100% + 40px)); visibility: hidden; transition: transform .4s cubic-bezier(.2, .8, .2, 1), visibility .4s; -webkit-tap-highlight-color: transparent;
+  -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px);
+  opacity: 0; transform: scale(.96); visibility: hidden; transition: opacity .25s, transform .35s cubic-bezier(.2, .8, .2, 1), visibility .35s; -webkit-tap-highlight-color: transparent;
 }
 html[data-theme="dark"] .svar-rad { box-shadow: 0 0 0 1px var(--djup-linje), 0 12px 32px rgba(0, 0, 0, .6); }
-.svar-rad.syns { transform: none; visibility: visible; }
+.svar-rad.syns { opacity: 1; transform: none; visibility: visible; }
 .svar-rad span { min-width: 0; color: var(--djup-ljus); font-size: .95rem; font-weight: 600; line-height: 1.25; }
 .svar-rad b { flex: none; font-size: 1.4rem; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .menu-open .svar-rad { display: none; }
