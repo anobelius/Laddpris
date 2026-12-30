@@ -2624,11 +2624,10 @@ written.push(page({
       <div class="ls-under">
         <p class="ls-status" id="ls-status" role="status" aria-live="polite">Sök på en ort eller tryck på Nära mig.</p>
         <ul class="ls-legend" aria-label="Förklaring till kartan">
-          <li><span class="ls-dot fast" aria-hidden="true"></span>Snabbladdare</li>
-          <li><span class="ls-dot" aria-hidden="true"></span>Vanlig laddare</li>
-          <li>Siffra = så många ligger nära varandra</li>
+          <li><span class="ls-dot fast" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M13.9 1.5 5 13.6h5.9L9.6 22.5 19 9.9h-6.1z" fill="currentColor"/></svg></span>Snabbladdare</li>
+          <li><span class="ls-dot" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M13.9 1.5 5 13.6h5.9L9.6 22.5 19 9.9h-6.1z" fill="currentColor"/></svg></span>Vanlig laddare</li>
         </ul>
-        <p class="ls-source"><a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a>. Uppdateras varje vecka. <a href="#fragor">Om uppgifterna</a></p>
+        <p class="ls-source"><a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">© OpenStreetMap contributors</a><a href="#fragor">Om uppgifterna</a></p>
       </div>
     </section>
 
