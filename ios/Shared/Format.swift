@@ -32,14 +32,19 @@ enum Day {
 }
 
 enum Fmt {
-    private static func number(_ v: Double, min: Int, max: Int) -> String {
+    /// En för varje antal decimaler: att skapa dem är långsamt, och sidan skriver många tal varje gång den ritas.
+    private static let formatters: [[NumberFormatter]] = (0...2).map { min in (0...2).map { max in
         let f = NumberFormatter()
         f.locale = Locale(identifier: "sv_SE")
         f.numberStyle = .decimal
         f.roundingMode = .halfUp
         f.maximumFractionDigits = max
-        f.minimumFractionDigits = min
-        let s = f.string(from: NSNumber(value: v)) ?? "–"
+        f.minimumFractionDigits = Swift.min(min, max)
+        return f
+    } }
+    private static func number(_ v: Double, min: Int, max: Int) -> String {
+        guard v.isFinite else { return "–" }
+        let s = formatters[min][max].string(from: NSNumber(value: v)) ?? "–"
         return s == "\u{2212}0" || s == "-0" ? "0" : s
     }
     static func num(_ v: Double, _ decimals: Int = 1) -> String { number(v, min: 0, max: decimals) }

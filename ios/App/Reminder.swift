@@ -65,18 +65,18 @@ struct ReminderRow: View {
         VStack(alignment: .leading, spacing: 10) {
             if let set {
                 HStack {
-                    Label("Påminnelse \(at(set))", systemImage: "bell.fill").foregroundStyle(Color.brand)
+                    Label("Påminnelse \(at(set))", systemImage: "bell.fill").foregroundStyle(.white)
                     Spacer()
-                    Button("Ta bort") { reminder.remove() }.foregroundStyle(.secondary)
+                    Button("Ta bort") { reminder.remove() }.foregroundStyle(Color.djupLjus).frame(minHeight: 44)
                 }
             }
             if useful && set == nil {
                 Button { remind() } label: {
-                    Label("Påminn mig \(at(best.start))", systemImage: "bell.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 30)
+                    Label("Påminn mig \(at(best.start))", systemImage: "bell.fill")
                 }
-                .buttonStyle(.borderedProminent).buttonBorderShape(.capsule).foregroundStyle(Color(.systemBackground))
+                .buttonStyle(MainButton(deep: true))
             } else if useful, let set, abs(set.timeIntervalSince(best.start)) >= 60 {
-                Button { remind() } label: { Label("Flytta till kl.\u{a0}\(Day.clock(best.start))", systemImage: "bell") }
+                Button { remind() } label: { Label("Flytta till kl.\u{a0}\(Day.clock(best.start))", systemImage: "bell").foregroundStyle(Color.djupLjus) }
             }
         }
         .font(.subheadline.weight(.semibold)).buttonStyle(.borderless)

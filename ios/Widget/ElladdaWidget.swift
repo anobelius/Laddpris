@@ -16,11 +16,12 @@ struct ChargeLive: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: ChargeAttributes.self) { c in
             LiveCard(charge: c.attributes, cost: c.state.cost, done: c.isStale).padding(16)
+                .activityBackgroundTint(.djup).activitySystemActionForegroundColor(.white)
                 .widgetURL(URL(string: "elladda://ladda"))
         } dynamicIsland: { c in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) { Label(c.isStale ? "Klar" : c.attributes.when, systemImage: "bolt.fill").font(.headline).monospacedDigit().padding(.leading, 4) }
-                DynamicIslandExpandedRegion(.trailing) { Text(Fmt.kr(c.state.cost)).font(.system(.title3, design: .rounded).bold()).monospacedDigit().padding(.trailing, 4) }
+                DynamicIslandExpandedRegion(.trailing) { Text(Fmt.kr(c.state.cost)).font(.rubrik(20, .title3)).padding(.trailing, 4) }
                 DynamicIslandExpandedRegion(.bottom) { LiveBar(charge: c.attributes, done: c.isStale).padding(.horizontal, 4) }
             } compactLeading: {
                 Image(systemName: c.isStale ? "checkmark.circle.fill" : "bolt.fill").foregroundStyle(Color.cheap)
@@ -70,7 +71,7 @@ struct ElladdaWidget: Widget {
     private struct Content: View {
         @Environment(\.widgetFamily) private var family
         let entry: ChargeEntry
-        var body: some View { ChargeWidgetView(entry: entry, family: family).containerBackground(Color(.secondarySystemGroupedBackground), for: .widget) }
+        var body: some View { ChargeWidgetView(entry: entry, family: family).containerBackground(Color.djup, for: .widget) }
     }
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "nu.elladda.billigast", provider: Provider()) { Content(entry: $0) }
@@ -108,7 +109,7 @@ struct PriceWidget: Widget {
     private struct Content: View {
         @Environment(\.widgetFamily) private var family
         let entry: PriceEntry
-        var body: some View { PriceWidgetView(entry: entry, family: family).containerBackground(Color(.secondarySystemGroupedBackground), for: .widget) }
+        var body: some View { PriceWidgetView(entry: entry, family: family).containerBackground(Color.card, for: .widget) }
     }
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "nu.elladda.elpris", provider: PriceProvider()) { Content(entry: $0) }

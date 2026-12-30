@@ -11,16 +11,16 @@ enum Advice: Equatable {
     init(_ s: Settings, car: Car, prices: Prices, month: MonthFile?, now: Date) {
         let c = Charge(car: car, settings: s, now: now)
         if s.contract != .hour {
-            if let price = s.contractPrice(month, prices: prices, now: now) { self = .flat(cost: c.energy * price) }
+            if let price = s.contractPrice(month, prices: prices, now: now) { self = .flat(cost: c.energy * price + (Plan(car: car, settings: s, prices: prices, now: now).best?.extra ?? 0)) }
             else { self = .missing(s.contract == .fixed ? "Fyll i ditt elpris i appen." : "Månadens snittpris kunde inte hämtas.") }
             return
         }
-        let slots = prices.slots.filter { $0.end > now }
-        guard let best = c.cheapest(slots, now: now) else {
+        let plan = Plan(car: car, settings: s, prices: prices, now: now)
+        guard let best = plan.best else {
             self = .missing(prices.hasTomorrow ? "Elpriserna räcker inte hela laddningen." : "Nya priser kommer runt kl. 13.")
             return
         }
-        self = .timed(when: c.span(slots, now: now, best: best).map { Fmt.span($0, now: now) } ?? Fmt.run(best, now: now), cost: best.cost)
+        self = .timed(when: plan.span.map { Fmt.span($0, now: now) } ?? Fmt.run(best, now: now), cost: best.cost)
     }
 
     func spoken(car: Car) -> String {

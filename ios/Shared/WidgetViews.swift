@@ -46,15 +46,15 @@ struct ChargeWidgetView: View {
             .font(.caption).frame(maxWidth: .infinity, alignment: .leading)
         default:
             VStack(alignment: .leading, spacing: 4) {
-                Label(entry.car ?? "Elladda", systemImage: "bolt.fill").font(.caption.weight(.semibold)).foregroundStyle(Color.brand).lineLimit(1)
+                Label(entry.car ?? "Elladda", systemImage: "bolt.fill").font(.caption.weight(.semibold)).foregroundStyle(Color.djupLjus).lineLimit(1)
                 Spacer(minLength: 0)
                 if let when {
-                    Text(flat ? "Laddningen kostar" : "Billigast").font(.caption).foregroundStyle(.secondary)
-                    Text(when).font(family == .systemSmall ? .subheadline.weight(.semibold) : .title3.weight(.semibold)).foregroundStyle(flat ? Color.primary : .cheapText).minimumScaleFactor(0.75).lineLimit(3)
+                    Text(flat ? "Laddningen kostar" : "Billigast").font(.caption).foregroundStyle(Color.djupSvag)
+                    Text(when.prefix(1).uppercased() + when.dropFirst()).font(.rubrik(family == .systemSmall ? 16 : 21, .subheadline, bold: false)).minimumScaleFactor(0.75).lineLimit(3)
                     Spacer(minLength: 0)
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(cost ?? "").font(.system(.title3, design: .rounded).bold()).monospacedDigit()
-                        Text(entry.note).font(.caption2).foregroundStyle(.secondary)
+                        Text(cost ?? "").font(.rubrik(22, .title3))
+                        Text(entry.note).font(.caption2).foregroundStyle(Color.djupSvag)
                     }
                     .lineLimit(1).minimumScaleFactor(0.7)
                 } else {
@@ -62,7 +62,7 @@ struct ChargeWidgetView: View {
                     Spacer(minLength: 0)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading).foregroundStyle(.white)
         }
     }
 }
@@ -97,23 +97,23 @@ struct PriceWidgetView: View {
             } else { Text(missing).font(.caption) }
         default:
             VStack(alignment: .leading, spacing: 4) {
-                Label("Elpris" + (entry.area.map { " " + $0.rawValue } ?? ""), systemImage: "chart.bar.fill").font(.caption.weight(.semibold)).foregroundStyle(Color.brand).lineLimit(1)
+                Label("Elpris" + (entry.area.map { " " + $0.rawValue } ?? ""), systemImage: "chart.xyaxis.line").font(.caption.weight(.semibold)).foregroundStyle(Color.brand).lineLimit(1)
                 if let p = entry.prices {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(Fmt.num(p.now, 0)).font(.system(.title, design: .rounded).bold()).monospacedDigit()
-                        Text("öre/kWh").font(.caption2).foregroundStyle(.secondary)
-                        if family != .systemSmall { Spacer(); Text(p.lowText).font(.caption).foregroundStyle(.secondary) }
+                        Text(Fmt.num(p.now, 0)).font(.rubrik(30, .title)).foregroundStyle(Color.ink)
+                        Text("öre/kWh").font(.caption2).foregroundStyle(Color.muted)
+                        if family != .systemSmall { Spacer(); Text(p.lowText).font(.caption).foregroundStyle(Color.muted) }
                     }
                     .lineLimit(1).minimumScaleFactor(0.7)
                     bars(p)
-                    if family == .systemSmall { Text(p.lowText).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7) }
+                    if family == .systemSmall { Text(p.lowText).font(.caption2).foregroundStyle(Color.muted).lineLimit(1).minimumScaleFactor(0.7) }
                     else {
                         HStack {
                             Text(Day.clock(p.hours.first!.start))
                             Spacer()
                             Text(Day.clock(p.hours.last!.start.addingTimeInterval(3600)))
                         }
-                        .font(.caption2).foregroundStyle(.secondary)
+                        .font(.caption2).foregroundStyle(Color.muted)
                     }
                 } else {
                     Spacer(minLength: 0)
@@ -125,7 +125,7 @@ struct PriceWidgetView: View {
         }
     }
 
-    /// Lugna grå staplar med timmen just nu i svart eller vitt. Minuspriser ritas under nollinjen.
+    /// Lugna grå staplar med timmen just nu i sajtens gröna. Minuspriser ritas under nollinjen.
     private func bars(_ p: PriceHours) -> some View {
         let high = max(1, p.hours.map(\.ore).max() ?? 1), low = min(0, p.hours.map(\.ore).min() ?? 0)
         return GeometryReader { geo in
@@ -134,7 +134,7 @@ struct PriceWidgetView: View {
             ForEach(Array(p.hours.enumerated()), id: \.element.id) { i, h in
                 let height = max(2, abs(h.ore) * unit)
                 RoundedRectangle(cornerRadius: 1.5)
-                    .fill(h.start == p.current ? AnyShapeStyle(Color.brand) : AnyShapeStyle(.secondary.opacity(h.start < p.current ? 0.25 : 0.5)))
+                    .fill(h.start == p.current ? AnyShapeStyle(Color.brand) : AnyShapeStyle(Color.muted.opacity(h.start < p.current ? 0.25 : 0.5)))
                     .frame(width: step * 0.72, height: height)
                     .offset(x: CGFloat(i) * step, y: h.ore >= 0 ? min(zero, geo.size.height) - height : zero)
             }

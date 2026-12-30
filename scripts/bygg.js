@@ -90,45 +90,8 @@ const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const EXPRIS = 2;
 const EXPRIS_TXT = "2 kr";
 
-// Märkesbrickor: förkortning i sajtens stil för märken utan logga i marken/.
-const BRAND_TAG = {
-  "Audi": ["AUDI", 0, "8%"], "BMW": ["BMW", 210, "65%"],
-  "Ford": ["FORD", 215, "70%"],
-  "Kia": ["KIA", 250, "18%"], "Mercedes-Benz": ["MB", 200, "12%"],
-  "Polestar": ["PS", 40, "25%"],
-  "Renault": ["REN", 48, "80%"], "Škoda": ["ŠKODA", 140, "45%"], "Tesla": ["TESLA", 355, "60%"],
-  "Toyota": ["TOY", 0, "70%"], "Volkswagen": ["VW", 220, "60%"], "Volvo": ["VOLVO", 210, "30%"],
-  "Abarth": ["ABA", 0, "60%"], "Alfa Romeo": ["ALFA", 355, "55%"], "Alpine": ["ALP", 215, "60%"],
-  "BYD": ["BYD", 0, "55%"], "Bentley": ["BEN", 150, "30%"], "Cadillac": ["CAD", 30, "25%"],
-  "Citroën": ["CIT", 0, "45%"], "Cupra": ["CUPRA", 25, "45%"], "Dacia": ["DAC", 95, "35%"],
-  "Denza": ["DEN", 220, "20%"], "Ferrari": ["FER", 50, "80%"], "Fiat": ["FIAT", 355, "50%"],
-  "Genesis": ["GEN", 35, "20%"], "Hyundai": ["HYU", 215, "45%"], "Jaecoo": ["JAE", 200, "15%"],
-  "Jeep": ["JEEP", 100, "25%"], "Land Rover": ["LR", 150, "45%"],
-  "Leapmotor": ["LEAP", 190, "40%"], "Lexus": ["LEX", 220, "10%"], "Lotus": ["LOT", 140, "45%"],
-  "Lynk & Co": ["LYNK", 230, "15%"], "MG": ["MG", 355, "55%"], "Maserati": ["MAS", 225, "40%"],
-  "Maxus": ["MAX", 205, "50%"], "Mazda": ["MAZ", 0, "20%"], "Mini": ["MINI", 0, "0%"],
-  "Mitsubishi": ["MIT", 355, "65%"], "NIO": ["NIO", 200, "15%"], "Nissan": ["NIS", 0, "15%"],
-  "Omoda": ["OMO", 30, "20%"], "Opel": ["OPEL", 50, "70%"], "Peugeot": ["PEU", 220, "25%"],
-  "Porsche": ["POR", 40, "40%"], "Rolls-Royce": ["RR", 260, "20%"], "Smart": ["SMART", 180, "15%"],
-  "Subaru": ["SUB", 215, "65%"], "Suzuki": ["SUZ", 355, "60%"], "XPeng": ["XP", 180, "25%"],
-  "Zeekr": ["ZEEKR", 220, "15%"]
-};
-// Märkesloggor i marken/<slug>.webp (från användaren). MONO = svart/mörk logga som ljusas upp i mörkt läge.
+// Märkets namn i adresser (bilar#marke-volvo). Sajten visar inga märkesloggor, bara namnen.
 const brandSlug = (brand) => brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-const MONO = new Set(["Cadillac", "Cupra", "Dacia", "Ferrari", "Genesis", "Jaecoo", "Jaguar", "Jeep", "Kia", "Leapmotor", "Lotus", "Lynk & Co", "Maserati", "Mini", "NIO", "Nissan", "Omoda", "Opel", "Polestar", "Smart", "Volkswagen", "Volvo", "XPeng", "Zeekr"]);
-// Breda ordmärken med tunna streck: på bilens sida visas de större och i stället för namnet, annars går de inte att läsa.
-const ORDMARKE = new Set(["Jaguar"]);
-const logoSize = (brand) => {
-  const f = path.join(ROOT, "marken", brandSlug(brand) + ".webp");
-  if (!fs.existsSync(f)) return null;
-  const b = fs.readFileSync(f);
-  // WebP lossless (VP8L): bredd/höjd i bitarna efter signaturen 0x2f.
-  if (b.toString("ascii", 12, 16) === "VP8L") {
-    const bits = b.readUInt32LE(21);
-    return [(bits & 0x3fff) + 1, ((bits >> 14) & 0x3fff) + 1];
-  }
-  return [72, 72];
-};
 // Bilbilderna är AI-genererade och ser äkta ut. De ska märkas där de visas (EU:s AI-förordning, artikel 50): AI_NOTE.
 const AI_NOTE = `<small class="ai-note">AI-genererad illustration</small>`;
 // bildAr i cars.js: vad bilden visar, när bilen har sålts med flera utseenden.
@@ -184,15 +147,6 @@ const carImg = (c, small, attrs) => {
   if (!fs.existsSync(path.join(ROOT, f))) throw new Error(`Bilden ${f} saknas (${c.id})`);
   return `<img src="${f}" width="${small ? 176 : 600}" height="${small ? 73 : 250}" ${attrs}>`;
 };
-const brandTag = (brand) => {
-  const size = logoSize(brand);
-  if (size) return `<img class="brand-logo${MONO.has(brand) ? " mono" : ""}${ORDMARKE.has(brand) ? " ordmarke" : ""}" src="${ver("marken/" + brandSlug(brand) + ".webp")}" alt="" width="${size[0]}" height="${size[1]}" aria-hidden="true">`;
-  const [t, h, sat] = BRAND_TAG[brand] || [brand.slice(0, 3).toUpperCase(), 170, "40%"];
-  return `<span class="brand-tag" style="--h:${h};--s:${sat}" title="${brand}" aria-hidden="true">${t}</span>`;
-};
-// Logga/bricka plus märkesnamn, men namnet bara om brickan inte redan säger det (t.ex. "BMW").
-const tagSays = (brand) => ORDMARKE.has(brand) || !logoSize(brand) && (BRAND_TAG[brand] || [""])[0] === brand.toUpperCase();
-const brandLabel = (brand) => `${brandTag(brand)}<span${tagSays(brand) ? ' class="visually-hidden"' : ""}>${brand}</span>`;
 
 // Det lilla tillägget gör att 48,5 som blivit 48,4999… i flyttalen avrundas uppåt, som alla andra halvor.
 const fmt = (v, d = 0) => (v + Math.sign(v) * 1e-9).toLocaleString("sv-SE", { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -987,27 +941,10 @@ function areaCards(except) {
 
 function carCards(list) {
   return `<div class="area-grid">
-        ${list.map((c) => `<a class="area-card car-card${c.bild ? " has-img" : ""}" href="${carFile(c)}">${carImg(c, false, `class="card-img" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`)}<span class="card-brand">${brandLabel(c.brand)}</span><strong class="car-model">${c.model}</strong><small>${period(c) ? `${period(c)} · ` : ""}${c.kwh.toLocaleString("sv-SE")} kWh →</small></a>`).join("\n        ")}
+        ${list.map((c) => `<a class="area-card car-card${c.bild ? " has-img" : ""}" href="${carFile(c)}">${carImg(c, false, `class="card-img" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`)}<span class="card-brand">${c.brand}</span><strong class="car-model">${c.model}</strong><small>${period(c) ? `${period(c)} · ` : ""}${c.kwh.toLocaleString("sv-SE")} kWh →</small></a>`).join("\n        ")}
       </div>`;
 }
 
-// Skriv in vilka märken som har logga i app.js (sökförslagen), så att inga loggor saknas med 404.
-{
-  const appFile = path.join(ROOT, "app.js");
-  const logos = fs.readdirSync(path.join(ROOT, "marken")).filter((f) => f.endsWith(".webp")).map((f) => f.slice(0, -5)).sort();
-  const line = `  var LOGOS = {${logos.map((l) => `"${l}": 1`).join(", ")}}; // märken med logga i marken/ – skrivs av scripts/bygg.js`;
-  const src = fs.readFileSync(appFile, "utf8");
-  const out = src.replace(/^  var LOGOS = \{.*\}; \/\/ märken med logga i marken\/ – skrivs av scripts\/bygg\.js$/m, line);
-  if (out !== src) fs.writeFileSync(appFile, out);
-  // Sökrutan på räknarsidorna (bilsok.js) har samma listor.
-  const sokFile = path.join(ROOT, "bilsok.js");
-  const sok = fs.readFileSync(sokFile, "utf8");
-  const monoLine = `  var MONO = {${[...MONO].map((b) => (/^[A-Za-z]+$/.test(b) ? b : JSON.stringify(b)) + ": 1").join(", ")}}; // mörka loggor som ljusas upp i mörkt läge – skrivs av scripts/bygg.js`;
-  const sokOut = sok
-    .replace(/^  var LOGOS = \{.*\}; \/\/ märken med logga i marken\/ – skrivs av scripts\/bygg\.js$/m, line)
-    .replace(/^  var MONO = \{.*\}; \/\/ mörka loggor som ljusas upp i mörkt läge – skrivs av scripts\/bygg\.js$/m, monoLine);
-  if (sokOut !== sok) fs.writeFileSync(sokFile, sokOut);
-}
 // Vanliga frågor: synlig lista + FAQPage för Google.
 const faqLd = (faq) => ({ "@type": "FAQPage", mainEntity: faq.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })) });
 const faqHtml = (faq, title = "Vanliga frågor") => `<section class="more prose">
@@ -1081,7 +1018,7 @@ written.push(page({
       </a>
       <section class="car-facts" id="car-facts" aria-labelledby="car-facts-name" hidden>
         <p class="car-pick">Vald bil</p>
-        <h2 class="car-facts-head"><span id="car-facts-logo"></span><a id="car-facts-name" href="bilar.html"></a> <small id="car-facts-years"></small></h2>
+        <h2 class="car-facts-head"><a id="car-facts-name" href="bilar.html"></a> <small id="car-facts-years"></small></h2>
         ${carSpecs(null)}
       </section>
     </section>
@@ -1225,7 +1162,7 @@ for (const c of CARS) {
     },
     body: `  <main class="wrap" data-car="${c.id}">
     <section class="intro intro-car">
-      <p class="eyebrow">${brandLabel(c.brand)}${extra ? `<span class="car-years">${extra}</span>` : ""}</p>
+      <p class="eyebrow"><span>${c.brand}</span>${extra ? `<span class="car-years">${extra}</span>` : ""}</p>
       <h1>Vad kostar det att ladda en ${kort}?</h1>
       <p>Se vad laddningen kostar med dagens elpris och när det är billigast.</p>
 ${c.bild ? `      <div class="swipe" id="bil-svep">
@@ -1314,7 +1251,7 @@ written.push(page({
         const cars = iOrdning(CARS.filter((c) => c.brand === b));
         // name gör att bara ett märke är öppet i taget även utan JavaScript.
         return `<details class="brand" name="marke" id="marke-${brandSlug(b)}">
-        <summary><span class="brand-mark">${brandTag(b)}</span><h3>${b}</h3><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
+        <summary><h3>${b}</h3><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
         ${AI_NOTES}` : ""}
         <ul>
           ${cars.map((c) => `<li data-id="${c.id}"${c.andra ? ` data-looks="${esc(JSON.stringify(c.andra.map(([when, bild, text = when]) => [...lookYears(when), bild, "modellen " + text.toLowerCase()])))}"` : ""}><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${carSandbox.window.voltladdOppet(c.model).replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.se ? `${carSandbox.window.voltladdSe(c)}<br>` : ""}${c.bildAr ? `Bilden visar <span class="bild-ar">${esc(c.bildAr)}</span><br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}

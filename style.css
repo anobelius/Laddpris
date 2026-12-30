@@ -230,7 +230,6 @@ input[type="search"]::placeholder { color: var(--muted); opacity: 1; }
   min-height: 44px; padding: 6px 10px; border-radius: 8px; cursor: pointer;
 }
 .car-suggest [role="option"]:hover, .car-suggest [aria-selected="true"] { background: var(--brand-soft); }
-.car-suggest .brand-logo { height: 1.2em; max-width: 2.6em; vertical-align: middle; }
 .car-suggest .sug-name { flex: 1; min-width: 0; }
 .car-suggest .sug-name small { display: block; color: var(--muted); font-size: .8rem; font-weight: 400; }
 .car-suggest .sug-kwh { color: var(--muted); font-size: .85rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -532,7 +531,6 @@ html[data-theme="dark"] .cmp-mine.cmp-cheap { color: #0e1513; }
 .intro .car-pick { display: block; margin: 26px 0 6px; color: var(--muted); font-size: .85rem; font-weight: 500; letter-spacing: 0; text-align: center; }
 .car-facts-head a { color: inherit; text-decoration: none; }
 .car-facts-head { display: flex; align-items: center; justify-content: center; margin: 0 0 16px; font-size: 1.15rem; line-height: 1.25; letter-spacing: -.01em; }
-.car-facts-head .brand-logo { display: block; height: 1.8em; margin-right: 10px; }
 /* Länkar som står ensamma på en rad: utan understrykning. Länkar inne i text behåller sin. */
 .go { margin: 6px 0 0; }
 .go a { display: inline-block; padding: 9px 0; text-decoration: none; font-weight: 500; }
@@ -776,24 +774,9 @@ nav a { white-space: nowrap; }
   .segmented::before, .results { transition: none; }
 }
 
-/* Märkesbrickor */
-.brand-tag {
-  display: inline-flex; align-items: center; justify-content: center;
-  min-width: 2.4em; padding: 1px 6px; margin-right: 6px;
-  border-radius: 6px; vertical-align: .1em;
-  font-size: .66rem; font-weight: 800; letter-spacing: .07em; line-height: 1.5;
-  text-transform: none; font-style: normal;
-  background: hsl(var(--h) var(--s) 94%);
-  color: hsl(var(--h) var(--s) 27%);
-  border: 1px solid hsl(var(--h) var(--s) 84%);
-}
-html[data-theme="dark"] .brand-tag { background: hsl(var(--h) calc(var(--s) * .55) 17%); color: hsl(var(--h) var(--s) 82%); border-color: hsl(var(--h) calc(var(--s) * .55) 30%); }
 .card-brand { display: flex; align-items: center; }
-.eyebrow .brand-tag { font-size: .7rem; }
 .eyebrow .unit { text-transform: none; }
 .eyebrow .car-years { margin-left: .6em; color: var(--muted); font-weight: 500; text-transform: none; letter-spacing: 0; }
-.area-card .brand-tag { font-size: .66rem; color: hsl(var(--h) var(--s) 27%); }
-html[data-theme="dark"] .area-card .brand-tag { color: hsl(var(--h) var(--s) 82%); }
 .card-brand { gap: 0; min-height: 1.4em; }
 .calc-photo { margin: -14px 0 0; text-align: center; }
 /* Bilbilder: frilagda, så de fungerar på både ljus och mörk bakgrund */
@@ -842,7 +825,6 @@ html[data-theme="dark"] :is(.calc-photo, .brand) .ai-note { color: #899b96; }
 .hero-car { display: block; color: var(--text); font-weight: 600; font-size: 1.06rem; letter-spacing: -.01em; text-decoration: none; margin-bottom: 4px; }
 .hero-car .car-img { margin: 10px auto 0; }
 #hero-car-name { margin-top: 0; display: flex; align-items: center; justify-content: center; gap: 10px; }
-#hero-car-name .brand-logo { flex: none; height: 1.8em; margin: 0; }
 #hero-car-years { display: block; margin-top: 2px; text-align: center; }
 :is(#car-facts-years, #hero-car-years) { color: var(--muted); font-size: .85rem; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
 .hero-car:focus-visible { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 16px; }
@@ -866,8 +848,6 @@ html[data-theme="dark"] :is(.calc-photo, .brand) .ai-note { color: #899b96; }
 .brand > summary:focus-visible, .brand li a:focus-visible { outline: 2px solid var(--brand); outline-offset: -3px; }
 .brand h3 { flex: 1; margin: 0; font-size: 1.02rem; line-height: 1.2; }
 .brand small { color: var(--muted); font-size: .82rem; }
-.brand-mark { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 28px; }
-.brand-mark .brand-logo { height: auto; max-width: 38px; max-height: 28px; margin: 0; vertical-align: 0; }
 .brand ul { list-style: none; margin: 0; padding: 0; }
 .brand li { border-top: 1px solid var(--line); }
 .brand li a { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; color: var(--text); text-decoration: none; }
@@ -1019,12 +999,6 @@ html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-secondary:h
 .pick-box p { margin: 0; color: var(--muted); font-size: .92rem; }
 .pick-box strong { display: block; color: var(--text); font-size: 1rem; }
 
-/* Märkesloggor */
-.brand-logo { display: inline-block; height: 1.35em; width: auto; max-width: 3.2em; object-fit: contain; vertical-align: -.35em; margin-right: 7px; }
-.card-brand .brand-logo { height: 1.5em; }
-.eyebrow .brand-logo { height: 2em; vertical-align: -.7em; }
-.eyebrow .ordmarke, .card-brand .ordmarke { width: 104px; height: auto; max-width: none; margin-right: 4px; vertical-align: baseline; }
-html[data-theme="dark"] .brand-logo.mono { filter: invert(1) hue-rotate(180deg); }
 /* Två städer under elområdesknapparna: mindre text i smala fönster */
 @media (max-width: 400px) { .segmented small { font-size: .66rem; letter-spacing: -.01em; } .segmented span { padding-left: 2px; padding-right: 2px; } }
 @media (max-width: 340px) { .segmented small { font-size: .6rem; } }

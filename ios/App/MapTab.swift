@@ -258,15 +258,15 @@ private final class GroupView: MKMarkerAnnotationView {
 }
 
 private extension MKMarkerAnnotationView {
-    /// Grönt är vanlig laddning. En grupp är orange bara när alla i den är snabbladdare.
+    /// Sajtens gröna är vanlig laddning. En grupp är orange bara när alla i den är snabbladdare.
     func color(fast: Bool) {
         markerTintColor = fast ? .fastCharger : .slowCharger
-        glyphTintColor = !fast && traitCollection.userInterfaceStyle == .dark ? .black : .white
+        glyphTintColor = fast ? .white : UIColor(Color.onBrand)
     }
 }
 
 extension UIColor {
-    static let slowCharger = UIColor { $0.userInterfaceStyle == .dark ? .systemGreen : UIColor(red: 36 / 255, green: 145 / 255, blue: 68 / 255, alpha: 1) }
+    static let slowCharger = UIColor(Color.brand)
     /// Snabbladdare är orange, som på sajten, så att de inte förväxlas med din blå plats.
     static let fastCharger = UIColor(red: 194 / 255, green: 65 / 255, blue: 12 / 255, alpha: 1)
 }
@@ -295,7 +295,8 @@ struct MapTab: View {
                             .background(.thinMaterial, in: .capsule)
                         Spacer()
                         Button { model.showMe() } label: {
-                            Image(systemName: "location.fill").font(.title3).frame(width: 50, height: 50).glass(in: .circle)
+                            Image(systemName: "location.fill").font(.title3).foregroundStyle(Color.brand).frame(width: 50, height: 50).background(Color.card, in: .circle)
+                                .overlay { Circle().strokeBorder(Color.line, lineWidth: 1) }.shadow(color: .black.opacity(0.12), radius: 8, y: 3)
                         }
                         .accessibilityLabel("Visa min plats")
                     }
@@ -320,15 +321,18 @@ struct MapTab: View {
     private var controls: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+                Image(systemName: "magnifyingglass").foregroundStyle(Color.muted).accessibilityHidden(true)
                 TextField("Sök ort eller plats", text: $query).focused($searching).submitLabel(.search).autocorrectionDisabled()
                     .onSubmit { Task { await model.search(query) } }
                 if !query.isEmpty {
-                    Button { query = ""; searching = true } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                    Button { query = ""; searching = true } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Color.muted) }
                         .accessibilityLabel("Rensa")
                 }
             }
-            .padding(.horizontal, 16).frame(height: 48).glass(in: .capsule)
+            .padding(.horizontal, 16).frame(minHeight: 50)
+            .background(Color.card, in: .rect(cornerRadius: 16, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Color.line, lineWidth: 1) }.shadow(color: .black.opacity(0.1), radius: 8, y: 3)
+            .contentShape(.rect).onTapGesture { searching = true }
             HStack(spacing: 8) {
                 chip("Bara snabbladdare", "bolt.fill", on: model.onlyFast) { model.onlyFast.toggle() }
                     .accessibilityAddTraits(model.onlyFast ? .isSelected : [])
@@ -341,9 +345,10 @@ struct MapTab: View {
 
     private func chip(_ title: String, _ icon: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: icon).font(.subheadline.weight(.medium)).padding(.horizontal, 14).frame(height: 40)
-                .foregroundStyle(on ? Color(.systemBackground) : .primary)
-                .background(on ? Color.brand : .clear, in: .capsule).glass(in: .capsule)
+            Label(title, systemImage: icon).font(.subheadline.weight(.medium)).padding(.horizontal, 14).frame(height: 44)
+                .foregroundStyle(on ? Color.onBrand : .ink)
+                .background(on ? Color.brand : .card, in: .capsule)
+                .overlay { if !on { Capsule().strokeBorder(Color.line, lineWidth: 1) } }.shadow(color: .black.opacity(0.1), radius: 6, y: 2).contentShape(.capsule)
         }
         .buttonStyle(.plain)
     }
@@ -358,26 +363,25 @@ private struct StationCard: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text(station.kind).font(.subheadline.weight(.semibold)).foregroundStyle(station.fast ? Color(.fastCharger) : .cheapText)
-                    Text(station.name).font(.title3.bold()).lineLimit(2)
+                    Text(station.kind).font(.subheadline.weight(.semibold)).foregroundStyle(station.fast ? Color(.fastCharger) : .brand)
+                    Text(station.name).rubrik(21, .title3).foregroundStyle(Color.ink).lineLimit(2)
                 }
                 Spacer()
-                Button(action: close) { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary) }.accessibilityLabel("Stäng")
+                Button(action: close) { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(Color.muted).frame(width: 44, height: 44) }.accessibilityLabel("Stäng").padding(.top, -10).padding(.trailing, -10)
             }
             Text([distance.map { Station.text(meters: $0) + " från dig" } ?? "", station.network, station.sockets, station.extra].filter { !$0.isEmpty }.joined(separator: " · "))
-                .font(.subheadline).foregroundStyle(.secondary).lineLimit(4)
+                .font(.subheadline).foregroundStyle(Color.muted).lineLimit(4)
             Button {
                 let item = MKMapItem(placemark: MKPlacemark(coordinate: station.coordinate))
                 item.name = station.name
                 item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
             } label: {
-                Label("Vägbeskrivning", systemImage: "arrow.triangle.turn.up.right.diamond.fill").font(.headline).frame(maxWidth: .infinity, minHeight: 32)
+                Label("Vägbeskrivning", systemImage: "arrow.triangle.turn.up.right.diamond.fill")
             }
-            .buttonStyle(.borderedProminent).foregroundStyle(Color(.systemBackground)).padding(.top, 6)
-            Text("Kartan visar inte om laddaren är ledig.").font(.caption).foregroundStyle(.secondary)
+            .buttonStyle(MainButton()).padding(.top, 6)
+            Text("Kartan visar inte om laddaren är ledig.").font(.caption).foregroundStyle(Color.muted)
         }
-        .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: .rect(cornerRadius: 24, style: .continuous))
+        .padding(18).panel(24)
         .shadow(color: .black.opacity(0.15), radius: 12, y: 4)
     }
 }
@@ -393,31 +397,28 @@ private struct NearestList: View {
                     ForEach(model.nearest(25), id: \.0.id) { s, d in
                         Button { dismiss(); model.open(s) } label: {
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                Image(systemName: "bolt.fill").foregroundStyle(s.fast ? Color(.fastCharger) : .cheapText).accessibilityHidden(true)
+                                Image(systemName: "bolt.fill").foregroundStyle(s.fast ? Color(.fastCharger) : .brand).accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(s.name)
-                                    Text([s.kind, s.network].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(.secondary)
+                                    Text(s.name).fontWeight(.medium).foregroundStyle(Color.ink)
+                                    Text([s.kind, s.network].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(Color.muted)
                                 }
                                 Spacer()
-                                Text(Station.text(meters: d)).font(.subheadline).foregroundStyle(.secondary).monospacedDigit()
+                                Text(Station.text(meters: d)).font(.subheadline).foregroundStyle(Color.muted).monospacedDigit()
                             }
                             .contentShape(.rect)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.plain).listRowBackground(Color.card)
                     }
                 } header: { Text(model.fromHere ? "Från din plats" : "Från kartans mitt") } footer: { Text("Laddstationer © OpenStreetMap contributors. Nya stationer kan saknas.") }
+            }
+            .scrollContentBackground(.hidden).background(Color.bg)
+            .overlay {
+                if model.stations.isEmpty { ContentUnavailableView("Laddstationerna laddas", systemImage: "bolt.fill", description: Text("Stäng listan och försök igen om en stund.")) }
             }
             .navigationTitle("Närmaste").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Stäng") { dismiss() } } }
         }
-    }
-}
-
-extension View {
-    /// Glas på iOS 26 och frostat material på äldre versioner.
-    @ViewBuilder func glass(in shape: some Shape) -> some View {
-        if #available(iOS 26, *) { glassEffect(.regular.interactive(), in: shape) }
-        else { background(.regularMaterial, in: shape).shadow(color: .black.opacity(0.12), radius: 6, y: 2) }
+        .tint(.brand)
     }
 }
 

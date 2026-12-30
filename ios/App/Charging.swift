@@ -109,12 +109,11 @@ struct StartRow: View {
         let later = best.flatMap { $0.start.timeIntervalSince(now) > 60 ? $0 : nil }
         Group {
             if later == nil {
-                Button { go(nil) } label: { label("Jag laddar nu") }.buttonStyle(.borderedProminent).foregroundStyle(Color(.systemBackground))
+                Button { go(nil) } label: { label("Jag laddar nu") }.buttonStyle(MainButton(deep: true))
             } else {
-                Button { ask = true } label: { label("Följ laddningen") }.buttonStyle(QuietButton())
+                Button { ask = true } label: { label("Följ laddningen") }.buttonStyle(QuietButton(deep: true))
             }
         }
-        .buttonBorderShape(.capsule).font(.headline)
         .sensoryFeedback(.success, trigger: model.charging.session?.id) { _, new in new != nil }
         .confirmationDialog("När laddar bilen?", isPresented: $ask, titleVisibility: .visible) {
             Button("Nu") { go(nil) }
@@ -122,7 +121,7 @@ struct StartRow: View {
             Button("Avbryt", role: .cancel) {}
         } message: { Text("Du startar laddningen i bilen eller laddboxen. Appen räknar ut hur långt den har kommit.") }
     }
-    private func label(_ text: String) -> some View { Label(text, systemImage: "bolt.fill").frame(maxWidth: .infinity, minHeight: 30) }
+    private func label(_ text: String) -> some View { Label(text, systemImage: "bolt.fill") }
     private func go(_ start: Date?) {
         let s = model.settings, now = Date()
         guard let area = s.area else { return }
@@ -131,14 +130,6 @@ struct StartRow: View {
         if let new = ChargeSession(charge: charge, settings: s, area: area, start: start ?? now, slots: prices.slots, flat: flat) {
             withAnimation(.snappy) { model.charging.start(new, now: now) }
         }
-    }
-}
-
-/// Knappen som inte är viktigast: samma ljusa grå som plusknappen, med svart text.
-private struct QuietButton: ButtonStyle {
-    func makeBody(configuration c: Configuration) -> some View {
-        c.label.font(.headline).foregroundStyle(Color.brand).padding(.vertical, 7).padding(.horizontal, 12)
-            .background(Color(.tertiarySystemFill), in: .capsule).contentShape(.capsule).opacity(c.isPressed ? 0.6 : 1)
     }
 }
 
@@ -159,34 +150,38 @@ struct ChargingCard: View {
 
     private func card(_ now: Date) -> some View {
         let s = session, waiting = now < s.start, done = now >= s.end
-        return Card {
+        return Deep {
             HStack(spacing: 8) {
-                Image(systemName: done ? "checkmark.circle.fill" : waiting ? "clock.fill" : "bolt.fill").foregroundStyle(Color.cheapText)
+                Image(systemName: done ? "checkmark.circle.fill" : waiting ? "clock.fill" : "bolt.fill").foregroundStyle(Color.djupLjus)
                     .symbolEffect(.pulse, isActive: !waiting && !done).accessibilityHidden(true)
-                Text(done ? "Laddningen bör vara klar" : waiting ? "Börjar \(Day.word(s.start, now: now)) kl.\u{a0}\(Day.clock(s.start))" : "Laddar").font(.title3.weight(.semibold))
+                Text(done ? "Laddningen bör vara klar" : waiting ? "Börjar \(Day.word(s.start, now: now)) kl.\u{a0}\(Day.clock(s.start))" : "Laddar").rubrik(20, .headline)
             }
             FillingBattery(from: s.from, level: s.level(now), to: s.to)
             VStack(alignment: .leading, spacing: 2) {
                 let cost = waiting || done ? s.cost : s.cost(now)
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(Fmt.kr(cost).replacingOccurrences(of: "\u{a0}kr", with: "")).font(.system(size: 66, weight: .bold, design: .rounded)).monospacedDigit()
-                        .contentTransition(.numericText(value: cost)).animation(.snappy, value: Int(cost * 100))
-                    Text("kr").font(.system(size: 30, weight: .semibold, design: .rounded)).foregroundStyle(.secondary)
-                }
-                .minimumScaleFactor(0.5).lineLimit(1).accessibilityElement(children: .combine)
-                Text(waiting || done ? "Beräknat för hela laddningen" : "hittills, av ca \(Fmt.kr(s.cost))").font(.subheadline).foregroundStyle(.secondary)
+                BigCost(cost: cost)
+                Text(waiting || done ? "Beräknat för hela laddningen" : "hittills, av ca \(Fmt.kr(s.cost))").font(.subheadline).foregroundStyle(Color.djupSvag)
             }
             if !done {
-                Rows(rows: [("Klar", Fmt.until(s.end, from: s.start, now: now).replacingOccurrences(of: "kl. ", with: "")),
-                            (waiting ? "Laddtid" : "Kvar", Fmt.duration((waiting ? s.end.timeIntervalSince(s.start) : s.end.timeIntervalSince(now)) / 3600))])
+                Rectangle().fill(Color.djupLinje).frame(height: 1)
+                HStack {
+                    pair("Klar", Fmt.until(s.end, from: s.start, now: now).replacingOccurrences(of: "kl. ", with: ""))
+                    pair(waiting ? "Laddtid" : "Kvar", Fmt.duration((waiting ? s.end.timeIntervalSince(s.start) : s.end.timeIntervalSince(now)) / 3600))
+                }
             }
             Text("Räknat från dina val. Appen är inte kopplad till bilen.\(s.complete ? "" : " Morgondagens elpriser saknas, så slutet är en uppskattning.")\(!done && s.end.timeIntervalSince(now) > 8 * 3600 ? " På låsskärmen syns laddningen i högst 8 timmar." : "")")
-                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Button { if done { withAnimation(.snappy) { model.charging.dismiss() } } else { ask = true } } label: {
-                Text(done ? "Okej" : "Avsluta").frame(maxWidth: .infinity, minHeight: 30)
-            }
-            .buttonStyle(QuietButton())
+                .font(.footnote).foregroundStyle(Color.djupSvag).fixedSize(horizontal: false, vertical: true)
+            Button(done ? "Okej" : "Avsluta") { if done { withAnimation(.snappy) { model.charging.dismiss() } } else { ask = true } }
+                .buttonStyle(QuietButton(deep: true))
         }
+        .foregroundStyle(.white)
+    }
+    private func pair(_ title: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(title).font(.footnote).foregroundStyle(Color.djupSvag)
+            Text(value).rubrik(20, .headline).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading).accessibilityElement(children: .combine)
     }
 }
 
@@ -198,21 +193,21 @@ private struct FillingBattery: View {
             GeometryReader { geo in
                 let w = geo.size.width / 100
                 ZStack(alignment: .leading) {
-                    Color(.tertiarySystemFill)
-                    Color.cheap.opacity(0.22).frame(width: w * to)
+                    Color.djupLinje
+                    Color.cheap.opacity(0.35).frame(width: w * to)
                     Color.cheap.frame(width: w * level)
-                    Color(.systemGray3).frame(width: w * from)
+                    Color.djupSvag.frame(width: w * from)
                 }
                 .clipShape(.rect(cornerRadius: 18, style: .continuous))
                 .overlay(alignment: level >= 45 ? .leading : .trailing) {
-                    Text("\(Int(level)) %").font(.system(size: 26, weight: .bold, design: .rounded)).monospacedDigit()
-                        .foregroundStyle(level >= 45 ? Color.black : .primary)
+                    Text("\(Int(level)) %").font(.custom("SchibstedGrotesk-Bold", fixedSize: 24)).tracking(-0.5)
+                        .foregroundStyle(level >= 45 ? Color.black : .white)
                         .frame(width: level >= 45 ? w * level : nil, alignment: .trailing).padding(.trailing, level >= 45 ? 0 : 14).offset(x: level >= 45 ? -12 : 0)
                 }
             }
-            UnevenRoundedRectangle(bottomTrailingRadius: 4, topTrailingRadius: 4).fill(Color(.systemGray4)).frame(width: 5, height: 22)
+            UnevenRoundedRectangle(bottomTrailingRadius: 4, topTrailingRadius: 4).fill(Color.djupLinje).frame(width: 5, height: 22)
         }
-        .frame(height: 68)
+        .frame(height: 60)
         .animation(.linear(duration: 1), value: level)
         .accessibilityElement(children: .ignore).accessibilityLabel("Batteri").accessibilityValue("ca \(Int(level)) %, laddar till \(Int(to)) %")
     }
@@ -230,16 +225,16 @@ struct SavedCard: View {
             Button { open = true } label: {
                 Card {
                     HStack {
-                        Text(saved >= 0.5 ? "Du har sparat" : "Dina laddningar i år").font(.headline)
+                        CardTitle(saved >= 0.5 ? "Du har sparat" : "Dina laddningar i år")
                         Spacer()
                         Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
                     }
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text("\(Fmt.num(saved >= 0.5 ? saved : list.map(\.cost).reduce(0, +), 0))\u{a0}kr").font(.system(size: 42, weight: .bold, design: .rounded)).monospacedDigit()
-                            .foregroundStyle(saved >= 0.5 ? Color.cheapText : .primary).lineLimit(1).minimumScaleFactor(0.6)
-                        Text((saved >= 0.5 ? "i år på " : "för ") + "\(list.count) \(list.count == 1 ? "laddning" : "laddningar")").font(.subheadline).foregroundStyle(.secondary)
+                        Text("\(Fmt.num(saved >= 0.5 ? saved : list.map(\.cost).reduce(0, +), 0))\u{a0}kr").rubrik(38, .largeTitle)
+                            .foregroundStyle(saved >= 0.5 ? Color.brand : .ink).lineLimit(1).minimumScaleFactor(0.6)
+                        Text((saved >= 0.5 ? "i år på " : "för ") + "\(list.count) \(list.count == 1 ? "laddning" : "laddningar")").font(.subheadline).foregroundStyle(Color.muted)
                     }
-                    if saved >= 0.5 { Text("Jämfört med att börja ladda kl.\u{a0}17. Beräknat.").font(.caption).foregroundStyle(.secondary) }
+                    if saved >= 0.5 { Text("Jämfört med att börja ladda kl.\u{a0}17. Beräknat.").note() }
                 }
             }
             .buttonStyle(.plain).accessibilityHint("Visar dina laddningar")
@@ -260,11 +255,11 @@ private struct ChargeList: View {
                         HStack(alignment: .firstTextBaseline) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(r.start.formatted(Date.FormatStyle(locale: Locale(identifier: "sv_SE"), timeZone: Day.calendar.timeZone).day().month(.wide).year()))
-                                Text("\(r.car) · \(Fmt.num(r.energy)) kWh").font(.caption).foregroundStyle(.secondary)
+                                Text("\(r.car) · \(Fmt.num(r.energy)) kWh").font(.caption).foregroundStyle(Color.muted)
                             }
                             Spacer(minLength: 8)
                             VStack(alignment: .trailing, spacing: 2) {
-                                Text(Fmt.kr(r.cost)).font(.system(.body, design: .rounded).bold())
+                                Text(Fmt.kr(r.cost)).font(.rubrik(17, .body))
                                 if let s = r.saved { Text(s >= 0 ? "\(Fmt.kr(s)) sparat" : "\(Fmt.kr(-s)) dyrare").font(.caption).foregroundStyle(s >= 0 ? Color.cheapText : .dearText) }
                             }
                             .monospacedDigit()
@@ -272,8 +267,10 @@ private struct ChargeList: View {
                         .accessibilityElement(children: .combine)
                     }
                     .onDelete { i in i.map { list[$0] }.forEach(model.charging.remove) }
+                    .listRowBackground(Color.card)
                 } footer: { Text("Beloppen är beräknade. Besparingen jämförs med samma laddning från kl.\u{a0}17, utan effektavgift. Laddningarna sparas bara i din telefon. Svep åt vänster för att ta bort en.") }
             }
+            .scrollContentBackground(.hidden).background(Color.bg)
             .overlay { if list.isEmpty { ContentUnavailableView("Inga laddningar", systemImage: "bolt") } }
             .navigationTitle("Dina laddningar").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Stäng") { dismiss() } } }

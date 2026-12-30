@@ -13,14 +13,17 @@ final class FacitTests: XCTestCase {
             let tid: String; let kostnad: String?; let perMil: Double; let rackvidd: String
         }
         struct Extra: Decodable {
-            let omr: Area; let forluster: Bool; let mil: Double; let serie: Int; let now: Double; let bil: String; let batteri, box: Double; let egen: Bool; let fees: Double; let vinter: Winter
+            let omr: Area; let forluster: Bool; let mil: Double; let serie: Int; let now: Double; let bil: String; let batteri, box: Double; let egen: Bool; let fees: Double; let eget: Double?; let vinter: Winter
             let from, to: Double; let avtal: Contract; let fast: Double; let bolag: String; let sakring: Double?; let egenAvgift, power, energy: Double
-            let best: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
+            let best, lika, dyrast: Pass?; let avgift, avgiftNu, fran17, fran22: Double; let span: Kort?; let avtalspris: Double?
+            let varme: Heating?; let varmeKw, hus: Double?; let klar: String?; let sen, ver, forHogt: Bool; let frist: Double?; let tider: [Avgiftstid]
         }
         struct Smart: Decodable { let kwh, power, pris: Double }
+        struct Nat: Decodable { let bolag: String; let omr: Area; let dag: String; let nat, skatt, summa: Double }
         struct Plats: Decodable { let lat, lon: Double; let omr: Area; let km, nara: Double }
+        struct Avgiftstid: Decodable { let start, end, level: Double }
         struct Kort: Decodable { let start, end: Double }
-        let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]; let smart: [Smart]; let platser: [Plats]
+        let serier: [Serie]; let cases: [Fall]; let manad: MonthFile; let extra: [Extra]; let smart: [Smart]; let platser: [Plats]; let natavgifter: [Nat]
     }
 
     /// Elavtal, effektavgift, egen laddeffekt och annan bil.
@@ -30,20 +33,45 @@ final class FacitTests: XCTestCase {
         XCTAssertGreaterThan(facit.extra.count, 100)
         let days = facit.serier.map { Array($0.spot.prefix(96)) }
         for f in facit.smart { XCTAssertEqual(MonthCost.smart(days, kwhPerDay: f.kwh, power: f.power) ?? 0, f.pris, accuracy: 1e-9) }
+        for f in facit.natavgifter {
+            let p = f.dag.split(separator: "-").compactMap { Int($0) }, now = try XCTUnwrap(Day.calendar.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 9)))
+            let g = try XCTUnwrap(GridFee(Network.find(f.bolag), area: f.omr, now: now)), id = "\(f.bolag) \(f.omr) \(f.dag)"
+            XCTAssertEqual(g.grid, f.nat, accuracy: 1e-9, id); XCTAssertEqual(g.tax, f.skatt, accuracy: 1e-9, id); XCTAssertEqual(g.total, f.summa, accuracy: 1e-9, id)
+        }
         func date(_ ms: Double) -> Date { Date(timeIntervalSince1970: ms / 1000) }
         for (i, f) in facit.extra.enumerated() {
             let serie = facit.serier[f.serie], now = date(f.now), id = "\(i) \(f.bil) \(f.bolag) \(serie.today)"
             let slots = zip(serie.start, serie.spot).map { Slot(start: date($0), end: date($0 + 9e5), spot: $1) }
             var s = Settings()
-            s.area = f.omr; s.car = f.bil; s.battery = f.batteri; s.fees = f.fees; s.losses = f.forluster; s.winter = f.vinter; s.from = f.from; s.to = f.to
+            s.area = f.omr; s.car = f.bil; s.battery = f.batteri; s.ownFees = f.eget; s.losses = f.forluster; s.winter = f.vinter; s.foundTemp = f.vinter.temperature; s.from = f.from; s.to = f.to
             if f.egen { s.ownPower = true; s.ownKw = f.box } else { s.box = f.box }
-            s.contract = f.avtal; s.fixedPrice = f.fast; s.powerFee = true; s.network = f.bolag; s.ownFee = f.egenAvgift; s.fuse = f.sakring; s.mil = f.mil
+            s.contract = f.avtal; s.fixedPrice = f.fast; s.network = f.bolag; s.ownFee = f.egenAvgift; s.fuse = f.sakring; s.mil = f.mil
+            s.heating = f.varme; s.heatKw = f.varmeKw; s.houseKw = f.hus; s.altCharger = f.ver ? f.bil : nil
+            s.ready = f.klar.map { let p = $0.split(separator: ":").compactMap { Int($0) }; return p[0] * 60 + p[1] }
             // Valen ska överleva att sparas och läsas igen.
             XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s)), s, id)
             let c = Charge(car: try XCTUnwrap(s.chosenCar), settings: s, now: now), left = slots.filter { $0.end > now }
+            XCTAssertEqual(c.fees, f.fees, accuracy: 1e-9, id)
             XCTAssertEqual(c.power, f.power, accuracy: 1e-9, id)
             XCTAssertEqual(c.energy, f.energy, accuracy: 1e-9, id)
-            let best = c.cheapest(left, now: now), span = c.span(left, now: now, best: best)
+            let ready = Ready(s.ready, charge: c, now: now), end = ready?.late == true ? nil : ready?.at
+            XCTAssertEqual(ready?.at, f.frist.map(date), id)
+            XCTAssertEqual(ready?.late ?? false, f.sen, id)
+            if s.feeNetwork { XCTAssertEqual(s.houseTooHigh != nil, f.forHogt, id) }
+            let best = c.cheapest(left, now: now, deadline: end, onlyNow: f.sen), span = f.sen ? nil : c.span(left, now: now, best: best, deadline: end)
+            // Fast pris och månadspris: bara nätavgiften skiljer tiderna åt.
+            if f.avtal != .hour {
+                var even = c
+                even.flat = true
+                let run = even.cheapest(left, now: now, deadline: end, onlyNow: f.sen)
+                XCTAssertEqual(run == nil, f.lika == nil, id)
+                if let run, let l = f.lika { XCTAssertEqual(run.start.timeIntervalSince(date(l.start)), 0, accuracy: 0.01, id) }
+            }
+            let dear = c.dearest(left, now: now)
+            XCTAssertEqual(dear?.cost ?? 0, f.dyrast?.cost ?? 0, accuracy: 1e-6, id)
+            let times = PowerFee(s, now: now)?.times(left) ?? []
+            XCTAssertEqual(times.count, f.tider.count, id)
+            for (a, b) in zip(times, f.tider) { XCTAssertTrue(a.start == date(b.start) && a.end == date(b.end) && a.strong == (b.level == 1), id) }
             XCTAssertEqual(best == nil, f.best == nil, id)
             if let best, let b = f.best {
                 XCTAssertEqual(best.cost, b.cost, accuracy: 1e-6, id)
@@ -51,8 +79,8 @@ final class FacitTests: XCTestCase {
                 XCTAssertEqual(best.fee, f.avgift, accuracy: 1e-6, id)
             }
             XCTAssertEqual(c.run(left, at: now)?.fee ?? 0, f.avgiftNu, accuracy: 1e-6, id)
-            XCTAssertEqual(c.fee?.increase(startingAt: 17, hours: c.hours, power: c.power) ?? 0, f.fran17, accuracy: 1e-6, id)
-            XCTAssertEqual(c.fee?.increase(startingAt: 22, hours: c.hours, power: c.power) ?? 0, f.fran22, accuracy: 1e-6, id)
+            XCTAssertEqual(c.fee?.increase(startingAt: 17, energy: c.energy, c.draw) ?? 0, f.fran17, accuracy: 1e-6, id)
+            XCTAssertEqual(c.fee?.increase(startingAt: 22, energy: c.energy, c.draw) ?? 0, f.fran22, accuracy: 1e-6, id)
             XCTAssertEqual(span == nil, f.span == nil, id)
             if let span, let t = f.span {
                 XCTAssertEqual(span.start.timeIntervalSince(date(t.start)), 0, accuracy: 0.01, id)
@@ -193,7 +221,7 @@ final class FacitTests: XCTestCase {
             let t = day.addingTimeInterval(Double(i) * 900), h = Day.hour(t)
             return Slot(start: t, end: t.addingTimeInterval(900), spot: h < 6 || h >= 22 ? 1 : 2)
         }
-        var s = Settings(); s.box = 11; s.fees = 0
+        var s = Settings(); s.box = 11; s.ownFees = 0
         let car = try XCTUnwrap(Car.find("volvo-ex30-extended-range")), c = Charge(car: car, settings: s, now: day)
         let start = Day.adding(1, to: day).addingTimeInterval(1800)
         let x = try XCTUnwrap(ChargeSession(charge: c, settings: s, area: .SE3, start: start, slots: slots, flat: nil))
@@ -248,6 +276,12 @@ final class FacitTests: XCTestCase {
         XCTAssertTrue(s.monthly)
         XCTAssertEqual(s.contract, .hour)
         XCTAssertEqual(s.ownPower, false)
+        XCTAssertEqual(s.ownFees, 65)
+        // Reglaget för effektavgiften är borta: var den avslagen är inget nätbolag valt. 80 öre var förvalet, inte ett eget belopp.
+        func read(_ json: String) throws -> Settings { try JSONDecoder().decode(Settings.self, from: Data(json.utf8)) }
+        XCTAssertNil(try read(#"{"network":"goteborg","powerFee":false,"fees":80}"#).network)
+        let on = try read(#"{"area":"SE3","network":"goteborg","powerFee":true,"fees":80}"#)
+        XCTAssertEqual(on.network, "goteborg"); XCTAssertNil(on.ownFees)
     }
 
     /// Elområdet där man är ska bli samma som på sajten.
@@ -266,7 +300,7 @@ final class FacitTests: XCTestCase {
     /// Ett laddpass över midnatt kan ge två av månadens tre dygnstoppar.
     func testEffektavgiftOverMidnatt() throws {
         func date(_ s: String) -> Date { ISO8601DateFormatter().date(from: "2026-12-\(s):00+01:00")! }
-        var s = Settings(); s.area = .SE3; s.powerFee = true; s.network = "goteborg"
+        var s = Settings(); s.area = .SE3; s.network = "goteborg"
         var fee = try XCTUnwrap(PowerFee(s, now: date("28T17:00")))
         fee.passes = 1
         XCTAssertEqual(fee.increase(from: date("28T23:30"), to: date("29T06:10"), power: 11), 138.83, accuracy: 0.01)
@@ -286,9 +320,91 @@ final class FacitTests: XCTestCase {
     }
 
     /// Laddeffekten kan inte vara högre än huvudsäkringen klarar.
+    /// Klar senast, den hämtade temperaturen, laddaren som är vald och äldre sparade val.
+    func testNyaVal() throws {
+        var s = try JSONDecoder().decode(Settings.self, from: Data(#"{"area":"SE3","winter":"t-6","box":11}"#.utf8))
+        XCTAssertEqual(s.foundTemp, -6)
+        XCTAssertNil(s.ready)
+        s.found(3, use: false)
+        XCTAssertEqual(s.winter.temperature, 3)
+        s.winter = .off
+        s.found(5, use: false)
+        XCTAssertEqual(s.winter, .off)
+        XCTAssertEqual(s.foundTemp, 5)
+        s.ready = 420; s.heating = .berg; s.houseKw = 8; s.fuse = 16
+        XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s)), s)
+        XCTAssertEqual(Ready.text(425), "07:05")
+        // Bilen med två laddare: bytet går fram och tillbaka och följer inte med till nästa bil.
+        let car = try XCTUnwrap(Car.all.first { $0.ac == 11 && $0.acAlt == 22 })
+        s.fuse = 35; s.box = 22
+        s.choose(car.id)
+        s.useAltCharger(true, car: car); s.holdPower()
+        XCTAssertEqual(s.version(car).ac, 22)
+        XCTAssertEqual(Charge(car: car, settings: s, now: .now).unfused, 22)
+        s.useAltCharger(false, car: car); s.holdPower()
+        XCTAssertEqual(s.version(car), car)
+        XCTAssertEqual(s.box, 22)
+        s.useAltCharger(true, car: car)
+        s.choose(try XCTUnwrap(Car.all.first { $0.acAlt == nil }).id); s.holdPower()
+        XCTAssertNil(s.altCharger)
+    }
+
+    /// Kortet om effektavgift: den billigaste effekten är med bland sidorna och är aldrig dyrare än den valda.
+    func testLaddeffekter() throws {
+        let start = Day.start(ISO8601DateFormatter().date(from: "2027-01-12T12:00:00+01:00")!)
+        let slots = (0..<192).map { i in Slot(start: start.addingTimeInterval(Double(i) * 900), end: start.addingTimeInterval(Double(i + 1) * 900), spot: 0.4 + 0.3 * sin(Double(i) / 15)) }
+        let prices = Prices(area: .SE3, slots: slots, day: start, hasTomorrow: true, fetched: start), now = start.addingTimeInterval(17 * 3600)
+        var s = Settings()
+        s.area = .SE3; s.fuse = 20; s.heating = .berg
+        for network in ["goteborg", "goteborgtid", "nacka", Network.other] {
+            s.network = network; s.ownFee = 60
+            for car in Car.all.enumerated().filter({ $0.offset % 40 == 0 }).map(\.element) {
+                s.choose(car.id); s.holdPower()
+                let c = try XCTUnwrap(PowerChoice(s, car: car, plan: Plan(car: car, settings: s, prices: prices, now: now), prices: prices, price: nil, now: now), car.id)
+                let save = c.saving(c.best)
+                XCTAssertTrue(c.best == c.chosen || save.fee + save.power > 8, car.id)
+                XCTAssertGreaterThanOrEqual(c.highest, c.best.power - 0.05, car.id)
+                XCTAssertTrue(c.pages.isEmpty || c.pages.indices.contains(c.first), car.id)
+                XCTAssertEqual(c.pages.map(\.power), c.pages.map(\.power).sorted(by: >), car.id)
+            }
+        }
+    }
+
+    /// Avtalen, milkostnaden och historiken, räknade för hand.
+    func testJamforelser() throws {
+        let now = try XCTUnwrap(Day.calendar.date(from: DateComponents(year: 2026, month: 12, day: 27, hour: 9)))
+        var s = Settings()
+        s.area = .SE3; s.car = "volvo-ex30-extended-range"; s.fixedPrice = 100
+        let car = try XCTUnwrap(s.chosenCar), c = Charge(car: car, settings: s, now: now), t0 = Day.start(now)
+        XCTAssertEqual(c.fees, 80)
+        XCTAssertEqual(c.gridPerMil, 2, accuracy: 1e-9)
+        // Halva dygnet kostar 40 öre och halva 120 öre, utan moms.
+        let day = (0..<24).map { $0 < 12 ? 0.4 : 1.2 }
+        let prices = Prices(area: .SE3, slots: day.enumerated().map { Slot(start: t0.addingTimeInterval(Double($0) * 3600), end: t0.addingTimeInterval(Double($0 + 1) * 3600), spot: $1) }, day: t0, hasTomorrow: false, fetched: now)
+        let x = try XCTUnwrap(ContractComparison(s, charge: c, month30: Array(repeating: day, count: 30), prices: prices, now: now))
+        XCTAssertEqual(x.kwh, 250, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(x[.hour].month), 250 * 1.3, accuracy: 1e-6)
+        XCTAssertEqual(try XCTUnwrap(x[.month].month), 250 * 1.8, accuracy: 1e-6)
+        XCTAssertEqual(try XCTUnwrap(x[.fixed].month), 250 * 1.8, accuracy: 1e-6)
+        XCTAssertTrue(x[.hour].cheapest && x[.hour].mine)
+        XCTAssertEqual(try XCTUnwrap(x.saving).kr, 125, accuracy: 1e-6)
+        XCTAssertEqual(ContractComparison(s, charge: c, month30: [day], prices: prices, now: now)?.days, 0, "Ett enda dygn räcker inte för 30 dygns snitt")
+        // Ett år med 100 öre utan moms: 2 kWh/mil x (1,25 + 0,80) kr.
+        let file = MonthFile(start: "2025-12-01", SE1: nil, SE2: nil, SE3: Array(repeating: 100, count: 400), SE4: nil)
+        let m = MileCost(s, charge: c, best: nil, nowRun: nil, month30: [], month: file, prices: prices, now: now)
+        XCTAssertEqual(m.rows.map(\.id), [.petrol, .diesel])
+        XCTAssertEqual(m.rows[0].perMil, 11.96, accuracy: 1e-9)
+        XCTAssertEqual(try XCTUnwrap(m.year).lowerBound, ((11.96 - 4.1) * 150).rounded() * 10, accuracy: 0.1)
+        let days = file.daily(.SE3, now: now), months = MonthFile.grouped(days, by: .month)
+        XCTAssertEqual(days.count, 392)
+        XCTAssertEqual(months.count, 13)
+        XCTAssertEqual(months.last?.days, 27)
+        XCTAssertEqual(MonthFile.grouped(days, by: .year).map(\.ore), [125, 125])
+    }
+
     func testHuvudsakring() {
         var s = Settings()
-        s.box = 22; s.powerFee = true; s.network = Network.other; s.fuse = 35
+        s.box = 22; s.network = Network.other; s.fuse = 35
         s.holdPower()
         XCTAssertEqual(s.box, 22)
         s.fuse = 16; s.ownPower = true; s.ownKw = 22
@@ -299,12 +415,17 @@ final class FacitTests: XCTestCase {
         s.box = 7.4
         s.holdPower()
         XCTAssertEqual(s.box, 3.7)
-        s.powerFee = false
+        // Säkringen gäller även utan effektavgift.
+        s.network = nil
+        XCTAssertEqual(s.allowedBoxes, [2.3, 3.7, 11])
+        s.fuse = nil
         XCTAssertEqual(s.allowedBoxes, Settings.boxes)
         XCTAssertEqual(s.maxOwnKw, 400)
     }
 
     func testBilar() {
+        // Alla bilar har en bild i appen, även de med andra utseenden.
+        for c in Car.all { for b in [c.bild].compactMap({ $0 }) + (c.andra ?? []).map({ $0[1] }) { XCTAssertNotNil(CarImage.url(b), "\(c.id) \(b)") } }
         XCTAssertGreaterThan(Car.all.count, 480)
         XCTAssertEqual(Set(Car.all.map(\.id)).count, Car.all.count)
         func first(_ q: String) -> [String] { Car.search(q, in: Car.all).map(\.name) }
@@ -313,5 +434,9 @@ final class FacitTests: XCTestCase {
         XCTAssertTrue(first("ev 6").allSatisfy { $0.contains("EV6") })
         XCTAssertTrue(first("model y").allSatisfy { $0.contains("Model Y") })
         XCTAssertTrue(first("xyzxyz").isEmpty)
+        XCTAssertTrue(first("ix 45").contains("BMW iX xDrive45"))
+        let size = Car.search("77 kWh", in: Car.all)
+        XCTAssertTrue(!size.isEmpty && size.allSatisfy { $0.kwh.rounded() == 77 || $0.name.contains("77 kWh") })
+        XCTAssertTrue(first("ioniq 5 77 kwh").allSatisfy { $0.contains("Ioniq 5") })
     }
 }

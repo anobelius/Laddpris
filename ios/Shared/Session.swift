@@ -16,6 +16,8 @@ struct ChargeSession: Codable, Equatable, Identifiable {
     private(set) var energy: Double
     let power: Double
     let fees: Double
+    /// Nätavgiften som beror på tiden.
+    private(set) var extra: GridExtra?
     let area: Area
     /// Hela priset i kr/kWh med månadspris eller fast pris. nil = kvartspris.
     let flat: Double?
@@ -27,9 +29,9 @@ struct ChargeSession: Codable, Equatable, Identifiable {
         guard c.energy > 0, c.power > 0 else { return nil }
         car = c.car.isCustom ? "Din bil" : c.car.name
         self.start = start
-        end = start.addingTimeInterval(c.hours * 3600)
-        from = s.from; to = s.to; energy = c.energy; power = c.power; fees = c.fees; self.area = area; self.flat = flat
-        guard let m = Self.marks(energy: c.energy, power: c.power, fees: c.fees, flat: flat, start: start, slots: slots) else { return nil }
+        end = c.draw.end(c.energy, from: start)
+        from = s.from; to = s.to; energy = c.energy; power = c.power; fees = c.fees; extra = c.extra; self.area = area; self.flat = flat
+        guard let m = Self.marks(energy: c.energy, power: c.power, fees: c.fees, extra: c.extra, flat: flat, start: start, slots: slots) else { return nil }
         (marks, complete) = m
     }
 
@@ -43,29 +45,30 @@ struct ChargeSession: Codable, Equatable, Identifiable {
         return a.cost + (b.cost - a.cost) * now.timeIntervalSince(a.time) / max(0.001, b.time.timeIntervalSince(a.time))
     }
 
-    static func marks(energy: Double, power: Double, fees: Double, flat: Double?, start: Date, slots: [Slot]) -> ([Mark], Bool)? {
-        if let flat { return ([Mark(time: start, cost: 0), Mark(time: start.addingTimeInterval(energy / power * 3600), cost: energy * flat)], true) }
-        func price(_ spot: Double) -> Double { spot * 1.25 + fees / 100 }
+    static func marks(energy: Double, power: Double, fees: Double, extra: GridExtra?, flat: Double?, start: Date, slots: [Slot]) -> ([Mark], Bool)? {
+        let draw = Draw(power: power)
+        if let flat { return ([Mark(time: start, cost: 0), Mark(time: draw.end(energy, from: start), cost: energy * flat)], true) }
+        func price(_ s: Slot) -> Double { s.spot * 1.25 + fees / 100 + (extra?.kr(s) ?? 0) }
         var left = energy, t = start, cost = 0.0, out = [Mark(time: start, cost: 0)]
         let known = slots.filter { $0.end > start }
         for slot in known {
             if slot.start.timeIntervalSince(t) > 1 { break } // lucka i priserna
             let from = max(t, slot.start), e = min(left, slot.end.timeIntervalSince(from) / 3600 * power)
-            cost += e * price(slot.spot); left -= e
+            cost += e * price(slot); left -= e
             t = left <= 1e-9 ? from.addingTimeInterval(e / power * 3600) : slot.end
             out.append(Mark(time: t, cost: cost))
             if left <= 1e-9 { return (out, true) }
         }
         guard out.count > 1 else { return nil }
-        let mean = known.map(\.spot).reduce(0, +) / Double(known.count)
-        out.append(Mark(time: t.addingTimeInterval(left / power * 3600), cost: cost + left * price(mean)))
+        let mean = known.map(price).reduce(0, +) / Double(known.count)
+        out.append(Mark(time: draw.end(left, from: t), cost: cost + left * mean))
         return (out, false)
     }
 
     /// Räknar om slutet när morgondagens priser har kommit.
     mutating func update(_ slots: [Slot]) {
         guard !complete, let first = slots.first, first.start <= start,
-              let m = Self.marks(energy: energy, power: power, fees: fees, flat: flat, start: start, slots: slots) else { return }
+              let m = Self.marks(energy: energy, power: power, fees: fees, extra: extra, flat: flat, start: start, slots: slots) else { return }
         (marks, complete) = m
     }
 
@@ -93,8 +96,8 @@ struct ChargeSession: Codable, Equatable, Identifiable {
     /// Den färdiga raden i listan, eller nil om priserna inte räcker.
     func record(_ slots: [Slot]) -> ChargeRecord? {
         if flat != nil { return ChargeRecord(id: id, car: car, start: start, end: end, energy: energy, cost: cost, saved: nil) }
-        guard let real = Self.marks(energy: energy, power: power, fees: fees, flat: nil, start: start, slots: slots), real.1,
-              let other = Self.marks(energy: energy, power: power, fees: fees, flat: nil, start: evening, slots: slots), other.1 else { return nil }
+        guard let real = Self.marks(energy: energy, power: power, fees: fees, extra: extra, flat: nil, start: start, slots: slots), real.1,
+              let other = Self.marks(energy: energy, power: power, fees: fees, extra: extra, flat: nil, start: evening, slots: slots), other.1 else { return nil }
         let cost = real.0.last!.cost
         return ChargeRecord(id: id, car: car, start: start, end: end, energy: energy, cost: cost, saved: other.0.last!.cost - cost)
     }
