@@ -2741,9 +2741,11 @@
       }
       if (s.fri && s.fri(12) < s.power - .05 && !s.fullt) {
         var dagKw = s.fri(12);
-        capEl.append((capEl.hidden ? "" : " ") + "Bilen får ca " + num(s.power) + "\u00a0kW när huset" + (varmeEffekt(s) ? " och värmen" : "") + " drar som vanligt, ca " + num(husProfil(s).natt) +
-          "\u00a0kW. När huset drar som mest, ca " + num(husProfil(s).hus) + "\u00a0kW, " + (dagKw < .05 ? "pausar lastbalanseringen laddningen." : "sänker lastbalanseringen bilen till ca " + num(dagKw) + "\u00a0kW.") +
-          " Varje sådan timme gör laddningen ca " + Math.round((1 - dagKw / s.power) * 60) + "\u00a0minuter längre.");
+        var redan = !capEl.hidden, langre = document.createElement("strong"); // redan: effekten och att det tar längre tid står i texten före
+        langre.textContent = "Kan ta lite längre tid.";
+        capEl.append(redan ? "" : langre, (redan ? "" : " Vi räknar med " + num(s.power) + "\u00a0kW.") + " När huset" + (varmeEffekt(s) ? " och värmen" : "") + " drar som mest, ca " + num(husProfil(s).hus) + "\u00a0kW, " +
+          (dagKw < .05 ? "pausas laddningen." : "sänks bilen till ca " + num(dagKw) + "\u00a0kW.") +
+          " Det är inte inräknat i laddtiden: varje sådan timme gör laddningen ca " + Math.round((1 - dagKw / s.power) * 60) + "\u00a0minuter längre.");
         capEl.hidden = false;
       }
       if (s.powerSel === "2.3") {
