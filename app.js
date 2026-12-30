@@ -315,6 +315,7 @@
       name.className = "sug-name";
       name.textContent = window.voltladdOppet(window.voltladdName(c));
       if (c.drift) name.append(Object.assign(document.createElement("small"), { textContent: c.drift }));
+      if (c.se) name.append(Object.assign(document.createElement("small"), { textContent: window.voltladdSe(c) }));
       li.appendChild(name);
       var kwh = document.createElement("span");
       kwh.className = "sug-kwh";

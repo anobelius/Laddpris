@@ -542,6 +542,11 @@ function breadcrumbs(file, crumb) {
 }
 // Google visar ungefär 60 tecken av titeln: korta bort "| Elladda.nu" när titeln annars blir för lång.
 const fitTitle = (t) => (t.length > 65 && t.endsWith(` | ${NAME}`) ? t.slice(0, -(NAME.length + 3)) : t);
+function innehallsHash(html) {
+  const del = (re) => (re.exec(html) || ["", ""])[1];
+  const text = del(/<main[^>]*>([\s\S]*)<\/main>/).replace(/<(script|style|svg)\b[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return require("crypto").createHash("md5").update([del(/<title>([^<]*)/), del(/name="description" content="([^"]*)/), text].join("\n")).digest("hex");
+}
 const pageDates = {}; // fil -> innehållshash, för lastmod i sitemap
 
 function page({ file, title, description, active, body, scripts = "", abs = false, jsonld = null, ogImage = null, css = "", crumb = null }) {
@@ -560,8 +565,8 @@ ${body}
 `;
   const out = cleanLinks(html);
   fs.writeFileSync(path.join(ROOT, file), out);
-  // Hash utan versionsnummer (?v=) så att bara riktiga innehållsändringar ger nytt datum.
-  pageDates[file] = require("crypto").createHash("md5").update(out.replace(/\?v=[0-9a-f]+/g, "")).digest("hex");
+  // Bara titeln, beskrivningen och texten i sidans egen del räknas: ändringar i menyn, sidfoten och koden ger inget nytt datum.
+  pageDates[file] = innehallsHash(out);
   return file;
 }
 
@@ -1019,8 +1024,8 @@ written.push(page({
   file: "index.html",
   // Ingen sidövergång till startsidan: den visas först när sparade val är inlästa (.ater).
   css: "\n  <style>@view-transition { navigation: none; }</style>",
-  title: `${NAME} – När är det billigast att ladda elbilen?`,
-  description: "Se dagens elpriser och räkna ut vad det kostar att ladda din elbil nu – och när det är billigast att ladda idag och i natt. Gratis för SE1–SE4.",
+  title: `När är det billigast att ladda elbilen? | ${NAME}`,
+  description: "Se när det är billigast att ladda elbilen idag och i natt. Välj bil och elområde (SE1–SE4) för att räkna ut laddtid, pris och kostnad per mil.",
   active: "start",
   scripts: SCRIPT,
   jsonld: {
@@ -1072,7 +1077,7 @@ written.push(page({
         <li><strong>Ha ett elavtal som följer kvartspriset.</strong> Med ett kvartsprisavtal betalar du det faktiska priset när du laddar.</li>
         <li><strong>Schemalägg laddningen.</strong> Ställ in starttiden i bilens app eller i laddboxen så sköts det automatiskt.</li>
       </ol>
-      <p class="go"><a href="guide.html">Läs hela guiden →</a></p>
+      <p class="go"><a href="guide.html">Så laddar du elbilen billigare hemma →</a></p>
     </section>
 
     ${faqHtml(INDEX_FAQ)}
@@ -1085,8 +1090,8 @@ for (const [area, info] of Object.entries(AREAS)) {
   const file = `elpris-${area.toLowerCase()}.html`;
   written.push(page({
     file,
-    title: `Elpris idag ${area} ${info.city} – billigast att ladda elbilen | ${NAME}`,
-    description: `Dagens elpris i elområde ${area} (${info.city} och ${info.city2}) timme för timme. Se vad det kostar att ladda elbilen nu och när det är billigast idag och i natt.`,
+    title: `Elpris idag i ${area} – ${info.city} och ${info.city2} | ${NAME}`,
+    description: `Se spotpriset per kvart i ${area}, bland annat i ${info.city} och ${info.city2}. Jämför dagens lägsta och högsta pris och räkna ut när det är billigast att ladda elbilen.`,
     active: "",
     scripts: SCRIPT,
     jsonld: { "@context": "https://schema.org", ...faqLd(areaFaq(area, info)) },
@@ -1178,8 +1183,9 @@ for (const c of CARS) {
   written.push(page({
     file: carFile(c),
     crumb: name,
-    title: `Vad kostar det att ladda en ${name}? | ${NAME}`,
-    description: `Se vad det kostar att ladda en ${name}${/kWh/.test(name) ? "" : ` (${c.kwh.toLocaleString("sv-SE")} kWh)`} med dagens elpris, hur lång tid laddningen tar och vad en mil kostar.`,
+    title: `${name} – laddkostnad${name.length > 38 ? "" : " och laddtid"}`, // Google visar ungefär 60 tecken
+    description: [`Att ladda en ${name} från 20 till 80 % kostar cirka ${fmt(e2080 * EXPRIS)} kr vid ett totalpris på ${EXPRIS_TXT}/kWh. Se laddtid och kostnad per mil.`,
+      `Vid ett totalpris på ${EXPRIS_TXT}/kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kr att ladda en ${name} från 20 till 80 %. Se laddtiden.`].find((t, i) => i || t.length <= 160),
     active: "",
     scripts: CAR_SCRIPT,
     jsonld: {
@@ -1200,7 +1206,8 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
 ` : `      ${CAR_OUTLINE("car-outline")}
 `}      ${carSpecs(c)}${c.drift ? `
       <p class="car-specs-note">${c.drift}.</p>` : ""}${c.prel ? `
-      <p class="car-specs-note">Bilen har inte börjat levereras. Uppgifterna är preliminära, och förbrukning och räckvidd är uppskattade.</p>` : ""}
+      <p class="car-specs-note">Bilen har inte börjat levereras. Uppgifterna är preliminära, och förbrukning och räckvidd är uppskattade.</p>` : ""}${c.se ? `
+      <p class="car-specs-note">${c.se === "nej" ? "Den här versionen har inte sålts officiellt i Sverige, men kan finnas här som privatimport" : `Bilen säljs inte i Sverige än, men väntas hit ${c.se}`}.</p>` : ""}
     </section>
 
     ${carPrice(c)}
@@ -1238,7 +1245,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
       <h2>Fler elbilar</h2>${others.some((c) => c.bild) ? `
       ${AI_NOTES}` : ""}
       ${carCards(others)}
-      <p class="go"><a href="bilar.html">Se alla bilar →</a></p>
+      <p class="go"><a href="bilar.html">Jämför laddkostnad för fler elbilar →</a></p>
     </section>
 
     <section class="more prose">
@@ -1255,8 +1262,8 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
 
 written.push(page({
   file: "bilar.html",
-  title: `Vad kostar det att ladda elbilen? Alla bilar | ${NAME}`,
-  description: "Laddkostnad, batteristorlek och kostnad per mil för över 400 elbilar, både nya och begagnade. Jämför vad det kostar att ladda olika elbilar.",
+  title: `Jämför laddkostnad för ${CARS.length} elbilar | ${NAME}`,
+  description: `Jämför laddkostnad och pris per mil för ${CARS.length} elbilar vid ${EXPRIS_TXT}/kWh. Välj modell för att se laddtid och kostnad från 20 till 80 % med dagens elpris.`,
   active: "",
   body: `  <main class="wrap">
     <section class="intro">
@@ -1280,7 +1287,7 @@ written.push(page({
         <summary><span class="brand-mark">${brandTag(b)}</span><h3>${b}</h3><small class="brand-count">${cars.length} ${cars.length === 1 ? "bil" : "bilar"}</small></summary>${cars.some((c) => c.bild) ? `
         ${AI_NOTES}` : ""}
         <ul>
-          ${cars.map((c) => `<li data-id="${c.id}"${c.andra ? ` data-looks="${esc(JSON.stringify(c.andra.map(([when, bild]) => [...lookYears(when), bild, "modellen " + when.toLowerCase()])))}"` : ""}><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${carSandbox.window.voltladdOppet(c.model).replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.bildAr ? `Bilden visar <span class="bild-ar">${esc(c.bildAr)}</span><br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
+          ${cars.map((c) => `<li data-id="${c.id}"${c.andra ? ` data-looks="${esc(JSON.stringify(c.andra.map(([when, bild]) => [...lookYears(when), bild, "modellen " + when.toLowerCase()])))}"` : ""}><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${carSandbox.window.voltladdOppet(c.model).replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.se ? `${carSandbox.window.voltladdSe(c)}<br>` : ""}${c.bildAr ? `Bilden visar <span class="bild-ar">${esc(c.bildAr)}</span><br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
         </ul>
       </details>`;
       }).join("\n      ")}
@@ -1383,8 +1390,8 @@ const FAQ_TOMORROW = [
 
 written.push(page({
   file: "elpris-imorgon.html",
-  title: `Elpris imorgon – kvartspriser för SE1, SE2, SE3 och SE4 | ${NAME}`,
-  description: "Se morgondagens elpris timme för timme i ditt elområde. Billigaste och dyraste timmen, snittpris och jämförelse med idag för SE1–SE4.",
+  title: `Elpris imorgon i SE1–SE4 – per kvart och timme`,
+  description: "Se morgondagens kvartspriser och snittpris per timme i SE1–SE4. Priserna kommer oftast strax efter kl. 13. Fram till dess visas dagens elpris.",
   active: "",
   scripts: `\n  <script src="${ver("prisgraf.js")}"></script>\n  <script src="${ver("imorgon.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`,
   jsonld: {
@@ -1395,7 +1402,7 @@ written.push(page({
   body: `  <main class="wrap">
     <section class="intro">
       <h1>Elpris imorgon</h1>
-      <p>Morgondagens elpris timme för timme i ditt elområde. Priserna publiceras vanligtvis strax efter kl. 13.</p>
+      <p>Se morgondagens kvartspriser och snittpriset per timme i ditt elområde. Priserna publiceras vanligtvis strax efter kl. 13.</p>
     </section>
 
     <section class="card">
@@ -1615,7 +1622,7 @@ if (HIST) {
 
   written.push(page({
     file: "elpris-historik.html",
-    title: `Elpris historik – Snittpris per månad och år, SE1–SE4 | ${NAME}`,
+    title: "Historiska elpriser i SE1–SE4 per dag, månad och år",
     description: `Elprisets historik för SE1, SE2, SE3 och SE4: snittpris per dag, månad och år sedan 2022. ${monthName(last.k)[0].toUpperCase() + monthName(last.k).slice(1)}: ${o(last.v.SE3)} öre/kWh i SE3. Uppdateras varje dag.`,
     active: "",
     scripts: `\n  <script src="${ver("elhistorik.js")}"></script>\n  <script src="${ver("omrade.js")}"></script>`,
@@ -2444,8 +2451,8 @@ const FAQ = [
 
 written.push(page({
   file: "guide.html",
-  title: `Så laddar du elbilen billigast – Guide | ${NAME}`,
-  description: "Guide: så laddar du elbilen så billigt som möjligt. Rätt elavtal, rätt timmar, laddbox eller uttag, laddförluster och effektavgift.",
+  title: "Ladda elbilen billigare hemma – elavtal och laddtider",
+  description: "Så väljer du elavtal, schemalägger laddningen och undviker dyra effekttoppar. Se hur laddbox och laddförluster påverkar kostnaden hemma.",
   active: "guide",
   jsonld: {
     "@context": "https://schema.org",
@@ -2558,7 +2565,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
 
     <h2>Ansvar</h2>
     <p>Innehållet på ${NAME} är allmän information och uppskattningar, inte ekonomisk, juridisk eller skattemässig rådgivning. Vi gör vårt bästa för att uppgifterna ska stämma, men kan inte garantera att elpriser, bildata, regler eller beräkningar alltid är korrekta eller aktuella. Kontrollera viktiga beslut med ditt elbolag, ditt nätbolag, din elinstallatör eller berörd myndighet.</p>
-    <p>Bilmärken och modellnamn används bara för att beskriva bilarna. ${NAME} har inget samarbete med biltillverkarna. Batteristorlek och förbrukning är ungefärliga uppgifter sammanställda från offentliga källor. Bilregistret bygger på versioner som sålts i Europa. Alla har inte sålts i Sverige, och enstaka versioner för andra marknader kan saknas. Hittar du inte din bil kan du välja Annan bil i kalkylatorn och fylla i batteriet själv.</p>
+    <p>Bilmärken och modellnamn används bara för att beskriva bilarna. ${NAME} har inget samarbete med biltillverkarna. Batteristorlek och förbrukning är ungefärliga uppgifter sammanställda från offentliga källor. Bilregistret bygger på versioner som sålts i Europa. Alla har inte sålts officiellt i Sverige. Det står vid de bilar där vi har kunnat bekräfta det. Enstaka versioner för andra marknader kan saknas. Hittar du inte din bil kan du välja Annan bil i kalkylatorn och fylla i batteriet själv.</p>
     <p class="cta-row"><a class="btn" href="./">Till laddkalkylatorn</a></p>
   </main>
   <script>

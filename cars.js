@@ -13,6 +13,8 @@
  * acNar: när eller hur versionen med acAlt säljs, när det är känt.
  * fran, till: åren bilen gick att beställa i Europa (ev-database.org, dec 2026), för bilar utan årtal i
  * modellnamnet. Utan till säljs den fortfarande. Används av sökningen.
+ * se: "nej" när versionen inte har sålts officiellt i Sverige, eller året då den väntas hit (dec 2026). Bilar utan se
+ * är inte kontrollerade var för sig. voltladdSe(c) ger texten.
  * dcVal: true betyder att snabbladdning (CCS-uttag) var tillval, så att alla exemplar inte kan snabbladda.
  * uttag: snabbladdningsuttaget när det inte är CCS.
  * bildAr: vad bilden visar, när posten täcker fler utseenden än bildens.
@@ -154,10 +156,10 @@ window.VOLTLADD_CARS = [
   { id: "cupra-tavascan-58-kwh", brand: "Cupra", model: "Tavascan 58 kWh", fran: 2026, kwh: 58, mil: 1.7, ac: 11, dc: 25, bild: "cupra-tavascan" },
   { id: "cupra-tavascan-77-kwh", brand: "Cupra", model: "Tavascan 77 kWh", fran: 2024, kwh: 77, mil: 1.7, ac: 11, dc: 30, bild: "cupra-tavascan" },
   // 26,8 kWh för 2024 års modell är Dacias egen uppgift (tekniskt blad, Electric 45 och 65). ev-database.org anger 25.
-  { id: "dacia-spring", brand: "Dacia", model: "Spring (2021–2023)", kwh: 25, mil: 1.55, ac: 6.6, fas: 1, dc: 40, dcVal: true, vp: 0, bildAr: "modellen från 2022", bild: "dacia-spring-link", andra: [["Före 2022", "dacia-spring-skold"]] },
-  { id: "dacia-spring-2024", brand: "Dacia", model: "Spring (2024–2025)", kwh: 26.8, mil: 1.55, ac: 6.6, fas: 1, dc: 40, dcVal: true, vp: 0, bild: "dacia-spring" },
-  { id: "dacia-spring-24-kwh", brand: "Dacia", model: "Spring 24 kWh", fran: 2025, kwh: 24, mil: 1.45, ac: 6.6, fas: 1, dc: 30, dcVal: true, vp: 0, bild: "dacia-spring" },
-  { id: "dacia-spring-28-kwh", brand: "Dacia", model: "Spring 28 kWh", fran: 2026, kwh: 27.5, mil: 1.55, ac: 6.6, fas: 1, dc: 30, dcVal: true, vp: 0, bild: "dacia-spring" },
+  { id: "dacia-spring", brand: "Dacia", model: "Spring (2021–2023)", kwh: 25, mil: 1.55, ac: 6.6, fas: 1, dc: 40, dcVal: true, vp: 0, se: "nej", bildAr: "modellen från 2022", bild: "dacia-spring-link", andra: [["Före 2022", "dacia-spring-skold"]] },
+  { id: "dacia-spring-2024", brand: "Dacia", model: "Spring (2024–2025)", kwh: 26.8, mil: 1.55, ac: 6.6, fas: 1, dc: 40, dcVal: true, vp: 0, se: "nej", bild: "dacia-spring" },
+  { id: "dacia-spring-24-kwh", brand: "Dacia", model: "Spring 24 kWh", fran: 2025, kwh: 24, mil: 1.45, ac: 6.6, fas: 1, dc: 30, dcVal: true, vp: 0, se: "nej", bild: "dacia-spring" },
+  { id: "dacia-spring-28-kwh", brand: "Dacia", model: "Spring 28 kWh", fran: 2026, kwh: 27.5, mil: 1.55, ac: 6.6, fas: 1, dc: 30, dcVal: true, vp: 0, se: 2027, bild: "dacia-spring" },
   { id: "denza-z9-gt", brand: "Denza", model: "Z9 GT", fran: 2026, kwh: 120, mil: 2.2, ac: 11, dc: 12, vp: 0, bild: "denza-z9-gt-ev" },
   { id: "ferrari-luce", brand: "Ferrari", model: "Luce", fran: 2026, kwh: 115, mil: 2.0, ac: 22, dc: 25, bild: "ferrari-luce" },
   { id: "fiat-500e-24-kwh", brand: "Fiat", model: "500e 24 kWh", fran: 2020, kwh: 21, mil: 1.6, ac: 11, dc: 25, vp: 0, bild: "fiat-500e" },
@@ -189,12 +191,12 @@ window.VOLTLADD_CARS = [
   { id: "ford-mustang-mach-e-standard-range-2021", brand: "Ford", model: "Mustang Mach-E Standard Range (2021–2022)", kwh: 68, mil: 2.05, ac: 11, dc: 40, vp: 0, bild: "ford-mustang-mach-e" },
   { id: "ford-puma-gen-e", brand: "Ford", model: "Puma Gen-E", fran: 2026, kwh: 47, mil: 1.55, ac: 11, dc: 25, vp: 0, bild: "ford-puma-gen-e" },
   { id: "ford-puma-gen-e-2024", brand: "Ford", model: "Puma Gen-E (2024–2026)", kwh: 43.6, mil: 1.6, ac: 11, dc: 25, vp: 0, bild: "ford-puma-gen-e" },
-  { id: "genesis-g80-electrified", brand: "Genesis", model: "G80 Electrified", fran: 2025, kwh: 90, mil: 1.85, ac: 11, dc: 25, bild: "genesis-g80-electrified" },
-  { id: "genesis-g80-electrified-2022", brand: "Genesis", model: "G80 Electrified (2022–2025)", kwh: 82.5, mil: 1.9, ac: 11, dc: 25, bild: "genesis-g80-electrified-2022" },
-  { id: "genesis-gv60", brand: "Genesis", model: "GV60", fran: 2025, kwh: 80, mil: 1.9, ac: 11, dc: 18, bild: "genesis-gv60" },
-  { id: "genesis-gv60-2022", brand: "Genesis", model: "GV60 (2022–2025)", kwh: 74, mil: 1.9, ac: 11, dc: 17, bild: "genesis-gv60-2022" },
-  { id: "genesis-gv70-electrified", brand: "Genesis", model: "GV70 Electrified", fran: 2025, kwh: 80, mil: 2.1, ac: 11, dc: 18, bild: "genesis-gv70-electrified" },
-  { id: "genesis-gv70-electrified-2022", brand: "Genesis", model: "GV70 Electrified (2022–2025)", kwh: 74, mil: 2.1, ac: 11, dc: 17, vp: 0, bild: "genesis-gv70-electrified-2022" },
+  { id: "genesis-g80-electrified", brand: "Genesis", model: "G80 Electrified", fran: 2025, kwh: 90, mil: 1.85, ac: 11, dc: 25, se: "nej", bild: "genesis-g80-electrified" },
+  { id: "genesis-g80-electrified-2022", brand: "Genesis", model: "G80 Electrified (2022–2025)", kwh: 82.5, mil: 1.9, ac: 11, dc: 25, se: "nej", bild: "genesis-g80-electrified-2022" },
+  { id: "genesis-gv60", brand: "Genesis", model: "GV60", fran: 2025, kwh: 80, mil: 1.9, ac: 11, dc: 18, se: "nej", bild: "genesis-gv60" },
+  { id: "genesis-gv60-2022", brand: "Genesis", model: "GV60 (2022–2025)", kwh: 74, mil: 1.9, ac: 11, dc: 17, se: "nej", bild: "genesis-gv60-2022" },
+  { id: "genesis-gv70-electrified", brand: "Genesis", model: "GV70 Electrified", fran: 2025, kwh: 80, mil: 2.1, ac: 11, dc: 18, se: "nej", bild: "genesis-gv70-electrified" },
+  { id: "genesis-gv70-electrified-2022", brand: "Genesis", model: "GV70 Electrified (2022–2025)", kwh: 74, mil: 2.1, ac: 11, dc: 17, vp: 0, se: "nej", bild: "genesis-gv70-electrified-2022" },
   { id: "hyundai-inster-long-range", brand: "Hyundai", model: "Inster Long Range", fran: 2024, kwh: 46, mil: 1.55, ac: 11, dc: 30, bild: "hyundai-inster" },
   { id: "hyundai-inster-standard-range", brand: "Hyundai", model: "Inster Standard Range", fran: 2024, kwh: 39, mil: 1.55, ac: 11, dc: 30, bild: "hyundai-inster" },
   { id: "hyundai-ioniq-3-42-kwh", brand: "Hyundai", model: "Ioniq 3 42 kWh", fran: 2026, kwh: 41, mil: 1.6, ac: 11, acAlt: 22, dc: 30, bild: "hyundai-ioniq-3" },
@@ -222,7 +224,7 @@ window.VOLTLADD_CARS = [
   { id: "jeep-avenger-electric", brand: "Jeep", model: "Avenger Electric", fran: 2022, kwh: 51, mil: 1.65, ac: 11, dc: 30, bild: "jeep-avenger-electric" },
   { id: "jeep-compass-electric-74-kwh", brand: "Jeep", model: "Compass Electric 74 kWh", fran: 2025, kwh: 74, mil: 2.0, ac: 11, dc: 35, bild: "jeep-compass-electric" },
   { id: "jeep-compass-electric-97-kwh", brand: "Jeep", model: "Compass Electric 97 kWh", fran: 2026, kwh: 96, mil: 2.05, ac: 11, dc: 30, bild: "jeep-compass-electric" },
-  { id: "kia-e-niro-39-kwh", brand: "Kia", model: "e-Niro 39 kWh (2018–2022)", kwh: 39, mil: 1.65, ac: 7.2, acAlt: 11, fas: 1, dc: 45, bild: "kia-e-niro" },
+  { id: "kia-e-niro-39-kwh", brand: "Kia", model: "e-Niro 39 kWh (2018–2022)", kwh: 39, mil: 1.65, ac: 7.2, acAlt: 11, fas: 1, dc: 45, se: "nej", bild: "kia-e-niro" },
   { id: "kia-e-niro-64-kwh", brand: "Kia", model: "e-Niro 64 kWh (2018–2022)", kwh: 64, mil: 1.7, ac: 7.2, acAlt: 11, fas: 1, dc: 45, bild: "kia-e-niro" },
   { id: "kia-e-soul-39-kwh", brand: "Kia", model: "e-Soul 39 kWh (2019–2022)", kwh: 39, mil: 1.7, ac: 7.2, acAlt: 11, fas: 1, dc: 45, bild: "kia-e-soul" },
   { id: "kia-e-soul-64-kwh", brand: "Kia", model: "e-Soul 64 kWh (2019–2022)", kwh: 64, mil: 1.75, ac: 7.2, acAlt: 11, fas: 1, dc: 45, bild: "kia-e-soul" },
@@ -238,8 +240,8 @@ window.VOLTLADD_CARS = [
   { id: "kia-ev6-gt-2022", brand: "Kia", model: "EV6 GT (2022–2024)", kwh: 74, mil: 2.05, ac: 11, dc: 18, bild: "kia-ev6-gt-2022" },
   { id: "kia-ev6-long-range", brand: "Kia", model: "EV6 Long Range", fran: 2024, kwh: 80, mil: 1.8, ac: 11, dc: 20, popular: true, bild: "kia-ev6-utf-2" },
   { id: "kia-ev6-long-range-2021", brand: "Kia", model: "EV6 Long Range (2021–2024)", kwh: 74, mil: 1.8, ac: 11, dc: 17, bild: "kia-ev6-utf-1" },
-  { id: "kia-ev6-standard-range", brand: "Kia", model: "EV6 Standard Range", fran: 2024, kwh: 60, mil: 1.75, ac: 11, dc: 20, bild: "kia-ev6-utf-2" },
-  { id: "kia-ev6-standard-range-2021", brand: "Kia", model: "EV6 Standard Range (2021–2024)", kwh: 54, mil: 1.75, ac: 11, dc: 17, bild: "kia-ev6-utf-1" },
+  { id: "kia-ev6-standard-range", brand: "Kia", model: "EV6 Standard Range", fran: 2024, kwh: 60, mil: 1.75, ac: 11, dc: 20, se: "nej", bild: "kia-ev6-utf-2" },
+  { id: "kia-ev6-standard-range-2021", brand: "Kia", model: "EV6 Standard Range (2021–2024)", kwh: 54, mil: 1.75, ac: 11, dc: 17, se: "nej", bild: "kia-ev6-utf-1" },
   { id: "kia-ev9", brand: "Kia", model: "EV9", fran: 2023, kwh: 96, mil: 2.2, ac: 11, dc: 25, bild: "kia-ev9" },
   { id: "kia-ev9-76-kwh", brand: "Kia", model: "EV9 76 kWh", fran: 2024, kwh: 73, mil: 2.1, ac: 11, dc: 20, bild: "kia-ev9" },
   { id: "kia-niro-ev", brand: "Kia", model: "Niro EV", fran: 2022, till: 2025, kwh: 65, mil: 1.7, ac: 11, dc: 45, bild: "kia-niro-ev" },
@@ -407,8 +409,8 @@ window.VOLTLADD_CARS = [
   { id: "renault-scenic-e-tech-67-kwh", brand: "Renault", model: "Scenic E-Tech 67 kWh", fran: 2026, kwh: 67, mil: 1.8, ac: 11, acAlt: 22, dc: 25, bild: "renault-scenic-e-tech" },
   { id: "renault-scenic-e-tech-87-kwh", brand: "Renault", model: "Scenic E-Tech 87 kWh (2024–2026)", kwh: 87, mil: 1.8, ac: 11, acAlt: 22, dc: 40, bild: "renault-scenic-e-tech" },
   { id: "renault-scenic-e-tech-89-kwh", brand: "Renault", model: "Scenic E-Tech 89 kWh", fran: 2026, kwh: 89, mil: 1.8, ac: 11, acAlt: 22, dc: 30, bild: "renault-scenic-e-tech" },
-  { id: "renault-twingo-e-tech", brand: "Renault", model: "Twingo E-Tech", fran: 2025, kwh: 28, mil: 1.5, ac: 6.6, acAlt: 11, acNar: "med paketet Advanced Charge", fas: 1, dc: 30, dcVal: true, vp: 0, bild: "renault-twingo-e-tech" },
-  { id: "renault-twingo-electric", brand: "Renault", model: "Twingo Electric (2020–2024)", kwh: 21.3, mil: 1.6, ac: 22, vp: 0, bild: "renault-twingo-electric" },
+  { id: "renault-twingo-e-tech", brand: "Renault", model: "Twingo E-Tech", fran: 2025, kwh: 28, mil: 1.5, ac: 6.6, acAlt: 11, acNar: "med paketet Advanced Charge", fas: 1, dc: 30, dcVal: true, vp: 0, se: 2027, bild: "renault-twingo-e-tech" },
+  { id: "renault-twingo-electric", brand: "Renault", model: "Twingo Electric (2020–2024)", kwh: 21.3, mil: 1.6, ac: 22, vp: 0, se: "nej", bild: "renault-twingo-electric" },
   { id: "renault-zoe-22-kwh", brand: "Renault", model: "Zoe 22 kWh (2012–2018)", kwh: 23.3, mil: 1.6, ac: 22, snabbAc: "Q210", bild: "renault-zoe-utf-1" },
   { id: "renault-zoe-41-kwh", brand: "Renault", model: "Zoe 41 kWh (2016–2019)", kwh: 41, mil: 1.65, ac: 22, snabbAc: "Q90", bild: "renault-zoe-utf-1" },
   { id: "renault-zoe-ze50", brand: "Renault", model: "Zoe ZE50 52 kWh (2019–2024)", kwh: 52, mil: 1.65, ac: 22, dc: 55, dcVal: true, bild: "renault-zoe-utf-2" },
@@ -626,6 +628,8 @@ window.voltladdLook = function (c, year) {
 };
 /* "från 2025" → "från 2025 –": strecket visar att bilen fortfarande säljs. */
 window.voltladdOppet = function (t) { return t.replace(/(från \d{4})(?=\)?$)/, "$1\u00a0\u2013"); };
+/* Raden om bilen inte har sålts i Sverige, eller "". */
+window.voltladdSe = function (c) { return !c.se ? "" : c.se === "nej" ? "Ej såld ny i Sverige" : "Väntas till Sverige " + c.se; };
 /* Det som rubriken utelämnar: "2021–2024", "från 2025 –", "75 kWh" eller "". */
 window.voltladdExtra = function (c) { return window.voltladdOppet((/ \(([^)]*)\)$/.exec(c.model) || ["", ""])[1]); };
 /* Ordningen i listorna: bilar som säljs nu först med den senaste överst, sedan väntade och sist de som har
