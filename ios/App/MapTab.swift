@@ -395,21 +395,9 @@ private struct NearestList: View {
             List {
                 Section {
                     ForEach(model.nearest(25), id: \.0.id) { s, d in
-                        Button { dismiss(); model.open(s) } label: {
-                            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                Image(systemName: "bolt.fill").foregroundStyle(s.fast ? Color(.fastCharger) : .brand).accessibilityHidden(true)
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(s.name).fontWeight(.medium).foregroundStyle(Color.ink)
-                                    Text([s.kind, s.network].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(Color.muted)
-                                }
-                                Spacer()
-                                Text(Station.text(meters: d)).font(.subheadline).foregroundStyle(Color.muted).monospacedDigit()
-                            }
-                            .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain).listRowBackground(Color.card)
+                        row(s, d)
                     }
-                } header: { Text(model.fromHere ? "Från din plats" : "Från kartans mitt") } footer: { Group { Text("Laddstationer © OpenStreetMap contributors. Nya stationer kan saknas.") }.foregroundStyle(Color.muted) }
+                } header: { Text(model.fromHere ? "Från din plats" : "Från kartans mitt") } footer: { Text("Laddstationer © OpenStreetMap contributors. Nya stationer kan saknas.").foregroundStyle(Color.muted) }
             }
             .scrollContentBackground(.hidden).background(Color.bg)
             .overlay {
@@ -419,6 +407,22 @@ private struct NearestList: View {
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Stäng") { dismiss() } } }
         }
         .tint(.brand)
+    }
+
+    private func row(_ s: Station, _ d: Double) -> some View {
+        Button { dismiss(); model.open(s) } label: {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Image(systemName: "bolt.fill").foregroundStyle(s.fast ? Color(.fastCharger) : .brand).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(s.name).fontWeight(.medium).foregroundStyle(Color.ink)
+                    Text([s.kind, s.network].filter { !$0.isEmpty }.joined(separator: " · ")).font(.subheadline).foregroundStyle(Color.muted)
+                }
+                Spacer()
+                Text(Station.text(meters: d)).font(.subheadline).foregroundStyle(Color.muted).monospacedDigit()
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain).listRowBackground(Color.card)
     }
 }
 
