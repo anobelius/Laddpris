@@ -165,7 +165,7 @@ struct RootView: View {
             PriceView().tabItem { Label("Elpris", systemImage: "chart.xyaxis.line") }.tag(AppModel.Tab.price)
             MapTab(model: model.map).tabItem { Label("Karta", systemImage: "map.fill") }.tag(AppModel.Tab.map)
             CarsView().tabItem { Label("Bilar", systemImage: "car.fill") }.tag(AppModel.Tab.cars)
-            SettingsView().tabItem { Label("Inställningar", systemImage: "gearshape.fill") }.tag(AppModel.Tab.settings)
+            SettingsView().tabItem { Label("Inställningar", systemImage: "slider.horizontal.3") }.tag(AppModel.Tab.settings)
         }
         .tint(.brand)
         // Länkar öppnas inne i appen i stället för i Safari.
