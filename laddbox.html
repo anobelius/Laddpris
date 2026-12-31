@@ -219,10 +219,22 @@
     })();
   </script>
   <link rel="preload" href="typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=91f5e33a">
+  <link rel="stylesheet" href="style.css?v=e6dd44b7">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
+  </script>
+  <script>
+    // Räknar att en funktion används, högst en gång per sidvisning. Vad som väljs skickas inte med.
+    (function () {
+      var namn = { car: "kalkylator", "jf-1": "jamforelse", "jf-2": "jamforelse", "ar-car": "elbilsaret", "eb-car": "bensin", "ls-place": "karta" }, klart = {};
+      ["input", "change"].forEach(function (typ) { document.addEventListener(typ, function (e) {
+        var n = namn[e.target.id];
+        if (!n || klart[n] || !window.goatcounter || !window.goatcounter.count) return;
+        klart[n] = true;
+        window.goatcounter.count({ path: "anvander-" + n, title: "Använder: " + n, event: true });
+      }); });
+    })();
   </script>
   <script data-goatcounter="https://elladda.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -251,6 +263,7 @@
             <li><a href="elpris-se3">SE3 Stockholm</a></li>
             <li><a href="elpris-se4">SE4 Malmö</a></li>
             <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="nar-ar-elen-billigast">När är elen billigast?</a></li>
             <li><a href="elpris-historik">Elprishistorik</a></li>
             <li><a href="elbilsaret-2026">Elbilsåret 2026</a></li>
           </ul>
@@ -259,6 +272,7 @@
           <h2 id="meny-1">Räkna och jämför</h2>
           <ul aria-labelledby="meny-1">
             <li><a href="./">Kalkylator</a></li>
+            <li><a href="vad-kostar-det-att-ladda-elbil">Vad kostar det att ladda?</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
             <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>
@@ -411,6 +425,7 @@
             <li><a href="elpris-se3">SE3 Stockholm</a></li>
             <li><a href="elpris-se4">SE4 Malmö</a></li>
             <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="nar-ar-elen-billigast">När är elen billigast?</a></li>
             <li><a href="elpris-historik">Elprishistorik</a></li>
             <li><a href="elbilsaret-2026">Elbilsåret 2026</a></li>
           </ul>
@@ -419,6 +434,7 @@
           <h2 id="fot-1">Räkna och jämför</h2>
           <ul aria-labelledby="fot-1">
             <li><a href="./">Kalkylator</a></li>
+            <li><a href="vad-kostar-det-att-ladda-elbil">Vad kostar det att ladda?</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
             <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>
@@ -453,6 +469,7 @@
   <script src="laddbox.js?v=e07d05b4"></script>
   <script src="siffror.js?v=5af38696"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Behöver jag en laddbox för att ladda elbilen hemma?","acceptedAnswer":{"@type":"Answer","text":"Det går att ladda i ett vanligt uttag, men det tar lång tid och uttaget belastas hårt i många timmar. En laddbox är byggd för det, laddar snabbare och har skydd som ett vanligt uttag saknar. För regelbunden laddning hemma rekommenderas en laddbox."}},{"@type":"Question","name":"Räcker en 1-fas laddbox?","acceptedAnswer":{"@type":"Answer","text":"Kör du ungefär 4–5 mil om dagen räcker oftast 3,7 kW – det fyller på en dags körning på ett par timmar. Kör du längre, har ett stort batteri eller vill hinna ladda under de billigaste timmarna är 11 kW på 3-fas bättre."}},{"@type":"Question","name":"Lönar det sig med 22 kW?","acceptedAnswer":{"@type":"Answer","text":"Sällan. De flesta elbilar kan bara ta emot 11 kW eller mindre från en laddbox, och 22 kW kräver ofta en större huvudsäkring. För de flesta villaägare är 11 kW det bästa valet."}},{"@type":"Question","name":"Får jag installera laddboxen själv?","acceptedAnswer":{"@type":"Answer","text":"Nej, anlita ett registrerat elinstallationsföretag. Du kan kontrollera företaget i Elsäkerhetsverkets tjänst Kolla elföretaget. Det ska vara registrerat för ”Övriga anläggningar för användning av el”. Skattereduktion för grön teknik är en egen fråga, med egna villkor hos Skatteverket."}},{"@type":"Question","name":"Vad är lastbalansering?","acceptedAnswer":{"@type":"Answer","text":"Lastbalansering gör att laddboxen sänker laddeffekten när resten av huset drar mycket ström, så att huvudsäkringen inte löser ut. Det gör det möjligt att ladda med högre effekt utan att uppgradera säkringen, och kan också hjälpa dig att hålla nere en effektavgift."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Laddbox – Vilken ska jag välja och vad kostar det?","description":"Guide till laddbox för elbil: rätt effekt, 1-fas eller 3-fas, vad laddbox och installation kostar, skattereduktion för grön teknik och smarta funktioner.","inLanguage":"sv-SE","dateModified":"2026-12-20","mainEntityOfPage":"https://www.elladda.nu/laddbox","image":"https://www.elladda.nu/og.png","author":{"@type":"Organization","name":"Elladda.nu","url":"https://www.elladda.nu/"},"publisher":{"@type":"Organization","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"Laddbox","item":"https://www.elladda.nu/laddbox"}]}</script>
 </body>
 </html>

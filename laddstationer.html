@@ -219,10 +219,22 @@
     })();
   </script>
   <link rel="preload" href="typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=91f5e33a">
+  <link rel="stylesheet" href="style.css?v=e6dd44b7">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
+  </script>
+  <script>
+    // Räknar att en funktion används, högst en gång per sidvisning. Vad som väljs skickas inte med.
+    (function () {
+      var namn = { car: "kalkylator", "jf-1": "jamforelse", "jf-2": "jamforelse", "ar-car": "elbilsaret", "eb-car": "bensin", "ls-place": "karta" }, klart = {};
+      ["input", "change"].forEach(function (typ) { document.addEventListener(typ, function (e) {
+        var n = namn[e.target.id];
+        if (!n || klart[n] || !window.goatcounter || !window.goatcounter.count) return;
+        klart[n] = true;
+        window.goatcounter.count({ path: "anvander-" + n, title: "Använder: " + n, event: true });
+      }); });
+    })();
   </script>
   <script data-goatcounter="https://elladda.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -251,6 +263,7 @@
             <li><a href="elpris-se3">SE3 Stockholm</a></li>
             <li><a href="elpris-se4">SE4 Malmö</a></li>
             <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="nar-ar-elen-billigast">När är elen billigast?</a></li>
             <li><a href="elpris-historik">Elprishistorik</a></li>
             <li><a href="elbilsaret-2026">Elbilsåret 2026</a></li>
           </ul>
@@ -259,6 +272,7 @@
           <h2 id="meny-1">Räkna och jämför</h2>
           <ul aria-labelledby="meny-1">
             <li><a href="./">Kalkylator</a></li>
+            <li><a href="vad-kostar-det-att-ladda-elbil">Vad kostar det att ladda?</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
             <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>
@@ -362,6 +376,7 @@
             <li><a href="elpris-se3">SE3 Stockholm</a></li>
             <li><a href="elpris-se4">SE4 Malmö</a></li>
             <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="nar-ar-elen-billigast">När är elen billigast?</a></li>
             <li><a href="elpris-historik">Elprishistorik</a></li>
             <li><a href="elbilsaret-2026">Elbilsåret 2026</a></li>
           </ul>
@@ -370,6 +385,7 @@
           <h2 id="fot-1">Räkna och jämför</h2>
           <ul aria-labelledby="fot-1">
             <li><a href="./">Kalkylator</a></li>
+            <li><a href="vad-kostar-det-att-ladda-elbil">Vad kostar det att ladda?</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
             <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>

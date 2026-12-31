@@ -8,7 +8,9 @@
         "http://localhost/ladda-volvo-ex30-single-motor.html",
         "http://localhost/elpris-imorgon.html",
         "http://localhost/elbil-eller-bensinbil.html",
-        "http://localhost/laddstationer.html"
+        "http://localhost/laddstationer.html",
+        "http://localhost/vad-kostar-det-att-ladda-elbil.html",
+        "http://localhost/elbilar-volvo.html"
       ],
       "numberOfRuns": 1,
       "settings": { "chromeFlags": "--headless=new --no-sandbox" }

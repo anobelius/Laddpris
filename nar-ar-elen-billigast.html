@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>När är elen billigast på dygnet? Timme för timme</title>
+  <meta name="description" content="Elen var i snitt billigast kl. 03–04 och dyrast kl. 19–20 i Stockholm 2026. På sommaren är det annorlunda. Se alla timmar i SE1, SE2, SE3 och SE4.">
+  <link rel="canonical" href="https://www.elladda.nu/nar-ar-elen-billigast">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Elladda.nu">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="När är elen billigast på dygnet? Timme för timme">
+  <meta property="og:description" content="Elen var i snitt billigast kl. 03–04 och dyrast kl. 19–20 i Stockholm 2026. På sommaren är det annorlunda. Se alla timmar i SE1, SE2, SE3 och SE4.">
+  <meta property="og:url" content="https://www.elladda.nu/nar-ar-elen-billigast">
+  <meta property="og:image" content="https://www.elladda.nu/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <script>
+    (function () {
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#(bil=|dela&)/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
+      var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+      function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
+      function apply(t) {
+        d.setAttribute("data-theme", t);
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#07110f" : "#0f766e";
+        document.querySelectorAll("[data-set-theme]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme") === t)); });
+      }
+      // Safari på iPhone (iOS 26) färgar fältet med klockan efter det som ligger överst på sidan. Den genomskinliga
+      // toppen läses bara av en gång, så .topp-farg i style.css ligger över den med en hel färg. En ny kopia vid
+      // byte av läge får Safari att läsa av färgen igen.
+      function retint() {
+        var t = document.querySelector(".topp-farg");
+        if (t) t.replaceWith(t.cloneNode(false));
+        var b = document.querySelector(".bott-farg");
+        if (b) b.replaceWith(b.cloneNode(false));
+      }
+      apply(saved() || (mq && mq.matches ? "dark" : "light"));
+      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) { apply(e.matches ? "dark" : "light"); retint(); } });
+      document.addEventListener("DOMContentLoaded", function () { apply(d.getAttribute("data-theme")); });
+      // Linjen under toppen visas bara när sidan är nerrullad.
+      function rullad() { d.classList.toggle("rullad", window.scrollY > 4); }
+      window.addEventListener("scroll", rullad, { passive: true });
+      document.addEventListener("DOMContentLoaded", rullad);
+      // Vid omladdning börjar sidan högst upp. Annars hoppar webbläsaren till den gamla platsen innan
+      // elpriserna har hämtats, och hamnar fel. En del webbläsare hoppar ändå, även flera gånger medan
+      // sidan växer, så den hålls högst upp tills besökaren rör den (högst 5 s). Länkar med # rörs inte.
+      try {
+        var nav = performance.getEntriesByType("navigation")[0];
+        if (nav && nav.type === "reload" && !location.hash) {
+          var acts = ["touchstart", "wheel", "keydown", "mousedown"];
+          var top = function () { if (window.scrollY > 0) window.scrollTo(0, 0); };
+          var stop = function () {
+            window.removeEventListener("scroll", top);
+            acts.forEach(function (n) { window.removeEventListener(n, stop, true); });
+          };
+          history.scrollRestoration = "manual";
+          window.addEventListener("pagehide", function () { history.scrollRestoration = "auto"; });
+          window.addEventListener("scroll", top);
+          acts.forEach(function (n) { window.addEventListener(n, stop, { capture: true, passive: true }); });
+          setTimeout(stop, 5000);
+        }
+      } catch (e) { /* äldre webbläsare */ }
+      document.addEventListener("touchstart", function () {}, { passive: true }); // Safari på iPhone: slår på :active i style.css
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest("[data-set-theme]"), t = b && b.getAttribute("data-set-theme");
+        if (!t || t === d.getAttribute("data-theme")) return;
+        try { localStorage.setItem(K, t); } catch (err) {}
+        apply(t); retint();
+      });
+      // Sidfoten syns: då får ytan längst ner på skärmen samma gröna (se .bott-farg i style.css).
+      document.addEventListener("DOMContentLoaded", function () {
+        var fot = document.querySelector(".site-footer");
+        if (fot && window.IntersectionObserver) new IntersectionObserver(function (e) {
+          d.classList.toggle("vid-fot", e[e.length - 1].isIntersecting);
+        }).observe(fot);
+      });
+      // Menyn (tre streck): öppna/stäng, stäng med Esc, klick utanför eller val av länk.
+      function menu(open) {
+        var btn = document.querySelector(".menu-toggle"), m = document.getElementById("site-menu");
+        if (!btn || !m) return;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
+        m.hidden = !open;
+        // På mobilen täcker menyn hela sidan: då ska sidan bakom varken skrolla eller gå att nå.
+        var full = open && matchMedia("(max-width: 760px)").matches;
+        d.classList.toggle("menu-open", full);
+        document.querySelectorAll("main, .site-footer").forEach(function (el) { el.inert = full; });
+      }
+      if (window.matchMedia) {
+        var menuMq = matchMedia("(max-width: 760px)");
+        if (menuMq.addEventListener) menuMq.addEventListener("change", function () { menu(false); });
+      }
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest) return;
+        var btn = document.querySelector(".menu-toggle");
+        if (!btn) return;
+        var isOpen = btn.getAttribute("aria-expanded") === "true";
+        if (e.target.closest(".menu-toggle")) { menu(!isOpen); return; }
+        if (isOpen && (!e.target.closest(".site-menu") || e.target.closest(".site-menu a"))) menu(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        var btn = document.querySelector(".menu-toggle");
+        if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { menu(false); btn.focus(); }
+      });
+      // Frågor, "Så räknar vi" och bilmärkena vecklas ut och ihop mjukt. Görs här eftersom Safari inte kan
+      // animera till innehållets höjd med bara CSS. Trycker man igen mitt i vänder rörelsen där den är.
+      window.vik = function (el, open) {
+        // Beräknad höjd, inte den synliga: korten skalas lite när de glider in vid skroll.
+        var high = function () { return parseFloat(getComputedStyle(el).height) || 0; };
+        var from = high(), kids = [].slice.call(el.children, 1);
+        var see = el._vik && kids[0] ? getComputedStyle(kids[0]).opacity : open ? 0 : 1;
+        if (el._vik) { el._vik.forEach(function (a) { a.onfinish = null; a.cancel(); }); el._vik = null; }
+        el.classList.toggle("viker", !open);
+        if (!el.animate || !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.open = open; el.classList.remove("viker"); return;
+        }
+        el.open = open;
+        var to = high();
+        el.open = true;
+        el.style.overflow = "hidden";
+        var t = { duration: Math.min(550, 320 + Math.abs(to - from) * .25), easing: "cubic-bezier(.32,.72,0,1)", fill: "both" };
+        var size = el.animate([{ height: from + "px", boxSizing: "border-box" }, { height: to + "px", boxSizing: "border-box" }], t);
+        el._vik = [size].concat(kids.map(function (k) { return k.animate([{ opacity: see }, { opacity: open ? 1 : 0 }], t); }));
+        size.onfinish = function () {
+          el.open = open;
+          el.classList.remove("viker");
+          el.style.overflow = "";
+          el._vik.forEach(function (a) { a.cancel(); });
+          el._vik = null;
+        };
+      };
+      document.addEventListener("click", function (e) {
+        var s = e.target.closest && e.target.closest(".faq > summary, .calc-info > summary, .more-set > summary");
+        if (!s || e.defaultPrevented) return;
+        e.preventDefault();
+        var el = s.parentNode;
+        window.vik(el, !el.open || el.classList.contains("viker"));
+      });
+      // Sidfoten på mobilen: rubrikerna blir knappar som fäller ut sina länkar. På dator, och utan skript, syns allt.
+      document.addEventListener("DOMContentLoaded", function () {
+        var nav = document.querySelector(".footer-nav");
+        if (!nav || !window.matchMedia) return;
+        var mq = matchMedia("(max-width: 760px)");
+        function fold() {
+          nav.classList.toggle("fold", mq.matches);
+          nav.querySelectorAll(".footer-col").forEach(function (col) {
+            var h = col.querySelector("h2"), name = h.textContent;
+            col.classList.remove("open");
+            h.textContent = mq.matches ? "" : name;
+            if (!mq.matches) return;
+            var b = document.createElement("button");
+            b.type = "button"; b.textContent = name; b.setAttribute("aria-expanded", "false");
+            b.addEventListener("click", function () { b.setAttribute("aria-expanded", String(col.classList.toggle("open"))); });
+            h.appendChild(b);
+          });
+        }
+        fold();
+        if (mq.addEventListener) mq.addEventListener("change", fold);
+      });
+      // Innehållsförteckningen markerar avsnittet man läser (syns bara på breda skärmar, där den följer med).
+      document.addEventListener("DOMContentLoaded", function () {
+        var links = [].slice.call(document.querySelectorAll(".toc a[href^='#']"));
+        if (!links.length || !window.IntersectionObserver) return;
+        var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+        var io = new IntersectionObserver(function () {
+          var on = -1;
+          heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < innerHeight * .4) on = i; });
+          links.forEach(function (a, i) { a.classList.toggle("har", i === on); });
+        }, { rootMargin: "0px 0px -60% 0px", threshold: [0, 1] });
+        heads.forEach(function (h) { if (h) io.observe(h); });
+      });
+      // Loggan "laddar": hover/fokus på dator, tryck på mobil. Pågår den redan får den spela klart.
+      // Trycker man på en annan sida än startsidan fylls ringen först, lite snabbare, och sedan byts sidan.
+      var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function zap(a) {
+        if (still || !a || a.classList.contains("zap")) return;
+        a.classList.add("zap");
+        setTimeout(function () { a.classList.remove("zap"); }, 1300);
+      }
+      function logo(e) { return e.target.closest && e.target.closest(".logo"); }
+      document.addEventListener("mouseover", function (e) {
+        var a = logo(e);
+        if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) zap(a);
+      });
+      document.addEventListener("focusin", function (e) { var a = logo(e); if (a && a.matches(":focus-visible")) zap(a); });
+      function same(a) { return a.pathname.replace(/index([.]html)?$/, "") === location.pathname.replace(/index([.]html)?$/, ""); }
+      document.addEventListener("pointerdown", function (e) { var a = logo(e); if (a && e.pointerType !== "mouse" && same(a)) zap(a); });
+      document.addEventListener("click", function (e) {
+        var a = logo(e);
+        if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        if (same(a)) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); }
+        else { e.preventDefault(); byt(a); }
+      });
+      var byter = false;
+      function byt(a) {
+        if (byter) return;
+        byter = true;
+        if (window.fetch) fetch(a.href).catch(function () { /* ok */ }); // hämtas medan ringen fylls
+        a.classList.remove("zap");
+        a.getBoundingClientRect(); // börjar om från början om den redan pågick
+        a.classList.add("zap", "byter");
+        setTimeout(function () { location.href = a.href; }, 700);
+        setTimeout(function () { byter = false; a.classList.remove("zap", "byter"); }, 4000);
+      }
+      // Tillbaka med bakåtknappen: loggan ska gå att trycka på direkt.
+      addEventListener("pageshow", function (e) {
+        if (!e.persisted) return;
+        var a = document.querySelector(".logo");
+        byter = false;
+        if (a) a.classList.remove("zap", "byter");
+      });
+    })();
+  </script>
+  <link rel="preload" href="typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=e6dd44b7">
+  <script>
+    // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
+    window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
+  </script>
+  <script>
+    // Räknar att en funktion används, högst en gång per sidvisning. Vad som väljs skickas inte med.
+    (function () {
+      var namn = { car: "kalkylator", "jf-1": "jamforelse", "jf-2": "jamforelse", "ar-car": "elbilsaret", "eb-car": "bensin", "ls-place": "karta" }, klart = {};
+      ["input", "change"].forEach(function (typ) { document.addEventListener(typ, function (e) {
+        var n = namn[e.target.id];
+        if (!n || klart[n] || !window.goatcounter || !window.goatcounter.count) return;
+        klart[n] = true;
+        window.goatcounter.count({ path: "anvander-" + n, title: "Använder: " + n, event: true });
+      }); });
+    })();
+  </script>
+  <script data-goatcounter="https://elladda.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <div class="topp-farg" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="logo-spar" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" opacity=".25"/><circle class="logo-ring" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="80 100" transform="rotate(-90 16 16)"/><path class="logo-bolt" transform="translate(16 16) scale(.54) translate(-16 -16)" d="M18.5 3.5 7.5 18H14.5L13 28.5 24.5 14H17.3z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span class="logo-name">Elladda<span class="logo-nu">.nu</span></span></a>
+      <nav>
+        <a href="./">Kalkylator</a>
+        <a class="bred" href="elpris-imorgon">Elpris imorgon</a>
+        <a class="bred" href="bilar">Elbilar</a>
+        <a class="bred" href="guide">Guider</a>
+        <a href="laddstationer">Karta</a>
+      </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
+        <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
+      </button>
+      <div class="site-menu" id="site-menu" hidden>
+        <nav class="menu-nav" aria-label="Meny">
+          <div class="footer-col">
+          <h2 id="meny-0">Elpris</h2>
+          <ul aria-labelledby="meny-0">
+            <li><a href="elpris-se1">SE1 Luleå</a></li>
+            <li><a href="elpris-se2">SE2 Sundsvall</a></li>
+            <li><a href="elpris-se3">SE3 Stockholm</a></li>
+            <li><a href="elpris-se4">SE4 Malmö</a></li>
+            <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="nar-ar-elen-billigast">När är elen billigast?</a></li>
+            <li><a href="elpris-historik">Elprishistorik</a></li>
+            <li><a href="elbilsaret-2026">Elbilsåret 2026</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-1">Räkna och jämför</h2>
+          <ul aria-labelledby="meny-1">
+            <li><a href="./">Kalkylator</a></li>
+            <li><a href="vad-kostar-det-att-ladda-elbil">Vad kostar det att ladda?</a></li>
+            <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
+            <li><a href="snabbladdning">Snabbladdning</a></li>
+            <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
+            <li><a href="laddstationer">Laddstationer – karta</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-2">Guider</h2>
+          <ul aria-labelledby="meny-2">
+            <li><a href="guide">Ladda billigt</a></li>
+            <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
+            <li><a href="effektavgift">Effektavgift</a></li>
+            <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
+            <li><a href="elbil-vinter">Elbil på vintern</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-3">Elladda.nu</h2>
+          <ul aria-labelledby="meny-3">
+            <li><a href="om">Om sajten</a></li>
+            <li><a href="om#kontakt">Kontakt</a></li>
+          </ul>
+        </div>
+        </nav>
+        <div class="theme-toggle" role="group" aria-label="Utseende">
+          <span class="theme-label" aria-hidden="true">Utseende</span>
+          <span class="theme-seg"><button type="button" data-set-theme="light" aria-pressed="false">Ljust</button><button type="button" data-set-theme="dark" aria-pressed="false">Mörkt</button></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap prose">
+    <h1>När är elen billigast?</h1>
+    <p class="lead">På vintern är elen oftast billigast mitt i natten. På sommaren är den i södra Sverige billigast mitt på dagen, när solen ger mycket el. Dyrast är den oftast på morgonen och tidig kväll.</p>
+    <p class="updated">Senast uppdaterad <time datetime="2026-12-31">31 december 2026</time></p>
+    <p class="cta-row"><a class="btn" href="./">Se billigaste tiden idag</a></p>
+
+    <h2 id="dygnet">Så såg dygnet ut 2026</h2>
+    <p>Snittpris för varje timme i Stockholm (SE3), med moms men utan avgifter. Vi har räknat på alla 365 dagar.</p>
+    <div class="dg-par">
+      <div class="card dg"><h3>Vinterhalvåret, oktober–mars</h3>
+      <p>Billigast kl. 03–04, 101 öre. Dyrast kl. 17–18, 192 öre.</p>
+      <div class="dg-graf" aria-hidden="true"><i style="height:56.5%"></i><i style="height:54.6%"></i><i style="height:53.3%"></i><i class="lag" style="height:52.5%"></i><i style="height:53.3%"></i><i style="height:57.4%"></i><i style="height:69.9%"></i><i style="height:84.1%"></i><i style="height:90.8%"></i><i style="height:86.4%"></i><i style="height:81.1%"></i><i style="height:76.0%"></i><i style="height:73.3%"></i><i style="height:73.0%"></i><i style="height:75.8%"></i><i style="height:84.2%"></i><i style="height:92.9%"></i><i class="hog" style="height:100.0%"></i><i style="height:98.6%"></i><i style="height:90.1%"></i><i style="height:79.6%"></i><i style="height:71.2%"></i><i style="height:64.9%"></i><i style="height:57.7%"></i></div>
+      <div class="dg-tid" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+      <div class="card dg"><h3>Sommarhalvåret, april–september</h3>
+      <p>Billigast kl. 13–14, 45 öre. Dyrast kl. 20–21, 140 öre.</p>
+      <div class="dg-graf" aria-hidden="true"><i style="height:44.3%"></i><i style="height:41.0%"></i><i style="height:39.8%"></i><i style="height:39.4%"></i><i style="height:40.1%"></i><i style="height:44.2%"></i><i style="height:52.9%"></i><i style="height:59.8%"></i><i style="height:56.6%"></i><i style="height:45.9%"></i><i style="height:35.8%"></i><i style="height:29.8%"></i><i style="height:25.7%"></i><i class="lag" style="height:23.4%"></i><i style="height:23.5%"></i><i style="height:26.2%"></i><i style="height:33.3%"></i><i style="height:47.7%"></i><i style="height:63.2%"></i><i style="height:72.7%"></i><i class="hog" style="height:72.9%"></i><i style="height:66.3%"></i><i style="height:57.0%"></i><i style="height:48.4%"></i></div>
+      <div class="dg-tid" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>
+    </div>
+    <p>Under sommarhalvåret var priset klockan 13–14 bara 45 öre, mot 76 öre klockan 03–04. Har du bilen hemma på dagen kan det alltså löna sig att ladda då i stället för på natten.</p>
+
+    <h2 id="omraden">Billigaste och dyraste timmen i ditt elområde</h2>
+    <div class="table-scroll card">
+      <table class="price-table dg-omr">
+        <thead><tr><th scope="col">Elområde</th><th scope="col">Vinter</th><th scope="col">Sommar</th><th scope="col">Dyrast</th></tr></thead>
+        <tbody>
+          <tr><td><a href="elpris-se1">SE1 Luleå</a></td><td>03–04<small>54 öre</small></td><td>02–03<small>34 öre</small></td><td>18–19<small>77 öre</small></td></tr>
+          <tr><td><a href="elpris-se2">SE2 Sundsvall</a></td><td>03–04<small>57 öre</small></td><td>01–02<small>37 öre</small></td><td>08–09<small>79 öre</small></td></tr>
+          <tr><td><a href="elpris-se3">SE3 Stockholm</a></td><td>03–04<small>101 öre</small></td><td>13–14<small>45 öre</small></td><td>19–20<small>156 öre</small></td></tr>
+          <tr><td><a href="elpris-se4">SE4 Malmö</a></td><td>03–04<small>144 öre</small></td><td>13–14<small>50 öre</small></td><td>19–20<small>218 öre</small></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Vinter och sommar visar halvårets billigaste timme. Dyrast gäller hela året.</p>
+
+    <h2 id="elbil">Vad betyder det för elbilen?</h2>
+    <p>Så mycket kostade 40 kWh i snitt 2026, laddat under fyra timmar i sträck och med avgifter:</p>
+    <div class="table-scroll card">
+      <table class="price-table dg-omr">
+        <thead><tr><th scope="col">Elområde</th><th scope="col">Från kl. 17</th><th scope="col">Från kl. 00</th><th scope="col">Billigast</th></tr></thead>
+        <tbody>
+          <tr><td>SE1 Luleå</td><td>56 kr</td><td>45 kr</td><td>41 kr</td></tr>
+          <tr><td>SE2 Sundsvall</td><td>61 kr</td><td>51 kr</td><td>47 kr</td></tr>
+          <tr><td>SE3 Stockholm</td><td>92 kr</td><td>69 kr</td><td>59 kr</td></tr>
+          <tr><td>SE4 Malmö</td><td>114 kr</td><td>84 kr</td><td>67 kr</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Billigast är dygnets fyra billigaste timmar i sträck, valda på nytt varje dag. I Stockholm skilde det i snitt 33 kr per laddning mot att börja ladda klockan 17, och i Malmö 47 kr.</p>
+    <p><a href="vad-kostar-det-att-ladda-elbil">Se vad det kostar att ladda en elbil →</a></p>
+
+    <h2 id="varfor">Varför varierar priset?</h2>
+    <p>Priset sätts för varje kvart och följer hur mycket el som används och produceras. På morgonen och tidig kväll lagar många mat och duschar samtidigt, och då stiger det. På natten används lite el. Solceller ger mest mitt på dagen under sommaren, och blåst kan göra elen billig när som helst på dygnet.</p>
+    <p>Snittet säger därför inte allt om just idag. Morgondagens priser kommer oftast strax efter klockan 13. <a href="elpris-imorgon">Se elpriset imorgon →</a></p>
+    <p>Du tjänar bara på att välja tid om ditt elavtal följer elpriset kvart för kvart. <a href="elavtal-elbil">Läs om olika elavtal →</a></p>
+
+    <h2 id="alla">Alla timmar</h2>
+    <details class="faq ensam"><summary>Visa snittpriset för varje timme 2026</summary>
+    <div class="table-scroll">
+      <table class="price-table">
+        <thead><tr><th scope="col">Klockan</th><th scope="col">SE1</th><th scope="col">SE2</th><th scope="col">SE3</th><th scope="col">SE4</th></tr></thead>
+        <tbody>
+          <tr><td>00–01</td><td>47</td><td>49</td><td>97</td><td>137</td></tr>
+          <tr><td>01–02</td><td>45</td><td>48</td><td>92</td><td>130</td></tr>
+          <tr><td>02–03</td><td>44</td><td>47</td><td>89</td><td>126</td></tr>
+          <tr><td>03–04</td><td>44</td><td>47</td><td>88</td><td>124</td></tr>
+          <tr><td>04–05</td><td>46</td><td>48</td><td>90</td><td>126</td></tr>
+          <tr><td>05–06</td><td>51</td><td>54</td><td>97</td><td>133</td></tr>
+          <tr><td>06–07</td><td>59</td><td>61</td><td>118</td><td>160</td></tr>
+          <tr><td>07–08</td><td>71</td><td>72</td><td>138</td><td>183</td></tr>
+          <tr><td>08–09</td><td>77</td><td>79</td><td>141</td><td>183</td></tr>
+          <tr><td>09–10</td><td>74</td><td>77</td><td>127</td><td>161</td></tr>
+          <tr><td>10–11</td><td>68</td><td>72</td><td>112</td><td>139</td></tr>
+          <tr><td>11–12</td><td>64</td><td>67</td><td>102</td><td>125</td></tr>
+          <tr><td>12–13</td><td>61</td><td>64</td><td>95</td><td>116</td></tr>
+          <tr><td>13–14</td><td>58</td><td>61</td><td>92</td><td>113</td></tr>
+          <tr><td>14–15</td><td>59</td><td>62</td><td>95</td><td>118</td></tr>
+          <tr><td>15–16</td><td>63</td><td>65</td><td>106</td><td>132</td></tr>
+          <tr><td>16–17</td><td>68</td><td>71</td><td>121</td><td>153</td></tr>
+          <tr><td>17–18</td><td>75</td><td>77</td><td>142</td><td>183</td></tr>
+          <tr><td>18–19</td><td>77</td><td>79</td><td>155</td><td>207</td></tr>
+          <tr><td>19–20</td><td>71</td><td>73</td><td>156</td><td>218</td></tr>
+          <tr><td>20–21</td><td>64</td><td>65</td><td>146</td><td>210</td></tr>
+          <tr><td>21–22</td><td>60</td><td>62</td><td>132</td><td>188</td></tr>
+          <tr><td>22–23</td><td>54</td><td>56</td><td>117</td><td>167</td></tr>
+          <tr><td>23–00</td><td>48</td><td>50</td><td>102</td><td>147</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Öre per kWh med moms, utan avgifter.</p></details>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    <details class="faq"><summary>Vilken tid på dygnet är elen billigast?</summary><p>I snitt under 2026 var elen i Stockholm (SE3) billigast klockan 03–04 och dyrast klockan 19–20. Under sommarhalvåret var den billigast mitt på dagen, klockan 13–14.</p></details>
+    <details class="faq"><summary>Är elen billigare på natten?</summary><p>Oftast på vintern, ja. Under sommarhalvåret var elen i södra Sverige däremot billigare mitt på dagen än på natten, eftersom solceller då ger mycket el.</p></details>
+    <details class="faq"><summary>Är elen billigare på helgen?</summary><p>Ofta, eftersom industrier och kontor använder mindre el. I Stockholm (SE3) kostade elen i snitt 82 öre per kWh på helger 2026 och 127 öre på vardagar. Vädret kan ändå påverka mer än veckodagen, så titta alltid på dagens priser.</p></details>
+    <details class="faq"><summary>Spelar tiden någon roll om jag har fast elpris?</summary><p>Nej, inte för själva elpriset. Med fast pris betalar du lika mycket hela dygnet, och med rörligt månadspris betalar du månadens snitt. Nätavgiften kan ändå vara lägre på vissa tider hos en del nätbolag.</p></details>
+    <p class="hint">Räknat av Elladda.nu på priserna från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Se varje dag i <a href="elpris-historik">elprishistoriken</a>.</p>
+  </main>
+
+  <div class="bott-farg" aria-hidden="true"></div>
+  <footer class="site-footer">
+    <div class="wrap">
+      <a class="footer-logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="logo-spar" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" opacity=".25"/><circle class="logo-ring" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="80 100" transform="rotate(-90 16 16)"/><path class="logo-bolt" transform="translate(16 16) scale(.54) translate(-16 -16)" d="M18.5 3.5 7.5 18H14.5L13 28.5 24.5 14H17.3z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span class="logo-name">Elladda<span class="logo-nu">.nu</span></span></a>
+      <div class="footer-fine">
+        <p class="footer-vem"><a href="om#kontakt">Kontakta oss</a></p>
+        <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte väljer nätbolag eller ändrar det. Beräkningarna är uppskattningar.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Sidfot">
+        <div class="footer-col">
+          <h2 id="fot-0">Elpris</h2>
+          <ul aria-labelledby="fot-0">
+            <li><a href="elpris-se1">SE1 Luleå</a></li>
+            <li><a href="elpris-se2">SE2 Sundsvall</a></li>
+            <li><a href="elpris-se3">SE3 Stockholm</a></li>
+            <li><a href="elpris-se4">SE4 Malmö</a></li>
+            <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="nar-ar-elen-billigast">När är elen billigast?</a></li>
+            <li><a href="elpris-historik">Elprishistorik</a></li>
+            <li><a href="elbilsaret-2026">Elbilsåret 2026</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-1">Räkna och jämför</h2>
+          <ul aria-labelledby="fot-1">
+            <li><a href="./">Kalkylator</a></li>
+            <li><a href="vad-kostar-det-att-ladda-elbil">Vad kostar det att ladda?</a></li>
+            <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
+            <li><a href="snabbladdning">Snabbladdning</a></li>
+            <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
+            <li><a href="laddstationer">Laddstationer – karta</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-2">Guider</h2>
+          <ul aria-labelledby="fot-2">
+            <li><a href="guide">Ladda billigt</a></li>
+            <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
+            <li><a href="effektavgift">Effektavgift</a></li>
+            <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
+            <li><a href="elbil-vinter">Elbil på vintern</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-3">Elladda.nu</h2>
+          <ul aria-labelledby="fot-3">
+            <li><a href="om">Om sajten</a></li>
+            <li><a href="om#kontakt">Kontakt</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-copy">© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
+    </div>
+  </footer>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vilken tid på dygnet är elen billigast?","acceptedAnswer":{"@type":"Answer","text":"I snitt under 2026 var elen i Stockholm (SE3) billigast klockan 03–04 och dyrast klockan 19–20. Under sommarhalvåret var den billigast mitt på dagen, klockan 13–14."}},{"@type":"Question","name":"Är elen billigare på natten?","acceptedAnswer":{"@type":"Answer","text":"Oftast på vintern, ja. Under sommarhalvåret var elen i södra Sverige däremot billigare mitt på dagen än på natten, eftersom solceller då ger mycket el."}},{"@type":"Question","name":"Är elen billigare på helgen?","acceptedAnswer":{"@type":"Answer","text":"Ofta, eftersom industrier och kontor använder mindre el. I Stockholm (SE3) kostade elen i snitt 82 öre per kWh på helger 2026 och 127 öre på vardagar. Vädret kan ändå påverka mer än veckodagen, så titta alltid på dagens priser."}},{"@type":"Question","name":"Spelar tiden någon roll om jag har fast elpris?","acceptedAnswer":{"@type":"Answer","text":"Nej, inte för själva elpriset. Med fast pris betalar du lika mycket hela dygnet, och med rörligt månadspris betalar du månadens snitt. Nätavgiften kan ändå vara lägre på vissa tider hos en del nätbolag."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"När är elen billigast på dygnet? Timme för timme","description":"Elen var i snitt billigast kl. 03–04 och dyrast kl. 19–20 i Stockholm 2026. På sommaren är det annorlunda. Se alla timmar i SE1, SE2, SE3 och SE4.","inLanguage":"sv-SE","dateModified":"2026-12-31","mainEntityOfPage":"https://www.elladda.nu/nar-ar-elen-billigast","image":"https://www.elladda.nu/og.png","author":{"@type":"Organization","name":"Elladda.nu","url":"https://www.elladda.nu/"},"publisher":{"@type":"Organization","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"När är elen billigast?","item":"https://www.elladda.nu/nar-ar-elen-billigast"}]}</script>
+</body>
+</html>

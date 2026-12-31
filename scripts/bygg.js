@@ -23,7 +23,9 @@ const GUIDE_DATES = {
   "snabbladdning.html": "2026-12-23",
   "elbil-eller-bensinbil.html": "2026-12-23",
   "elbil-vinter.html": "2026-12-21",
-  "laddstationer.html": "2026-12-19"
+  "laddstationer.html": "2026-12-19",
+  "vad-kostar-det-att-ladda-elbil.html": "2026-12-31",
+  "nar-ar-elen-billigast.html": "2026-12-31"
 };
 const MONTHS = ["januari", "februari", "mars", "april", "maj", "juni", "juli", "augusti", "september", "oktober", "november", "december"];
 const updatedLine = (file) => {
@@ -91,6 +93,9 @@ const EXPRIS = 2;
 const EXPRIS_TXT = "2 kr";
 
 // Märkets namn i adresser (bilar#marke-volvo). Sajten visar inga märkesloggor, bara namnen.
+// Märken med minst fem versioner får en egen sida med alla versioner bredvid varandra. Färre ger en för tunn sida.
+const harMarkessida = (brand) => CARS.filter((c) => c.brand === brand).length >= 5;
+const markesFil = (brand) => `elbilar-${brandSlug(brand)}.html`;
 const brandSlug = (brand) => brand.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
 // Bilbilderna är AI-genererade och ser äkta ut. De ska märkas där de visas (EU:s AI-förordning, artikel 50): AI_NOTE.
 const AI_NOTE = `<small class="ai-note">AI-genererad illustration</small>`;
@@ -394,6 +399,18 @@ function head({ title, description, file, abs, ogImage, css = "" }) {
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\\/)index\\.html(?=$|\\?)/, "$1").replace(/\\.html(?=$|\\?)/, ""); } };
   </script>
+  <script>
+    // Räknar att en funktion används, högst en gång per sidvisning. Vad som väljs skickas inte med.
+    (function () {
+      var namn = { car: "kalkylator", "jf-1": "jamforelse", "jf-2": "jamforelse", "ar-car": "elbilsaret", "eb-car": "bensin", "ls-place": "karta" }, klart = {};
+      ["input", "change"].forEach(function (typ) { document.addEventListener(typ, function (e) {
+        var n = namn[e.target.id];
+        if (!n || klart[n] || !window.goatcounter || !window.goatcounter.count) return;
+        klart[n] = true;
+        window.goatcounter.count({ path: "anvander-" + n, title: "Använder: " + n, event: true });
+      }); });
+    })();
+  </script>
   <script data-goatcounter="https://elladda.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>`;
 }
@@ -432,8 +449,8 @@ function header(active, abs) {
 }
 
 const LINK_GROUPS = [
-  ["Elpris", [["elpris-se1.html", "SE1 Luleå"], ["elpris-se2.html", "SE2 Sundsvall"], ["elpris-se3.html", "SE3 Stockholm"], ["elpris-se4.html", "SE4 Malmö"], ["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"], ["elbilsaret-2026.html", "Elbilsåret 2026"]]],
-  ["Räkna och jämför", [["index.html", "Kalkylator"], ["bilar.html", "Alla elbilar"], ["jamfor-elbilar.html", "Jämför elbilar"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
+  ["Elpris", [["elpris-se1.html", "SE1 Luleå"], ["elpris-se2.html", "SE2 Sundsvall"], ["elpris-se3.html", "SE3 Stockholm"], ["elpris-se4.html", "SE4 Malmö"], ["elpris-imorgon.html", "Elpris imorgon"], ["nar-ar-elen-billigast.html", "När är elen billigast?"], ["elpris-historik.html", "Elprishistorik"], ["elbilsaret-2026.html", "Elbilsåret 2026"]]],
+  ["Räkna och jämför", [["index.html", "Kalkylator"], ["vad-kostar-det-att-ladda-elbil.html", "Vad kostar det att ladda?"], ["bilar.html", "Alla elbilar"], ["jamfor-elbilar.html", "Jämför elbilar"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
   ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["elavtal-elbil.html", "Välja elavtal"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"], ["elbil-vinter.html", "Elbil på vintern"]]],
   [NAME, [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
 ];
@@ -471,13 +488,19 @@ ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. 
 // Brödsmulor för Google (BreadcrumbList). Bilsidor: Start › Alla bilar › bilen.
 const CRUMBS = {
   "bilar.html": "Alla elbilar", "jamfor-elbilar.html": "Jämför elbilar", "elpris-imorgon.html": "Elpris imorgon", "elpris-historik.html": "Elprishistorik", "elbilsaret-2026.html": "Elbilsåret 2026",
+  "vad-kostar-det-att-ladda-elbil.html": "Vad kostar det att ladda?", "nar-ar-elen-billigast.html": "När är elen billigast?",
   "elpris-se1.html": "Elpris SE1", "elpris-se2.html": "Elpris SE2", "elpris-se3.html": "Elpris SE3", "elpris-se4.html": "Elpris SE4",
   "ladda-bostadsratt.html": "Ladda i bostadsrätt", "elbil-eller-bensinbil.html": "Elbil eller bensinbil", "elbil-vinter.html": "Elbil på vintern", "snabbladdning.html": "Snabbladdning",
   "effektavgift.html": "Effektavgift", "elavtal-elbil.html": "Elavtal för elbil", "laddbox.html": "Laddbox", "guide.html": "Guide", "om.html": "Om sajten", "laddstationer.html": "Laddstationer"
 };
 function breadcrumbs(file, crumb) {
   const trail = [[NAME, SITE + "/"]];
-  if (crumb) trail.push([CRUMBS["bilar.html"], pageUrl("bilar.html")], [crumb, pageUrl(file)]);
+  if (crumb) {
+    const [marke, namn] = Array.isArray(crumb) ? crumb : [null, crumb];
+    trail.push([CRUMBS["bilar.html"], pageUrl("bilar.html")]);
+    if (marke) trail.push([marke, pageUrl(markesFil(marke))]);
+    trail.push([namn, pageUrl(file)]);
+  }
   else if (CRUMBS[file]) trail.push([CRUMBS[file], pageUrl(file)]);
   else return null;
   return {
@@ -496,7 +519,13 @@ const pageDates = {}; // fil -> innehållshash, för lastmod i sitemap
 
 function page({ file, title, description, active, body, scripts = "", abs = false, jsonld = null, ogImage = null, css = "", crumb = null }) {
   title = fitTitle(title);
-  const lds = [jsonld, file === "404.html" ? null : breadcrumbs(file, crumb)].filter(Boolean);
+  // Guiderna märks som artiklar med datumet då de senast sågs över.
+  const artikel = GUIDE_DATES[file] && file !== "laddstationer.html" ? {
+    "@context": "https://schema.org", "@type": "Article", headline: title.replace(` | ${NAME}`, ""), description, inLanguage: "sv-SE",
+    dateModified: GUIDE_DATES[file], mainEntityOfPage: pageUrl(file), image: `${SITE}/${ogImage || "og.png"}`,
+    author: { "@type": "Organization", name: NAME, url: SITE + "/" }, publisher: { "@type": "Organization", name: NAME, url: SITE + "/", logo: `${SITE}/icon-512.png` }
+  } : null;
+  const lds = [jsonld, artikel, file === "404.html" ? null : breadcrumbs(file, crumb)].filter(Boolean);
   const ld = lds.map((j) => `\n  <script type="application/ld+json">${JSON.stringify(j)}</script>`).join("");
   const html = `${head({ title, description, file, abs, ogImage, css })}
 <body>
@@ -1050,6 +1079,8 @@ written.push(page({
         <li><strong>Schemalägg laddningen.</strong> Ställ in starttiden i bilens app eller i laddboxen så sköts det automatiskt.</li>
       </ol>
       <p class="go"><a href="guide.html">Så laddar du elbilen billigare hemma →</a></p>
+      <p class="go"><a href="vad-kostar-det-att-ladda-elbil.html">Vad kostar det att ladda en elbil? →</a></p>
+      <p class="go"><a href="nar-ar-elen-billigast.html">När på dygnet är elen billigast? →</a></p>
     </section>
 
     <section class="more" aria-labelledby="appen">
@@ -1177,7 +1208,7 @@ for (const c of CARS) {
   const others = [...sameBrand, ...POPULAR.filter((o) => o !== c && o.brand !== c.brand)].slice(0, 6);
   written.push(page({
     file: carFile(c),
-    crumb: name,
+    crumb: harMarkessida(c.brand) ? [c.brand, name] : name,
     title: `${name} – laddkostnad${name.length > 38 ? "" : " och laddtid"}`, // Google visar ungefär 60 tecken
     description: [`Att ladda en ${name} från 20 till 80 % kostar cirka ${fmt(e2080 * EXPRIS)} kr vid ett totalpris på ${EXPRIS_TXT}/kWh. Se laddtid och kostnad per mil.`,
       `Vid ett totalpris på ${EXPRIS_TXT}/kWh kostar det cirka ${fmt(e2080 * EXPRIS)} kr att ladda en ${name} från 20 till 80 %. Se laddtiden.`].find((t, i) => i || t.length <= 160),
@@ -1241,7 +1272,8 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
       ${AI_NOTES}` : ""}
       ${carCards(others)}
       <p class="go"><a href="jamfor-elbilar.html#${c.id}">Jämför ${esc(name)} med en annan elbil →</a></p>
-      <p class="go"><a href="bilar.html">Jämför laddkostnad för fler elbilar →</a></p>
+${harMarkessida(c.brand) ? `      <p class="go"><a href="${markesFil(c.brand)}">${c.brand}: förbrukning och räckvidd för alla versioner →</a></p>
+` : ""}      <p class="go"><a href="bilar.html">Jämför laddkostnad för fler elbilar →</a></p>
     </section>
 
     <section class="more prose">
@@ -1284,7 +1316,8 @@ written.push(page({
         ${AI_NOTES}` : ""}
         <ul>
           ${cars.map((c) => `<li data-id="${c.id}"${c.andra ? ` data-looks="${esc(JSON.stringify(c.andra.map(([when, bild, text = when]) => [...lookYears(when), bild, "modellen " + text.toLowerCase()])))}"` : ""}><a href="${carFile(c)}">${carImg(c, true, `class="car-thumb" style="view-transition-name:bil-${c.id}" alt="" loading="lazy"`) || (cars.some((x) => x.bild) ? '<span class="car-thumb" aria-hidden="true"></span>' : "")}<span class="brand-car"><span class="brand-model"><span class="visually-hidden">${b} </span>${carSandbox.window.voltladdOppet(c.model).replace(/-/g, "\u2011")}</span><small>${c.fran ? `${period(c).replace("från", "Från")}<br>` : ""}${c.drift ? `${c.drift}<br>` : ""}${c.se ? `${carSandbox.window.voltladdSe(c)}<br>` : ""}${c.bildAr ? `Bilden visar <span class="bild-ar">${esc(c.bildAr)}</span><br>` : ""}${c.kwh.toLocaleString("sv-SE")}\u00a0kWh · ${fmt((c.mil / LOSS) * EXPRIS, 2)}\u00a0kr/mil</small></span><span class="brand-cost"><strong>${fmt((c.kwh * 0.6 / LOSS) * EXPRIS)} kr</strong><small>20–80 %</small></span></a></li>`).join("\n          ")}
-        </ul>
+        </ul>${harMarkessida(b) ? `
+        <p class="go marke-mer"><a href="${markesFil(b)}">${b}: förbrukning och räckvidd →</a></p>` : ""}
       </details>`;
       }).join("\n      ")}
     </div>
@@ -1790,6 +1823,283 @@ function pickBox(id, text) {
         ${CAR_OUTLINE("")}
         <p><strong>Välj din bil</strong> ${text}</p>
       </div>`;
+}
+
+// ---------- Vad kostar det att ladda en elbil? ----------
+// Huvudsidan för frågan. Räknar på årets snittpris (ARET) och samma avgifter som kalkylatorn.
+
+const AVG = (a) => (a === "SE1" ? 68 : 80);
+const LK = (() => {
+  const F = "vad-kostar-det-att-ladda-elbil.html", MIL = 1.8 / LOSS, arsmil = 1500; // 1,8 kWh/mil är ett vanligt värde
+  const pris = (a) => (ARET[a].snitt + AVG(a)) / 100, tio = (v) => fmt(Math.round(v / 10) * 10), hundra = (v) => fmt(Math.round(v / 100) * 100);
+  const V = carSandbox.window.VOLTLADD_WINTER, kall = V.cold.use * LOSS / V.cold.loss;
+  const bilar = POPULAR.filter((c) => !c.till && !c.prel).slice(0, 12).sort((a, b) => a.mil - b.mil || a.kwh - b.kwh);
+  const faq = [
+    ["Vad kostar det att ladda en elbil hemma?", `Ungefär ${tio(40 * EXPRIS)} kronor för en vanlig laddning på 40 kWh, om elen kostar ${EXPRIS_TXT} per kWh med nätavgift, energiskatt och moms. Det räcker till ungefär ${fmt(40 / MIL)} mil.`],
+    ["Vad kostar en elbil per mil?", `Ungefär ${fmt(MIL * EXPRIS)} kronor per mil hemma, för en bil som drar 1,8 kWh per mil. Då är cirka 10 procent laddförluster inräknade. En snål bil kostar runt 3 kronor och en stor suv 5 kronor eller mer.`],
+    ["Vad kostar det att ladda en elbil per månad?", `Kör du 1 500 mil om året kostar laddningen ungefär ${hundra(arsmil * MIL * EXPRIS / 12)} kronor i månaden hemma. På vintern blir det mer och på sommaren mindre.`],
+    ["Kan man ladda elbilen i ett vanligt uttag?", `Det går, men det tar lång tid och laddförlusterna blir större. Elsäkerhetsverket avråder från att ladda regelbundet i ett vanligt uttag, eftersom det inte är byggt för hög belastning i många timmar.`]
+  ];
+  return page({
+    file: F,
+    title: "Vad kostar det att ladda en elbil? Per mil, månad och år",
+    description: `En vanlig laddning hemma kostar ungefär ${tio(40 * EXPRIS)} kr och en mil ungefär ${fmt(MIL * EXPRIS)} kr. Se kostnaden per månad och år, i ditt elområde och för olika elbilar.`,
+    active: "",
+    jsonld: { "@context": "https://schema.org", ...faqLd(faq) },
+    body: `  <main class="wrap prose">
+    <h1>Vad kostar det att ladda en elbil?</h1>
+    <p class="lead">Hemma kostar en vanlig laddning ungefär ${tio(40 * EXPRIS)}\u00a0kr och en mil ungefär ${fmt(MIL * EXPRIS)}\u00a0kr. På en snabbladdare betalar du ofta två till fyra gånger så mycket.</p>${updatedLine(F)}
+
+    <dl class="card lk-svar">
+      <div><dt>En laddning<small>40 kWh från elnätet</small></dt><dd>${tio(40 * EXPRIS)}\u00a0kr</dd></div>
+      <div><dt>En mil<small>med laddförluster</small></dt><dd>${fmt(MIL * EXPRIS)}\u00a0kr</dd></div>
+      <div><dt>En månad<small>125 mil</small></dt><dd>${hundra(arsmil * MIL * EXPRIS / 12)}\u00a0kr</dd></div>
+      <div><dt>Ett år<small>1 500 mil</small></dt><dd>${hundra(arsmil * MIL * EXPRIS)}\u00a0kr</dd></div>
+    </dl>
+    <p class="hint">Räknat på ${EXPRIS_TXT} per kWh med nätavgift, energiskatt och moms, och en bil som drar 1,8 kWh per mil.</p>
+    <p class="cta-row"><a class="btn" href="./">Räkna på din bil med dagens elpris</a></p>
+
+    <h2 id="omrade">Vad kostar det där du bor?</h2>
+    <p>Sverige har fyra elområden med olika elpris. Så här mycket kostade det med snittpriset 2026:</p>
+    <div class="table-scroll card">
+      <table class="price-table dg-omr">
+        <thead><tr><th scope="col">Elområde</th><th scope="col">Per kWh</th><th scope="col">40 kWh</th><th scope="col">Per mil</th></tr></thead>
+        <tbody>
+          ${Object.keys(AREAS).map((a) => `<tr><td><a href="elpris-${a.toLowerCase()}.html">${a} ${AREAS[a].city}</a></td><td>${fmt(pris(a), 2)}\u00a0kr</td><td>${fmt(40 * pris(a))}\u00a0kr</td><td>${fmt(MIL * pris(a), 2)}\u00a0kr</td></tr>`).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+    <p>I priset ingår 80 öre per kWh för nätavgift, energiskatt och påslag (68 öre i SE1). Har du ett elavtal som följer elpriset kan samma laddning variera mycket från dag till dag. I Stockholm kostade 40 kWh ${arKr(ARET.SE3.lag, "SE3")} den billigaste dagen 2026 och ${arKr(ARET.SE3.hog, "SE3")} den dyraste. <a href="elbilsaret-2026.html">Se hur året blev för din bil →</a></p>
+
+    <h2 id="bilar">Vad kostar olika elbilar att ladda?</h2>
+    <p>Förbrukningen avgör vad milen kostar. Ett stort batteri gör en full laddning dyrare, men du kommer också längre på den.</p>
+    <div class="table-scroll card">
+      <table class="price-table lk-bilar">
+        <thead><tr><th scope="col">Bil</th><th scope="col">20–80\u00a0%</th><th scope="col">Per mil</th><th scope="col">1 500 mil</th></tr></thead>
+        <tbody>
+          ${bilar.map((c) => `<tr><td><a href="${carFile(c)}">${carName(c, true)}</a></td><td>${fmt(c.kwh * 0.6 / LOSS * EXPRIS)}\u00a0kr</td><td>${fmt(c.mil / LOSS * EXPRIS, 2)}\u00a0kr</td><td>${tio(c.mil / LOSS * EXPRIS * arsmil)}\u00a0kr</td></tr>`).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+    <p>Alla räknade på ${EXPRIS_TXT} per kWh. <a href="bilar.html">Hitta din bil bland ${CARS.length} elbilar →</a></p>
+
+    <h2 id="korstracka">Vad kostar laddningen per månad och år?</h2>
+    <div class="table-scroll card">
+      <table class="price-table lk-bilar">
+        <thead><tr><th scope="col">Körsträcka om året</th><th scope="col">Per månad</th><th scope="col">Per år</th></tr></thead>
+        <tbody>
+          ${[1000, 1500, 2000, 3000].map((m) => `<tr><td>${fmt(m)} mil</td><td>${tio(m * MIL * EXPRIS / 12)}\u00a0kr</td><td>${hundra(m * MIL * EXPRIS)}\u00a0kr</td></tr>`).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+    <p>Undrar du vad en bensinbil hade kostat? <a href="elbil-eller-bensinbil.html">Jämför elbil och bensinbil →</a></p>
+
+    <h2 id="snabbladdare">Hemma eller på snabbladdare?</h2>
+    <div class="table-scroll card">
+      <table class="price-table lk-bilar">
+        <thead><tr><th scope="col">Så laddar du</th><th scope="col">Per kWh</th><th scope="col">40 kWh</th></tr></thead>
+        <tbody>
+          <tr><td>Hemma</td><td>1,50–2,50\u00a0kr</td><td>60–100\u00a0kr</td></tr>
+          <tr><td>Snabbladdare med abonnemang</td><td>3,40–4,50\u00a0kr</td><td>136–180\u00a0kr</td></tr>
+          <tr><td>Snabbladdare utan abonnemang</td><td>5–7,50\u00a0kr</td><td>200–300\u00a0kr</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Priserna på snabbladdare gäller december 2026 och skiljer sig mellan operatörer. <a href="snabbladdning.html">Läs mer och räkna på snabbladdning →</a></p>
+
+    <h2 id="rakna">Så räknar du själv</h2>
+    <p>Ta batteriets storlek gånger så många procent du laddar, dela med 0,9 för laddförlusterna och multiplicera med ditt pris per kWh.</p>
+    <p class="card lk-ex"><b>Exempel:</b> 65 kWh × 60 % = 39 kWh. 39\u00a0÷\u00a00,9 = 43,3 kWh. 43,3 × ${EXPRIS_TXT} = ${fmt(65 * 0.6 / LOSS * EXPRIS)}\u00a0kr.</p>
+    <p>Ditt eget pris hittar du på fakturan. Lägg ihop elpriset, påslaget, nätets överföringsavgift och energiskatten, allt med moms. Fasta månadsavgifter ska inte vara med, för dem betalar du oavsett om du laddar.</p>
+
+    <h2 id="laddforluster">Laddförluster: el som aldrig når batteriet</h2>
+    <p>När bilen laddar blir en del av elen värme, och bilens elektronik drar ström hela tiden. Du betalar alltså för mer el än den som hamnar i batteriet. Vi räknar med 10 procent.</p>
+    <p>Hur mycket som försvinner beror mest på hur snabbt du laddar. Den tyska motororganisationen ADAC har mätt att <a href="https://presse.adac.de/meldungen/adac-ev/technik/ladeverluste-bei-e-autos.html" rel="noopener" target="_blank">6–10 procent försvinner med laddbox och 13–24 procent i ett vanligt uttag</a>. I uttaget tar laddningen ungefär fyra gånger så lång tid, och så länge är bilens elektronik igång. I ett nyare ADAC-test med fem bilar <a href="https://www.vibilagare.se/nyheter/storre-laddforluster-elbilar-med-langsammare-laddning" rel="noopener" target="_blank">försvann över 24 procent för den sämsta bilen i uttaget</a>, enligt Vi Bilägare.</p>
+    <p>För 1 500 mil om året skiljer det ungefär ${hundra(arsmil * 1.8 * EXPRIS * (1 / 0.8 - 1 / 0.92))} kr mellan 8 och 20 procents förlust. <a href="laddbox.html">Så väljer du laddbox →</a></p>
+
+    <h2 id="vinter">Vad kostar det på vintern?</h2>
+    <p>Vid −10 °C kostar milen ungefär ${fmt((kall - 1) * 100)} procent mer än årssnittet för en bil med värmepump. Bilen drar mer, och laddförlusterna ökar när batteriet är kallt. Dessutom är elen ofta dyrare. <a href="elbil-vinter.html">Räkna på vintern för din bil →</a></p>
+
+    <h2 id="billigare">Så blir det billigare</h2>
+    <ul>
+      <li><strong>Ladda när elen är billig.</strong> Det kräver ett elavtal som följer elpriset. <a href="nar-ar-elen-billigast.html">Se när elen brukar vara billigast</a>.</li>
+      <li><strong>Ladda hemma.</strong> Spara snabbladdarna till långresorna.</li>
+      <li><strong>Använd laddbox i stället för vägguttag.</strong> Det är säkrare och mindre el går förlorad.</li>
+      <li><strong>Håll koll på effektavgiften</strong> om ditt nätbolag har en. <a href="effektavgift.html">Så fungerar den</a>.</li>
+    </ul>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+    <p class="hint">Elpriserna kommer från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Förbrukning och batteri är ungefärliga värden. <a href="om.html">Så räknar vi</a>.</p>
+  </main>`
+  });
+})();
+written.push(LK);
+
+// ---------- När är elen billigast? ----------
+// Snittet i SE3 på helger och vardagar under samma år som DYGN.
+const HELG = (() => {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, "data/elpris.json"), "utf8")), t0 = Date.parse(d.start + "T00:00:00Z"), v = { helg: [], vardag: [] };
+  d.SE3.forEach((x, i) => { const t = new Date(t0 + i * 864e5); if (typeof x === "number" && t.getUTCFullYear() === 2026) v[t.getUTCDay() % 6 ? "vardag" : "helg"].push(x * 1.25); });
+  const snitt = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+  return { helg: snitt(v.helg), vardag: snitt(v.vardag) };
+})();
+// Snittpris per timme under ett helt år, från scripts/dygn.js. Byt år här när nästa års fil finns.
+
+const DYGN = JSON.parse(fs.readFileSync(path.join(ROOT, "data/dygn-2026.json"), "utf8"));
+written.push((() => {
+  const F = "nar-ar-elen-billigast.html", A = Object.keys(AREAS), Y = DYGN.ar;
+  const min = (l) => l.indexOf(Math.min(...l)), max = (l) => l.indexOf(Math.max(...l));
+  const kl = (t) => `${String(t).padStart(2, "0")}–${String((t + 1) % 24).padStart(2, "0")}`, ore = (v) => `${fmt(v)}\u00a0öre`;
+  const kr40 = (v, a) => 40 * (v + AVG(a)) / 100;
+  const graf = (l, namn, tak) => `<div class="card dg"><h3>${namn}</h3>
+      <p>Billigast kl. ${kl(min(l))}, ${ore(l[min(l)])}. Dyrast kl. ${kl(max(l))}, ${ore(l[max(l)])}.</p>
+      <div class="dg-graf" aria-hidden="true">${l.map((v, t) => `<i${t === min(l) ? ' class="lag"' : t === max(l) ? ' class="hog"' : ""} style="height:${fmt(v / tak * 100, 1).replace(",", ".")}%"></i>`).join("")}</div>
+      <div class="dg-tid" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div></div>`;
+  const tak = Math.max(...DYGN.SE3.sommar, ...DYGN.SE3.vinter), s3 = DYGN.SE3, s4 = DYGN.SE4;
+  const faq = [
+    ["Vilken tid på dygnet är elen billigast?", `I snitt under ${Y} var elen i Stockholm (SE3) billigast klockan ${kl(min(s3.timmar))} och dyrast klockan ${kl(max(s3.timmar))}. Under sommarhalvåret var den billigast mitt på dagen, klockan ${kl(min(s3.sommar))}.`],
+    ["Är elen billigare på natten?", `Oftast på vintern, ja. Under sommarhalvåret var elen i södra Sverige däremot billigare mitt på dagen än på natten, eftersom solceller då ger mycket el.`],
+    ["Är elen billigare på helgen?", `Ofta, eftersom industrier och kontor använder mindre el. I Stockholm (SE3) kostade elen i snitt ${fmt(HELG.helg)} öre per kWh på helger ${Y} och ${fmt(HELG.vardag)} öre på vardagar. Vädret kan ändå påverka mer än veckodagen, så titta alltid på dagens priser.`],
+    ["Spelar tiden någon roll om jag har fast elpris?", "Nej, inte för själva elpriset. Med fast pris betalar du lika mycket hela dygnet, och med rörligt månadspris betalar du månadens snitt. Nätavgiften kan ändå vara lägre på vissa tider hos en del nätbolag."]
+  ];
+  return page({
+    file: F,
+    title: "När är elen billigast på dygnet? Timme för timme",
+    description: `Elen var i snitt billigast kl. ${kl(min(s3.timmar))} och dyrast kl. ${kl(max(s3.timmar))} i Stockholm ${Y}. På sommaren är det annorlunda. Se alla timmar i SE1, SE2, SE3 och SE4.`,
+    active: "",
+    jsonld: { "@context": "https://schema.org", ...faqLd(faq) },
+    body: `  <main class="wrap prose">
+    <h1>När är elen billigast?</h1>
+    <p class="lead">På vintern är elen oftast billigast mitt i natten. På sommaren är den i södra Sverige billigast mitt på dagen, när solen ger mycket el. Dyrast är den oftast på morgonen och tidig kväll.</p>${updatedLine(F)}
+    <p class="cta-row"><a class="btn" href="./">Se billigaste tiden idag</a></p>
+
+    <h2 id="dygnet">Så såg dygnet ut ${Y}</h2>
+    <p>Snittpris för varje timme i Stockholm (SE3), med moms men utan avgifter. Vi har räknat på alla ${s3.dagar} dagar.</p>
+    <div class="dg-par">
+      ${graf(s3.vinter, "Vinterhalvåret, oktober–mars", tak)}
+      ${graf(s3.sommar, "Sommarhalvåret, april–september", tak)}
+    </div>
+    <p>Under sommarhalvåret var priset klockan ${kl(min(s3.sommar))} bara ${ore(s3.sommar[min(s3.sommar)])}, mot ${ore(s3.sommar[3])} klockan 03–04. Har du bilen hemma på dagen kan det alltså löna sig att ladda då i stället för på natten.</p>
+
+    <h2 id="omraden">Billigaste och dyraste timmen i ditt elområde</h2>
+    <div class="table-scroll card">
+      <table class="price-table dg-omr">
+        <thead><tr><th scope="col">Elområde</th><th scope="col">Vinter</th><th scope="col">Sommar</th><th scope="col">Dyrast</th></tr></thead>
+        <tbody>
+          ${A.map((a) => { const d = DYGN[a]; return `<tr><td><a href="elpris-${a.toLowerCase()}.html">${a} ${AREAS[a].city}</a></td><td>${kl(min(d.vinter))}<small>${ore(d.vinter[min(d.vinter)])}</small></td><td>${kl(min(d.sommar))}<small>${ore(d.sommar[min(d.sommar)])}</small></td><td>${kl(max(d.timmar))}<small>${ore(d.timmar[max(d.timmar)])}</small></td></tr>`; }).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Vinter och sommar visar halvårets billigaste timme. Dyrast gäller hela året.</p>
+
+    <h2 id="elbil">Vad betyder det för elbilen?</h2>
+    <p>Så mycket kostade 40 kWh i snitt ${Y}, laddat under fyra timmar i sträck och med avgifter:</p>
+    <div class="table-scroll card">
+      <table class="price-table dg-omr">
+        <thead><tr><th scope="col">Elområde</th><th scope="col">Från kl.\u00a017</th><th scope="col">Från kl.\u00a000</th><th scope="col">Billigast</th></tr></thead>
+        <tbody>
+          ${A.map((a) => `<tr><td>${a} ${AREAS[a].city}</td><td>${fmt(kr40(DYGN[a].kl17, a))}\u00a0kr</td><td>${fmt(kr40(DYGN[a].natt, a))}\u00a0kr</td><td>${fmt(kr40(DYGN[a].bast, a))}\u00a0kr</td></tr>`).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+    <p>Billigast är dygnets fyra billigaste timmar i sträck, valda på nytt varje dag. I Stockholm skilde det i snitt ${fmt(Math.round(kr40(s3.kl17, "SE3")) - Math.round(kr40(s3.bast, "SE3")))} kr per laddning mot att börja ladda klockan 17, och i Malmö ${fmt(Math.round(kr40(s4.kl17, "SE4")) - Math.round(kr40(s4.bast, "SE4")))} kr.</p>
+    <p><a href="vad-kostar-det-att-ladda-elbil.html">Se vad det kostar att ladda en elbil →</a></p>
+
+    <h2 id="varfor">Varför varierar priset?</h2>
+    <p>Priset sätts för varje kvart och följer hur mycket el som används och produceras. På morgonen och tidig kväll lagar många mat och duschar samtidigt, och då stiger det. På natten används lite el. Solceller ger mest mitt på dagen under sommaren, och blåst kan göra elen billig när som helst på dygnet.</p>
+    <p>Snittet säger därför inte allt om just idag. Morgondagens priser kommer oftast strax efter klockan 13. <a href="elpris-imorgon.html">Se elpriset imorgon →</a></p>
+    <p>Du tjänar bara på att välja tid om ditt elavtal följer elpriset kvart för kvart. <a href="elavtal-elbil.html">Läs om olika elavtal →</a></p>
+
+    <h2 id="alla">Alla timmar</h2>
+    <details class="faq ensam"><summary>Visa snittpriset för varje timme ${Y}</summary>
+    <div class="table-scroll">
+      <table class="price-table">
+        <thead><tr><th scope="col">Klockan</th>${A.map((a) => `<th scope="col">${a}</th>`).join("")}</tr></thead>
+        <tbody>
+          ${s3.timmar.map((_, t) => `<tr><td>${kl(t)}</td>${A.map((a) => `<td>${fmt(DYGN[a].timmar[t])}</td>`).join("")}</tr>`).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+    <p>Öre per kWh med moms, utan avgifter.</p></details>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${faq.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+    <p class="hint">Räknat av ${NAME} på priserna från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Se varje dag i <a href="elpris-historik.html">elprishistoriken</a>.</p>
+  </main>`
+  });
+})());
+
+// ---------- Märkessidor ----------
+// Modellerna som har flera versioner. Längsta träffen vinner. En modell som saknas här får en egen rubrik med sitt hela namn.
+const MODELLER = `A2 e-tron|A6 Avant e-tron|A6 Sportback e-tron|e-tron GT|e-tron|Q4 Sportback e-tron|Q4 e-tron|Q6 e-tron|i3|i4|i5|i7|iX|iX1|iX2|iX3|iX4
+Atto 2|Dolphin Surf|Seal|Seal U|Sealion 7|ë-C3|ë-C3 Aircross|ë-C4|ë-C5 Aircross|Born|Raval|Tavascan|500e|Grande Panda|Capri|Explorer|Mustang Mach-E|Puma Gen-E
+G80 Electrified|GV60|GV70 Electrified|Inster|Ioniq 3|Ioniq 5|Ioniq 6|Ioniq Electric|Kona Electric|e-Niro|e-Soul|EV2|EV3|EV4|EV5|EV6|EV9|Soul EV|B03X|B05|B10|C10|RZ|TZ|UX 300e|6e
+CLA|CLA Shooting Brake|EQC 400 4MATIC|EQS|EQS SUV|GLA|GLB|GLC|IM5|IM6|Marvel R|MG4|MG4 Urban|MG5 Electric|S5 EV|ZS EV|Aceman|Cooper|EL6|ET5|ET5 Touring|ET7|Ariya|Leaf|Micra
+Astra Electric|Corsa Electric|Frontera Electric|Grandland Electric|e-2008|e-208|e-3008|e-308|e-308 SW|e-5008|2|3|Macan|Taycan|4 E-Tech|5 E-Tech|Megane E-Tech|Scenic E-Tech|Zoe
+Elroq|Enyaq|Enyaq Coupé|Epiq|Peaq|#1|#3|#5|Solterra|Uncharted|Model 3|Model S|Model X|Model Y|bZ4X|C-HR+|Urban Cruiser|e-Golf|e-up!|ID.3|ID.4|ID.5|ID.7|ID.7 Tourer|ID. Buzz|ID. Cross|ID. Polo|ID. Tiguan
+C40 Recharge|EC40|ES90|EX30|EX40|EX60|EX90|XC40 Recharge|G6|G9|P7|P7+|X9|7GT|7X|X`.split(/[|\n]/).sort((a, b) => b.length - a.length);
+const modell = (c) => {
+  const ny = { "i3 40 xDrive": "i3 (ny modell)", "i3 50 xDrive": "i3 (ny modell)", "iX3 40": "iX3 (ny modell)", "iX3 50 xDrive": "iX3 (ny modell)" }[c.model];
+  if (ny) return ny;
+  const n = c.model.replace(/ \([^)]*\)$/, "");
+  return MODELLER.find((m) => n === m || n.startsWith(m + " ")) || n;
+};
+const modellId = (m) => brandSlug(m.replace("+", " plus").replace("ë", "e")).replace(/^-|-$/g, "");
+const agare = (b) => (/[szx]$/i.test(b) ? b : b + "s"); // Volvos, men Lexus
+const spann = (l, d, enhet) => {
+  const a = fmt(Math.min(...l), d), b = fmt(Math.max(...l), d);
+  return `${a === b ? a : `${a}\u2060–\u2060${b}`}\u00a0${enhet}`;
+};
+for (const b of [...new Set(CARS.map((c) => c.brand))].filter(harMarkessida)) {
+  const cars = iOrdning(CARS.filter((c) => c.brand === b)), nya = cars.filter((c) => !c.till && !c.prel && !c.se && !/–20\d\d\)$/.test(c.model));
+  const rv = (c) => c.kwh / c.mil, KALL = carSandbox.window.VOLTLADD_WINTER.cold, rvK = (c) => c.kwh / (c.mil * carSandbox.window.voltladdUse(KALL, c));
+  const grupper = new Map();
+  cars.forEach((c) => grupper.set(modell(c), [...(grupper.get(modell(c)) || []), c]));
+  const bast = (l, f) => { const m = Math.max(...l.map(f)); return l.filter((c) => Math.abs(f(c) - m) < 1e-9); };
+  const namn = (l) => l.length > 2 ? `${carName(l[0], true)} och ${l.length - 1} versioner till` : l.map((c) => carName(c, true)).join(" och ");
+  const urval = nya.length > 1 ? nya : cars, snal = bast(urval, (c) => -c.mil), lang = bast(urval, (c) => Math.round(rv(c)));
+  const F = markesFil(b), under = grupper.size, el = (n) => `${n} ${n === 1 ? "version" : "versioner"}`;
+  written.push(page({
+    file: F,
+    crumb: b,
+    title: `${agare(b)} elbilar – förbrukning, räckvidd och laddkostnad`,
+    description: `Jämför ${cars.length} versioner av ${agare(b)} elbilar: förbrukning i kWh per mil, räckvidd sommar och vinter och vad de kostar att ladda.`,
+    active: "",
+    body: `  <main class="wrap prose">
+    <h1>${agare(b)} elbilar: förbrukning, räckvidd och laddkostnad</h1>
+    <p class="lead">${nya.length > 1 ? "Av bilarna som säljs nu drar" : "Här drar"} ${namn(snal)} minst, ungefär ${fmt(snal[0].mil, 2)} kWh per mil. Längst räckvidd har ${namn(lang)}, ungefär ${fmt(rv(lang[0]))} mil.</p>
+${under > 3 ? `    <nav class="toc" aria-label="Modeller">
+      ${[...grupper.keys()].map((m) => `<a href="#${modellId(m)}">${esc(m)}</a>`).join("\n      ")}
+    </nav>
+` : ""}    <p class="hint">Räckvidden är ungefärlig vid blandad körning, med värdet vid −10 °C under. Laddkostnaden är räknad på ${EXPRIS_TXT} per kWh med cirka 10 procent laddförluster.${cars.some((c) => c.bild) ? " Illustrationerna är AI-genererade." : ""}</p>
+
+    ${[...grupper].map(([m, l]) => {
+      const mil = l.map((c) => c.mil), bild = l.find((c) => c.bild), full = carName({ ...l[0], model: m });
+      return `<section class="mk" id="${modellId(m)}">
+      <div class="mk-topp"><h2>${esc(full)}</h2>${bild ? carImg(bild, true, `alt="" loading="lazy"`) : ""}</div>
+      <p>${l.length > 1 ? `${esc(full)} drar ungefär ${spann(mil, 2, "kWh per mil")}${Math.min(...mil) === Math.max(...mil) ? " i alla versioner" : ", beroende på version"}. Räckvidden är ${spann(l.map(rv), 0, "mil")}, och en mil kostar ungefär ${spann(l.map((c) => c.mil / LOSS * EXPRIS), 2, "kr")} hemma.` : `${esc(full)} drar ungefär ${fmt(l[0].mil, 2)} kWh per mil, så en mil kostar ungefär ${fmt(l[0].mil / LOSS * EXPRIS, 2)}\u00a0kr hemma.`}</p>
+      <div class="table-scroll card">
+        <table class="price-table mk-tab">
+          <thead><tr><th scope="col">Version</th><th scope="col">kWh/mil</th><th scope="col">Räckvidd</th><th scope="col">20–80\u00a0%</th></tr></thead>
+          <tbody>
+            ${l.map((c) => { const ar = period(c) || carSandbox.window.voltladdExtra(c); return `<tr><td><a href="${carFile(c)}">${esc(carName(c, true).replace(full + " ", "").replace(/^\/.*/, carName(c, true)))}</a><small>${[`${fmt(c.kwh, c.kwh % 1 ? 1 : 0)}\u00a0kWh`, ar, carSandbox.window.voltladdSe(c)].filter(Boolean).join(" · ")}</small></td><td>${fmt(c.mil, 2)}</td><td>${fmt(rv(c))}\u00a0mil<small>${fmt(rvK(c))} i kyla</small></td><td>${fmt(c.kwh * 0.6 / LOSS * EXPRIS)}\u00a0kr</td></tr>`; }).join("\n            ")}
+          </tbody>
+        </table>
+      </div>
+    </section>`;
+    }).join("\n    ")}
+
+    <h2 id="mer">Gå vidare</h2>
+    <ul class="guide-list">
+      <li><a href="jamfor-elbilar.html#${urval.slice(0, 2).map((c) => c.id).join("+")}">Jämför två eller tre bilar</a></li>
+      <li><a href="vad-kostar-det-att-ladda-elbil.html">Vad kostar det att ladda en elbil?</a></li>
+      <li><a href="elbil-vinter.html">Elbil på vintern</a></li>
+      <li><a href="bilar.html">Alla ${CARS.length} elbilar</a></li>
+    </ul>
+    <p class="hint">Värdena är avrundade och skiljer sig med årsmodell, utrustning, körsätt och väder. Batteristorleken är den del som går att använda.</p>
+  </main>`
+  }));
 }
 
 // ---------- Elbilsåret 2026 ----------
@@ -2630,7 +2940,7 @@ written.push(page({
     </nav>
 
     <h2 id="ratt-tid">1. Ladda när elen är billig</h2>
-    <p>Elpriset på elbörsen sätts för varje kvart och kan skilja mycket under ett dygn. Ofta är elen billigast på natten när förbrukningen är låg, och dyrast på morgonen och tidig kväll. Blåsiga eller soliga dagar kan det också vara billigt mitt på dagen.</p>
+    <p>Elpriset på elbörsen sätts för varje kvart och kan skilja mycket under ett dygn. Ofta är elen billigast på natten när förbrukningen är låg, och dyrast på morgonen och tidig kväll. Blåsiga eller soliga dagar kan det också vara billigt mitt på dagen. <a href="nar-ar-elen-billigast.html">Se elpriset timme för timme under 2026 →</a></p>
     <p>En elbil står oftast parkerad många timmar i sträck, så du kan nästan alltid välja de billigaste timmarna. <a href="./">Kalkylatorn</a> visar vilket laddfönster som är billigast idag och i natt.</p>
 
     <h2 id="elavtal">2. Välj ett elavtal som följer priset</h2>
@@ -2649,13 +2959,15 @@ written.push(page({
 
     <h2 id="laddniva">5. Ladda till rätt nivå</h2>
     <p>Till vardags räcker det oftast att ladda till ungefär 80 procent, vilket är skonsamt för många batterier. Ladda till 100 procent inför längre resor. Vissa bilar med LFP-batteri ska enligt tillverkaren laddas fullt regelbundet – följ instruktionerna för din bil.</p>
-    <p>Kom också ihåg laddförlusterna: räkna med att 5–15 procent mer el går åt än det som hamnar i batteriet.</p>
+    <p>Kom också ihåg laddförlusterna: räkna med att 5–15 procent mer el går åt än det som hamnar i batteriet. <a href="vad-kostar-det-att-ladda-elbil.html#laddforluster">Läs mer om laddförluster →</a></p>
 
     <h2 id="effektavgift">6. Håll koll på effektavgiften</h2>
     <p>Vissa nätbolag tar betalt efter dina högsta effekttoppar, så kallad effektavgift. Laddar du med hög effekt samtidigt som spisen, tvättmaskinen och värmen är igång kan nätavgiften bli dyrare. Ladda hellre på natten, eller sänk laddeffekten om du har effektavgift. Alla nätbolag har inte effektavgift. <a href="effektavgift.html">Läs mer och räkna på effektavgiften →</a></p>
 
     <h2 id="fler-guider">Fler guider</h2>
     <ul class="guide-list">
+      <li><a href="vad-kostar-det-att-ladda-elbil.html">Vad kostar det att ladda en elbil?</a></li>
+      <li><a href="nar-ar-elen-billigast.html">När är elen billigast?</a></li>
       <li><a href="laddbox.html">Laddbox – vilken ska du välja?</a></li>
       <li><a href="elavtal-elbil.html">Kvartspris, månadspris eller fast pris?</a></li>
       <li><a href="effektavgift.html">Effektavgift och elbil</a></li>
@@ -2701,7 +3013,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Ansvarig för ${NAME} och för hur personuppgifter behandlas här är <strong>Alfred Nobelius</strong>. Mejla <a href="mailto:info@elladda.nu">info@elladda.nu</a> om du har frågor.</p>
     <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bilar, laddnivåer, körsträcka, elavtal, priser du fyllt i, ljust eller mörkt läge och att du har sett att bilen går att svepa) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten. De skickas inte till oss, används inte för statistik eller reklam och ligger kvar tills du tar bort dem här nedanför eller rensar webbläsaren.</p>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
-    <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks och från vilket land.</p>
+    <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks, från vilket land och hur ofta kalkylatorn och kartan används. Vilken bil eller plats du väljer skickas inte med.</p>
     <p>Elpriserna hämtas direkt av din webbläsare från Elpriset just nu.se. Precis som vid alla besök på en webbplats ser deras server och GoatCounters server din IP-adress när din webbläsare kontaktar dem. ${NAME} har ingen egen server. Sajten ligger hos <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" rel="noopener" target="_blank">GitHub Pages</a>, som loggar besökarens IP-adress av säkerhetsskäl.</p>
     <p>Mejlar du används din e-postadress och det du skriver bara för att svara dig och rätta fel. Du kan när som helst be att få veta vilka uppgifter som finns om dig, få dem rättade eller raderade eller invända mot hur de används. Är du inte nöjd kan du klaga hos <a href="https://www.imy.se" rel="noopener" target="_blank">Integritetsskyddsmyndigheten</a>.</p>
     <p>Kartan över elområdena bygger på fri kartdata från <a href="https://www.naturalearthdata.com" rel="noopener" target="_blank">Natural Earth</a>, med gränserna för elområdena från <a href="https://github.com/EnergieID/entsoe-py" rel="noopener" target="_blank">entsoe-py</a> (<a href="scripts/elomraden-LICENSE.txt">MIT-licens</a>). Gränserna är förenklade.</p>
@@ -2815,7 +3127,11 @@ page({
   title: `Sidan hittades inte – ${NAME}`,
   description: "Sidan du letar efter finns inte.",
   active: "",
-  body: `  <main class="wrap prose notfound">
+  // /bilar/ ska leda till /bilar. GitHub Pages svarar annars 404 på adresser med snedstreck på slutet.
+  body: `  <script>
+    if (/.\\/+$/.test(location.pathname)) location.replace(location.pathname.replace(/\\/+$/, "").replace(/^\\/+/, "/") + location.search + location.hash);
+  </script>
+  <main class="wrap prose notfound">
     <p class="big404" aria-hidden="true">404</p>
     <h1>Sidan hittades inte</h1>
     <p class="lead">Sidan kan ha flyttats eller tagits bort. Men elpriset för idag hittar du här:</p>
