@@ -26,6 +26,8 @@ Statisk sajt (HTML, CSS, JavaScript) som visar dagens elpriser och räknar ut va
 
 `data/laddstationer.json` har alla laddstationer för elbil i Sverige från OpenStreetMap (© OpenStreetMap-bidragsgivare, ODbL). `node scripts/laddstationer.js` hämtar dem via Overpass API (med reservservrar; misslyckas alla försöker den igen efter 2 och 5 minuter). GitHub Actions (`.github/workflows/laddstationer.yml`) kör det varje måndag och committar bara datafilen. Kan köras manuellt under Actions → "Uppdatera laddstationer" → Run workflow. Kartan räknar avstånd i webbläsaren, så besökarens position skickas aldrig någonstans.
 
+`data/dygn-2026.json` är elpriset timme för timme i snitt under året och används på sidan När är elen billigast. I januari: kör `node scripts/dygn.js 2027` när året är slut, byt filnamn och år i `scripts/bygg.js` (DYGN och HELG) och bygg om.
+
 ## Ändra innehåll
 
 Redigera texterna i `scripts/bygg.js` (inte HTML-filerna direkt) och kör:

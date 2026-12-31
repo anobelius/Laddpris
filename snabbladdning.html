@@ -219,10 +219,22 @@
     })();
   </script>
   <link rel="preload" href="typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=91f5e33a">
+  <link rel="stylesheet" href="style.css?v=e6dd44b7">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
+  </script>
+  <script>
+    // Räknar att en funktion används, högst en gång per sidvisning. Vad som väljs skickas inte med.
+    (function () {
+      var namn = { car: "kalkylator", "jf-1": "jamforelse", "jf-2": "jamforelse", "ar-car": "elbilsaret", "eb-car": "bensin", "ls-place": "karta" }, klart = {};
+      ["input", "change"].forEach(function (typ) { document.addEventListener(typ, function (e) {
+        var n = namn[e.target.id];
+        if (!n || klart[n] || !window.goatcounter || !window.goatcounter.count) return;
+        klart[n] = true;
+        window.goatcounter.count({ path: "anvander-" + n, title: "Använder: " + n, event: true });
+      }); });
+    })();
   </script>
   <script data-goatcounter="https://elladda.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -251,6 +263,7 @@
             <li><a href="elpris-se3">SE3 Stockholm</a></li>
             <li><a href="elpris-se4">SE4 Malmö</a></li>
             <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="nar-ar-elen-billigast">När är elen billigast?</a></li>
             <li><a href="elpris-historik">Elprishistorik</a></li>
             <li><a href="elbilsaret-2026">Elbilsåret 2026</a></li>
           </ul>
@@ -259,6 +272,7 @@
           <h2 id="meny-1">Räkna och jämför</h2>
           <ul aria-labelledby="meny-1">
             <li><a href="./">Kalkylator</a></li>
+            <li><a href="vad-kostar-det-att-ladda-elbil">Vad kostar det att ladda?</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
             <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>
@@ -413,6 +427,7 @@
             <li><a href="elpris-se3">SE3 Stockholm</a></li>
             <li><a href="elpris-se4">SE4 Malmö</a></li>
             <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="nar-ar-elen-billigast">När är elen billigast?</a></li>
             <li><a href="elpris-historik">Elprishistorik</a></li>
             <li><a href="elbilsaret-2026">Elbilsåret 2026</a></li>
           </ul>
@@ -421,6 +436,7 @@
           <h2 id="fot-1">Räkna och jämför</h2>
           <ul aria-labelledby="fot-1">
             <li><a href="./">Kalkylator</a></li>
+            <li><a href="vad-kostar-det-att-ladda-elbil">Vad kostar det att ladda?</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
             <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>
@@ -455,6 +471,7 @@
   <script src="snabb.js?v=278cfa00"></script>
   <script src="siffror.js?v=5af38696"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar det att snabbladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Utan abonnemang kostar snabbladdning i Sverige oftast mellan 5 och 7,50 kr per kWh (december 2026). Med abonnemang eller medlemskap kan priset bli runt 3,40–4,50 kr per kWh, men då betalar du också en månadsavgift. Priset skiljer sig mellan operatörer, platser och ibland tid på dygnet, så kontrollera alltid priset i appen innan du laddar."}},{"@type":"Question","name":"Hur mycket dyrare är snabbladdning än att ladda hemma?","acceptedAnswer":{"@type":"Answer","text":"Ofta två till fyra gånger så dyrt. Hemma betalar du ungefär 1,50–2,50 kr per kWh inklusive nätavgift, skatt och moms. Snabbladdning utan abonnemang ligger oftast på 5–7,50 kr per kWh."}},{"@type":"Question","name":"Lönar sig ett laddabonnemang?","acceptedAnswer":{"@type":"Answer","text":"Det beror på hur mycket du snabbladdar. Dela månadsavgiften med hur mycket billigare varje kWh blir. Kostar abonnemanget 135 kr i månaden och sänker priset från 6,50 till 3,90 kr per kWh lönar det sig om du laddar mer än cirka 52 kWh i månaden – ungefär en laddning från 10 till 80 procent i en mellanstor elbil. Många operatörer låter dig avsluta abonnemanget månadsvis, så det kan löna sig att bara ha det de månader du åker långt."}},{"@type":"Question","name":"Varför ska man bara snabbladda till 80 procent?","acceptedAnswer":{"@type":"Answer","text":"Över ungefär 80 procent sänker bilen laddeffekten kraftigt för att skona batteriet. De sista procenten tar därför lång tid, och hos operatörer som tar betalt per minut eller har tidsavgift blir de dyra. Det går oftast snabbare att köra vidare och ladda igen."}},{"@type":"Question","name":"Är snabbladdning dåligt för batteriet?","acceptedAnswer":{"@type":"Answer","text":"Enstaka snabbladdningar på resor är inget problem för moderna elbilar. Batteriet mår bäst av att till vardags laddas långsammare hemma, men tillverkarna räknar med att bilen snabbladdas ibland."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Vad kostar snabbladdning? Jämför med att ladda hemma","description":"Vad kostar det att snabbladda elbilen jämfört med att ladda hemma? Prisnivåer för snabbladdare, när ett laddabonnemang lönar sig och en räknare för din bil.","inLanguage":"sv-SE","dateModified":"2026-12-23","mainEntityOfPage":"https://www.elladda.nu/snabbladdning","image":"https://www.elladda.nu/og.png","author":{"@type":"Organization","name":"Elladda.nu","url":"https://www.elladda.nu/"},"publisher":{"@type":"Organization","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"}}</script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"Snabbladdning","item":"https://www.elladda.nu/snabbladdning"}]}</script>
 </body>
 </html>
