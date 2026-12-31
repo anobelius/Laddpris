@@ -629,7 +629,7 @@ html[data-theme="dark"] .app-mork { display: block; }
 .jf-tabell thead a { text-decoration: none; }
 .jf-tabell thead small { display: block; color: var(--muted); font-weight: 400; }
 #jf-dela { width: 100%; }
-#jf-ut .hint { margin-top: 12px; } #jf-delad:empty { display: none; }
+#jf-val h3 { margin: 6px 0 0; } #jf-val .hint { margin-top: 12px; } #jf-svar { scroll-margin-top: 76px; } #jf-delad:empty { display: none; }
 .jf-tabell thead img { display: block; width: 100%; max-width: 150px; height: auto; margin: 0 0 6px auto; }
 .jf-tabell .bast { color: var(--brand); font-weight: 700; }
 @media (max-width: 374px) { .jf-tabell :is(th, td) { padding-inline: 2px; font-size: .8rem; } .jf-tabell tbody th { font-size: .75rem; } }

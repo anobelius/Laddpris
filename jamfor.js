@@ -13,7 +13,13 @@
     var sel = $(id);
     sel.add(new Option("Ingen bil", ""));
     CARS.forEach(function (c) { sel.add(new Option(window.voltladdName(c), c.id)); });
-    sel.addEventListener("change", function () { spara(); render(); });
+    sel.addEventListener("change", function () {
+      spara(); render();
+      if (valda().length < 2 || $("jf-ut").hidden) return;
+      // Två bilar valda: stäng tangentbordet och visa jämförelsen om den ligger utanför skärmen.
+      $(id + "-search").blur();
+      if ($("jf-tabell").getBoundingClientRect().top > innerHeight * .6) $("jf-svar").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    });
     window.voltladdCarSearch(id);
     document.querySelector('label[for="' + id + '-search"]').textContent = "Bil " + (i + 1) + (i === 2 ? " (om du vill)" : "");
   });
@@ -33,7 +39,7 @@
     var ids = franAdress();
     if (!ids.length) return;
     satt(ids); render();
-    $("raknare").scrollIntoView();
+    $("jf-svar").scrollIntoView();
   });
   var start = franAdress();
   satt(start.length ? start : [saved.car]);
@@ -66,6 +72,7 @@
   function render() {
     var bilar = valda(), flera = bilar.length > 1;
     $("jf-tom").hidden = flera; $("jf-ut").hidden = !flera;
+    $("jf-val").hidden = !flera;
     if (!flera) return;
     if (!window.voltladdGiltiga($("jf-form"))) { $("jf-ut").hidden = true; return; }
     var mil = parseFloat($("jf-mil").value.replace(",", ".")), el = parseFloat($("jf-el").value.replace(",", "."));

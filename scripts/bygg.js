@@ -1800,6 +1800,18 @@ written.push(page({
       <div class="jf-bilar">
         ${[1, 2, 3].map((i) => `<div class="field"><label class="label" for="jf-${i}">Bil ${i}</label><select id="jf-${i}"></select></div>`).join("\n        ")}
       </div>
+      <div id="jf-tom">
+        <p><strong>Välj minst två bilar</strong>, eller börja med en vanlig jämförelse:</p>
+        <ul class="jf-par">
+          ${JF_PAR.map((p) => `<li><a href="#${p.map((c) => c.id).join("+")}">${p.map((c) => esc(carSandbox.window.voltladdName(c, true))).join(" eller ")}</a></li>`).join("\n          ")}
+        </ul>
+      </div>
+      <div id="jf-ut" hidden>
+        <p class="jf-svar" id="jf-svar" role="status"></p>
+        <table class="jf-tabell" id="jf-tabell"></table>
+      </div>
+      <div id="jf-val" hidden>
+        <h3>Räkna med ditt eget</h3>
       <form id="jf-form" class="cmp-form brf-form sn-form" autocomplete="off">
         <div class="field">
           <label class="label" for="jf-mil">Körsträcka<span class="visually-hidden"> (mil/mån)</span></label>
@@ -1811,15 +1823,6 @@ written.push(page({
         </div>
       </form>
       <p class="hint" id="jf-note">Hämtar elpriset…</p>
-      <div id="jf-tom">
-        <p><strong>Välj minst två bilar</strong>, eller börja med en vanlig jämförelse:</p>
-        <ul class="jf-par">
-          ${JF_PAR.map((p) => `<li><a href="#${p.map((c) => c.id).join("+")}">${p.map((c) => esc(carSandbox.window.voltladdName(c, true))).join(" eller ")}</a></li>`).join("\n          ")}
-        </ul>
-      </div>
-      <div id="jf-ut" hidden>
-        <p class="jf-svar" id="jf-svar" role="status"></p>
-        <table class="jf-tabell" id="jf-tabell"></table>
         <button type="button" class="btn btn-secondary" id="jf-dela">Dela jämförelsen</button>
         <p class="hint" id="jf-delad" role="status"></p>
         <p class="hint">Ungefärliga värden. Kostnaden gäller el vid hemmaladdning med cirka 10 procent laddförluster, inte skatt, försäkring eller service. Årskostnaden är utan vinterpåslag. Bilbilderna är AI-genererade illustrationer.</p>

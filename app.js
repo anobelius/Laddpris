@@ -4199,8 +4199,8 @@
       staplar.forEach(function (x) { var i = ny("i", "", x.pa ? "pa" : ""); i.style.height = Math.max(6, max ? x.v / max * 100 : 6) + "%"; graf.append(i); });
       graf.setAttribute("aria-hidden", "true");
       el.textContent = "";
-      el.append(ny("span", "Billigast att ladda " + (dagar[1] ? "" : "idag ") + "i " + omr, "idag-rubrik"), rad, graf,
-        ny("small", "Räknat på 40\u00a0kWh under fyra timmar med " + stdAvgift(omr) + "\u00a0öre/kWh i avgifter." + (dyrast.cost - bast.cost >= 5 ? " Som dyrast kostar det " + krHel(dyrast.cost) + "." : "")));
+      el.append(ny("span", "Billigast att ladda " + (dagar[1] ? "" : "idag ") + "i " + omr + " " + { SE1: "Luleå", SE2: "Sundsvall", SE3: "Stockholm", SE4: "Malmö" }[omr], "idag-rubrik"), rad, graf,
+        ny("small", "För en vanlig laddning på 40\u00a0kWh, med uppskattade avgifter." + (dyrast.cost - bast.cost >= 5 ? " När elen är som dyrast kostar den " + krHel(dyrast.cost) + "." : "")));
     }).catch(function () { el.hidden = true; });
   }
   visaIdag();
@@ -4424,10 +4424,12 @@
       radTid.textContent = $("best-time").hidden ? $("best-title").textContent : $("best-time").textContent;
       radPris.textContent = pris;
       // Raden viker undan medan man skriver eller letar bil, så att den aldrig ligger över fältet, förslagen eller knapparna.
-      var skriver = form.contains(document.activeElement) && document.activeElement.matches('input[type="search"], input[type="number"], input[type="time"], input[type="text"], select');
+      // Efter ett valt bilförslag är sökfältet fortfarande aktivt, men då ska svaret synas.
+      var skriver = form.contains(document.activeElement) && document.activeElement.matches('input[aria-expanded="true"], input[type="number"], input[type="time"], select');
       rad.classList.toggle("syns", finns && !skriver && kort.getBoundingClientRect().top > innerHeight - 120);
     };
     form.addEventListener("focusin", visaRad);
+    new MutationObserver(visaRad).observe(form, { subtree: true, attributes: true, attributeFilter: ["aria-expanded"] });
     form.addEventListener("focusout", function () { setTimeout(visaRad, 60); });
     new IntersectionObserver(visaRad, { rootMargin: "0px 0px -120px 0px" }).observe($("result-card"));
     addEventListener("scrollend", visaRad); // ett hopp förbi svaret märks inte ovanför
