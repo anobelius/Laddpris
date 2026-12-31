@@ -1800,6 +1800,7 @@ written.push(page({
       <div class="jf-bilar">
         ${[1, 2, 3].map((i) => `<div class="field"><label class="label" for="jf-${i}">Bil ${i}</label><select id="jf-${i}"></select></div>`).join("\n        ")}
       </div>
+      <template id="jf-kryss"><button type="button" class="car-clear"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m8.2 8.2 7.6 7.6M15.8 8.2l-7.6 7.6" stroke="var(--fill)" stroke-width="2.1" stroke-linecap="round"/></svg></button></template>
       <div id="jf-tom">
         <p><strong>Välj minst två bilar</strong>, eller börja med en vanlig jämförelse:</p>
         <ul class="jf-par">
@@ -1808,7 +1809,7 @@ written.push(page({
       </div>
       <div id="jf-ut" hidden>
         <p class="jf-svar" id="jf-svar" role="status"></p>
-        <table class="jf-tabell" id="jf-tabell"></table>
+        <table class="jf-tabell" id="jf-tabell" role="table"></table>
       </div>
       <div id="jf-val" hidden>
         <h3>Räkna med ditt eget</h3>

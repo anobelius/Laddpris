@@ -22,6 +22,13 @@
     });
     window.voltladdCarSearch(id);
     document.querySelector('label[for="' + id + '-search"]').textContent = "Bil " + (i + 1) + (i === 2 ? " (om du vill)" : "");
+    // Krysset tar bort bilen, precis som i kalkylatorn. Det går också att sudda namnet.
+    var falt = $(id + "-search"), kryss = document.querySelector("#jf-kryss").content.firstElementChild.cloneNode(true);
+    kryss.id = id + "-bort";
+    falt.after(kryss);
+    var bort = function () { sel.value = ""; falt.value = ""; spara(); render(); };
+    kryss.addEventListener("click", function (e) { bort(); if (!e.detail) falt.focus(); });
+    falt.addEventListener("blur", function () { if (sel.value && !falt.value.trim()) bort(); });
   });
   function satt(ids) {
     IDS.forEach(function (id, i) {
@@ -71,6 +78,11 @@
   var kr2 = function (v) { return v.toLocaleString("sv-SE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "\u00a0kr"; };
   function render() {
     var bilar = valda(), flera = bilar.length > 1;
+    IDS.forEach(function (id, i) {
+      var c = find($(id).value), k = $(id + "-bort");
+      k.hidden = !c;
+      k.setAttribute("aria-label", c ? "Ta bort " + window.voltladdName(c) : "Ta bort bil " + (i + 1));
+    });
     $("jf-tom").hidden = flera; $("jf-ut").hidden = !flera;
     $("jf-val").hidden = !flera;
     if (!flera) return;
@@ -100,26 +112,27 @@
     var t = $("jf-tabell"), ny = function (n, text, cls) { var e = document.createElement(n); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
     t.textContent = "";
     t.style.setProperty("--n", bilar.length);
-    var hr = ny("tr"), hode = ny("thead"), hor = ny("td");
+    var rad = function (klass) { var r = ny("tr", "", klass); r.setAttribute("role", "row"); return r; }; // rollerna behövs när raderna är rutnät på mobilen
+    var hr = rad(), hode = ny("thead"), hor = ny("td");
     hor.append(ny("span", "Uppgift", "visually-hidden")); hr.append(hor);
     bilar.forEach(function (c) {
       var th = ny("th"), a = ny("a", window.voltladdName(c, true)), mer = window.voltladdExtra(c);
-      th.scope = "col"; a.href = "ladda-" + c.id;
+      th.scope = "col"; th.setAttribute("role", "columnheader"); a.href = "ladda-" + c.id;
       if (c.bild) { var img = ny("img"); img.src = "bilder/" + c.bild + "-liten.webp"; img.alt = ""; img.width = 176; img.height = 73; th.append(img); }
       th.append(a); if (mer) th.append(ny("small", mer)); hr.append(th);
     });
     hode.append(hr); t.append(hode);
     delar.forEach(function (d) {
-      var tb = ny("tbody"), rub = ny("tr", "", "jf-del"), rt = ny("th", d[0]);
-      rt.colSpan = bilar.length + 1; rt.scope = "rowgroup"; rub.append(rt); tb.append(rub);
+      var tb = ny("tbody"), rub = rad("jf-del"), rt = ny("th", d[0]);
+      rt.colSpan = bilar.length + 1; rt.scope = "rowgroup"; rt.setAttribute("role", "rowheader"); rub.append(rt); tb.append(rub);
       d[1].forEach(function (r) {
-        var tr = ny("tr"), namn = ny("th", r[0]), v = bilar.map(r[1]), visat = v.map(function (x) { return x == null ? "Går inte" : r[2](x); });
+        var tr = rad(), namn = ny("th", r[0]), v = bilar.map(r[1]), visat = v.map(function (x) { return x == null ? "Går inte" : r[2](x); });
         var finns = v.filter(function (x) { return x != null; }), bast = r[3] && Math[r[3] > 0 ? "max" : "min"].apply(null, finns);
         // Lika text är lika bra: ingen markeras när alla visar samma siffra.
         var basta = r[3] && r[2](bast), skiljer = visat.some(function (x) { return x !== visat[0]; });
-        namn.scope = "row"; tr.append(namn);
+        namn.scope = "row"; namn.setAttribute("role", "rowheader"); tr.append(namn);
         visat.forEach(function (x) {
-          var td = ny("td", x);
+          var td = ny("td", x); td.setAttribute("role", "cell");
           if (skiljer && x === basta) { td.className = "bast"; td.append(ny("span", ", bäst", "visually-hidden")); }
           tr.append(td);
         });

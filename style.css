@@ -628,11 +628,26 @@ html[data-theme="dark"] .app-mork { display: block; }
 .jf-tabell thead th { vertical-align: top; font-size: .82rem; line-height: 1.25; overflow-wrap: break-word; }
 .jf-tabell thead a { text-decoration: none; }
 .jf-tabell thead small { display: block; color: var(--muted); font-weight: 400; }
-#jf-dela { width: 100%; }
+#jf-dela { width: 100%; margin-top: 16px; }
 #jf-val h3 { margin: 6px 0 0; } #jf-val .hint { margin-top: 12px; } #jf-svar { scroll-margin-top: 76px; } #jf-delad:empty { display: none; }
 .jf-tabell thead img { display: block; width: 100%; max-width: 150px; height: auto; margin: 0 0 6px auto; }
 .jf-tabell .bast { color: var(--brand); font-weight: 700; }
-@media (max-width: 374px) { .jf-tabell :is(th, td) { padding-inline: 2px; font-size: .8rem; } .jf-tabell tbody th { font-size: .75rem; } }
+/* Mobil: bilarna och siffrorna får hela bredden, och radens namn står ovanför. */
+@media (max-width: 759px) {
+  .jf-tabell, .jf-tabell :is(thead, tbody) { display: block; }
+  .jf-tabell tr { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); column-gap: 10px; }
+  .jf-tabell :is(th, td), .jf-tabell :is(th, td):first-child { width: auto; padding: 0; text-align: center; }
+  .jf-tabell thead td { display: none; }
+  .jf-tabell thead { padding: 10px 0 4px; }
+  .jf-tabell thead th { font-size: .85rem; }
+  .jf-tabell thead img { max-width: 170px; margin: 0 auto 8px; }
+  .jf-tabell tbody tr { padding: 10px 0; }
+  .jf-tabell tbody th, .jf-tabell tbody th:first-child { grid-column: 1 / -1; margin-bottom: 3px; }
+  .jf-tabell tbody td { font-size: 1.08rem; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+  .jf-tabell .jf-del { padding: 18px 0 2px; }
+  .jf-tabell .jf-del th, .jf-tabell .jf-del th:first-child { padding: 0; text-align: left; }
+}
+@media (max-width: 374px) { .jf-tabell tr { column-gap: 6px; } .jf-tabell thead th { font-size: .74rem; } .jf-tabell tbody td { font-size: .95rem; } }
 @media (min-width: 760px) { .jf-bilar { grid-template-columns: repeat(3, minmax(0, 1fr)); } .jf-tabell thead th { font-size: .95rem; } }
 /* Det som bara finns i appen */
 .app-bara { margin-top: 14px; padding: 24px; }
