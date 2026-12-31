@@ -1,6 +1,6 @@
 {
  "index.html": {
-  "hash": "af80d6dbfcf95556f0bd8c96d8ffb5eb",
+  "hash": "967a088b1141ef96bcd30e75491e6318",
   "date": "2026-12-31"
  },
  "elpris-se1.html": {
@@ -2114,6 +2114,10 @@
  "elpris-historik.html": {
   "hash": "2c37470b3bafc66a4ef3721de9f3dc79",
   "date": "2026-12-30"
+ },
+ "elbilsaret-2026.html": {
+  "hash": "98465824aa78e81bd715aaaeae16a5ab",
+  "date": "2026-12-31"
  },
  "jamfor-elbilar.html": {
   "hash": "3109e698d37a44dc552b8905b5b1a0ca",

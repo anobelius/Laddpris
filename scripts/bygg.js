@@ -432,7 +432,7 @@ function header(active, abs) {
 }
 
 const LINK_GROUPS = [
-  ["Elpris", [["elpris-se1.html", "SE1 Luleå"], ["elpris-se2.html", "SE2 Sundsvall"], ["elpris-se3.html", "SE3 Stockholm"], ["elpris-se4.html", "SE4 Malmö"], ["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"]]],
+  ["Elpris", [["elpris-se1.html", "SE1 Luleå"], ["elpris-se2.html", "SE2 Sundsvall"], ["elpris-se3.html", "SE3 Stockholm"], ["elpris-se4.html", "SE4 Malmö"], ["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"], ["elbilsaret-2026.html", "Elbilsåret 2026"]]],
   ["Räkna och jämför", [["index.html", "Kalkylator"], ["bilar.html", "Alla elbilar"], ["jamfor-elbilar.html", "Jämför elbilar"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
   ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["elavtal-elbil.html", "Välja elavtal"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"], ["elbil-vinter.html", "Elbil på vintern"]]],
   [NAME, [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
@@ -470,7 +470,7 @@ ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. 
 
 // Brödsmulor för Google (BreadcrumbList). Bilsidor: Start › Alla bilar › bilen.
 const CRUMBS = {
-  "bilar.html": "Alla elbilar", "jamfor-elbilar.html": "Jämför elbilar", "elpris-imorgon.html": "Elpris imorgon", "elpris-historik.html": "Elprishistorik",
+  "bilar.html": "Alla elbilar", "jamfor-elbilar.html": "Jämför elbilar", "elpris-imorgon.html": "Elpris imorgon", "elpris-historik.html": "Elprishistorik", "elbilsaret-2026.html": "Elbilsåret 2026",
   "elpris-se1.html": "Elpris SE1", "elpris-se2.html": "Elpris SE2", "elpris-se3.html": "Elpris SE3", "elpris-se4.html": "Elpris SE4",
   "ladda-bostadsratt.html": "Ladda i bostadsrätt", "elbil-eller-bensinbil.html": "Elbil eller bensinbil", "elbil-vinter.html": "Elbil på vintern", "snabbladdning.html": "Snabbladdning",
   "effektavgift.html": "Effektavgift", "elavtal-elbil.html": "Elavtal för elbil", "laddbox.html": "Laddbox", "guide.html": "Guide", "om.html": "Om sajten", "laddstationer.html": "Laddstationer"
@@ -981,6 +981,19 @@ const SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${
 const CAR_SCRIPT = `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("app.js")}"></script>`;
 const written = [];
 
+// Elbilsåret 2026: årets billigaste och dyraste dygn per elområde, från dygnens snittpris (data/elpris.json).
+const ARET = (() => {
+  const d = JSON.parse(fs.readFileSync(path.join(ROOT, "data/elpris.json"), "utf8")), t0 = Date.parse(d.start + "T00:00:00Z"), ut = {};
+  for (const a of Object.keys(AREAS)) {
+    const ar = (y) => d[a].map((v, i) => ({ v: v * 1.25, ok: typeof v === "number", d: new Date(t0 + i * 864e5) })).filter((x) => x.ok && x.d.getUTCFullYear() === y);
+    const snitt = (l) => l.reduce((s, x) => s + x.v, 0) / l.length, l = ar(2026), o = [...l].sort((x, y) => x.v - y.v);
+    ut[a] = { lag: o[0], hog: o[o.length - 1], snitt: snitt(l), forra: snitt(ar(2025)) };
+  }
+  return ut;
+})();
+const arKr = (x, a) => `${fmt(40 * (x.v + (a === "SE1" ? 68 : 80)) / 100)}\u00a0kr`;
+const arDag = (x) => `${x.d.getUTCDate()} ${MONTHS[x.d.getUTCMonth()]}`;
+
 // ---------- Startsidan ----------
 
 written.push(page({
@@ -1020,6 +1033,14 @@ written.push(page({
     </section>
 
     ${calculator(null)}
+
+    <section class="more">
+      <a class="card ar-puff" href="elbilsaret-2026.html">
+        <small>Elbilsåret 2026</small>
+        <strong>Samma laddning: ${arKr(ARET.SE3.lag, "SE3")} eller ${arKr(ARET.SE3.hog, "SE3")}</strong>
+        <span>Se årets billigaste och dyraste dag för din bil →</span>
+      </a>
+    </section>
 
     <section class="more">
       <h2 id="billigare">Så laddar du billigare</h2>
@@ -1770,6 +1791,86 @@ function pickBox(id, text) {
         <p><strong>Välj din bil</strong> ${text}</p>
       </div>`;
 }
+
+// ---------- Elbilsåret 2026 ----------
+
+written.push(page({
+  file: "elbilsaret-2026.html",
+  title: `Elbilsåret 2026 – så mycket skilde priset på laddningen | ${NAME}`,
+  description: `Samma laddning kostade ${arKr(ARET.SE3.lag, "SE3")} den ${arDag(ARET.SE3.lag)} och ${arKr(ARET.SE3.hog, "SE3")} den ${arDag(ARET.SE3.hog)} i Stockholm. Se årets billigaste och dyraste dag för din elbil.`,
+  active: "",
+  ogImage: "og-elbilsaret-2026.png",
+  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("aret.js")}"></script>`,
+  body: `  <main class="wrap prose">
+    <h1>Elbilsåret 2026</h1>
+    <p class="lead">Samma laddning kostade ${arKr(ARET.SE3.lag, "SE3")} den ${arDag(ARET.SE3.lag)} och ${arKr(ARET.SE3.hog, "SE3")} den ${arDag(ARET.SE3.hog)} i Stockholm. Hur blev året för din bil?</p>
+
+    <div class="card">
+      <div class="field"><label class="label" for="ar-car">Din elbil</label><select id="ar-car"></select></div>
+      <template id="ar-kryss"><button type="button" class="car-clear" aria-label="Ta bort vald bil"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="m8.2 8.2 7.6 7.6M15.8 8.2l-7.6 7.6" stroke="var(--fill)" stroke-width="2.1" stroke-linecap="round"/></svg></button></template>
+      <p class="label ar-omr" id="ar-omr">Var laddar du?</p>
+      <div class="segmented" role="radiogroup" aria-labelledby="ar-omr">
+        ${Object.keys(AREAS).map((a) => `<label><input type="radio" name="ar-area" value="${a}"${a === "SE3" ? " checked" : ""}><span>${a}<small>${AREAS[a].city}</small></span></label>`).join("\n        ")}
+      </div>
+    </div>
+    <p class="hint" id="ar-laddar" role="status">Hämtar årets elpriser…</p>
+
+    <div id="ar-ut" hidden>
+      <section class="card ar-svar" aria-labelledby="ar-namn">
+        <h2 id="ar-namn"></h2>
+        <p class="ar-var" id="ar-var"></p>
+        <dl class="ar-tva">
+          <div><dt>Billigaste dagen</dt><dd id="ar-lag"></dd><dd class="ar-dag" id="ar-lagdag"></dd></div>
+          <div class="ar-dyr"><dt>Dyraste dagen</dt><dd id="ar-hog"></dd><dd class="ar-dag" id="ar-hogdag"></dd></div>
+        </dl>
+        <p class="ar-ggr" id="ar-ggr"></p>
+        <ul class="ar-graf" id="ar-graf" aria-label="Snittkostnad per laddning, månad för månad"></ul>
+        <p class="ar-not" id="ar-grafnot"></p>
+        <button type="button" class="btn" id="ar-dela">Dela som bild</button>
+        <button type="button" class="link-btn" id="ar-lank">Kopiera länken</button>
+        <p class="ar-not" id="ar-delat" role="status"></p>
+      </section>
+
+      <div class="card">
+        <h2 class="ar-h">Ditt laddår</h2>
+        <form id="ar-form" class="cmp-form" autocomplete="off">
+          <div class="field">
+            <label class="label" for="ar-mil">Körsträcka<span class="visually-hidden"> (mil/mån)</span></label>
+            <div class="input-unit" style="--u:7"><input data-mil id="ar-mil" type="number" min="1" max="2000" step="5" value="125" inputmode="decimal"><span aria-hidden="true">mil/mån</span></div>
+          </div>
+        </form>
+        <dl class="ar-rader" id="ar-rader">
+          <div><dt>Laddningen 2026<small>Till årets snittpris</small></dt><dd id="ar-hela"></dd></div>
+          <div><dt>Jämfört med 2025<small>Bara elprisets skillnad, med samma avgifter</small></dt><dd id="ar-diff"></dd></div>
+          <div><dt>På veckans billigaste dag<small id="ar-spar"></small></dt><dd id="ar-vecka"></dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <h2 id="sverige">Så såg året ut i Sverige</h2>
+    <p>En vanlig laddning på 40\u00a0kWh, den billigaste och den dyraste dagen i varje elområde.</p>
+    <div class="table-scroll card">
+      <table class="price-table ar-tabell">
+        <thead><tr><th scope="col">Elområde</th><th scope="col">Billigast</th><th scope="col">Dyrast</th></tr></thead>
+        <tbody>
+          ${Object.keys(AREAS).map((a) => `<tr><td>${a} ${AREAS[a].city}</td><td>${arKr(ARET[a].lag, a)}<small>${arDag(ARET[a].lag)}</small></td><td>${arKr(ARET[a].hog, a)}<small>${arDag(ARET[a].hog)}</small></td></tr>`).join("\n          ")}
+        </tbody>
+      </table>
+    </div>
+    <p>Elen blev dyrare i hela landet. I ${Object.keys(AREAS).map((a) => `${a} steg snittpriset från ${fmt(ARET[a].forra)} till ${fmt(ARET[a].snitt)} öre/kWh`).join(", i ").replace(/, i (SE4)/, " och i $1")}, inklusive moms men utan avgifter.</p>
+
+    <h2 id="metod">Så har vi räknat</h2>
+    <ul>
+      <li>Vi använder dygnets snittpris för varje dag. Laddade du under dygnets billigaste timmar blev det mindre, och under de dyraste mer.</li>
+      <li>Till elpriset läggs 80 öre/kWh för nätavgift, energiskatt och påslag (68 öre i SE1), med moms. Dina egna avgifter kan vara andra.</li>
+      <li>Kostnaden gäller elavtal där priset följer elbörsen. Med fast pris eller månadspris blev det annorlunda.</li>
+      <li>Från 20 till 80 procent, med cirka 10 procent laddförluster. Extra förbrukning på vintern är inte inräknad.</li>
+    </ul>
+    <p>Priserna kommer från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Se alla dagar i <a href="elpris-historik.html">elprishistoriken</a>.</p>
+    <p class="hint">Skriver du om detta? Använd gärna siffrorna och ange Elladda.nu som källa. <a href="om.html#kontakt">Kontakta oss</a> vid frågor.</p>
+    <p class="cta-row"><a class="btn" href="./">Se dagens laddkostnad</a></p>
+  </main>`
+}));
 
 // ---------- Jämför elbilar ----------
 

@@ -39,6 +39,15 @@ const OG = `<html><head><style>
   </div>
 </body></html>`;
 
+// Delningsbilden för Elbilsåret 2026. Siffrorna: 40 kWh i SE3, dygnets snittpris + 80 öre, samma som på sidan.
+const ARET = `<html><head><style>@font-face{font-family:"Schibsted Grotesk";font-weight:500 800;src:url(data:font/woff2;base64,${fs.readFileSync(path.join(ROOT, "typsnitt/schibsted-grotesk.woff2")).toString("base64")})}</style></head><body style="margin:0;width:1200px;height:630px;background:#0a3b36;color:#fff;font-family:'Schibsted Grotesk',system-ui,sans-serif">
+  <div style="padding:64px 84px"><div style="font-size:42px;font-weight:700;color:#7fe8d3">Elbilsåret 2026</div>
+  <div style="margin-top:14px;font-size:66px;font-weight:700;letter-spacing:-.03em">Samma laddning, samma månad</div>
+  <div style="display:flex;gap:110px;margin-top:44px">
+    <div><div style="font-size:158px;font-weight:700;line-height:1;letter-spacing:-.04em;color:#7fe8d3">32 kr</div><div style="font-size:36px;margin-top:10px">27 december</div></div>
+    <div><div style="font-size:158px;font-weight:700;line-height:1;letter-spacing:-.04em;color:#ffb4a2">201 kr</div><div style="font-size:36px;margin-top:10px">4 december</div></div></div>
+  <div style="margin-top:42px;font-size:32px;color:#a9cdc6">40 kWh i Stockholm. Hur blev det för din bil? Elladda.nu</div></div></body></html>`;
+
 // favicon.svg byter färg efter ljust och mörkt läge.
 fs.writeFileSync(path.join(ROOT, "favicon.svg"), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><style>svg{color:#0f766e}@media (prefers-color-scheme:dark){svg{color:#2dd4bf}}</style><g transform="translate(16 16) scale(1.08) translate(-16 -16)">${LOGGA.replace(/ class="[^"]*"/g, "")}</g></svg>\n`);
 
@@ -46,6 +55,7 @@ fs.writeFileSync(path.join(ROOT, "favicon.svg"), `<svg xmlns="http://www.w3.org/
   const browser = await chromium.launch();
   const shots = [
     ["og.png", 1200, 630, OG],
+    ["og-elbilsaret-2026.png", 1200, 630, ARET],
     ["apple-touch-icon.png", 180, 180, icon(180)],
     ["icon-192.png", 192, 192, icon(192)],
     ["icon-512.png", 512, 512, icon(512)],
