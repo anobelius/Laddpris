@@ -1039,7 +1039,7 @@ written.push(page({
           <p>Kalkylatorn, elpriserna och kartan i din iPhone, plus notiser, widgetar och statistik över dina laddningar.</p>
           <p class="hint">Gratis och utan konto. För iPhone med iOS 17 eller senare.</p>
         </div>
-        ${["ljus", "mork"].map((l) => `<img class="app-bild app-${l}" src="${ver(`bilder/app-${l}.webp`)}" width="1120" height="1240" loading="lazy" decoding="async" alt="Elladdas app på två iPhone: billigaste laddtiden och statistik över vad laddningarna har kostat.">`).join("\n        ")}
+        ${["ljus", "mork"].map((l) => `<img class="app-bild app-${l}" src="${ver(`bilder/app-${l}.webp`)}" width="1120" height="1240" loading="lazy" decoding="async" alt="Elladdas app på två iPhone: billigaste laddtiden och kartan över laddstationer.">`).join("\n        ")}
       </div>
       <div class="card app-bara">
         <h3>Det här finns bara i appen</h3>
