@@ -219,7 +219,7 @@
     })();
   </script>
   <link rel="preload" href="typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=dd04347a">
+  <link rel="stylesheet" href="style.css?v=6f2e22d1">
   <style>@view-transition { navigation: none; }</style>
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
@@ -260,6 +260,7 @@
           <ul aria-labelledby="meny-1">
             <li><a href="./">Kalkylator</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>
             <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
             <li><a href="laddstationer">Laddstationer – karta</a></li>
@@ -296,7 +297,7 @@
     <section class="intro">
       <h1>När är det billigast att ladda elbilen?</h1>
       <p><span class="intro-how">Välj elområde och bil. </span>Se bästa tiden och vad laddningen kostar.</p>
-      <p class="intro-idag" id="intro-idag"></p>
+      <div class="intro-idag" id="intro-idag"></div>
       <p class="intro-trust">Gratis. Inget konto. Dina val sparas bara i din webbläsare.</p>
       <a class="hero-car" id="hero-car" href="bilar" hidden>
         <small class="car-pick">Vald bil</small>
@@ -569,7 +570,17 @@
       </div>
 
       <p class="summary car-only" id="summary"></p>
-      <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <article class="card car-only del-card" id="del-card" aria-labelledby="del-title" hidden>
+        <h2 id="del-title">Det här betalar du för</h2>
+        <div class="segmented" id="del-val" style="--n:2" role="radiogroup" aria-label="Visa kostnaden för" hidden>
+          <label><input type="radio" name="del-pass" value="best" checked><span>Billigast</span></label>
+          <label><input type="radio" name="del-pass" value="now"><span>Ladda nu</span></label>
+        </div>
+        <div class="del-bar" id="del-bar" aria-hidden="true"></div>
+        <ul class="del-rader" id="del-rader"></ul>
+        <p class="hint" id="del-not"></p>
+        <details class="calc-info"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      </article>
       <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
         <h2 id="effekt-title" tabindex="-1">Effektavgift</h2>
         <div class="two-cols effekt-cols" id="effekt-cols">
@@ -687,19 +698,6 @@
       </article>
     </section>
 
-    <section class="more" aria-labelledby="appen">
-      <div class="card app-card">
-        <div class="app-text">
-          <p class="app-snart">Snart i App Store</p>
-          <h2 id="appen">Elladda blir en app</h2>
-          <p>Se direkt i din iPhone när det är billigast att ladda, vad det kostar och var närmaste laddstation finns. Få en påminnelse när det är dags, följ laddningen på låsskärmen och lägg den billigaste tiden som widget på hemskärmen.</p>
-          <p class="hint">Gratis och utan konto.</p>
-        </div>
-        <img class="app-bild app-ljus" src="bilder/app-ljus.webp?v=9e963fe1" width="1120" height="1240" loading="lazy" decoding="async" alt="Elladdas app på två iPhone: billigaste laddtiden och kartan över laddstationer.">
-        <img class="app-bild app-mork" src="bilder/app-mork.webp?v=86c2534d" width="1120" height="1240" loading="lazy" decoding="async" alt="Elladdas app på två iPhone: billigaste laddtiden och kartan över laddstationer.">
-      </div>
-    </section>
-
     <section class="more">
       <h2 id="billigare">Så laddar du billigare</h2>
       <ol class="steps steps-swipe" tabindex="0" role="list" aria-labelledby="billigare">
@@ -708,6 +706,30 @@
         <li><strong>Schemalägg laddningen.</strong> Ställ in starttiden i bilens app eller i laddboxen så sköts det automatiskt.</li>
       </ol>
       <p class="go"><a href="guide">Så laddar du elbilen billigare hemma →</a></p>
+    </section>
+
+    <section class="more" aria-labelledby="appen">
+      <div class="card app-card">
+        <div class="app-text">
+          <p class="app-snart">Snart i App Store</p>
+          <h2 id="appen">Elladda blir en app</h2>
+          <p>Kalkylatorn, elpriserna och kartan i din iPhone, plus notiser, widgetar och statistik över dina laddningar.</p>
+          <p class="hint">Gratis och utan konto. För iPhone med iOS 17 eller senare.</p>
+        </div>
+        <img class="app-bild app-ljus" src="bilder/app-ljus.webp?v=9e963fe1" width="1120" height="1240" loading="lazy" decoding="async" alt="Elladdas app på två iPhone: billigaste laddtiden och kartan över laddstationer.">
+        <img class="app-bild app-mork" src="bilder/app-mork.webp?v=86c2534d" width="1120" height="1240" loading="lazy" decoding="async" alt="Elladdas app på två iPhone: billigaste laddtiden och kartan över laddstationer.">
+      </div>
+      <div class="card app-bara">
+        <h3>Det här finns bara i appen</h3>
+        <ul>
+          <li><strong>Notiser</strong> Få en notis när den billigaste laddtiden börjar och en när bilen bör vara klar. Du väljer själv vilka du vill ha.</li>
+          <li><strong>Widgetar</strong> Se den billigaste laddtiden eller elpriset just nu på hemskärmen och låsskärmen, utan att öppna appen.</li>
+          <li><strong>Laddningen på låsskärmen</strong> Följ när bilen beräknas vara klar och vad det kostar. Syns också i Dynamic Island, på iPhone som har det.</li>
+          <li><strong>Din statistik</strong> Se vad du har laddat för varje månad och ungefär vad du har sparat. Skriv in antalet kWh från laddboxen, så blir kostnaden säkrare.</li>
+          <li><strong>Siri</strong> Fråga ”När är det billigast att ladda med Elladda?” och få svaret uppläst.</li>
+        </ul>
+        <p class="hint">Appen räknar på dina val. Den är inte kopplad till bilen eller laddboxen, så du startar laddningen själv.</p>
+      </div>
     </section>
 
     <section class="more prose">
@@ -746,6 +768,7 @@
           <ul aria-labelledby="fot-1">
             <li><a href="./">Kalkylator</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>
             <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
             <li><a href="laddstationer">Laddstationer – karta</a></li>
@@ -776,7 +799,7 @@
   <script src="cars.js?v=b0c13c82"></script>
   <script src="bilsok.js?v=77f4e774"></script>
   <script src="prisgraf.js?v=905bbf90"></script>
-  <script src="app.js?v=3389328a"></script>
+  <script src="app.js?v=577b5ac2"></script>
   <script src="omrade.js?v=6a834068"></script>
   <script src="siffror.js?v=5af38696"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.elladda.nu/#webbplats","name":"Elladda.nu","alternateName":["Elladda","elladda.nu","Elladd"],"url":"https://www.elladda.nu/","inLanguage":"sv-SE","publisher":{"@id":"https://www.elladda.nu/#org"}},{"@type":"Organization","@id":"https://www.elladda.nu/#org","name":"Elladda.nu","url":"https://www.elladda.nu/","logo":"https://www.elladda.nu/icon-512.png"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vilken tid på dygnet är det billigast att ladda?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten, när förbrukningen är låg. Men det varierar – en blåsig eftermiddag kan vara billigare än natten. Elpriset sätts för varje kvart, och Elladda.nu visar vilken period som är billigast idag och i natt för just din laddning."}},{"@type":"Question","name":"Vad kostar det att ladda en elbil?","acceptedAnswer":{"@type":"Answer","text":"Det beror på batteriet och elpriset. En bil med 60 kWh batteri behöver ungefär 40 kWh från elnätet för att laddas från 20 till 80 procent, inklusive laddförluster. Med ett totalt elpris på 2 kr per kWh kostar det cirka 80 kronor. Välj din bil i kalkylatorn för att se vad det kostar med dagens elpris."}},{"@type":"Question","name":"Vilket elområde bor jag i?","acceptedAnswer":{"@type":"Answer","text":"Sverige har fyra elområden: SE1 i norra Norrland (Luleå), SE2 i södra Norrland (Sundsvall), SE3 i Mellansverige (Stockholm och Göteborg) och SE4 i södra Sverige (Malmö). Ditt elområde står ofta på elräkningen, och du kan också fråga ditt elnätsbolag."}},{"@type":"Question","name":"Varför är elpriset olika i olika delar av Sverige?","acceptedAnswer":{"@type":"Answer","text":"Det mesta av elen produceras i norr, medan förbrukningen är störst i söder. Ledningarna mellan områdena räcker inte alltid till, och södra Sverige påverkas mer av elpriserna i Danmark och Tyskland. Därför är elen ofta dyrare i SE3 och SE4."}},{"@type":"Question","name":"När kommer morgondagens elpris?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visar Elladda.nu även de billigaste tiderna i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Ingår nätavgift och skatt i priserna?","acceptedAnswer":{"@type":"Answer","text":"Nej, priserna i diagrammet är spotpriser från elbörsen. Kalkylatorn lägger på moms, nätavgift, energiskatt och elhandlarens påslag. Förvalet är 80 öre/kWh inkl. moms, varav energiskatten är 45 öre (33 öre för hushåll i vissa kommuner, främst i norra Sverige, som har rätt till nedsatt skatt). I SE1, där alla hushåll har rätt till det, är förvalet därför 68 öre. Väljer du ditt elnätsbolag räknar den med bolagets nätavgift. Under &rdquo;Elavtal och elnät&rdquo; i inställningarna kan du också skriva in beloppet från din elräkning."}}]}]}</script>

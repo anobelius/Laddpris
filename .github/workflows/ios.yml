@@ -64,6 +64,10 @@ jobs:
               ladda-tid) mer="-klar 420" ;;
               ladda-pagar|ladda-o) mer="-laddar 1" ;;
               ladda-klar) mer="-laddar 2" ;;
+              ladda-statistik) mer="-laddar 3 -visa statistik" ;;
+              ladda-statistikar) mer="-laddar 3 -visa statistik-ar" ;;
+              ladda-nyladdning) mer="-laddar 3 -visa statistik-ny" ;;
+              ladda-sparat) mer="-laddar 3" ;;
               ladda-bilar) mer="-bil2 volvo-ex90" ;;
               ladda-paminnelse) mer="-paminnelse 1" ;;
               ladda-fast) mer="-avtal fixed" ;;
@@ -88,16 +92,16 @@ jobs:
           }
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance $mode
-            for tab in ladda valkomst valkomst-vald ladda-graf ladda-oppet ladda-hamtar ladda-fel bilar-marken ladda-avtal ladda-mil batterier widgetar ladda-paminnelse ladda-effekt ladda-effekt-ner ladda-effekt-panna ladda-tva ladda-tid ladda-fast ladda-bilar ladda-pagar ladda-klar ladda-o elpris elpris-ner elpris-historik karta karta-nara bilar bilar-en installningar installningar-omrade installningar-avtal installningar-temp installningar-huset; do bild $mode-$tab $tab; done
+            for tab in ladda valkomst valkomst-vald ladda-graf ladda-oppet ladda-hamtar ladda-fel bilar-marken ladda-avtal ladda-mil batterier widgetar ladda-paminnelse ladda-effekt ladda-effekt-ner ladda-effekt-panna ladda-tva ladda-tid ladda-fast ladda-bilar ladda-pagar ladda-klar ladda-o ladda-statistik ladda-statistikar ladda-nyladdning ladda-sparat elpris elpris-ner elpris-historik karta karta-nara bilar bilar-en installningar installningar-omrade installningar-avtal installningar-temp installningar-huset; do bild $mode-$tab $tab; done
           done
           # Stor text och den minsta telefonen: inget får klippas eller hamna ovanpå något annat.
           xcrun simctl ui "$UDID" appearance light; xcrun simctl ui "$UDID" content_size accessibility-medium
-          for tab in ladda ladda-effekt-ner elpris bilar bilar-en installningar valkomst; do bild stor-$tab $tab; done
+          for tab in ladda ladda-effekt-ner ladda-klar ladda-statistik elpris bilar bilar-en installningar valkomst; do bild stor-$tab $tab; done
           xcrun simctl ui "$UDID" content_size large
           STOR="$UDID"
           if UDID=$(xcrun simctl create Liten "iPhone SE (3rd generation)"); then
             xcrun simctl bootstatus "$UDID" -b >/dev/null; xcrun simctl install "$UDID" "$APP"
-            for tab in ladda ladda-tid ladda-effekt-ner elpris karta bilar bilar-en valkomst; do bild liten-$tab $tab; done
+            for tab in ladda ladda-tid ladda-effekt-ner ladda-klar ladda-statistik ladda-nyladdning elpris karta bilar bilar-en valkomst; do bild liten-$tab $tab; done
             xcrun simctl shutdown "$UDID"
           fi
           UDID="$STOR"

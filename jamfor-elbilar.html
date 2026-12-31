@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jämför elbilar – räckvidd och kostnad per mil | Elladda.nu</title>
+  <meta name="description" content="Jämför två eller tre elbilar sida vid sida: räckvidd sommar och vinter, batteri, laddning och vad de kostar per mil, månad och år med ditt elpris.">
+  <link rel="canonical" href="https://www.elladda.nu/jamfor-elbilar">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Elladda.nu">
+  <meta property="og:locale" content="sv_SE">
+  <meta property="og:title" content="Jämför elbilar – räckvidd och kostnad per mil | Elladda.nu">
+  <meta property="og:description" content="Jämför två eller tre elbilar sida vid sida: räckvidd sommar och vinter, batteri, laddning och vad de kostar per mil, månad och år med ditt elpris.">
+  <meta property="og:url" content="https://www.elladda.nu/jamfor-elbilar">
+  <meta property="og:image" content="https://www.elladda.nu/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon-96.png" type="image/png" sizes="96x96">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="manifest" href="site.webmanifest">
+  <script>
+    (function () {
+      try { if ((JSON.parse(localStorage.getItem("voltladd-settings-v1")) || {}).car || /^#(bil=|dela&)/.test(location.hash)) document.documentElement.classList.add("ater"); } catch (e) {}
+      var d = document.documentElement, K = "voltladd-theme", mq = window.matchMedia && matchMedia("(prefers-color-scheme: dark)");
+      function saved() { try { var t = localStorage.getItem(K); return t === "light" || t === "dark" ? t : null; } catch (e) { return null; } }
+      function apply(t) {
+        d.setAttribute("data-theme", t);
+        var m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t === "dark" ? "#07110f" : "#0f766e";
+        document.querySelectorAll("[data-set-theme]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-set-theme") === t)); });
+      }
+      // Safari på iPhone (iOS 26) färgar fältet med klockan efter det som ligger överst på sidan. Den genomskinliga
+      // toppen läses bara av en gång, så .topp-farg i style.css ligger över den med en hel färg. En ny kopia vid
+      // byte av läge får Safari att läsa av färgen igen.
+      function retint() {
+        var t = document.querySelector(".topp-farg");
+        if (t) t.replaceWith(t.cloneNode(false));
+        var b = document.querySelector(".bott-farg");
+        if (b) b.replaceWith(b.cloneNode(false));
+      }
+      apply(saved() || (mq && mq.matches ? "dark" : "light"));
+      if (mq && mq.addEventListener) mq.addEventListener("change", function (e) { if (!saved()) { apply(e.matches ? "dark" : "light"); retint(); } });
+      document.addEventListener("DOMContentLoaded", function () { apply(d.getAttribute("data-theme")); });
+      // Linjen under toppen visas bara när sidan är nerrullad.
+      function rullad() { d.classList.toggle("rullad", window.scrollY > 4); }
+      window.addEventListener("scroll", rullad, { passive: true });
+      document.addEventListener("DOMContentLoaded", rullad);
+      // Vid omladdning börjar sidan högst upp. Annars hoppar webbläsaren till den gamla platsen innan
+      // elpriserna har hämtats, och hamnar fel. En del webbläsare hoppar ändå, även flera gånger medan
+      // sidan växer, så den hålls högst upp tills besökaren rör den (högst 5 s). Länkar med # rörs inte.
+      try {
+        var nav = performance.getEntriesByType("navigation")[0];
+        if (nav && nav.type === "reload" && !location.hash) {
+          var acts = ["touchstart", "wheel", "keydown", "mousedown"];
+          var top = function () { if (window.scrollY > 0) window.scrollTo(0, 0); };
+          var stop = function () {
+            window.removeEventListener("scroll", top);
+            acts.forEach(function (n) { window.removeEventListener(n, stop, true); });
+          };
+          history.scrollRestoration = "manual";
+          window.addEventListener("pagehide", function () { history.scrollRestoration = "auto"; });
+          window.addEventListener("scroll", top);
+          acts.forEach(function (n) { window.addEventListener(n, stop, { capture: true, passive: true }); });
+          setTimeout(stop, 5000);
+        }
+      } catch (e) { /* äldre webbläsare */ }
+      document.addEventListener("touchstart", function () {}, { passive: true }); // Safari på iPhone: slår på :active i style.css
+      document.addEventListener("click", function (e) {
+        var b = e.target.closest && e.target.closest("[data-set-theme]"), t = b && b.getAttribute("data-set-theme");
+        if (!t || t === d.getAttribute("data-theme")) return;
+        try { localStorage.setItem(K, t); } catch (err) {}
+        apply(t); retint();
+      });
+      // Sidfoten syns: då får ytan längst ner på skärmen samma gröna (se .bott-farg i style.css).
+      document.addEventListener("DOMContentLoaded", function () {
+        var fot = document.querySelector(".site-footer");
+        if (fot && window.IntersectionObserver) new IntersectionObserver(function (e) {
+          d.classList.toggle("vid-fot", e[e.length - 1].isIntersecting);
+        }).observe(fot);
+      });
+      // Menyn (tre streck): öppna/stäng, stäng med Esc, klick utanför eller val av länk.
+      function menu(open) {
+        var btn = document.querySelector(".menu-toggle"), m = document.getElementById("site-menu");
+        if (!btn || !m) return;
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.setAttribute("aria-label", open ? "Stäng meny" : "Meny");
+        m.hidden = !open;
+        // På mobilen täcker menyn hela sidan: då ska sidan bakom varken skrolla eller gå att nå.
+        var full = open && matchMedia("(max-width: 760px)").matches;
+        d.classList.toggle("menu-open", full);
+        document.querySelectorAll("main, .site-footer").forEach(function (el) { el.inert = full; });
+      }
+      if (window.matchMedia) {
+        var menuMq = matchMedia("(max-width: 760px)");
+        if (menuMq.addEventListener) menuMq.addEventListener("change", function () { menu(false); });
+      }
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest) return;
+        var btn = document.querySelector(".menu-toggle");
+        if (!btn) return;
+        var isOpen = btn.getAttribute("aria-expanded") === "true";
+        if (e.target.closest(".menu-toggle")) { menu(!isOpen); return; }
+        if (isOpen && (!e.target.closest(".site-menu") || e.target.closest(".site-menu a"))) menu(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        var btn = document.querySelector(".menu-toggle");
+        if (e.key === "Escape" && btn && btn.getAttribute("aria-expanded") === "true") { menu(false); btn.focus(); }
+      });
+      // Frågor, "Så räknar vi" och bilmärkena vecklas ut och ihop mjukt. Görs här eftersom Safari inte kan
+      // animera till innehållets höjd med bara CSS. Trycker man igen mitt i vänder rörelsen där den är.
+      window.vik = function (el, open) {
+        // Beräknad höjd, inte den synliga: korten skalas lite när de glider in vid skroll.
+        var high = function () { return parseFloat(getComputedStyle(el).height) || 0; };
+        var from = high(), kids = [].slice.call(el.children, 1);
+        var see = el._vik && kids[0] ? getComputedStyle(kids[0]).opacity : open ? 0 : 1;
+        if (el._vik) { el._vik.forEach(function (a) { a.onfinish = null; a.cancel(); }); el._vik = null; }
+        el.classList.toggle("viker", !open);
+        if (!el.animate || !window.matchMedia || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          el.open = open; el.classList.remove("viker"); return;
+        }
+        el.open = open;
+        var to = high();
+        el.open = true;
+        el.style.overflow = "hidden";
+        var t = { duration: Math.min(550, 320 + Math.abs(to - from) * .25), easing: "cubic-bezier(.32,.72,0,1)", fill: "both" };
+        var size = el.animate([{ height: from + "px", boxSizing: "border-box" }, { height: to + "px", boxSizing: "border-box" }], t);
+        el._vik = [size].concat(kids.map(function (k) { return k.animate([{ opacity: see }, { opacity: open ? 1 : 0 }], t); }));
+        size.onfinish = function () {
+          el.open = open;
+          el.classList.remove("viker");
+          el.style.overflow = "";
+          el._vik.forEach(function (a) { a.cancel(); });
+          el._vik = null;
+        };
+      };
+      document.addEventListener("click", function (e) {
+        var s = e.target.closest && e.target.closest(".faq > summary, .calc-info > summary, .more-set > summary");
+        if (!s || e.defaultPrevented) return;
+        e.preventDefault();
+        var el = s.parentNode;
+        window.vik(el, !el.open || el.classList.contains("viker"));
+      });
+      // Sidfoten på mobilen: rubrikerna blir knappar som fäller ut sina länkar. På dator, och utan skript, syns allt.
+      document.addEventListener("DOMContentLoaded", function () {
+        var nav = document.querySelector(".footer-nav");
+        if (!nav || !window.matchMedia) return;
+        var mq = matchMedia("(max-width: 760px)");
+        function fold() {
+          nav.classList.toggle("fold", mq.matches);
+          nav.querySelectorAll(".footer-col").forEach(function (col) {
+            var h = col.querySelector("h2"), name = h.textContent;
+            col.classList.remove("open");
+            h.textContent = mq.matches ? "" : name;
+            if (!mq.matches) return;
+            var b = document.createElement("button");
+            b.type = "button"; b.textContent = name; b.setAttribute("aria-expanded", "false");
+            b.addEventListener("click", function () { b.setAttribute("aria-expanded", String(col.classList.toggle("open"))); });
+            h.appendChild(b);
+          });
+        }
+        fold();
+        if (mq.addEventListener) mq.addEventListener("change", fold);
+      });
+      // Innehållsförteckningen markerar avsnittet man läser (syns bara på breda skärmar, där den följer med).
+      document.addEventListener("DOMContentLoaded", function () {
+        var links = [].slice.call(document.querySelectorAll(".toc a[href^='#']"));
+        if (!links.length || !window.IntersectionObserver) return;
+        var heads = links.map(function (a) { return document.getElementById(a.getAttribute("href").slice(1)); });
+        var io = new IntersectionObserver(function () {
+          var on = -1;
+          heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top < innerHeight * .4) on = i; });
+          links.forEach(function (a, i) { a.classList.toggle("har", i === on); });
+        }, { rootMargin: "0px 0px -60% 0px", threshold: [0, 1] });
+        heads.forEach(function (h) { if (h) io.observe(h); });
+      });
+      // Loggan "laddar": hover/fokus på dator, tryck på mobil. Pågår den redan får den spela klart.
+      // Trycker man på en annan sida än startsidan fylls ringen först, lite snabbare, och sedan byts sidan.
+      var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function zap(a) {
+        if (still || !a || a.classList.contains("zap")) return;
+        a.classList.add("zap");
+        setTimeout(function () { a.classList.remove("zap"); }, 1300);
+      }
+      function logo(e) { return e.target.closest && e.target.closest(".logo"); }
+      document.addEventListener("mouseover", function (e) {
+        var a = logo(e);
+        if (a && !(e.relatedTarget && a.contains(e.relatedTarget))) zap(a);
+      });
+      document.addEventListener("focusin", function (e) { var a = logo(e); if (a && a.matches(":focus-visible")) zap(a); });
+      function same(a) { return a.pathname.replace(/index([.]html)?$/, "") === location.pathname.replace(/index([.]html)?$/, ""); }
+      document.addEventListener("pointerdown", function (e) { var a = logo(e); if (a && e.pointerType !== "mouse" && same(a)) zap(a); });
+      document.addEventListener("click", function (e) {
+        var a = logo(e);
+        if (!a || still || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+        if (same(a)) { e.preventDefault(); zap(a); window.scrollTo({ top: 0, behavior: "smooth" }); }
+        else { e.preventDefault(); byt(a); }
+      });
+      var byter = false;
+      function byt(a) {
+        if (byter) return;
+        byter = true;
+        if (window.fetch) fetch(a.href).catch(function () { /* ok */ }); // hämtas medan ringen fylls
+        a.classList.remove("zap");
+        a.getBoundingClientRect(); // börjar om från början om den redan pågick
+        a.classList.add("zap", "byter");
+        setTimeout(function () { location.href = a.href; }, 700);
+        setTimeout(function () { byter = false; a.classList.remove("zap", "byter"); }, 4000);
+      }
+      // Tillbaka med bakåtknappen: loggan ska gå att trycka på direkt.
+      addEventListener("pageshow", function (e) {
+        if (!e.persisted) return;
+        var a = document.querySelector(".logo");
+        byter = false;
+        if (a) a.classList.remove("zap", "byter");
+      });
+    })();
+  </script>
+  <link rel="preload" href="typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=6f2e22d1">
+  <script>
+    // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
+    window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
+  </script>
+  <script data-goatcounter="https://elladda.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</head>
+<body>
+  <div class="topp-farg" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="logo-spar" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" opacity=".25"/><circle class="logo-ring" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="80 100" transform="rotate(-90 16 16)"/><path class="logo-bolt" transform="translate(16 16) scale(.54) translate(-16 -16)" d="M18.5 3.5 7.5 18H14.5L13 28.5 24.5 14H17.3z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span class="logo-name">Elladda<span class="logo-nu">.nu</span></span></a>
+      <nav>
+        <a href="./">Kalkylator</a>
+        <a class="bred" href="elpris-imorgon">Elpris imorgon</a>
+        <a class="bred" href="bilar" aria-current="page">Elbilar</a>
+        <a class="bred" href="guide">Guider</a>
+        <a href="laddstationer">Karta</a>
+      </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-menu" aria-label="Meny">
+        <span class="menu-bars" aria-hidden="true"><span></span><span></span></span>
+      </button>
+      <div class="site-menu" id="site-menu" hidden>
+        <nav class="menu-nav" aria-label="Meny">
+          <div class="footer-col">
+          <h2 id="meny-0">Elpris</h2>
+          <ul aria-labelledby="meny-0">
+            <li><a href="elpris-se1">SE1 Luleå</a></li>
+            <li><a href="elpris-se2">SE2 Sundsvall</a></li>
+            <li><a href="elpris-se3">SE3 Stockholm</a></li>
+            <li><a href="elpris-se4">SE4 Malmö</a></li>
+            <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="elpris-historik">Elprishistorik</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-1">Räkna och jämför</h2>
+          <ul aria-labelledby="meny-1">
+            <li><a href="./">Kalkylator</a></li>
+            <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
+            <li><a href="snabbladdning">Snabbladdning</a></li>
+            <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
+            <li><a href="laddstationer">Laddstationer – karta</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-2">Guider</h2>
+          <ul aria-labelledby="meny-2">
+            <li><a href="guide">Ladda billigt</a></li>
+            <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
+            <li><a href="effektavgift">Effektavgift</a></li>
+            <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
+            <li><a href="elbil-vinter">Elbil på vintern</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="meny-3">Elladda.nu</h2>
+          <ul aria-labelledby="meny-3">
+            <li><a href="om">Om sajten</a></li>
+            <li><a href="om#kontakt">Kontakt</a></li>
+          </ul>
+        </div>
+        </nav>
+        <div class="theme-toggle" role="group" aria-label="Utseende">
+          <span class="theme-label" aria-hidden="true">Utseende</span>
+          <span class="theme-seg"><button type="button" data-set-theme="light" aria-pressed="false">Ljust</button><button type="button" data-set-theme="dark" aria-pressed="false">Mörkt</button></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap prose">
+    <h1>Jämför elbilar</h1>
+    <p class="lead">Ställ två eller tre elbilar bredvid varandra. Se räckvidden sommar och vinter och vad de kostar att köra per mil, månad och år.</p>
+
+    <h2 id="raknare">Välj bilar</h2>
+    <div class="card">
+      <div class="jf-bilar">
+        <div class="field"><label class="label" for="jf-1">Bil 1</label><select id="jf-1"></select></div>
+        <div class="field"><label class="label" for="jf-2">Bil 2</label><select id="jf-2"></select></div>
+        <div class="field"><label class="label" for="jf-3">Bil 3</label><select id="jf-3"></select></div>
+      </div>
+      <div id="jf-tom">
+        <p><strong>Välj minst två bilar</strong>, eller börja med en vanlig jämförelse:</p>
+        <ul class="jf-par">
+          <li><a href="#tesla-model-y-long-range+volvo-ex40-xc40-recharge">Tesla Model Y Long Range eller Volvo EX40 / XC40 Single Motor Extended Range</a></li>
+          <li><a href="#volvo-ex30-extended-range+kia-ev3-long-range">Volvo EX30 Extended Range eller Kia EV3 Long Range</a></li>
+          <li><a href="#volkswagen-id-4-pro+skoda-enyaq-85">Volkswagen ID.4 Pro eller Škoda Enyaq 85</a></li>
+          <li><a href="#polestar-2-long-range+tesla-model-3-long-range">Polestar 2 Long Range eller Tesla Model 3 Long Range</a></li>
+        </ul>
+      </div>
+      <div id="jf-ut" hidden>
+        <p class="jf-svar" id="jf-svar" role="status"></p>
+        <table class="jf-tabell" id="jf-tabell"></table>
+      </div>
+      <div id="jf-val" hidden>
+        <h3>Räkna med ditt eget</h3>
+      <form id="jf-form" class="cmp-form brf-form sn-form" autocomplete="off">
+        <div class="field">
+          <label class="label" for="jf-mil">Körsträcka<span class="visually-hidden"> (mil/mån)</span></label>
+          <div class="input-unit" style="--u:7"><input data-mil id="jf-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal"><span aria-hidden="true">mil/mån</span></div>
+        </div>
+        <div class="field">
+          <label class="label" for="jf-el">Elpris hemma<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="jf-el" type="number" min="0" max="20" step="0.01" value="2" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
+        </div>
+      </form>
+      <p class="hint" id="jf-note">Hämtar elpriset…</p>
+        <button type="button" class="btn btn-secondary" id="jf-dela">Dela jämförelsen</button>
+        <p class="hint" id="jf-delad" role="status"></p>
+        <p class="hint">Ungefärliga värden. Kostnaden gäller el vid hemmaladdning med cirka 10 procent laddförluster, inte skatt, försäkring eller service. Årskostnaden är utan vinterpåslag. Bilbilderna är AI-genererade illustrationer.</p>
+      </div>
+    </div>
+
+    <h2 id="tank-pa">Tänk på det här när du jämför</h2>
+    <ul>
+      <li><strong>Förbrukningen avgör milkostnaden.</strong> Kör du mycket betyder några tiondels kWh per mil mer än batteriets storlek.</li>
+      <li><strong>Räkna med vintern.</strong> Vid −10 °C räknar vi med att en bil med värmepump drar 25 procent mer, och en utan 35 procent mer. <a href="elbil-vinter">Så påverkas räckvidden av kyla</a>.</li>
+      <li><strong>Snabbladdningen märks på långresan.</strong> Kör du mest hemifrån spelar den mindre roll. <a href="snabbladdning">Vad snabbladdning kostar</a>.</li>
+      <li><strong>Hemma räcker oftast 11 kW.</strong> Då hinner de flesta bilar laddas över natten. <a href="laddbox">Så väljer du laddbox</a>.</li>
+    </ul>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    <details class="faq"><summary>Vilken elbil är billigast att köra?</summary><p>Den som drar minst el per mil. Förbrukningen avgör milkostnaden, inte batteriets storlek: med samma elpris kostar en bil som drar 1,5 kWh per mil en fjärdedel mindre att köra än en som drar 2,0 kWh.</p></details>
+    <details class="faq"><summary>Blir det dyrare med ett större batteri?</summary><p>Det kostar mer att fylla ett större batteri, men du kommer också längre på laddningen. Per mil är kostnaden densamma om bilarna drar lika mycket. Ett stort batteri väger dock mer, vilket ofta höjer förbrukningen lite.</p></details>
+    <details class="faq"><summary>Varför skiljer sig räckvidden från WLTP?</summary><p>WLTP är ett standardiserat test. Elladda.nu räknar i stället på batteriets användbara storlek och en ungefärlig förbrukning vid blandad körning. Hastighet, väder, däck och last påverkar hur långt du kommer.</p></details>
+
+    <p class="hint">Hittar du inte bilen? <a href="bilar">Se alla elbilar</a>.</p>
+    <p class="cta-row"><a class="btn" href="./">Se dagens laddkostnad</a></p>
+  </main>
+
+  <div class="bott-farg" aria-hidden="true"></div>
+  <footer class="site-footer">
+    <div class="wrap">
+      <a class="footer-logo" href="./"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><circle class="logo-spar" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" opacity=".25"/><circle class="logo-ring" cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="80 100" transform="rotate(-90 16 16)"/><path class="logo-bolt" transform="translate(16 16) scale(.54) translate(-16 -16)" d="M18.5 3.5 7.5 18H14.5L13 28.5 24.5 14H17.3z" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span class="logo-name">Elladda<span class="logo-nu">.nu</span></span></a>
+      <div class="footer-fine">
+        <p class="footer-vem"><a href="om#kontakt">Kontakta oss</a></p>
+        <p>Elpriser från <a href="https://www.elprisetjustnu.se" rel="noopener" target="_blank">Elpriset just nu.se</a>. Elpriserna visas utan nätavgift och skatt. Kalkylatorns kostnader räknas med 80 öre/kWh för nätavgift, energiskatt och påslag om du inte väljer nätbolag eller ändrar det. Beräkningarna är uppskattningar.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Sidfot">
+        <div class="footer-col">
+          <h2 id="fot-0">Elpris</h2>
+          <ul aria-labelledby="fot-0">
+            <li><a href="elpris-se1">SE1 Luleå</a></li>
+            <li><a href="elpris-se2">SE2 Sundsvall</a></li>
+            <li><a href="elpris-se3">SE3 Stockholm</a></li>
+            <li><a href="elpris-se4">SE4 Malmö</a></li>
+            <li><a href="elpris-imorgon">Elpris imorgon</a></li>
+            <li><a href="elpris-historik">Elprishistorik</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-1">Räkna och jämför</h2>
+          <ul aria-labelledby="fot-1">
+            <li><a href="./">Kalkylator</a></li>
+            <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
+            <li><a href="snabbladdning">Snabbladdning</a></li>
+            <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
+            <li><a href="laddstationer">Laddstationer – karta</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-2">Guider</h2>
+          <ul aria-labelledby="fot-2">
+            <li><a href="guide">Ladda billigt</a></li>
+            <li><a href="laddbox">Laddbox</a></li>
+            <li><a href="elavtal-elbil">Välja elavtal</a></li>
+            <li><a href="effektavgift">Effektavgift</a></li>
+            <li><a href="ladda-bostadsratt">Ladda i bostadsrätt</a></li>
+            <li><a href="elbil-vinter">Elbil på vintern</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h2 id="fot-3">Elladda.nu</h2>
+          <ul aria-labelledby="fot-3">
+            <li><a href="om">Om sajten</a></li>
+            <li><a href="om#kontakt">Kontakt</a></li>
+          </ul>
+        </div>
+      </nav>
+      <p class="footer-copy">© 2026 Elladda.nu. Texter, design och kod får inte kopieras utan tillstånd.</p>
+    </div>
+  </footer>
+  <script src="cars.js?v=b0c13c82"></script>
+  <script src="bilsok.js?v=77f4e774"></script>
+  <script src="jamfor.js?v=a75a01f8"></script>
+  <script src="siffror.js?v=5af38696"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vilken elbil är billigast att köra?","acceptedAnswer":{"@type":"Answer","text":"Den som drar minst el per mil. Förbrukningen avgör milkostnaden, inte batteriets storlek: med samma elpris kostar en bil som drar 1,5 kWh per mil en fjärdedel mindre att köra än en som drar 2,0 kWh."}},{"@type":"Question","name":"Blir det dyrare med ett större batteri?","acceptedAnswer":{"@type":"Answer","text":"Det kostar mer att fylla ett större batteri, men du kommer också längre på laddningen. Per mil är kostnaden densamma om bilarna drar lika mycket. Ett stort batteri väger dock mer, vilket ofta höjer förbrukningen lite."}},{"@type":"Question","name":"Varför skiljer sig räckvidden från WLTP?","acceptedAnswer":{"@type":"Answer","text":"WLTP är ett standardiserat test. Elladda.nu räknar i stället på batteriets användbara storlek och en ungefärlig förbrukning vid blandad körning. Hastighet, väder, däck och last påverkar hur långt du kommer."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Elladda.nu","item":"https://www.elladda.nu/"},{"@type":"ListItem","position":2,"name":"Jämför elbilar","item":"https://www.elladda.nu/jamfor-elbilar"}]}</script>
+</body>
+</html>

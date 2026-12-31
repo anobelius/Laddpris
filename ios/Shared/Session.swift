@@ -24,13 +24,17 @@ struct ChargeSession: Codable, Equatable, Identifiable {
     private(set) var marks: [Mark]
     /// Priserna räcker hela laddningen. Annars är slutet räknat på snittet av de kända priserna.
     private(set) var complete: Bool
+    /// kWh från elnätet per mil. Saknas i laddningar från äldre versioner.
+    private(set) var perMil: Double?
+    /// Man har sagt att antalet kWh stämmer.
+    var checked: Bool?
 
     init?(charge c: Charge, settings s: Settings, area: Area, start: Date, slots: [Slot], flat: Double?) {
         guard c.energy > 0, c.power > 0 else { return nil }
         car = c.car.isCustom ? "Din bil" : c.car.name
         self.start = start
         end = c.draw.end(c.energy, from: start)
-        from = s.from; to = s.to; energy = c.energy; power = c.power; fees = c.fees; extra = c.extra; self.area = area; self.flat = flat
+        from = s.from; to = s.to; energy = c.energy; power = c.power; fees = c.fees; extra = c.extra; self.area = area; self.flat = flat; perMil = c.gridPerMil
         guard let m = Self.marks(energy: c.energy, power: c.power, fees: c.fees, extra: c.extra, flat: flat, start: start, slots: slots) else { return nil }
         (marks, complete) = m
     }
@@ -81,26 +85,15 @@ struct ChargeSession: Codable, Equatable, Identifiable {
         return s
     }
 
-    /// Det som laddningen jämförs med: samma laddning från kl. 17, när många kommer hem. Startar man före kl. 12 gäller det kvällen före.
-    var evening: Date {
-        let day = Day.hour(start) < 12 ? Day.adding(-1, to: start) : Day.start(start)
-        return Day.calendar.date(bySettingHour: 17, minute: 0, second: 0, of: day)!
+    /// Laddningen som den blev, för statistiken.
+    var entry: ChargeInput {
+        ChargeInput(id: id, car: car, start: start, end: end, energy: energy,
+                    terms: ChargeTerms(area: area, fees: fees, extra: extra, flat: flat, perMil: perMil), checked: checked == true)
     }
-    /// Dygnen vars priser behövs för record.
-    var days: [Date] {
-        var d = Day.start(min(start, evening)), out: [Date] = []
-        let last = max(end, evening.addingTimeInterval(end.timeIntervalSince(start)))
-        while d < last { out.append(d); d = Day.adding(1, to: d) }
-        return out
-    }
+    var evening: Date { entry.evening }
+    var days: [Date] { entry.days }
     /// Den färdiga raden i listan, eller nil om priserna inte räcker.
-    func record(_ slots: [Slot]) -> ChargeRecord? {
-        if flat != nil { return ChargeRecord(id: id, car: car, start: start, end: end, energy: energy, cost: cost, saved: nil) }
-        guard let real = Self.marks(energy: energy, power: power, fees: fees, extra: extra, flat: nil, start: start, slots: slots), real.1,
-              let other = Self.marks(energy: energy, power: power, fees: fees, extra: extra, flat: nil, start: evening, slots: slots), other.1 else { return nil }
-        let cost = real.0.last!.cost
-        return ChargeRecord(id: id, car: car, start: start, end: end, energy: energy, cost: cost, saved: other.0.last!.cost - cost)
-    }
+    func record(_ slots: [Slot]) -> ChargeRecord? { entry.record(slots) }
 }
 
 /// En avslutad laddning.
@@ -113,6 +106,10 @@ struct ChargeRecord: Codable, Equatable, Identifiable {
     let cost: Double
     /// Jämfört med samma laddning från kl. 17. nil med månadspris och fast pris.
     let saved: Double?
+    /// Det som priset räknades med. Saknas i laddningar från äldre versioner.
+    var terms: ChargeTerms?
+    /// Man har själv kontrollerat antalet kWh.
+    var checked: Bool?
 }
 
 /// Allt om laddningarna, som bara finns i telefonen.
@@ -126,10 +123,6 @@ struct ChargeLog: Codable, Equatable {
         Settings.store.data(forKey: "charging").flatMap { try? JSONDecoder().decode(ChargeLog.self, from: $0) } ?? ChargeLog()
     }
     func save() { if let data = try? JSONEncoder().encode(self) { Settings.store.set(data, forKey: "charging") } }
-
-    func year(_ now: Date) -> [ChargeRecord] { records.filter { Day.year($0.start) == Day.year(now) } }
-    /// Dyrare laddningar dras av, så att summan är ärlig.
-    static func saved(_ r: [ChargeRecord]) -> Double { r.compactMap(\.saved).reduce(0, +) }
 }
 
 /// Laddningen på låsskärmen och i Dynamic Island. Tiden och stapeln räknas av telefonen själv, utan server.

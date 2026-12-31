@@ -26,9 +26,24 @@ final class Charging {
         log.session = nil
         Task { await end(); await settle() }
     }
-    func remove(_ r: ChargeRecord) {
-        if log.session?.id == r.id { log.session = nil } // annars läggs den till igen
-        log.records.removeAll { $0.id == r.id }
+    /// Man har sagt att antalet kWh stämmer. Laddningen kan redan ligga i listan.
+    func confirm() {
+        guard var s = log.session else { return }
+        s.checked = true
+        log.session = s
+        if let i = log.records.firstIndex(where: { $0.id == s.id }) { log.records[i].checked = true }
+        if let i = log.pending.firstIndex(where: { $0.id == s.id }) { log.pending[i].checked = true }
+        dismiss()
+    }
+    /// Sparar en laddning som man har lagt till eller rättat. Den ersätter den som fanns.
+    func save(_ r: ChargeRecord) {
+        remove(r.id)
+        log.records.append(r)
+    }
+    func remove(_ id: UUID) {
+        if log.session?.id == id { log.session = nil; Task { await end() } } // annars läggs den till igen
+        log.records.removeAll { $0.id == id }
+        log.pending.removeAll { $0.id == id }
     }
 
     /// Körs när appen är framme och priserna har hämtats.
@@ -63,7 +78,8 @@ final class Charging {
         for s in log.pending {
             var slots: [Slot] = []
             if s.flat == nil { for d in s.days { slots += (try? await PriceService.day(s.area, d)) ?? [] } }
-            guard let r = s.record(slots) else { continue }
+            // Laddningen kan ha rättats eller tagits bort medan priserna hämtades.
+            guard let s = log.pending.first(where: { $0.id == s.id }), let r = s.record(slots) else { continue }
             log.pending.removeAll { $0.id == s.id }
             log.records.append(r)
         }
@@ -84,10 +100,12 @@ final class Charging {
         demo = true
         let now = Date(), c = Charge(car: car, settings: settings, now: now)
         log = ChargeLog()
-        log.records = (1...6).map { i in
-            let t = Day.start(now).addingTimeInterval(Double(-i) * 4 * 86400 + 3600)
-            return ChargeRecord(id: UUID(), car: car.name, start: t, end: t.addingTimeInterval(c.hours * 3600), energy: c.energy, cost: 38 + Double(i), saved: i == 4 ? -3.2 : 21 + Double(i) * 1.7)
-        }.filter { Day.year($0.start) == Day.year(now) }
+        let terms = ChargeTerms(area: .SE3, fees: 80, extra: nil, flat: nil, perMil: c.gridPerMil)
+        let kr = [68.0, 64, 71, 59, 75, 62, 88, 92, 70, 58, 49, 41, 38, 44, 52, 57, 66, 73, 61, 80]
+        log.records = kr.indices.compactMap { i in
+            let t = Day.start(now).addingTimeInterval(Double(-1 - i * 4 - i * i) * 86400 + 3600)
+            return ChargeRecord(id: UUID(), car: car.name, start: t, end: t.addingTimeInterval(c.hours * 3600), energy: c.energy, cost: kr[i], saved: i == 3 ? -3.2 : 14 + kr[i] / 6, terms: terms, checked: i % 3 != 1)
+        }
         if kind < 3, let s = ChargeSession(charge: c, settings: settings, area: .SE3, start: now.addingTimeInterval(-c.hours * 3600 * (kind == 1 ? 0.55 : 1.1)), slots: [], flat: 1.62) {
             log.session = s
             if kind == 1 { Task { await end(); show(s, now: now) } }
@@ -128,6 +146,7 @@ struct StartRow: View {
         let flat = s.contract == .hour ? nil : s.contractPrice(model.month, prices: prices, now: now)
         if s.contract != .hour, flat == nil { return }
         if let new = ChargeSession(charge: charge, settings: s, area: area, start: start ?? now, slots: prices.slots, flat: flat) {
+            model.reminder.removeDone()
             withAnimation(.snappy) { model.charging.start(new, now: now) }
         }
     }
@@ -138,14 +157,17 @@ struct ChargingCard: View {
     @Environment(AppModel.self) private var model
     let session: ChargeSession
     @State private var ask = false
+    @State private var check: Draft?
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { t in card(t.date) }
             .confirmationDialog("Avsluta laddningen?", isPresented: $ask, titleVisibility: .visible) {
-                Button("Avsluta och spara") { withAnimation(.snappy) { model.charging.stop(keep: true) } }
-                Button("Ta bort laddningen", role: .destructive) { withAnimation(.snappy) { model.charging.stop(keep: false) } }
+                Button("Avsluta och spara") { model.reminder.removeDone(); withAnimation(.snappy) { model.charging.stop(keep: true) } }
+                Button("Ta bort laddningen", role: .destructive) { model.reminder.removeDone(); withAnimation(.snappy) { model.charging.stop(keep: false) } }
                 Button("Avbryt", role: .cancel) {}
             } message: { Text("Det här avslutar bara uträkningen i appen. Bilen fortsätter att ladda tills du själv stoppar den.") }
+            .sheet(item: $check) { ChargeEditor(draft: $0) }
+            .modifier(DeniedAlert())
     }
 
     private func card(_ now: Date) -> some View {
@@ -171,10 +193,24 @@ struct ChargingCard: View {
             }
             Text("Räknat från dina val. Appen är inte kopplad till bilen.\(s.complete ? "" : " Morgondagens elpriser saknas, så slutet är en uppskattning.")\(!done && s.end.timeIntervalSince(now) > 8 * 3600 ? " På låsskärmen syns laddningen i högst 8 timmar." : "")")
                 .font(.footnote).foregroundStyle(Color.djupSvag).fixedSize(horizontal: false, vertical: true)
-            Button(done ? "Okej" : "Avsluta") { if done { withAnimation(.snappy) { model.charging.dismiss() } } else { ask = true } }
-                .buttonStyle(QuietButton(deep: true))
+            if done { review } else {
+                DoneReminder(session: s, now: now)
+                Button("Avsluta") { ask = true }.buttonStyle(QuietButton(deep: true))
+            }
         }
         .foregroundStyle(.white)
+    }
+    /// Laddboxens siffra gör kostnaden säkrare än uträkningen.
+    private var review: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Rectangle().fill(Color.djupLinje).frame(height: 1)
+            Text("Stämmer \(Fmt.num(session.energy))\u{a0}kWh?").rubrik(20, .headline)
+            Text("Jämför med laddboxens eller bilens app, så blir din statistik säkrare.").font(.footnote).foregroundStyle(Color.djupSvag).fixedSize(horizontal: false, vertical: true)
+            Button("Ja, det stämmer") { withAnimation(.snappy) { model.charging.confirm() } }.buttonStyle(MainButton(deep: true))
+            Button("Ändra") { check = Draft(entry: session.entry, kind: .check) }.buttonStyle(QuietButton(deep: true))
+            Button("Vet inte") { withAnimation(.snappy) { model.charging.dismiss() } }
+                .font(.subheadline.weight(.semibold)).foregroundStyle(Color.djupLjus).frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+        }
     }
     private func pair(_ title: String, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
@@ -210,70 +246,5 @@ private struct FillingBattery: View {
         .frame(height: 60)
         .animation(.linear(duration: 1), value: level)
         .accessibilityElement(children: .ignore).accessibilityLabel("Batteri").accessibilityValue("ca \(Int(level)) %, laddar till \(Int(to)) %")
-    }
-}
-
-/// "Du har sparat 212 kr i år". Visas när minst en laddning är klar.
-struct SavedCard: View {
-    @Environment(AppModel.self) private var model
-    let now: Date
-    @State private var open = false
-
-    var body: some View {
-        let list = model.charging.log.year(now), saved = ChargeLog.saved(list)
-        if !list.isEmpty {
-            Button { open = true } label: {
-                Card {
-                    HStack {
-                        CardTitle(saved >= 0.5 ? "Du har sparat" : "Dina laddningar i år")
-                        Spacer()
-                        Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(.tertiary).accessibilityHidden(true)
-                    }
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text("\(Fmt.num(saved >= 0.5 ? saved : list.map(\.cost).reduce(0, +), 0))\u{a0}kr").rubrik(38, .largeTitle)
-                            .foregroundStyle(saved >= 0.5 ? Color.brand : .ink).lineLimit(1).minimumScaleFactor(0.6)
-                        Text((saved >= 0.5 ? "i år på " : "för ") + "\(list.count) \(list.count == 1 ? "laddning" : "laddningar")").font(.subheadline).foregroundStyle(Color.muted)
-                    }
-                    if saved >= 0.5 { Text("Jämfört med att börja ladda kl.\u{a0}17. Beräknat.").note() }
-                }
-            }
-            .buttonStyle(.plain).accessibilityHint("Visar dina laddningar")
-            .sheet(isPresented: $open) { ChargeList() }
-        }
-    }
-}
-
-private struct ChargeList: View {
-    @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    var body: some View {
-        let list = model.charging.log.records.sorted { $0.start > $1.start }
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(list) { r in
-                        HStack(alignment: .firstTextBaseline) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(r.start.formatted(Date.FormatStyle(locale: Locale(identifier: "sv_SE"), timeZone: Day.calendar.timeZone).day().month(.wide).year()))
-                                Text("\(r.car) · \(Fmt.num(r.energy)) kWh").font(.caption).foregroundStyle(Color.muted)
-                            }
-                            Spacer(minLength: 8)
-                            VStack(alignment: .trailing, spacing: 2) {
-                                Text(Fmt.kr(r.cost)).font(.rubrik(17, .body))
-                                if let s = r.saved { Text(s >= 0 ? "\(Fmt.kr(s)) sparat" : "\(Fmt.kr(-s)) dyrare").font(.caption).foregroundStyle(s >= 0 ? Color.cheapText : .dearText) }
-                            }
-                            .monospacedDigit()
-                        }
-                        .accessibilityElement(children: .combine)
-                    }
-                    .onDelete { i in i.map { list[$0] }.forEach(model.charging.remove) }
-                    .listRowBackground(Color.card)
-                } footer: { Group { Text("Beloppen är beräknade. Besparingen jämförs med samma laddning från kl.\u{a0}17, utan effektavgift. Laddningarna sparas bara i din telefon. Svep åt vänster för att ta bort en.") }.foregroundStyle(Color.muted) }
-            }
-            .scrollContentBackground(.hidden).background(Color.bg)
-            .overlay { if list.isEmpty { ContentUnavailableView("Inga laddningar", systemImage: "bolt") } }
-            .navigationTitle("Dina laddningar").navigationBarTitleDisplayMode(.inline)
-            .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Stäng") { dismiss() } } }
-        }
     }
 }
