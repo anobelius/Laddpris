@@ -57,6 +57,9 @@ function check(file, raw, attr) {
     if (!cars.has(car[1])) errors.push(`${file}: ${attr}="${raw}" pekar på en bil som inte finns i cars.js`);
     return;
   }
+  // Jämförelsen (jamfor-elbilar#bil+bil): alla bilar i länken ska finnas.
+  const jamfor = hash && resolved === "jamfor-elbilar.html" && !idsOf(resolved).has(hash) && hash.split("+");
+  if (jamfor && jamfor.every((id) => fs.existsSync(path.join(ROOT, `ladda-${id}.html`)))) return;
   if (hash && resolved.endsWith(".html") && !idsOf(resolved).has(decodeURIComponent(hash))) {
     errors.push(`${file}: ${attr}="${raw}" pekar på #${hash}, som saknas i ${resolved}`);
   }

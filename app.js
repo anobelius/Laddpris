@@ -2933,6 +2933,7 @@
     $("best-title").textContent = unsure ? "Billigast resten av dagen" : "Billigast idag/i natt";
     setSingle(false);
     renderTwo(s, data, slots, now);
+    if (s.contract === "hour") renderDelar(s, energy, { best: best, now: nowRun });
     // Med fast pris eller månadspris är det bara nätavgiften som skiljer tiderna åt.
     var lika = s.contract === "hour" ? null : Object.assign({}, s, { jamnt: true });
     var likaRun = lika && cheapestRun(slots, lika, now, energy, simulate(slots, now, energy, lika), deadline, !!(ready && ready.tooLate));
@@ -3094,6 +3095,46 @@
     el.hidden = v == null || !isFinite(v);
     el.textContent = el.hidden ? "" : "ca " + kr2(v) + " per mil";
   }
+
+  // Kostnaden uppdelad: elpris, energiskatt, nätavgift och påslag. Delarna är inkl. moms och summerar till beloppet ovanför.
+  // Förlusterna och momsen ingår redan i delarna och står därför för sig, så att inget räknas två gånger.
+  var delVal = "best", delar = null;
+  function renderDelar(s, energy, pass) {
+    delar = { s: s, energy: energy, pass: pass };
+    var kort = $("del-card"), b = pass.best, n = pass.now;
+    if (!kort) return;
+    kort.hidden = !b && !n;
+    if (kort.hidden) return;
+    var bada = b && n && Math.abs(n.cost - b.cost) > .005, val = bada && delVal === "now" ? n : b || n;
+    $("del-val").hidden = !bada;
+    var hela = function (v) { return Math.round(v * 100); };
+    var a = valdNatAvgift(), egen = feesEgen && !s.feesFel && !(a && Math.abs(a.summa - s.fees) < .05), rader = [], total = hela(val.cost), extra = val.extra || 0;
+    if (egen) { if (s.fees || extra) rader.push(["Nätavgift, skatt och påslag", hela(energy * s.fees / 100 + extra), "nat"]); }
+    else {
+      var skatt = a ? a.skatt : 45 - (s.area === "SE1" ? NORRSKATT : 0);
+      rader.push(["Energiskatt", hela(energy * skatt / 100), "skatt"], ["Nätavgift" + (a ? "" : ", uppskattad"), hela(energy * (s.fees - skatt - PASLAG) / 100 + extra), "nat"], ["Påslag, uppskattat", hela(energy * PASLAG / 100), "pa"]);
+    }
+    // Elpriset är resten, så att raderna alltid summerar till exakt det belopp som visas.
+    rader.unshift([s.contract === "hour" ? "Elpris" : s.contract === "fixed" ? "Ditt fasta elpris" : "Månadens elpris", total - rader.reduce(function (x, r) { return x + r[1]; }, 0), "el"]);
+    var plus = rader.reduce(function (x, r) { return x + Math.max(0, r[1]); }, 0) || 1, bar = $("del-bar"), lista = $("del-rader");
+    var skriv = function (r, klass) {
+      var li = document.createElement("li"), i = document.createElement("i"), t = document.createElement("span"), v = document.createElement("b");
+      i.className = klass; t.textContent = r[0]; v.textContent = kr2(r[1] / 100); li.append(i, t, v);
+      return li;
+    };
+    bar.textContent = ""; lista.textContent = "";
+    rader.forEach(function (r) {
+      if (r[1] > 0) { var d = document.createElement("i"); d.className = "del-" + r[2]; d.style.flexGrow = r[1] / plus; bar.append(d); }
+      lista.append(skriv(r, "del-" + r[2]));
+    });
+    var sum = skriv(["Totalt", total], ""); sum.className = "del-sum"; lista.append(sum);
+    var not = [];
+    not.push(s.vat || s.contract === "fixed" ? "Momsen ingår i alla delar, ca " + kr(val.cost * .2) + "." : "Elpriset är utan moms, som du har valt. I avgifterna ingår momsen.");
+    if (s.losses) not.push("Av de " + num(energy) + "\u00a0kWh som du betalar för blir ca " + num(energy * (1 - lossFactor(s))) + "\u00a0kWh laddförluster. De kostar ca " + kr(val.cost * (1 - lossFactor(s))) + " och ingår också.");
+    if (s.contract === "fixed") not.push("Ingår påslaget redan i ditt fasta pris drar du av det under Elavtal och elnät.");
+    $("del-not").textContent = not.join(" ");
+  }
+  if ($("del-val")) $("del-val").addEventListener("change", function (e) { delVal = e.target.value; if (delar) renderDelar(delar.s, delar.energy, delar.pass); });
 
   // Under priserna: rådet som en tydlig mening och resten som lugna, grå rader.
   function renderFacts(big, rows) {
@@ -3262,6 +3303,7 @@
     $("now-level").hidden = true;
     $("now-title").textContent = s.contract === "fixed" ? "Med ditt fasta pris" : "Med ditt månadspris";
     var big = null;
+    renderDelar(s, energy, { best: price == null ? null : { cost: energy * price + (run ? run.extra : 0), extra: run ? run.extra : 0 } });
     var extra = run ? run.extra : 0; // Nackas högre överföring på dagen och Växjös del av elpriset, för den tid som går att välja
     setPerMil("now-mil", price == null ? null : price + extra / energy, s);
     if (price == null) {
@@ -4125,20 +4167,41 @@
   function visaIdag() {
     var el = $("intro-idag");
     if (!el || $("car").value) return;
-    var omr = (form.querySelector('input[name="area"]:checked') || {}).value || "SE3";
-    fetchDay(omr, stockholmDate(new Date())).then(function (rader) {
-      var lag = Infinity, hog = 0;
-      for (var i = 0; rader && i + 16 <= rader.length; i++) {
-        var p = 0;
-        for (var j = i; j < i + 16; j++) p += rader[j].spot * 1.25 + stdAvgift(omr) / 100;
-        p *= 40 / 16; lag = Math.min(lag, p); hog = Math.max(hog, p);
-      }
-      if (hog - lag < 5) return;
-      var b = document.createElement("strong");
-      b.textContent = Math.round(lag) + "\u00a0till\u00a0" + krHel(hog);
+    var omr = (form.querySelector('input[name="area"]:checked') || {}).value || "SE3", nu = new Date(), idag = stockholmDate(nu);
+    Promise.all([fetchDay(omr, idag), fetchDay(omr, stockholmDate(new Date(nu.getTime() + 864e5))).catch(function () { return null; })]).then(function (dagar) {
+      if (((form.querySelector('input[name="area"]:checked') || {}).value || "SE3") !== omr) return; // området byttes under tiden
+      var rader = (dagar[0] || []).concat(dagar[1] || []), bast = null, dyrast = null, TIM = 4 * 36e5;
+      // Fyra timmar i rad som inte har börjat än. Under kvällen, innan morgondagens priser finns, räknas hela dygnet.
+      var sok = function (fran) {
+        bast = dyrast = null;
+        rader.forEach(function (r, i) {
+          var p = 0, t = 0, j = i;
+          if (r.start < fran) return;
+          for (; j < rader.length && t < TIM; j++) { p += rader[j].spot * (rader[j].end - rader[j].start); t += rader[j].end - rader[j].start; }
+          if (t !== TIM) return;
+          var pass = { start: r.start, end: rader[j - 1].end, cost: 40 * (p / TIM * 1.25 + stdAvgift(omr) / 100) };
+          if (!bast || pass.cost < bast.cost) bast = pass;
+          if (!dyrast || pass.cost > dyrast.cost) dyrast = pass;
+        });
+      };
+      sok(nu);
+      if (!bast) sok(0);
+      if (!bast) { el.hidden = true; return; }
+      var ny = function (n, text, klass) { var e = document.createElement(n); e.textContent = text; if (klass) e.className = klass; return e; };
+      var passerat = bast.end <= nu, rad = ny("span", "", "idag-rad"), graf = ny("span", "", "idag-graf"), timmar = {}, max = 0;
+      rad.append(ny("strong", passerat ? "Idag kl.\u00a0" + hm(bast.start) + "–" + hm(bast.end) : dayWord(bast.start, idag).replace(/^./, function (c) { return c.toUpperCase(); }) + " kl.\u00a0" + hm(bast.start) + "–" + hm(bast.end)), ny("b", krHel(bast.cost)));
+      rader.forEach(function (r) {
+        var h = Math.floor(r.start / 36e5);
+        (timmar[h] = timmar[h] || { p: [], pa: false }).p.push(r.spot);
+        if (r.start >= bast.start && r.start < bast.end) timmar[h].pa = true;
+      });
+      var staplar = Object.keys(timmar).sort(function (a, b) { return a - b; }).map(function (h) { var x = timmar[h]; x.v = Math.max(0, x.p.reduce(function (a, b) { return a + b; }, 0) / x.p.length); max = Math.max(max, x.v); return x; });
+      staplar.forEach(function (x) { var i = ny("i", "", x.pa ? "pa" : ""); i.style.height = Math.max(6, max ? x.v / max * 100 : 6) + "%"; graf.append(i); });
+      graf.setAttribute("aria-hidden", "true");
       el.textContent = "";
-      el.append("Att ladda 40\u00a0kWh i " + omr + " kostar idag ", b, ", beroende på när du laddar.");
-    }).catch(function () {});
+      el.append(ny("span", "Billigast att ladda " + (dagar[1] ? "" : "idag ") + "i " + omr, "idag-rubrik"), rad, graf,
+        ny("small", "Räknat på 40\u00a0kWh under fyra timmar med " + stdAvgift(omr) + "\u00a0öre/kWh i avgifter." + (dyrast.cost - bast.cost >= 5 ? " Som dyrast kostar det " + krHel(dyrast.cost) + "." : "")));
+    }).catch(function () { el.hidden = true; });
   }
   visaIdag();
   $("fees").addEventListener("input", function () { feesEgen = true; });
@@ -4360,8 +4423,12 @@
       var finns = kort.getClientRects().length > 0 && /\d/.test(pris);
       radTid.textContent = $("best-time").hidden ? $("best-title").textContent : $("best-time").textContent;
       radPris.textContent = pris;
-      rad.classList.toggle("syns", finns && kort.getBoundingClientRect().top > innerHeight - 120);
+      // Raden viker undan medan man skriver eller letar bil, så att den aldrig ligger över fältet, förslagen eller knapparna.
+      var skriver = form.contains(document.activeElement) && document.activeElement.matches('input[type="search"], input[type="number"], input[type="time"], input[type="text"], select');
+      rad.classList.toggle("syns", finns && !skriver && kort.getBoundingClientRect().top > innerHeight - 120);
     };
+    form.addEventListener("focusin", visaRad);
+    form.addEventListener("focusout", function () { setTimeout(visaRad, 60); });
     new IntersectionObserver(visaRad, { rootMargin: "0px 0px -120px 0px" }).observe($("result-card"));
     addEventListener("scrollend", visaRad); // ett hopp förbi svaret märks inte ovanför
     new MutationObserver(visaRad).observe($("results"), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden"] });

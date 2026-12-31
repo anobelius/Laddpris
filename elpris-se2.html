@@ -219,7 +219,7 @@
     })();
   </script>
   <link rel="preload" href="typsnitt/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=c0ddc565">
+  <link rel="stylesheet" href="style.css?v=55876421">
   <script>
     // Besöksstatistik: /bilar.html och /bilar räknas som samma sida.
     window.goatcounter = { path: function (p) { return p.replace(/(^|\/)index\.html(?=$|\?)/, "$1").replace(/\.html(?=$|\?)/, ""); } };
@@ -259,6 +259,7 @@
           <ul aria-labelledby="meny-1">
             <li><a href="./">Kalkylator</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>
             <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
             <li><a href="laddstationer">Laddstationer – karta</a></li>
@@ -551,7 +552,17 @@
       </div>
 
       <p class="summary car-only" id="summary"></p>
-      <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <article class="card car-only del-card" id="del-card" aria-labelledby="del-title" hidden>
+        <h2 id="del-title">Det här betalar du för</h2>
+        <div class="segmented" id="del-val" style="--n:2" role="radiogroup" aria-label="Visa kostnaden för" hidden>
+          <label><input type="radio" name="del-pass" value="best" checked><span>Billigast</span></label>
+          <label><input type="radio" name="del-pass" value="now"><span>Ladda nu</span></label>
+        </div>
+        <div class="del-bar" id="del-bar" aria-hidden="true"></div>
+        <ul class="del-rader" id="del-rader"></ul>
+        <p class="hint" id="del-not"></p>
+        <details class="calc-info"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      </article>
       <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
         <h2 id="effekt-title" tabindex="-1">Effektavgift</h2>
         <div class="two-cols effekt-cols" id="effekt-cols">
@@ -721,6 +732,7 @@
           <ul aria-labelledby="fot-1">
             <li><a href="./">Kalkylator</a></li>
             <li><a href="bilar">Alla elbilar</a></li>
+            <li><a href="jamfor-elbilar">Jämför elbilar</a></li>
             <li><a href="snabbladdning">Snabbladdning</a></li>
             <li><a href="elbil-eller-bensinbil">Elbil eller bensinbil?</a></li>
             <li><a href="laddstationer">Laddstationer – karta</a></li>
@@ -751,7 +763,7 @@
   <script src="cars.js?v=b0c13c82"></script>
   <script src="bilsok.js?v=77f4e774"></script>
   <script src="prisgraf.js?v=905bbf90"></script>
-  <script src="app.js?v=3389328a"></script>
+  <script src="app.js?v=11654c65"></script>
   <script src="omrade.js?v=6a834068"></script>
   <script src="siffror.js?v=5af38696"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Vad kostar elen idag i SE2?","acceptedAnswer":{"@type":"Answer","text":"Dagens elpris i SE2 visas kvart för kvart i diagrammet ovan, tillsammans med dagens lägsta, högsta och genomsnittliga pris. Priserna är spotpriser från elbörsen, och nätavgift, energiskatt och elhandlarens påslag tillkommer."}},{"@type":"Question","name":"När är elen billigast i SE2?","acceptedAnswer":{"@type":"Answer","text":"Oftast är elen billigast på natten och dyrast på morgonen och tidig kväll, när förbrukningen är som störst. Men det varierar från dag till dag. I diagrammet ovan ser du när det är billigast i SE2, och väljer du bil räknar Elladda.nu ut den billigaste tiden att ladda."}},{"@type":"Question","name":"Vilka orter ligger i elområde SE2?","acceptedAnswer":{"@type":"Answer","text":"Elområde SE2 omfattar bland annat Sundsvall, Umeå och Östersund. Gränserna följer elnätet och inte län eller kommuner, så om du är osäker står ditt elområde ofta på elräkningen."}},{"@type":"Question","name":"När kommer morgondagens elpris för SE2?","acceptedAnswer":{"@type":"Answer","text":"Morgondagens elpriser publiceras vanligtvis runt kl. 13. Då visas de även här, och Elladda.nu räknar ut den billigaste tiden att ladda i natt och imorgon. Se elpriset imorgon →"}},{"@type":"Question","name":"Vad kostar det att ladda elbilen i SE2?","acceptedAnswer":{"@type":"Answer","text":"Det beror på bilens batteri och när du laddar. En laddning från 20 till 80 procent av ett 60 kWh-batteri kräver ungefär 40 kWh från elnätet och kostar cirka 80 kronor vid ett totalt elpris på 2 kr per kWh. Välj din bil ovan för att se kostnaden med dagens elpris i SE2."}}]}</script>

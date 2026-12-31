@@ -433,7 +433,7 @@ function header(active, abs) {
 
 const LINK_GROUPS = [
   ["Elpris", [["elpris-se1.html", "SE1 Luleå"], ["elpris-se2.html", "SE2 Sundsvall"], ["elpris-se3.html", "SE3 Stockholm"], ["elpris-se4.html", "SE4 Malmö"], ["elpris-imorgon.html", "Elpris imorgon"], ["elpris-historik.html", "Elprishistorik"]]],
-  ["Räkna och jämför", [["index.html", "Kalkylator"], ["bilar.html", "Alla elbilar"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
+  ["Räkna och jämför", [["index.html", "Kalkylator"], ["bilar.html", "Alla elbilar"], ["jamfor-elbilar.html", "Jämför elbilar"], ["snabbladdning.html", "Snabbladdning"], ["elbil-eller-bensinbil.html", "Elbil eller bensinbil?"], ["laddstationer.html", "Laddstationer – karta"]]],
   ["Guider", [["guide.html", "Ladda billigt"], ["laddbox.html", "Laddbox"], ["elavtal-elbil.html", "Välja elavtal"], ["effektavgift.html", "Effektavgift"], ["ladda-bostadsratt.html", "Ladda i bostadsrätt"], ["elbil-vinter.html", "Elbil på vintern"]]],
   [NAME, [["om.html", "Om sajten"], ["om.html#kontakt", "Kontakt"]]]
 ];
@@ -470,7 +470,7 @@ ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. 
 
 // Brödsmulor för Google (BreadcrumbList). Bilsidor: Start › Alla bilar › bilen.
 const CRUMBS = {
-  "bilar.html": "Alla elbilar", "elpris-imorgon.html": "Elpris imorgon", "elpris-historik.html": "Elprishistorik",
+  "bilar.html": "Alla elbilar", "jamfor-elbilar.html": "Jämför elbilar", "elpris-imorgon.html": "Elpris imorgon", "elpris-historik.html": "Elprishistorik",
   "elpris-se1.html": "Elpris SE1", "elpris-se2.html": "Elpris SE2", "elpris-se3.html": "Elpris SE3", "elpris-se4.html": "Elpris SE4",
   "ladda-bostadsratt.html": "Ladda i bostadsrätt", "elbil-eller-bensinbil.html": "Elbil eller bensinbil", "elbil-vinter.html": "Elbil på vintern", "snabbladdning.html": "Snabbladdning",
   "effektavgift.html": "Effektavgift", "elavtal-elbil.html": "Elavtal för elbil", "laddbox.html": "Laddbox", "guide.html": "Guide", "om.html": "Om sajten", "laddstationer.html": "Laddstationer"
@@ -797,7 +797,17 @@ function calculator(area) {
       </div>
 
       <p class="summary car-only" id="summary"></p>
-      <details class="calc-info car-only"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      <article class="card car-only del-card" id="del-card" aria-labelledby="del-title" hidden>
+        <h2 id="del-title">Det här betalar du för</h2>
+        <div class="segmented" id="del-val" style="--n:2" role="radiogroup" aria-label="Visa kostnaden för" hidden>
+          <label><input type="radio" name="del-pass" value="best" checked><span>Billigast</span></label>
+          <label><input type="radio" name="del-pass" value="now"><span>Ladda nu</span></label>
+        </div>
+        <div class="del-bar" id="del-bar" aria-hidden="true"></div>
+        <ul class="del-rader" id="del-rader"></ul>
+        <p class="hint" id="del-not"></p>
+        <details class="calc-info"><summary>Så räknas kostnaden</summary><p class="hint fees-note" id="fees-note"></p></details>
+      </article>
       <article class="card car-only" id="effekt-card" aria-labelledby="effekt-title" hidden>
         <h2 id="effekt-title" tabindex="-1">Effektavgift</h2>
         <div class="two-cols effekt-cols" id="effekt-cols">
@@ -993,7 +1003,7 @@ written.push(page({
     <section class="intro">
       <h1>När är det billigast att ladda elbilen?</h1>
       <p><span class="intro-how">Välj elområde och bil. </span>Se bästa tiden och vad laddningen kostar.</p>
-      <p class="intro-idag" id="intro-idag"></p>
+      <div class="intro-idag" id="intro-idag"></div>
       <p class="intro-trust">Gratis. Inget konto. Dina val sparas bara i din webbläsare.</p>
       <a class="hero-car" id="hero-car" href="bilar.html" hidden>
         <small class="car-pick">Vald bil</small>
@@ -1010,6 +1020,16 @@ written.push(page({
     </section>
 
     ${calculator(null)}
+
+    <section class="more">
+      <h2 id="billigare">Så laddar du billigare</h2>
+      <ol class="steps steps-swipe" tabindex="0" role="list" aria-labelledby="billigare">
+        <li><strong>Ladda när elen är billig.</strong> Elpriset ändras varje kvart. Ofta är det billigast på natten, men inte alltid – ${NAME} visar när.</li>
+        <li><strong>Ha ett elavtal som följer kvartspriset.</strong> Med ett kvartsprisavtal betalar du det faktiska priset när du laddar.</li>
+        <li><strong>Schemalägg laddningen.</strong> Ställ in starttiden i bilens app eller i laddboxen så sköts det automatiskt.</li>
+      </ol>
+      <p class="go"><a href="guide.html">Så laddar du elbilen billigare hemma →</a></p>
+    </section>
 
     <section class="more" aria-labelledby="appen">
       <div class="card app-card">
@@ -1032,16 +1052,6 @@ written.push(page({
         </ul>
         <p class="hint">Appen räknar på dina val. Den är inte kopplad till bilen eller laddboxen, så du startar laddningen själv.</p>
       </div>
-    </section>
-
-    <section class="more">
-      <h2 id="billigare">Så laddar du billigare</h2>
-      <ol class="steps steps-swipe" tabindex="0" role="list" aria-labelledby="billigare">
-        <li><strong>Ladda när elen är billig.</strong> Elpriset ändras varje kvart. Ofta är det billigast på natten, men inte alltid – ${NAME} visar när.</li>
-        <li><strong>Ha ett elavtal som följer kvartspriset.</strong> Med ett kvartsprisavtal betalar du det faktiska priset när du laddar.</li>
-        <li><strong>Schemalägg laddningen.</strong> Ställ in starttiden i bilens app eller i laddboxen så sköts det automatiskt.</li>
-      </ol>
-      <p class="go"><a href="guide.html">Så laddar du elbilen billigare hemma →</a></p>
     </section>
 
     ${faqHtml(INDEX_FAQ)}
@@ -1209,6 +1219,7 @@ ${c.bild ? `      <div class="swipe" id="bil-svep">
       <h2>Fler elbilar</h2>${others.some((c) => c.bild) ? `
       ${AI_NOTES}` : ""}
       ${carCards(others)}
+      <p class="go"><a href="jamfor-elbilar.html#${c.id}">Jämför ${esc(name)} med en annan elbil →</a></p>
       <p class="go"><a href="bilar.html">Jämför laddkostnad för fler elbilar →</a></p>
     </section>
 
@@ -1232,7 +1243,7 @@ written.push(page({
   body: `  <main class="wrap">
     <section class="intro">
       <h1>Vad kostar det att ladda olika elbilar?</h1>
-      <p>Ungefärlig laddkostnad från 20 till 80 procent och kostnad per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Tryck på ett märke och välj din bil för att räkna med dagens elpris.</p>
+      <p>Ungefärlig laddkostnad från 20 till 80 procent och kostnad per mil vid ett totalt elpris på ${EXPRIS_TXT} per kWh, inklusive laddförluster. Tryck på ett märke och välj din bil för att räkna med dagens elpris. <a href="jamfor-elbilar.html">Jämför två eller tre bilar</a>.</p>
     </section>
 
     <div class="field car-filter">
@@ -1759,6 +1770,77 @@ function pickBox(id, text) {
         <p><strong>Välj din bil</strong> ${text}</p>
       </div>`;
 }
+
+// ---------- Jämför elbilar ----------
+
+const JF_PAR = [["tesla-model-y-long-range", "volvo-ex40-xc40-recharge"], ["volvo-ex30-extended-range", "kia-ev3-long-range"], ["volkswagen-id-4-pro", "skoda-enyaq-85"], ["polestar-2-long-range", "tesla-model-3-long-range"]]
+  .map((ids) => ids.map((id) => { const c = CARS.find((x) => x.id === id); if (!c) throw new Error("okänd bil i JF_PAR: " + id); return c; }));
+const FAQ_JF = [
+  ["Vilken elbil är billigast att köra?",
+    "Den som drar minst el per mil. Förbrukningen avgör milkostnaden, inte batteriets storlek: med samma elpris kostar en bil som drar 1,5 kWh per mil en fjärdedel mindre att köra än en som drar 2,0 kWh."],
+  ["Blir det dyrare med ett större batteri?",
+    "Det kostar mer att fylla ett större batteri, men du kommer också längre på laddningen. Per mil är kostnaden densamma om bilarna drar lika mycket. Ett stort batteri väger dock mer, vilket ofta höjer förbrukningen lite."],
+  ["Varför skiljer sig räckvidden från WLTP?",
+    `WLTP är ett standardiserat test. ${NAME} räknar i stället på batteriets användbara storlek och en ungefärlig förbrukning vid blandad körning. Hastighet, väder, däck och last påverkar hur långt du kommer.`]
+];
+
+written.push(page({
+  file: "jamfor-elbilar.html",
+  title: `Jämför elbilar – räckvidd och kostnad per mil | ${NAME}`,
+  description: `Jämför två eller tre elbilar sida vid sida: räckvidd sommar och vinter, batteri, laddning och vad de kostar per mil, månad och år med ditt elpris.`,
+  active: "bilar",
+  scripts: `\n  <script src="${ver("cars.js")}"></script>\n  <script src="${ver("bilsok.js")}"></script>\n  <script src="${ver("jamfor.js")}"></script>`,
+  jsonld: { "@context": "https://schema.org", ...faqLd(FAQ_JF) },
+  body: `  <main class="wrap prose">
+    <h1>Jämför elbilar</h1>
+    <p class="lead">Ställ två eller tre elbilar bredvid varandra. Se räckvidden sommar och vinter och vad de kostar att köra per mil, månad och år.</p>
+
+    <h2 id="raknare">Välj bilar</h2>
+    <div class="card">
+      <div class="jf-bilar">
+        ${[1, 2, 3].map((i) => `<div class="field"><label class="label" for="jf-${i}">Bil ${i}</label><select id="jf-${i}"></select></div>`).join("\n        ")}
+      </div>
+      <form id="jf-form" class="cmp-form brf-form sn-form" autocomplete="off">
+        <div class="field">
+          <label class="label" for="jf-mil">Körsträcka<span class="visually-hidden"> (mil/mån)</span></label>
+          <div class="input-unit" style="--u:7"><input data-mil id="jf-mil" type="number" min="0" max="2000" step="5" value="125" inputmode="decimal"><span aria-hidden="true">mil/mån</span></div>
+        </div>
+        <div class="field">
+          <label class="label" for="jf-el">Elpris hemma<span class="visually-hidden"> (kr/kWh)</span></label>
+          <div class="input-unit" style="--u:6"><input id="jf-el" type="number" min="0" max="20" step="0.01" value="2" inputmode="decimal"><span aria-hidden="true">kr/kWh</span></div>
+        </div>
+      </form>
+      <p class="hint" id="jf-note">Hämtar elpriset…</p>
+      <div id="jf-tom">
+        <p><strong>Välj minst två bilar</strong>, eller börja med en vanlig jämförelse:</p>
+        <ul class="jf-par">
+          ${JF_PAR.map((p) => `<li><a href="#${p.map((c) => c.id).join("+")}">${p.map((c) => esc(carSandbox.window.voltladdName(c, true))).join(" eller ")}</a></li>`).join("\n          ")}
+        </ul>
+      </div>
+      <div id="jf-ut" hidden>
+        <p class="jf-svar" id="jf-svar" role="status"></p>
+        <table class="jf-tabell" id="jf-tabell"></table>
+        <button type="button" class="btn btn-secondary" id="jf-dela">Dela jämförelsen</button>
+        <p class="hint" id="jf-delad" role="status"></p>
+        <p class="hint">Ungefärliga värden. Kostnaden gäller el vid hemmaladdning med cirka 10 procent laddförluster, inte skatt, försäkring eller service. Årskostnaden är utan vinterpåslag. Bilbilderna är AI-genererade illustrationer.</p>
+      </div>
+    </div>
+
+    <h2 id="tank-pa">Tänk på det här när du jämför</h2>
+    <ul>
+      <li><strong>Förbrukningen avgör milkostnaden.</strong> Kör du mycket betyder några tiondels kWh per mil mer än batteriets storlek.</li>
+      <li><strong>Räkna med vintern.</strong> Vid \u221210\u00a0°C räknar vi med att en bil med värmepump drar 25 procent mer, och en utan 35 procent mer. <a href="elbil-vinter.html">Så påverkas räckvidden av kyla</a>.</li>
+      <li><strong>Snabbladdningen märks på långresan.</strong> Kör du mest hemifrån spelar den mindre roll. <a href="snabbladdning.html">Vad snabbladdning kostar</a>.</li>
+      <li><strong>Hemma räcker oftast 11\u00a0kW.</strong> Då hinner de flesta bilar laddas över natten. <a href="laddbox.html">Så väljer du laddbox</a>.</li>
+    </ul>
+
+    <h2 id="fragor">Vanliga frågor</h2>
+    ${FAQ_JF.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
+
+    <p class="hint">Hittar du inte bilen? <a href="bilar.html">Se alla elbilar</a>.</p>
+    <p class="cta-row"><a class="btn" href="./">Se dagens laddkostnad</a></p>
+  </main>`
+}));
 
 // ---------- Elbil eller bensinbil ----------
 
