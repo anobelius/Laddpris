@@ -17,7 +17,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 70
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Bilar och facit stämmer med sajten
         run: node ios/scripts/bilar.js && git diff --exit-code --stat ios
       - name: Nyaste Xcode
@@ -112,7 +112,7 @@ jobs:
           if [ -f "$DOK" ]; then echo "STRESS $(cat "$DOK")"; else echo "::error::Kartan klarade inte presstestet: $(cat "${DOK%.txt}-steg.txt")"; KRASCH=1; fi
           if ls ~/Library/Logs/DiagnosticReports/Elladda* >/dev/null 2>&1; then echo "::error::Appen kraschade i simulatorn"; head -c 3000 "$(ls -t ~/Library/Logs/DiagnosticReports/Elladda* | head -1)"; KRASCH=1; fi
           [ -z "$KRASCH" ]
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: "skarmbilder-${{ matrix.os }}", path: bilder-app }
 
   # Provar nyckeln mot App Store Connect på en vanlig dator, så att fel syns inom en minut.
@@ -124,7 +124,7 @@ jobs:
       KEY: ${{ secrets.ASC_KEY_ID }}
       ISSUER: ${{ secrets.ASC_ISSUER_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Nyckeln från App Store Connect
         env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
         run: |
@@ -180,7 +180,7 @@ jobs:
       KEY: ${{ secrets.ASC_KEY_ID }}
       ISSUER: ${{ secrets.ASC_ISSUER_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Nyckeln från App Store Connect
         env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
         run: |
@@ -229,7 +229,7 @@ jobs:
       KEY: ${{ secrets.ASC_KEY_ID }}
       ISSUER: ${{ secrets.ASC_ISSUER_ID }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Nyckeln från App Store Connect
         env: { P8: "${{ secrets.ASC_KEY_P8 }}" }
         run: |
