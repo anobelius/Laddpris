@@ -15,6 +15,7 @@ struct SettingsView: View {
                     house
                     cold.id("vinter")
                     driving
+                    EveningSection().id("notis")
                     Section {
                         ForEach(Site.guides, id: \.1) { title, path in link(title, Site.url(path)) }
                     } header: { SectionTitle("Guider") }

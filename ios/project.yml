@@ -31,6 +31,8 @@ targets:
         UILaunchScreen: { UIColorName: Start }
         UIAppFonts: [SchibstedGrotesk-SemiBold.ttf, SchibstedGrotesk-Bold.ttf]
         NSSupportsLiveActivities: true
+        UIBackgroundModes: [fetch] # kvällsnotisen hämtar morgondagens priser
+        BGTaskSchedulerPermittedIdentifiers: [nu.elladda.app.kvall]
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSLocationWhenInUseUsageDescription: Din plats används för att visa laddstationer nära dig, hitta ditt elområde och hämta temperaturen från SMHI. Den skickas inte till Elladda.
         ITSAppUsesNonExemptEncryption: false

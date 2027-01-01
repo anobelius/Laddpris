@@ -373,6 +373,47 @@ final class FacitTests: XCTestCase {
 
     /// Laddeffekten kan inte vara högre än huvudsäkringen klarar.
     /// Klar senast, den hämtade temperaturen, laddaren som är vald och äldre sparade val.
+    func testKvallsnotis() throws {
+        let start = try XCTUnwrap(Day.calendar.date(from: DateComponents(year: 2026, month: 12, day: 27)))
+        // Billigt kl. 01–05 i morgon natt, annars 80 öre.
+        func prices(_ days: Int, low: ClosedRange<Int> = 25...28) -> Prices {
+            let slots = (0..<days * 24).map { (i: Int) -> Slot in
+                let t = start.addingTimeInterval(Double(i) * 3600)
+                return Slot(start: t, end: t.addingTimeInterval(3600), spot: low.contains(i) ? 0.08 : 0.8)
+            }
+            return Prices(area: .SE3, slots: slots, day: start, hasTomorrow: days > 1, fetched: start)
+        }
+        let now = start.addingTimeInterval(14 * 3600)
+        var s = Settings()
+        s.area = .SE3; s.car = Car.customID
+        XCTAssertFalse(s.evening)
+        XCTAssertTrue(EveningNote.plan(s, prices: prices(2), busy: nil, now: now).isEmpty)
+        s.evening = true
+        XCTAssertEqual(try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(s)), s)
+        let plan = EveningNote.plan(s, prices: prices(2), busy: nil, now: now)
+        XCTAssertEqual(plan.count, 7)
+        XCTAssertTrue(plan.allSatisfy { Day.clock($0.time) == "19:00" })
+        XCTAssertTrue(plan[0].note.title.hasPrefix("Ladda i natt kl. 01:00–"), plan[0].note.title)
+        XCTAssertTrue(plan[0].note.body.hasPrefix("Din bil från 20 till 80"), plan[0].note.body)
+        // Bara kvällen vars priser är kända får en tid. De andra ber en öppna appen.
+        XCTAssertTrue(plan.dropFirst().allSatisfy { $0.note == .fallback })
+        XCTAssertEqual(EveningNote.plan(s, prices: prices(1), busy: nil, now: now).first?.note, .fallback)
+        XCTAssertEqual(EveningNote.plan(s, prices: nil, busy: nil, now: now).first?.note, .fallback)
+        // Billigast redan när notisen kommer.
+        XCTAssertEqual(EveningNote.plan(s, prices: prices(2, low: 18...30), busy: nil, now: now).first?.note.title, "Ladda bilen nu")
+        // Efter kl. 19 börjar det i morgon, och en laddning som pågår då behöver ingen notis.
+        XCTAssertEqual(EveningNote.plan(s, prices: prices(2), busy: nil, now: start.addingTimeInterval(20 * 3600)).count, 6)
+        XCTAssertEqual(EveningNote.plan(s, prices: prices(2), busy: start.addingTimeInterval(22 * 3600), now: now).count, 6)
+        s.contract = .fixed
+        XCTAssertTrue(EveningNote.plan(s, prices: prices(2), busy: nil, now: now).isEmpty)
+        // Hämtningen i bakgrunden: kl. 13.15, igen efter 20 minuter om priserna saknas, annars nästa dag.
+        func next(_ hour: Double, _ has: Bool) -> Double { EveningNote.nextFetch(hasTomorrow: has, now: start.addingTimeInterval(hour * 3600)).timeIntervalSince(start) / 3600 }
+        XCTAssertEqual(next(9, false), 13.25, accuracy: 1e-6)
+        XCTAssertEqual(next(14, false), 14 + 1.0 / 3, accuracy: 1e-6)
+        XCTAssertEqual(next(14, true), 37.25, accuracy: 1e-6)
+        XCTAssertEqual(next(18.9, false), 37.25, accuracy: 1e-6)
+    }
+
     func testNyaVal() throws {
         var s = try JSONDecoder().decode(Settings.self, from: Data(#"{"area":"SE3","winter":"t-6","box":11}"#.utf8))
         XCTAssertEqual(s.foundTemp, -6)

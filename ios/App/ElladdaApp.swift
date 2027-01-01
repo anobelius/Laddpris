@@ -14,6 +14,7 @@ struct ElladdaApp: App {
             RootView().environment(model).tint(.brand)
             #endif
         }
+        .backgroundTask(.appRefresh(Evening.task)) { await Evening.background() }
     }
 }
 
@@ -69,6 +70,7 @@ final class AppModel {
         if args.bool(forKey: "temp") { s.winter = Winter(temperature: 0); s.foundTemp = 0; s.tempTime = .now }
         if let h = args.string(forKey: "varme").flatMap(Heating.init) { s.fuse = 16; s.heating = h }
         if args.integer(forKey: "klar") > 0 { s.ready = args.integer(forKey: "klar") }
+        if args.bool(forKey: "kvall") { s.evening = true }
         if args.bool(forKey: "omrade") { s.autoArea = true }
         if args.integer(forKey: "valkomst") > 0 { s.area = nil }
         #endif
@@ -112,6 +114,9 @@ final class AppModel {
         opened = .now
         locate(quiet: true)
     }
+
+    /// Kvällsnotisen räknas om med de senaste valen och priserna.
+    func updateEvening() { Evening.update(settings, prices: prices) }
 
     func price(_ a: Area, at now: Date) -> Double? { (a == settings.area ? prices : others[a])?.slot(at: now)?.ore }
     func yesterdayMean(_ now: Date) -> Double? { settings.area.flatMap { yesterday[$0.rawValue + Day.iso(Day.adding(-1, to: now))] } }
@@ -184,6 +189,8 @@ struct RootView: View {
         // Ett tryck på laddningen på låsskärmen öppnar fliken Ladda.
         .onOpenURL { if $0.scheme == "elladda" { model.tab = .charge } }
         .fullScreenCover(isPresented: $model.welcome) { WelcomeView().environment(model).tint(.brand) }
+        // Det som ändrades nyss ska med i kvällens notis.
+        .onChange(of: phase) { if phase == .background { model.updateEvening() } }
         #if DEBUG
         .task { if UserDefaults.standard.bool(forKey: "stress") { await model.map.stress(model) } }
         #endif
@@ -193,6 +200,7 @@ struct RootView: View {
             model.open()
             while !Task.isCancelled {
                 await model.refresh()
+                if !Task.isCancelled { model.updateEvening() }
                 try? await Task.sleep(for: .seconds(60))
             }
         }

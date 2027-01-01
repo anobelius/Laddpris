@@ -130,11 +130,13 @@ struct DoneReminder: View {
 }
 
 struct DeniedAlert: ViewModifier {
+    /// Ett eget värde på andra flikar än Ladda, så att varningen bara visas där man är.
+    var shown: Binding<Bool>?
     @Environment(AppModel.self) private var model
     @Environment(\.openURL) private var openURL
     func body(content: Content) -> some View {
         @Bindable var reminder = model.reminder
-        content.alert("Notiser är avstängda", isPresented: $reminder.denied) {
+        content.alert("Notiser är avstängda", isPresented: shown ?? $reminder.denied) {
             Button("Öppna inställningar") { if let url = URL(string: UIApplication.openNotificationSettingsURLString) { openURL(url) } }
             Button("Avbryt", role: .cancel) {}
         } message: { Text("Slå på notiser för Elladda i telefonens inställningar, så kan appen säga till.") }

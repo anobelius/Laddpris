@@ -76,6 +76,7 @@ jobs:
               installningar-avtal) mer="-natbolag eon -ner 1 -till avtal" ;;
               installningar-temp) mer="-temp 1 -ner 1 -ort 65.58/22.15" ;;
               installningar-huset) mer="-natbolag goteborg -varme berg -temp 1 -ner 1 -till huset -ort 59.3326/18.0649" ;;
+              installningar-notis) mer="-kvall 1 -ner 1 -till notis" ;;
               installningar) mer="-natbolag goteborg" ;;
             esac
             xcrun simctl launch --terminate-running-process "$UDID" nu.elladda.app -flik ${tab%%-*} -bil volvo-ex30-extended-range $mer
@@ -92,7 +93,7 @@ jobs:
           }
           for mode in light dark; do
             xcrun simctl ui "$UDID" appearance $mode
-            for tab in ladda valkomst valkomst-vald ladda-graf ladda-oppet ladda-hamtar ladda-fel bilar-marken ladda-avtal ladda-mil batterier widgetar ladda-paminnelse ladda-effekt ladda-effekt-ner ladda-effekt-panna ladda-tva ladda-tid ladda-fast ladda-bilar ladda-pagar ladda-klar ladda-o ladda-statistik ladda-statistikar ladda-nyladdning ladda-sparat elpris elpris-ner elpris-historik karta karta-nara bilar bilar-en installningar installningar-omrade installningar-avtal installningar-temp installningar-huset; do bild $mode-$tab $tab; done
+            for tab in ladda valkomst valkomst-vald ladda-graf ladda-oppet ladda-hamtar ladda-fel bilar-marken ladda-avtal ladda-mil batterier widgetar ladda-paminnelse ladda-effekt ladda-effekt-ner ladda-effekt-panna ladda-tva ladda-tid ladda-fast ladda-bilar ladda-pagar ladda-klar ladda-o ladda-statistik ladda-statistikar ladda-nyladdning ladda-sparat elpris elpris-ner elpris-historik karta karta-nara bilar bilar-en installningar installningar-omrade installningar-avtal installningar-temp installningar-huset installningar-notis; do bild $mode-$tab $tab; done
           done
           # Stor text och den minsta telefonen: inget får klippas eller hamna ovanpå något annat.
           xcrun simctl ui "$UDID" appearance light; xcrun simctl ui "$UDID" content_size accessibility-medium

@@ -267,6 +267,8 @@ struct Settings: Codable, Equatable {
     var ready: Int?
     /// Bilen som räknas med sin andra laddare (acAlt). Gäller tills en vanlig laddbox eller en annan bil väljs.
     var altCharger: String?
+    /// Kvällsnotisen med nattens billigaste laddtid. Av tills man själv slår på den.
+    var evening = false
 
     var kw: Double { ownPower ? min(400, max(0.5, ownKw)) : box }
     static let maxCars = 3
@@ -319,7 +321,7 @@ extension Settings {
         area = try? c.decode(Area.self, forKey: .area)
         car = try? c.decode(String.self, forKey: .car)
         read(.box, &box); read(.garage, &garage); read(.losses, &losses); read(.winter, &winter); read(.mil, &mil); read(.monthly, &monthly); read(.from, &from); read(.to, &to)
-        read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.autoArea, &autoArea)
+        read(.contract, &contract); read(.ownPower, &ownPower); read(.ownKw, &ownKw); read(.battery, &battery); read(.autoArea, &autoArea); read(.evening, &evening)
         read(.petrol, &petrol); read(.petrolUse, &petrolUse); read(.diesel, &diesel); read(.dieselUse, &dieselUse)
         fixedPrice = try? c.decode(Double.self, forKey: .fixedPrice)
         tempTime = try? c.decode(Date.self, forKey: .tempTime)
