@@ -2861,7 +2861,9 @@ written.push(page({
 
     ${adBox("laddbox", "Jämför laddboxar och installation", "Få priser på laddbox inklusive installation från flera leverantörer.")}
 
-    <h2 id="tesla">Vad kostar Teslas laddbox?</h2>
+    <h2 id="tesla">Vad kostar det att ladda i en Tesla-laddbox?</h2>
+    <p>Lika mycket som i vilken laddbox hemma som helst. Det är elpriset, nätavgiften och skatten som avgör, inte märket på laddboxen. Laddar du en bil med 75 kWh batteri från 20 till 80 procent går det åt ungefär 50 kWh, och det kostar cirka 100 kronor om elen kostar 2 kr per kWh med allt inräknat. Räkna på din bil och dagens elpris i <a href="./">kalkylatorn</a>. Teslas snabbladdare, Supercharger, har egna priser.</p>
+    <h3>Vad kostar själva laddboxen?</h3>
     <p>Teslas laddbox Wall Connector kostade <strong>6 400 kronor</strong> utan installation i Teslas svenska butik i november 2026, men var då slut. Till det kommer installationen, som för de flesta laddboxar kostar runt 5 000–15 000 kronor före skattereduktion.</p>
     <p><strong>Vänta med att köpa den tredje generationen (Gen 3).</strong> Från den 1 januari 2027 finns ett EU-krav på att nya fasta laddboxar ska klara standarden ISO 15118-20. Enligt uppgifter från Tesla till installatörer uppfyller Gen 3 inte kravet och får därför inte nyinstalleras, inte ens om den köptes före årsskiftet. En efterträdare väntas under 2027, men pris och datum är inte kända.</p>
     <ul>
