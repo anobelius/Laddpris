@@ -1329,6 +1329,11 @@ written.push(page({
   <script src="${ver("cars.js")}"></script>
   <script src="${ver("bilsok.js")}"></script>
   <script>
+    // Bilens stora bild hämtas redan när fingret nuddar raden, så att den hinner fram till övergången (style.css).
+    document.addEventListener("pointerdown", function (e) {
+      var a = e.target.closest && e.target.closest(".brand li a"), b = a && a.querySelector(".car-thumb");
+      if (b) new Image().src = b.src.replace("-liten.", ".");
+    }, { passive: true });
   (function () {
     var input = document.getElementById("car-filter"), status = document.getElementById("car-filter-status");
     var brands = Array.prototype.slice.call(document.querySelectorAll(".brand")), before = null;

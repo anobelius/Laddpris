@@ -1617,12 +1617,13 @@ html[data-theme="dark"] .segmented input:checked + span small { color: #e5e5ea; 
   ::view-transition-group(*) { animation-duration: .5s; animation-timing-function: cubic-bezier(.3, .8, .2, 1); }
   ::view-transition-new(root) { animation-duration: .35s; }
   ::view-transition-old(root) { animation-duration: .14s; } /* den gamla sidan bleknar först */
-  /* Bilar som bara finns i listan bleknar lika fort. Bilen man tryckte på finns på båda sidorna: den lilla
-     bilden ligger kvar helt synlig under den stora, som kan bli färdigladdad först på vägen. */
+  /* Bilar som bara finns i listan bleknar lika fort. Bilen man tryckte på finns på båda sidorna: den lilla bleknar
+     exakt lika mycket som den stora tonas in (linear och plus-lighter), så att skuggan är lika stark hela vägen.
+     Den stora bilden börjar hämtas redan när fingret nuddar raden, se bilar.html i bygg.js. */
   .car-thumb, .intro-car .car-img { view-transition-class: bil; }
-  ::view-transition-old(*.bil) { animation: none; mix-blend-mode: normal; }
+  ::view-transition-old(*.bil) { animation: bil-bort .3s linear both; mix-blend-mode: plus-lighter; }
   ::view-transition-old(*.bil):only-child { animation: bil-bort .14s both; }
-  ::view-transition-new(*.bil) { animation: bil-fram .3s both; mix-blend-mode: normal; }
+  ::view-transition-new(*.bil) { animation: bil-fram .3s linear both; mix-blend-mode: plus-lighter; }
   @keyframes bil-fram { from { opacity: 0; } }
   @keyframes bil-bort { to { opacity: 0; } }
 }
