@@ -2561,7 +2561,7 @@
       raw = low ? Math.min(+to.value - SOC_STEP, Math.max(0, raw)) : Math.max(+f.value + SOC_STEP, Math.min(100, raw));
       if (battDrag) battDrag.raw = raw;
       var v = String(Math.round(raw / SOC_STEP) * SOC_STEP);
-      if (v !== el.value) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
+      if (v !== el.value) { matSteg("3-andrat"); el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
       drawBatt();
     };
     bar.addEventListener("pointerdown", function (e) {
@@ -2844,6 +2844,7 @@
       setStatus("Välj ditt elområde, så visar vi dagens elpriser och vad laddningen kostar.");
       return;
     }
+    matSteg("1-elomrade");
     if (!currentSlots) return;
     var data = currentSlots;
     var now = Date.now();
@@ -2899,6 +2900,7 @@
     }
     setStatus("");
     $("results").hidden = false;
+    matSteg("2-svar");
 
     var batteryEnergy = s.battery * (s.to - s.from) / 100;
     var energy = batteryEnergy / lossFactor(s);
@@ -3467,6 +3469,17 @@
     el.textContent = msg;
     clearTimeout(shareDone.t);
     shareDone.t = setTimeout(function () { el.textContent = ""; }, 2500);
+  }
+  // Startsidans tre steg i besöksstatistiken, vart och ett högst en gång per sidvisning. Vad som väljs skickas inte med.
+  var STEG = { "1-elomrade": "har elområde", "2-svar": "ser laddkostnaden", "3-andrat": "ändrar batteri eller klartid" }, stegKlart = {};
+  function matSteg(steg) {
+    if (stegKlart[steg] || document.querySelector("[data-area]")) return; // elområdessidorna har området från början
+    stegKlart[steg] = true;
+    var skicka = function () {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: "steg-" + steg, title: "Steg " + steg[0] + ": " + STEG[steg], event: true });
+    };
+    // Sparade val räknas ut innan statistiken är inläst.
+    if (document.readyState === "complete") skicka(); else addEventListener("load", skicka);
   }
   function countShare(kind) {
     if (window.goatcounter && window.goatcounter.count) {
@@ -4140,6 +4153,8 @@
   $("power-custom").addEventListener("blur", function () { setTimeout(render, 0); });
   form.addEventListener("input", function (e) {
     if (e.target.id === "car-search") { openSuggest(); return; }
+    // Bara besökarens egna ändringar: återställning skickar också händelser. Dragna reglage räknas i startBatt.
+    if (e.isTrusted && /^(from|to|klar|ready)$/.test(e.target.name)) matSteg("3-andrat");
     if (e.target.id === "winter" && e.isTrusted && e.target.checked && winterTime && Date.now() - winterTime > TEMP_ALDER) fetchTemp(true); // gammal temperatur
     if (e.target.name === "winter-level") { setWinterTemp(""); $("winter").checked = e.target.value !== "off"; }
     if (e.target.name === "area") lanatOmr = false;
