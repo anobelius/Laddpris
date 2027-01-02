@@ -250,7 +250,7 @@ struct Settings: Codable, Equatable {
     /// Batteriet i "Annan bil", i kWh.
     var battery: Double = 60
     /// Bensin- och dieselbilen i "Vad kostar en mil?": kr per liter och liter per mil. Samma förval som på sajten.
-    var petrol = 18.4, petrolUse = 0.65, diesel = 22.8, dieselUse = 0.55
+    var petrol = 18.3, petrolUse = 0.65, diesel = 22.0, dieselUse = 0.55
     /// Elnätsbolaget styr både nätavgiften och effektavgiften.
     var network: String?
     /// kr/kW för "Annat nätbolag".

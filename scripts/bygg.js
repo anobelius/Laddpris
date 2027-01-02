@@ -480,7 +480,7 @@ ${HAS_ADS ? `        <p>Sajten innehåller annonslänkar och kan få provision. 
       <nav class="footer-nav" aria-label="Sidfot">
         ${cols}
       </nav>
-      <p class="footer-copy">© 2026 ${NAME}. Texter, design och kod får inte kopieras utan tillstånd.</p>
+      <p class="footer-copy">© ${new Date().getFullYear()} ${NAME}. Texter, design och kod får inte kopieras utan tillstånd.</p>
     </div>
   </footer>`;
 }
@@ -853,7 +853,7 @@ function calculator(area) {
         <p class="hint effekt-ver" id="effekt-ver" hidden></p>
         <p class="hint" id="effekt-info"></p>
         <details class="calc-info" id="effekt-mer"><summary>Så räknar vi</summary><p class="hint" id="effekt-hur"></p></details>
-        <p class="hint" id="effekt-lank" hidden>Priserna kontrollerades i december 2026. <a href="" rel="noopener" target="_blank">Se nätbolagets prislista</a></p>
+        <p class="hint" id="effekt-lank" hidden>Priserna kontrollerades i december 2026 eller januari 2027. <a href="" rel="noopener" target="_blank">Se nätbolagets prislista</a></p>
         <p class="hint"><a href="effektavgift.html">Så fungerar effektavgiften</a></p>
       </article>
       <article class="card" id="chart-card">
@@ -931,7 +931,7 @@ function calculator(area) {
         <form id="permil-form" class="cmp-form" autocomplete="off">
           <div class="field">
             <label class="label" for="pm-petrol">Bensinpris<span class="visually-hidden"> (kr/l)</span></label>
-            <div class="input-unit" style="--u:4"><input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="18.4" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+            <div class="input-unit" style="--u:4"><input id="pm-petrol" name="pm-petrol" type="number" min="0" max="50" step="0.1" value="18.3" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
           </div>
           <div class="field">
             <label class="label" for="pm-lpm">Bensinbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
@@ -939,7 +939,7 @@ function calculator(area) {
           </div>
           <div class="field">
             <label class="label" for="pm-diesel">Dieselpris<span class="visually-hidden"> (kr/l)</span></label>
-            <div class="input-unit" style="--u:4"><input id="pm-diesel" name="pm-diesel" type="number" min="0" max="50" step="0.1" value="22.8" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+            <div class="input-unit" style="--u:4"><input id="pm-diesel" name="pm-diesel" type="number" min="0" max="50" step="0.1" value="22" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
           </div>
           <div class="field">
             <label class="label" for="pm-dpm">Dieselbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
@@ -2261,9 +2261,9 @@ written.push(page({
 
 const FAQ_EB = [
   ["Är det billigare att köra elbil än bensinbil?",
-    "Ja, räknat på drivmedel nästan alltid. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil med ett totalt elpris på 2 kr per kWh, inklusive laddförluster. En bensinbil som drar 0,65 liter per mil kostar runt 12 kr per mil med bensin för 18,40 kr litern (december 2026). Skillnaden minskar om du snabbladdar mycket."],
+    "Ja, räknat på drivmedel nästan alltid. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil med ett totalt elpris på 2 kr per kWh, inklusive laddförluster. En bensinbil som drar 0,65 liter per mil kostar runt 12 kr per mil med bensin för 18,30 kr litern (januari 2027). Skillnaden minskar om du snabbladdar mycket."],
   ["Hur mycket sparar man per år med elbil?",
-    "Kör du 1 500 mil om året och laddar hemma sparar du ofta runt 12 000 kronor om året i drivmedel jämfört med en bensinbil, med priserna i december 2026. Använd räknaren på sidan för att räkna med din bil, din körsträcka och ditt elpris."],
+    "Kör du 1 500 mil om året och laddar hemma sparar du ofta runt 12 000 kronor om året i drivmedel jämfört med en bensinbil, med priserna i januari 2027. Använd räknaren på sidan för att räkna med din bil, din körsträcka och ditt elpris."],
   ["Vad händer om man snabbladdar mycket?",
     "Snabbladdning kostar ofta 5–7,50 kr per kWh utan abonnemang. Laddar du bara på snabbladdare kan elbilen kosta ungefär lika mycket per mil som en bensinbil. Läs mer i guiden om vad snabbladdning kostar."],
   ["Vilka andra kostnader skiljer sig?",
@@ -2321,7 +2321,7 @@ written.push(page({
         </div>
         <div class="field">
           <label class="label" for="eb-petrol">Bensinpris<span class="visually-hidden"> (kr/l)</span></label>
-          <div class="input-unit" style="--u:4"><input id="eb-petrol" type="number" min="0" max="50" step="0.1" value="18.4" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+          <div class="input-unit" style="--u:4"><input id="eb-petrol" type="number" min="0" max="50" step="0.1" value="18.3" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
         </div>
         <div class="field">
           <label class="label" for="eb-lpm">Bensinbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
@@ -2329,7 +2329,7 @@ written.push(page({
         </div>
         <div class="field">
           <label class="label" for="eb-diesel">Dieselpris<span class="visually-hidden"> (kr/l)</span></label>
-          <div class="input-unit" style="--u:4"><input id="eb-diesel" type="number" min="0" max="50" step="0.1" value="22.8" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
+          <div class="input-unit" style="--u:4"><input id="eb-diesel" type="number" min="0" max="50" step="0.1" value="22" inputmode="decimal"><span aria-hidden="true">kr/l</span></div>
         </div>
         <div class="field">
           <label class="label" for="eb-dpm">Dieselbil förbrukar<span class="visually-hidden"> (l/mil)</span></label>
@@ -2339,18 +2339,18 @@ written.push(page({
       <p class="hint" id="eb-el-note">Hämtar elpriset…</p>
       <ul class="cmp-rows" id="eb-rows" data-needs-car></ul>
       <p class="summary" id="eb-summary" data-needs-car></p>
-      <p class="hint">Bara drivmedel – inte skatt, försäkring, service eller värdeminskning. <span id="eb-loss">Elbilen räknas med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning.</span> Bensin- och dieselpriset är ungefärliga listpriser i december 2026 – ändra till priset vid din mack.</p>
+      <p class="hint">Bara drivmedel – inte skatt, försäkring, service eller värdeminskning. <span id="eb-loss">Elbilen räknas med cirka 10 procent laddförluster hemma och 5 procent vid snabbladdning.</span> Bensin- och dieselpriset är ungefärliga listpriser i januari 2027 – ändra till priset vid din mack.</p>
     </div>
 
     <h2 id="exempel">Exempel: 1 500 mil om året</h2>
-    <p>Med priser från december 2026 och laddning hemma. Elbilens kostnad räknas med cirka 10 procent laddförluster.</p>
+    <p>Med priser från januari 2027 och laddning hemma. Elbilens kostnad räknas med cirka 10 procent laddförluster.</p>
     <div class="table-scroll">
       <table class="price-table sn-table">
         <thead><tr><th scope="col">Bil</th><th scope="col">Per mil</th><th scope="col">Per år</th></tr></thead>
         <tbody>
           <tr><td>Elbil, 1,8 kWh/mil (2 kWh/mil med laddförluster), el 2 kr/kWh</td><td>4,00 kr</td><td>6 000 kr</td></tr>
-          <tr><td>Bensinbil, 0,65 l/mil, 18,40 kr/l</td><td>11,96 kr</td><td>17 940 kr</td></tr>
-          <tr><td>Dieselbil, 0,55 l/mil, 22,80 kr/l</td><td>12,54 kr</td><td>18 810 kr</td></tr>
+          <tr><td>Bensinbil, 0,65 l/mil, 18,30 kr/l</td><td>11,90 kr</td><td>17 840 kr</td></tr>
+          <tr><td>Dieselbil, 0,55 l/mil, 22 kr/l</td><td>12,10 kr</td><td>18 150 kr</td></tr>
         </tbody>
       </table>
     </div>
@@ -2378,7 +2378,7 @@ written.push(page({
     <h2 id="fragor">Vanliga frågor</h2>
     ${FAQ_EB.map(([q, a]) => `<details class="faq"><summary>${q}</summary><p>${a}</p></details>`).join("\n    ")}
 
-    <p class="hint">Exemplen är ungefärliga och gäller priser i december 2026. Elpriset i räknaren fylls i med snittet i ditt elområde de senaste 365 dagarna, eller med ditt fasta pris om du har valt det. Ändrar du priset räknas det med ditt eget.</p>
+    <p class="hint">Exemplen är ungefärliga och gäller priser i januari 2027. Elpriset i räknaren fylls i med snittet i ditt elområde de senaste 365 dagarna, eller med ditt fasta pris om du har valt det. Ändrar du priset räknas det med ditt eget.</p>
     <p class="cta-row"><a class="btn" href="./">Se dagens laddkostnad</a></p>
   </main>`
 }));
@@ -2917,7 +2917,7 @@ const FAQ = [
   ["När kommer morgondagens elpriser?",
     "Spotpriserna för nästa dygn publiceras vanligtvis strax efter kl. 13. Efter det kan du se och planera för nattens och morgondagens billigaste timmar."],
   ["Vad kostar det att köra en mil med elbil?",
-    "Multiplicera bilens förbrukning med vad elen kostar totalt. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil om elen kostar 2 kr per kWh inklusive nätavgift, skatt och moms, räknat med cirka 10 procent laddförluster. En bensinbil som drar 0,65 liter per mil kostar cirka 12 kr per mil med ett literpris på 18,40 kronor. Jämför mer på sidan Elbil eller bensinbil."],
+    "Multiplicera bilens förbrukning med vad elen kostar totalt. En elbil som drar 1,8 kWh per mil kostar ungefär 4 kr per mil om elen kostar 2 kr per kWh inklusive nätavgift, skatt och moms, räknat med cirka 10 procent laddförluster. En bensinbil som drar 0,65 liter per mil kostar cirka 12 kr per mil med ett literpris på 18,30 kronor. Jämför mer på sidan Elbil eller bensinbil."],
   ["Hur mycket försvinner i laddförluster?",
     "En del av energin blir värme i laddaren och batteriet. Räkna med ungefär 5–15 procent, och mer vid låg laddeffekt från ett vanligt uttag eller i kyla."]
 ];
