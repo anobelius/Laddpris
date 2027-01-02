@@ -70,7 +70,7 @@ elpriser,kvartspris,laddbox,laddstation,elområde,effektavgift,laddkostnad,kwh,s
 | Supportadress | https://www.elladda.nu/om#kontakt |
 | Webbadress | https://www.elladda.nu |
 | Integritetspolicy | https://www.elladda.nu/om#integritet-appen |
-| Copyright | 2027 Alfred Nobelius |
+| Copyright | Fylls i vid inlämningen |
 
 Integritetspolicyn måste vara publicerad på hemsidan innan appen skickas in.
 

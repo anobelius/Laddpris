@@ -3010,7 +3010,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Annonslänkar är alltid märkta med <strong>&rdquo;Annonslänk&rdquo;</strong>. Provisionen påverkar inte hur elpriserna eller laddkostnaderna räknas ut.</p>
 
 ` : ""}    <h2 id="integritet">Integritet</h2>
-    <p>Ansvarig för ${NAME} och för hur personuppgifter behandlas här är <strong>Alfred Nobelius</strong>. Mejla <a href="mailto:info@elladda.nu">info@elladda.nu</a> om du har frågor. Använder du iPhone-appen finns det som gäller där under <a href="#integritet-appen">Integritet i iPhone-appen</a>.</p>
+    <p>Har du frågor om hur personuppgifter behandlas på ${NAME}? Mejla <a href="mailto:info@elladda.nu">info@elladda.nu</a>. Använder du iPhone-appen finns det som gäller där under <a href="#integritet-appen">Integritet i iPhone-appen</a>.</p>
     <p>${NAME} har inga konton och använder inga spårningscookies. Dina val (till exempel elområde, bilar, laddnivåer, körsträcka, elavtal, priser du fyllt i, ljust eller mörkt läge och att du har sett att bilen går att svepa) sparas bara lokalt i din webbläsare så att de finns kvar nästa gång du besöker sajten. De skickas inte till oss, används inte för statistik eller reklam och ligger kvar tills du tar bort dem här nedanför eller rensar webbläsaren.</p>
     <p><button type="button" class="btn btn-secondary" id="clear-settings">Ta bort mina sparade val</button></p>
     <p>För att se hur många som besöker sajten används <a href="https://www.goatcounter.com" rel="noopener" target="_blank">GoatCounter</a>, en integritetsvänlig besöksstatistik. Den sätter inga cookies, sparar inga IP-adresser och kan inte användas för att följa dig mellan webbplatser. Vi ser bara sammanställd statistik, till exempel vilka sidor som besöks, från vilket land och hur ofta kalkylatorn och kartan används. Vilken bil eller plats du väljer skickas inte med.</p>
@@ -3023,7 +3023,7 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p>Elområdet och temperaturen sparas i din webbläsare. Har du redan tillåtit platsåtkomst uppdateras elområdet från din plats varje gång du öppnar eller laddar om kalkylatorn, och temperaturen om den är äldre än tio minuter. Då skickas den avrundade positionen till SMHI på nytt. Väderdata: <a href="https://www.smhi.se/data" rel="noopener" target="_blank">SMHI</a>, licens <a href="https://creativecommons.org/licenses/by/4.0/deed.sv" rel="noopener" target="_blank">CC BY 4.0</a>. Temperaturen är avrundad till hela grader.</p>
 
     <h2 id="integritet-appen">Integritet i iPhone-appen</h2>
-    <p>Ansvarig för appen Elladda är också <strong>Alfred Nobelius</strong>, <a href="mailto:info@elladda.nu">info@elladda.nu</a>. Appen har inga konton, ingen reklam och ingen egen besöksstatistik, och den spårar dig inte.</p>
+    <p>Det här gäller för appen Elladda. Har du frågor, mejla <a href="mailto:info@elladda.nu">info@elladda.nu</a>. Appen har inga konton, ingen reklam och ingen egen besöksstatistik, och den spårar dig inte.</p>
     <p><strong>Det som sparas i telefonen.</strong> Dina val, till exempel bil, elområde, elnätsbolag, uppgifter om huset och laddningarna du följer eller lägger till, sparas i telefonen och skickas inte till oss. De kan följa med i din egen säkerhetskopia av telefonen. Tar du bort appen försvinner de från telefonen.</p>
     <p><strong>Din plats</strong> används bara om du tillåter det. Elområdet och avstånden till laddstationer räknas ut i telefonen. För att hämta temperaturen skickas positionen, avrundad till ungefär en kilometer, till SMHI. Har du valt att följa din plats uppdateras elområdet och temperaturen när du använder appen. Elområdet och temperaturen sparas, men inte positionen. Du kan välja elområde själv i stället, och när som helst stänga av platsen i telefonens inställningar.</p>
     <p><strong>Kartan</strong> kommer från Apple, som får veta vilket område du tittar på och vad du söker efter. För det gäller <a href="https://www.apple.com/legal/privacy/" rel="noopener" target="_blank">Apples integritetspolicy</a>.</p>
@@ -3032,7 +3032,6 @@ ${HAS_ADS ? `    <h2 id="annonslankar">Annonslänkar och provision</h2>
     <p><strong>Guiderna</strong> och andra sidor från Elladda.nu som du öppnar i appen är vanliga webbsidor. För dem gäller det som står under <a href="#integritet">Integritet</a> ovanför, även besöksstatistiken.</p>
 
     <h2 id="kontakt">Kontakt</h2>
-    <p>Bakom ${NAME} står Alfred Nobelius.</p>
     <p>Har du frågor, hittat ett fel eller saknar en bil? Mejla <a href="mailto:info@elladda.nu">info@elladda.nu</a>.</p>
 
     <h2>Ansvar</h2>
