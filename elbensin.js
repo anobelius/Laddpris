@@ -121,8 +121,8 @@
     var fast = num("eb-fast", 6.5);
     // Utan likström (CCS/CHAdeMO) går det inte att snabbladda: då räknas allt som hemmaladdning.
     if (!car.dc) share = 0;
-    var petrol = num("eb-petrol", 18.4), lpm = num("eb-lpm", 0.65);
-    var diesel = num("eb-diesel", 22.8), dpm = num("eb-dpm", 0.55);
+    var petrol = num("eb-petrol", 18.3), lpm = num("eb-lpm", 0.65);
+    var diesel = num("eb-diesel", 22), dpm = num("eb-dpm", 0.55);
 
     // Vinterläget från startsidan gäller per mil och månad. Årsbeloppet räknas utan, eftersom det bara är kallt en del av året.
     var w = window.voltladdWinter();

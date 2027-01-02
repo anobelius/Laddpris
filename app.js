@@ -771,13 +771,16 @@
     goteborg: { lank: "https://www.goteborgenergi.se/privat/elnat/elnatspriser", omr: "SE3", namn: "Göteborg Energi", delar: [[49, 49]], n: 3, text: "49 kr/kW, hela dygnet", nytt: { delar: [[53, 53]], text: "53 kr/kW, hela dygnet" } },
     goteborgtid: { lank: "https://www.goteborgenergi.se/privat/elnat/valj-tidsindelad-elnatsavgift", normaltid: true, omr: "SE3", namn: "Göteborg Energi, tidsindelad", nivaer: [6, 10, 14, 43], delar: [[135, 0, [7, 20]]], n: 3, vardag: true, text: "135 kr/kW helgfria vardagar kl. 7–20 (kl. 8–21 under sommartid), november–mars",
       nytt: { delar: [[147, 0, [7, 20]]], text: "147 kr/kW helgfria vardagar kl. 7–20 (kl. 8–21 under sommartid), november–mars" } },
-    nacka: { lank: "https://www.nackaenergi.se/kundservice-och-faq/elnatspris/2026-priser-privatperson", sammaDygn: true, hogTid: [.276, 6, 22], omr: "SE3", namn: "Nacka Energi", delar: [[56.52, 56.52]], n: 3, text: "56,52 kr/kW, hela dygnet" },
+    nacka: { lank: "https://www.nackaenergi.se/kundservice-och-faq/elnatspris/2027-priser-privatperson", sammaDygn: true, hogTid: [.276, 6, 22], omr: "SE3", namn: "Nacka Energi", delar: [[56.52, 56.52]], n: 3, text: "56,52 kr/kW, hela dygnet",
+      nytt: { delar: [[56.52, 56.52]], text: "56,52 kr/kW, hela dygnet" } },
     partille: { lank: "https://partilleenergi.se/elnat/", normaltid: true, omr: "SE3", namn: "Partille Energi", delar: [[33.5, 33.5, [7, 21]]], n: 3, text: "33,50 kr/kW kl. 7–21, och kl. 8–22 under sommartid",
       nytt: { delar: [[36, 36, [7, 21]]], text: "36 kr/kW kl. 7–21, och kl. 8–22 under sommartid" } },
     sollentuna: { lank: "https://www.seom.se/elnat/priser-och-villkor/", omr: "SE3", namn: "Sollentuna Energi & Miljö", delar: [[145, 72.5, [7, 19]]], n: 3, vardag: true, text: "145 kr/kW november–mars och 72,50 kr/kW april–oktober, vardagar kl. 7–19",
       nytt: { delar: [[151.25, 75, [7, 19]]], text: "151,25 kr/kW november–mars och 75 kr/kW april–oktober, vardagar kl. 7–19" } },
-    katrineholm: { lank: "https://www.tekniskaverken.se/privat/elnat/priser-ersattningar", alternativ: true, omr: "SE3", namn: "Tekniska verken Katrineholm", delar: [[66, 34]], n: 5, text: "66 kr/kW november–mars och 34 kr/kW april–oktober, hela dygnet" },
-    linkoping: { lank: "https://www.tekniskaverken.se/privat/elnat/priser-ersattningar", alternativ: true, omr: "SE3", namn: "Tekniska verken Linköping", delar: [[45, 23]], n: 5, text: "45 kr/kW november–mars och 23 kr/kW april–oktober, hela dygnet" },
+    katrineholm: { lank: "https://tekniskaverken.se/privat/elnat/priser-2027", alternativ: true, omr: "SE3", namn: "Tekniska verken Katrineholm", delar: [[66, 34]], n: 5, text: "66 kr/kW november–mars och 34 kr/kW april–oktober, hela dygnet",
+      nytt: { delar: [[66, 34]], text: "66 kr/kW november–mars och 34 kr/kW april–oktober, hela dygnet" } },
+    linkoping: { lank: "https://tekniskaverken.se/privat/elnat/priser-2027", alternativ: true, omr: "SE3", namn: "Tekniska verken Linköping", delar: [[45, 23]], n: 5, text: "45 kr/kW november–mars och 23 kr/kW april–oktober, hela dygnet",
+      nytt: { delar: [[45, 23]], text: "45 kr/kW november–mars och 23 kr/kW april–oktober, hela dygnet" } },
     telge: { lank: "https://www.telge.se/elnat/priser-abonnemang/elnatspriser/", omr: "SE3", namn: "Telge Nät", delar: [[125.1, 0, [7, 20]]], n: 5, vardag: true, text: "125,10 kr/kW vardagar kl. 7–20, november–mars",
       nytt: { delar: [[128.5, 0, [7, 20]]], text: "128,50 kr/kW vardagar kl. 7–20, november–mars" } },
     vaxjo: { lank: "https://www.veab.se/privat/elnat/elnatsavgift/", omr: "SE4", namn: "Växjö Energi", delar: [[90, 0, [7, 20]]], n: 3, vardag: true, text: "90 kr/kW vardagar kl. 7–20, november–mars",
@@ -789,18 +792,19 @@
   var SAKRINGAR = [16, 20, 25, 35]; // A, som i listan för huvudsäkring
   var HUS_TOPP = 5, HUS_NATT = 1; // kW, som i guiden om effektavgift
   // Elöverföring i öre/kWh inkl. moms för villor med vanlig säkring: [2026, 2027]. Från prislistorna i december 2026, lästa via sökträffar.
-  // Se över i januari. 2027 års pris saknas för nacka, linkoping, katrineholm, vaxjo och kraftringen: där står 2026 års.
+  // nacka, linkoping, katrineholm, vaxjo och kraftringen: 2027 års pris läst i nätbolagens egna prislistor 2027-01-02.
   // eon: från jämförelsesajter, inte E.ON:s egen lista. falbygden: 2027 års pris båda åren.
   var OVERFORING = { btea: [5, 5], falbygden: [37.2, 37.2], falu: [11.25, 11.25], goteborg: [23, 24.5], goteborgtid: [6.5, 7], nacka: [9.2, 9.2], partille: [31.25, 32],
-    sollentuna: [5, 6], katrineholm: [18.3, 18.3], linkoping: [14.9, 14.9], telge: [7, 7.5], vaxjo: [1.78, 1.78], ellevio: [26, 27.2], eon: [26.3, 26.3], jonkoping: [29.29, 29.29],
-    kraftringen: [20, 20], malarenergi: [54, 50.5], molndal: [5.4, 5.4], vattenfall: [44.5, 46.5], oresundskraft: [17, 15.5] };
+    sollentuna: [5, 6], katrineholm: [18.3, 20.4], linkoping: [14.9, 16.7], telge: [7, 7.5], vaxjo: [1.78, .25], ellevio: [26, 27.2], eon: [26.3, 26.3], jonkoping: [29.29, 29.29],
+    kraftringen: [20, 13.5], malarenergi: [54, 50.5], molndal: [5.4, 5.4], vattenfall: [44.5, 46.5], oresundskraft: [17, 15.5] };
   // Några tar också en andel av elpriset (procent av priset med moms). Den räknas på SPOT_SNITT, ungefär snittet i SE4 det senaste året.
   // Växjö tar andelen på varje kvarts pris (ANDEL_KVART), och då räknas skillnaden mot snittet in i varje laddning. Öresundskraft
-  // räknar på månadens snittpris. Kraftringens villkor är inte bekräftade.
+  // räknar på månadens snittpris. Kraftringen räknar också på elpriset när elen används, men här används snittet.
+  // Växjö skriver 14 % inkl. moms av börspriset utan moms, alltså 11,2 % av priset med moms (stämmer med deras utfall oktober–december 2026).
   // Skillnaden mot SPOT_SNITT i kr/kWh för ett elpris med moms.
   function natRorligt(s, pris) { return s.natAndel ? s.natAndel / 100 * (pris - SPOT_SNITT / 100) : 0; }
   var EON_LITEN = 91.75; // E.ON Syd, 16 A och högst 8 000 kWh om året, 2026. Från en granskning och Elpris24, inte E.ON:s egen lista.
-  var OVERFORING_ANDEL = { vaxjo: [9.32, 9.32], kraftringen: [5, 5], oresundskraft: [5.57, 7.5] }, SPOT_SNITT = 150, PASLAG = 9; // öre/kWh inkl. moms
+  var OVERFORING_ANDEL = { vaxjo: [9.32, 11.2], kraftringen: [5, 11.8], oresundskraft: [5.57, 7.5] }, SPOT_SNITT = 150, PASLAG = 9; // öre/kWh inkl. moms
   var feesEgen = false; // besökaren har skrivit in ett eget belopp, och då ändras det aldrig
   // Nätavgift, energiskatt och påslag hos det valda nätbolaget, eller null när inget är valt.
   function natAvgift(bolag, area, today) {
